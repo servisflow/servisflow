@@ -1,6 +1,11 @@
-# ServisFlow v2: UX süreci belgeleri
+# ServisFlow v2 belgeleri
 
-Bu klasör, ServisFlow v2'nin kullanıcı deneyimi (UX) sürecinde üretilen çıktıları içerir. Asıl çalışma FigJam süreç board'unda yapıldı; buradaki belgeler o çalışmanın metin hâlidir. Diyagramlar Mermaid ile yazıldığı için GitHub'da doğrudan çizilir ve değişiklikleri satır satır izlenebilir.
+Bu klasör ServisFlow v2'nin belge setidir ve iki bölümden oluşur:
+
+- **Faz belgeleri** (`faz1/` …): dersin her fazında istenen çıktılar. Proje raporu bunları özetler ve bunlara bağlantı verir.
+- **UX süreci belgeleri** (`02-tanimlama/` … `06-tasarim-sistemi/`): FigJam süreç board'undaki çalışmanın metin hâli. Faz belgeleri bunlara dayanır.
+
+v2'deki UC, FR, BR ve NFR numaraları v1 raporlarındakilerden bağımsızdır. Diyagramlar Mermaid ile yazıldığı için GitHub'da doğrudan çizilir ve değişiklikleri satır satır izlenebilir.
 
 - Süreç board'u (FigJam): https://www.figma.com/board/spNyr7Pdxc1nDNZjVLXZo7
 - Tasarım dosyası (Figma): https://www.figma.com/design/kZ6F2vbq4dkTqJMqDK90CM
@@ -8,7 +13,19 @@ Bu klasör, ServisFlow v2'nin kullanıcı deneyimi (UX) sürecinde üretilen ç�
 
 Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tanımlama → Yapı → Tasarım → Doğrulama → Tasarım sistemi.
 
-## Belgeler
+## Faz belgeleri
+
+| Faz | Belge | İçerik | Durum |
+|---|---|---|---|
+| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları, roller ve yetkiler, iş kuralları, FR, NFR, MVP veri kapsamı, terimler | v0.1 taslak |
+| Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 7 use case ve diyagram | v0.1 taslak |
+| Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → test | v0.1 taslak |
+| Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.1 taslak |
+| Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, mimari ön kabul, süreç, kalite kapıları, ortam, plan | v0.1 taslak |
+
+Henüz yazılmayanlar: Faz 2–5 belgeleri.
+
+## UX süreci belgeleri
 
 | Aşama | Belge | İçerik | Board'daki kaynak | Ders fazı |
 |---|---|---|---|---|
