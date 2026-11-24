@@ -28,3 +28,7 @@ desktop.ini
 
 # Hocaya teslim edilen, öğrenci numarası içeren dosyalar — repoya girmez
 teslim/
+
+# YZ aracının yerel ayarları ve notları — repoya girmez
+.claude/
+CLAUDE.local.md
