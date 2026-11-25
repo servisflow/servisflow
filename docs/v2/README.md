@@ -19,11 +19,16 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 |---|---|---|---|
 | Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları, roller ve yetkiler, iş kuralları, FR, NFR, MVP veri kapsamı, terimler | v0.1 taslak |
 | Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 7 use case ve diyagram | v0.1 taslak |
-| Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → test | v0.1 taslak |
+| Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → test | v0.2 (test sütunu dolu) |
 | Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.1 taslak |
 | Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, mimari ön kabul, süreç, kalite kapıları, ortam, plan | v0.1 taslak |
 
-Henüz yazılmayanlar: Faz 2–5 belgeleri.
+| Faz 2 | [faz1-incelemesi.md](faz2/faz1-incelemesi.md) | Faz 1'in gözden geçirilmesi: yöntem, otomatik denetimler, açık noktalar, bulgu kaydı | v0.1 · inceleme yapılmadı |
+| Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri, kontrol listeleri, dal koruma | v0.1 taslak |
+| Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, karar tabloları, 62 test senaryosu | v0.1 taslak |
+| Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 24 tehdit, risk matrisi, kalan riskler, proje riskleri | v0.1 taslak |
+
+Henüz yazılmayanlar: Faz 3–5 belgeleri.
 
 ## UX süreci belgeleri
 
