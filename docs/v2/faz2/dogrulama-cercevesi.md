@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.5 taslak · 05.12.2026 · iş emri modeli tasarım düzeyinde kuruldu (Bölüm 3.7) · ekip incelemesi bekliyor
+> **Durum:** v0.6 taslak · 05.12.2026 · iskelet incelemesinin bulgularıyla zorlayanlar güçlendi (Bölüm 3.2) · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -148,7 +148,7 @@ Her kuralın yanında onu zorlayan araç yazar. Zorlayanı olmayan kural yumuşa
 |---|---|---|---|
 | Servis saati `Clock`'tan alır | ADR · BR-15 | 2 | `tools/check_forbidden_api.py`, `KURAL-SAAT`: `services` altında `datetime.now`, `datetime.utcnow`, `datetime.today`, `date.today` ve `time.time` yasak. Saatin tek kaynağı `services/clock.py` muaftır. |
 | Para tamsayı kuruştur | BR-01 · NFR-08 | 1, 2 | Katman 1: kuruş `int`'tir; çevirme ve hesap fonksiyonları `services/money.py`'dedir. Katman 2: `tools/check_forbidden_api.py`, `KURAL-FLOAT` (`services` ve `repository` altında `float` adı ve ondalıklı sabit) ve `KURAL-BOLME` (`services/money.py` içinde `/`). |
-| Durum yalnız `transition()` ile değişir | BR-12 | 1, 2 | `tests/architecture/test_status_writes.py`: `services/workflow.py` dışında `status` alanına yazan satırı bulur. |
+| Durum yalnız `transition()` ile değişir | BR-12 | 1, 2 | `tests/architecture/test_status_writes.py`: `services/workflow.py` dışında `status` alanına yazan satırı bulur. Aranan yazmalar: atama, `status=`, `{"status": ...}` ya da `{WorkOrder.status: ...}` anahtarı, `setattr` ve `work_order` tablosunun `status` sütununa yazan ham SQL. Tarayıcının denetleyemediği yazma da bulgudur: `.values()` çağrısına sözlük sabiti olmayan argüman ve `**` ile açılan sözlük. |
 | Her servis fonksiyonu yetki denetler | NFR-04 | 1, 2 | `tests/architecture/test_require_first.py`: `actor` alan her açık servis fonksiyonunun ilk deyimi `require(actor, Action.X)` olmalı ve `X` `PERMISSIONS`'ta bulunmalı. Muafiyetler testteki `EXEMPT` sözlüğünde gerekçesiyle durur. `tests/architecture/test_permissions.py`: `PERMISSIONS` gereksinimlerdeki rol ve yetki matrisiyle aynıdır. |
 | `api` yalnız `services`'i, `services` yalnız `repository`'yi içe aktarır | ADR | 2 | import-linter (`lint-imports`), `pyproject.toml` içindeki 3 sözleşme: katman sırası; `api`'den `repository`'ye içe aktarma yasak; `services` ve `repository`'den `fastapi` ve `starlette`'e içe aktarma yasak. |
 | Yalnız ORM ya da parametreli sorgu | ADR | 2 | bandit B608, her önem derecesinde: `bandit -r src -t B311,B608` (CI). |
@@ -341,3 +341,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.3 | 04.12.2026 | Kural tablosunun "Zorlayan (öneri)" sütunu "Zorlayan" oldu: her satıra iskelet PR'ındaki araç, test ya da lint kuralı yazıldı. Link yanıtı kuralının servis fonksiyonunda test edildiği ve mesaj kuralını yalnız yasak API aracında bir testin denetlediği yazıldı. Tablodan sonra `tools/prove_rules.py` eklendi |
 | v0.4 | 04.12.2026 | Kural tablosuna komut satırı betiklerinin UTF-8 çıktısı eklendi: `create_manager` ve `demo_data` için yapılan düzeltme `main.py` ve `openapi.py` için 2. kez gerekti; kural `servisflow/cli.py` ve bir mimari testle zorlanır |
 | v0.5 | 05.12.2026 | Bölüm 3.7: iş emri ve ek iş onayının TLA+ modeli kod yazılmadan önce, tasarım düzeyinde kuruldu; sonuçlar ve modelin yeri yazıldı |
+| v0.6 | 05.12.2026 | İskelet incelemesinin bulgularıyla kural tablosu güncellendi: durum yazma tarayıcısı sütun anahtarını, sözlük değişkenini ve ham SQL'i bulur |

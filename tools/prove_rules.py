@@ -167,6 +167,36 @@ CASES = (
         "services.workflow.transition()",
     ),
     Case(
+        "durum-sozluk",
+        STATUS,
+        (
+            new_file(
+                NEW_SERVICE,
+                "from sqlalchemy import update\n\n"
+                "from servisflow.repository.models import WorkOrder\n\n\n"
+                "def ready(session, payload):\n"
+                "    session.execute(update(WorkOrder).values(payload))\n",
+            ),
+        ),
+        "pytest -q tests/architecture/test_status_writes.py",
+        "services.workflow.transition()",
+    ),
+    Case(
+        "durum-ham-sql",
+        STATUS,
+        (
+            new_file(
+                NEW_SERVICE,
+                "from sqlalchemy import text\n\n\n"
+                "def ready(session):\n"
+                "    sql = \"UPDATE work_order SET status = 'ready'\"\n"
+                "    session.execute(text(sql))\n",
+            ),
+        ),
+        "pytest -q tests/architecture/test_status_writes.py",
+        "services.workflow.transition()",
+    ),
+    Case(
         "yetki-require",
         PERMISSION,
         (new_file(NEW_SERVICE, "def photo_count(session, actor):\n    return 0\n"),),
