@@ -1,0 +1,46 @@
+.plate {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--sf-size-control-sm);
+  overflow: hidden;
+  border: var(--sf-border-width-default) solid var(--sf-color-border-inverse);
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.plate[data-size="lg"] {
+  height: var(--sf-size-control-md);
+  border-width: var(--sf-border-width-strong);
+}
+
+/* Şerit genişliği bileşenin Figma ölçüsüdür (md 16 px, lg 22 px); token karşılığı yok. */
+.strip {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 16px;
+  padding-bottom: var(--sf-space-1);
+  background-color: var(--sf-color-plate-strip);
+  color: var(--sf-color-text-on-color);
+  font: var(--sf-font-label-sm);
+}
+
+.plate[data-size="lg"] .strip {
+  width: 22px;
+}
+
+.text {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sf-space-2);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-plate-md);
+  letter-spacing: var(--sf-font-plate-md-letter-spacing);
+  white-space: nowrap;
+}
+
+.plate[data-size="lg"] .text {
+  padding: 0 var(--sf-space-3);
+  font: var(--sf-font-plate-lg);
+  letter-spacing: var(--sf-font-plate-lg-letter-spacing);
+}

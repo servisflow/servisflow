@@ -1,0 +1,107 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sf-space-2);
+  height: var(--sf-size-control-md);
+  padding: 0 var(--sf-space-4);
+  border: none;
+  border-radius: var(--sf-radius-md);
+  background: none;
+  font: var(--sf-font-body-md-strong);
+  cursor: pointer;
+  transition: background-color var(--sf-duration-fast)
+    var(--sf-easing-standard);
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.button[data-size="lg"] {
+  height: var(--sf-size-control-lg);
+  padding: 0 var(--sf-space-5);
+  font: var(--sf-font-body-lg-strong);
+}
+
+.button[data-variant="primary"] {
+  background-color: var(--sf-color-bg-brand-default);
+  color: var(--sf-color-text-on-color);
+}
+
+.button[data-variant="primary"]:hover:enabled {
+  background-color: var(--sf-color-bg-brand-hover);
+}
+
+.button[data-variant="primary"]:active:enabled {
+  background-color: var(--sf-color-bg-brand-pressed);
+}
+
+.button[data-variant="secondary"] {
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+}
+
+.button[data-variant="ghost"] {
+  color: var(--sf-color-text-brand);
+}
+
+.button[data-variant="secondary"]:hover:enabled,
+.button[data-variant="ghost"]:hover:enabled {
+  background-color: var(--sf-color-bg-surface-hover);
+}
+
+.button[data-variant="secondary"]:active:enabled,
+.button[data-variant="ghost"]:active:enabled {
+  background-color: var(--sf-color-bg-surface-pressed);
+}
+
+.button[data-variant="danger"] {
+  background-color: var(--sf-color-bg-danger-default);
+  color: var(--sf-color-text-on-color);
+}
+
+.button[data-variant="danger"]:hover:enabled {
+  background-color: var(--sf-color-bg-danger-hover);
+}
+
+.button[data-variant="danger"]:active:enabled {
+  background-color: var(--sf-color-bg-danger-pressed);
+}
+
+/* Yüklenirken düğme kilitlidir ama görünümü varsayılan dolgusunda kalır. */
+.button:disabled:not([aria-busy="true"]) {
+  border-color: var(--sf-color-border-input-disabled);
+  background-color: var(--sf-color-bg-disabled);
+  color: var(--sf-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+}
+
+.button[aria-busy="true"] .icon {
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[aria-busy="true"] .icon {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,242 @@
+/*
+ * ServisFlow DS v0.1 token'ları. Kaynak: Figma kütüphanesi BdpNT5gP7u1E4O9a1sg0qn,
+ * yerel değişkenler ve stiller (okunma tarihi 04.12.2026).
+ * Ad kuralı: Figma "color/bg/brand/default" -> --sf-color-bg-brand-default.
+ * Anlamsal token'lar temel token'a var() ile bağlanır; bağ zinciri Figma'daki gibi görünür.
+ * Renk ve boşluk değeri yalnız bu dosyada yazılır (stylelint bu dosyayı muaf tutar).
+ */
+:root {
+  /* Primitives: renk */
+  --sf-color-gray-0: #ffffff;
+  --sf-color-gray-50: #f8fafc;
+  --sf-color-gray-100: #f1f5f9;
+  --sf-color-gray-200: #e2e8f0;
+  --sf-color-gray-300: #cbd5e1;
+  --sf-color-gray-400: #94a3b8;
+  --sf-color-gray-500: #64748b;
+  --sf-color-gray-600: #475569;
+  --sf-color-gray-700: #334155;
+  --sf-color-gray-800: #1e293b;
+  --sf-color-gray-900: #0f172a;
+  --sf-color-blue-50: #eff6ff;
+  --sf-color-blue-100: #dbeafe;
+  --sf-color-blue-200: #bfdbfe;
+  --sf-color-blue-600: #2563eb;
+  --sf-color-blue-700: #1d4ed8;
+  --sf-color-blue-800: #1e40af;
+  --sf-color-green-50: #f0fdf4;
+  --sf-color-green-100: #dcfce7;
+  --sf-color-green-200: #bbf7d0;
+  --sf-color-green-600: #16a34a;
+  --sf-color-green-700: #15803d;
+  --sf-color-green-800: #166534;
+  --sf-color-amber-50: #fffbeb;
+  --sf-color-amber-100: #fef3c7;
+  --sf-color-amber-200: #fde68a;
+  --sf-color-amber-500: #f59e0b;
+  --sf-color-amber-700: #b45309;
+  --sf-color-amber-800: #92400e;
+  --sf-color-red-50: #fef2f2;
+  --sf-color-red-100: #fee2e2;
+  --sf-color-red-200: #fecaca;
+  --sf-color-red-600: #dc2626;
+  --sf-color-red-700: #b91c1c;
+  --sf-color-red-800: #991b1b;
+  --sf-color-violet-100: #ede9fe;
+  --sf-color-violet-700: #6d28d9;
+  --sf-color-orange-100: #ffedd5;
+  --sf-color-orange-700: #c2410c;
+  --sf-color-alpha-gray-900-40: #0f172a66;
+
+  /* Color (Light): zemin */
+  --sf-color-bg-canvas: var(--sf-color-gray-50);
+  --sf-color-bg-surface-default: var(--sf-color-gray-0);
+  --sf-color-bg-surface-hover: var(--sf-color-gray-50);
+  --sf-color-bg-surface-pressed: var(--sf-color-gray-100);
+  --sf-color-bg-subtle: var(--sf-color-gray-100);
+  --sf-color-bg-muted: var(--sf-color-gray-200);
+  --sf-color-bg-inverse: var(--sf-color-gray-900);
+  --sf-color-bg-selected: var(--sf-color-blue-50);
+  --sf-color-bg-disabled: var(--sf-color-gray-100);
+  --sf-color-bg-overlay: var(--sf-color-alpha-gray-900-40);
+  --sf-color-bg-brand-default: var(--sf-color-blue-600);
+  --sf-color-bg-brand-hover: var(--sf-color-blue-700);
+  --sf-color-bg-brand-pressed: var(--sf-color-blue-800);
+  --sf-color-bg-brand-subtle: var(--sf-color-blue-50);
+  --sf-color-bg-danger-default: var(--sf-color-red-600);
+  --sf-color-bg-danger-hover: var(--sf-color-red-700);
+  --sf-color-bg-danger-pressed: var(--sf-color-red-800);
+  --sf-color-bg-success-default: var(--sf-color-green-700);
+  --sf-color-bg-success-hover: var(--sf-color-green-800);
+
+  /* Color (Light): metin */
+  --sf-color-text-primary: var(--sf-color-gray-900);
+  --sf-color-text-secondary: var(--sf-color-gray-600);
+  --sf-color-text-tertiary: var(--sf-color-gray-500);
+  --sf-color-text-disabled: var(--sf-color-gray-400);
+  --sf-color-text-on-color: var(--sf-color-gray-0);
+  --sf-color-text-brand: var(--sf-color-blue-700);
+  --sf-color-text-link: var(--sf-color-blue-700);
+  --sf-color-text-danger: var(--sf-color-red-700);
+  --sf-color-text-success: var(--sf-color-green-700);
+  --sf-color-text-warning: var(--sf-color-amber-700);
+
+  /* Color (Light): kenar */
+  --sf-color-border-default: var(--sf-color-gray-200);
+  --sf-color-border-strong: var(--sf-color-gray-300);
+  --sf-color-border-inverse: var(--sf-color-gray-900);
+  --sf-color-border-selected: var(--sf-color-blue-600);
+  --sf-color-border-danger: var(--sf-color-red-600);
+  --sf-color-border-success: var(--sf-color-green-700);
+  --sf-color-border-input-default: var(--sf-color-gray-500);
+  --sf-color-border-input-hover: var(--sf-color-gray-700);
+  --sf-color-border-input-focus: var(--sf-color-blue-600);
+  --sf-color-border-input-error: var(--sf-color-red-600);
+  --sf-color-border-input-disabled: var(--sf-color-gray-200);
+  --sf-color-border-focus-ring: var(--sf-color-blue-600);
+
+  /* Color (Light): ikon */
+  --sf-color-icon-default: var(--sf-color-gray-600);
+  --sf-color-icon-subtle: var(--sf-color-gray-500);
+  --sf-color-icon-disabled: var(--sf-color-gray-400);
+  --sf-color-icon-brand: var(--sf-color-blue-600);
+  --sf-color-icon-on-color: var(--sf-color-gray-0);
+  --sf-color-icon-danger: var(--sf-color-red-600);
+  --sf-color-icon-success: var(--sf-color-green-700);
+
+  /* Color (Light): iş emri durumu */
+  --sf-color-status-open-bg: var(--sf-color-gray-100);
+  --sf-color-status-open-fg: var(--sf-color-gray-700);
+  --sf-color-status-diagnosis-bg: var(--sf-color-violet-100);
+  --sf-color-status-diagnosis-fg: var(--sf-color-violet-700);
+  --sf-color-status-awaiting-approval-bg: var(--sf-color-amber-100);
+  --sf-color-status-awaiting-approval-fg: var(--sf-color-amber-700);
+  --sf-color-status-in-progress-bg: var(--sf-color-blue-100);
+  --sf-color-status-in-progress-fg: var(--sf-color-blue-800);
+  --sf-color-status-awaiting-parts-bg: var(--sf-color-orange-100);
+  --sf-color-status-awaiting-parts-fg: var(--sf-color-orange-700);
+  --sf-color-status-ready-bg: var(--sf-color-green-100);
+  --sf-color-status-ready-fg: var(--sf-color-green-700);
+  --sf-color-status-delivered-bg: var(--sf-color-gray-200);
+  --sf-color-status-delivered-fg: var(--sf-color-gray-800);
+  --sf-color-status-cancelled-bg: var(--sf-color-red-100);
+  --sf-color-status-cancelled-fg: var(--sf-color-red-700);
+
+  /* Color (Light): kalem onayı */
+  --sf-color-approval-proposed-bg: var(--sf-color-amber-100);
+  --sf-color-approval-proposed-fg: var(--sf-color-amber-700);
+  --sf-color-approval-approved-bg: var(--sf-color-green-100);
+  --sf-color-approval-approved-fg: var(--sf-color-green-700);
+  --sf-color-approval-deferred-bg: var(--sf-color-gray-100);
+  --sf-color-approval-deferred-fg: var(--sf-color-gray-700);
+  --sf-color-approval-declined-bg: var(--sf-color-red-100);
+  --sf-color-approval-declined-fg: var(--sf-color-red-700);
+
+  /* Color (Light): bulgu */
+  --sf-color-finding-ok-default: var(--sf-color-green-600);
+  --sf-color-finding-ok-subtle: var(--sf-color-green-100);
+  --sf-color-finding-soon-default: var(--sf-color-amber-500);
+  --sf-color-finding-soon-subtle: var(--sf-color-amber-100);
+  --sf-color-finding-urgent-default: var(--sf-color-red-600);
+  --sf-color-finding-urgent-subtle: var(--sf-color-red-100);
+
+  /* Color (Light): geri bildirim */
+  --sf-color-feedback-info-bg: var(--sf-color-blue-50);
+  --sf-color-feedback-info-fg: var(--sf-color-blue-800);
+  --sf-color-feedback-info-border: var(--sf-color-blue-200);
+  --sf-color-feedback-success-bg: var(--sf-color-green-50);
+  --sf-color-feedback-success-fg: var(--sf-color-green-800);
+  --sf-color-feedback-success-border: var(--sf-color-green-200);
+  --sf-color-feedback-warning-bg: var(--sf-color-amber-50);
+  --sf-color-feedback-warning-fg: var(--sf-color-amber-800);
+  --sf-color-feedback-warning-border: var(--sf-color-amber-200);
+  --sf-color-feedback-danger-bg: var(--sf-color-red-50);
+  --sf-color-feedback-danger-fg: var(--sf-color-red-800);
+  --sf-color-feedback-danger-border: var(--sf-color-red-200);
+
+  /* Color (Light): plaka */
+  --sf-color-plate-strip: var(--sf-color-blue-800);
+
+  /* Dimension */
+  --sf-space-0: 0;
+  --sf-space-1: 4px;
+  --sf-space-2: 8px;
+  --sf-space-3: 12px;
+  --sf-space-4: 16px;
+  --sf-space-5: 20px;
+  --sf-space-6: 24px;
+  --sf-space-8: 32px;
+  --sf-space-10: 40px;
+  --sf-space-12: 48px;
+  --sf-space-16: 64px;
+  --sf-size-control-sm: 32px;
+  --sf-size-control-md: 40px;
+  --sf-size-control-lg: 48px;
+  --sf-size-icon-sm: 16px;
+  --sf-size-icon-md: 20px;
+  --sf-size-icon-lg: 24px;
+  --sf-size-touch-target-min: 44px;
+  --sf-radius-none: 0;
+  --sf-radius-sm: 6px;
+  --sf-radius-md: 8px;
+  --sf-radius-lg: 12px;
+  --sf-radius-full: 999px;
+  --sf-border-width-default: 1px;
+  --sf-border-width-strong: 2px;
+  --sf-border-width-focus-ring: 2px;
+
+  /* Typography: yazı stilleri font kısaltmasıyla (kalınlık boyut/satır-yüksekliği aile) */
+  --sf-font-family-base: "Inter", sans-serif;
+  --sf-font-display-md: 700 32px/40px var(--sf-font-family-base);
+  --sf-font-heading-lg: 600 24px/32px var(--sf-font-family-base);
+  --sf-font-heading-md: 600 20px/28px var(--sf-font-family-base);
+  --sf-font-heading-sm: 600 16px/24px var(--sf-font-family-base);
+  --sf-font-body-lg: 400 16px/24px var(--sf-font-family-base);
+  --sf-font-body-lg-strong: 600 16px/24px var(--sf-font-family-base);
+  --sf-font-body-md: 400 14px/20px var(--sf-font-family-base);
+  --sf-font-body-md-strong: 500 14px/20px var(--sf-font-family-base);
+  --sf-font-body-sm: 400 12px/16px var(--sf-font-family-base);
+  --sf-font-label-sm: 500 12px/16px var(--sf-font-family-base);
+  --sf-font-plate-md: 600 14px/20px var(--sf-font-family-base);
+  --sf-font-plate-md-letter-spacing: 0.04em;
+  --sf-font-plate-lg: 600 20px/28px var(--sf-font-family-base);
+  --sf-font-plate-lg-letter-spacing: 0.02em;
+
+  /* Elevation */
+  --sf-z-index-base: 0;
+  --sf-z-index-raised: 10;
+  --sf-z-index-sticky: 100;
+  --sf-z-index-dropdown: 200;
+  --sf-z-index-overlay: 300;
+  --sf-z-index-modal: 400;
+  --sf-z-index-toast: 500;
+  --sf-z-index-tooltip: 600;
+  --sf-opacity-disabled: 0.4;
+  --sf-opacity-muted: 0.6;
+  --sf-elevation-raised: 0 1px 2px #0f17290f, 0 1px 3px #0f172914;
+  --sf-elevation-overlay: 0 12px 32px #0f172924, 0 4px 8px #0f17290f;
+  --sf-focus-ring: 0 0 0 2px var(--sf-color-gray-0), 0 0 0 4px var(--sf-color-blue-600);
+
+  /* Motion */
+  --sf-duration-fast: 100ms;
+  --sf-duration-base: 200ms;
+  --sf-duration-slow: 300ms;
+  --sf-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --sf-easing-enter: cubic-bezier(0, 0, 0, 1);
+  --sf-easing-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /* Layout: @media içinde var() okunamaz; kırılma noktaları burada başvuru için durur */
+  --sf-breakpoint-tablet: 600px;
+  --sf-breakpoint-desktop: 1024px;
+  --sf-breakpoint-wide: 1280px;
+  --sf-grid-columns-mobile: 4;
+  --sf-grid-columns-tablet: 8;
+  --sf-grid-columns-desktop: 12;
+  --sf-grid-margin-mobile: 16px;
+  --sf-grid-margin-tablet: 24px;
+  --sf-grid-margin-desktop: 32px;
+  --sf-grid-gutter-mobile: 16px;
+  --sf-grid-gutter-tablet: 16px;
+  --sf-grid-gutter-desktop: 24px;
+  --sf-container-customer-max: 480px;
+}

@@ -1,0 +1,56 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  padding: var(--sf-space-1) var(--sf-space-2);
+  border-radius: var(--sf-radius-full);
+  font: var(--sf-font-label-sm);
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sf-radius-full);
+  background-color: currentcolor;
+}
+
+.badge[data-status="open"] {
+  background-color: var(--sf-color-status-open-bg);
+  color: var(--sf-color-status-open-fg);
+}
+
+.badge[data-status="diagnosis"] {
+  background-color: var(--sf-color-status-diagnosis-bg);
+  color: var(--sf-color-status-diagnosis-fg);
+}
+
+.badge[data-status="awaiting_approval"] {
+  background-color: var(--sf-color-status-awaiting-approval-bg);
+  color: var(--sf-color-status-awaiting-approval-fg);
+}
+
+.badge[data-status="in_progress"] {
+  background-color: var(--sf-color-status-in-progress-bg);
+  color: var(--sf-color-status-in-progress-fg);
+}
+
+.badge[data-status="awaiting_parts"] {
+  background-color: var(--sf-color-status-awaiting-parts-bg);
+  color: var(--sf-color-status-awaiting-parts-fg);
+}
+
+.badge[data-status="ready"] {
+  background-color: var(--sf-color-status-ready-bg);
+  color: var(--sf-color-status-ready-fg);
+}
+
+.badge[data-status="delivered"] {
+  background-color: var(--sf-color-status-delivered-bg);
+  color: var(--sf-color-status-delivered-fg);
+}
+
+.badge[data-status="cancelled"] {
+  background-color: var(--sf-color-status-cancelled-bg);
+  color: var(--sf-color-status-cancelled-fg);
+}

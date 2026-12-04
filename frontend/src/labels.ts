@@ -1,0 +1,39 @@
+import type { components } from "./api/schema";
+
+// Ekranda görünen Türkçe adlar gereksinimlerdeki adlarla aynıdır (ADR-015).
+// Anahtarlar arka ucun kod değerleridir; tasarım sistemindeki değerin alt çizgili hâli.
+
+export const STATUS_LABELS = {
+  open: "Açık",
+  diagnosis: "Teşhis",
+  awaiting_approval: "Onay bekliyor",
+  in_progress: "İşlemde",
+  awaiting_parts: "Parça bekliyor",
+  ready: "Teslime hazır",
+  delivered: "Teslim edildi",
+  cancelled: "İptal",
+} as const;
+export type Status = keyof typeof STATUS_LABELS;
+
+// Tasarım sistemindeki "declined" MVP'de kullanılmaz (veri-semasi.md).
+export const APPROVAL_LABELS = {
+  proposed: "Önerildi",
+  approved: "Onaylandı",
+  deferred: "Ertelendi",
+} as const;
+export type ApprovalStatus = keyof typeof APPROVAL_LABELS;
+
+export const FINDING_LABELS = {
+  ok: "Sorun yok",
+  soon: "Yakında",
+  urgent: "Hemen",
+} as const;
+export type FindingColor = keyof typeof FINDING_LABELS;
+
+// Rol API'de var; tür OpenAPI'den gelir, arka uçta değişen bir rol burada tür hatası olur (ADR-018).
+export type Role = components["schemas"]["MeOut"]["role"];
+export const ROLE_LABELS: Record<Role, string> = {
+  manager: "Yönetici",
+  advisor: "Danışman",
+  technician: "Teknisyen",
+};
