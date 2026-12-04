@@ -107,17 +107,20 @@ def _last_success_id(session: Session, username: str) -> int:
     return last or 0
 
 
-def captcha_required(session: Session, username: str) -> bool:
-    """Son başarılı girişten bu yana bu ad için en az 3 hatalı deneme var mı?"""
-    name = _clean_username(username)
-    failures = session.scalar(
+def _failures(session: Session, name: str) -> int:
+    """Son başarılı girişten bu yana bu adın hatalı deneme sayısı."""
+    return session.scalar(
         select(func.count()).where(
             LoginAttempt.username == name,
             LoginAttempt.success.is_(False),
             LoginAttempt.id > _last_success_id(session, name),
         )
     )
-    return failures >= CAPTCHA_AFTER
+
+
+def captcha_required(session: Session, username: str) -> bool:
+    """Son başarılı girişten bu yana bu ad için en az 3 hatalı deneme var mı?"""
+    return _failures(session, _clean_username(username)) >= CAPTCHA_AFTER
 
 
 @dataclass(frozen=True)
@@ -208,19 +211,26 @@ def authenticate(
     """Girişi doğrular ve her denemeyi kaydeder.
 
     CAPTCHA gerekiyorsa ve doğru yanıtlanmadıysa doğru parola da kabul edilmez.
+
+    Deneme, sayımdan önce hatalı olarak yazılır. SQLite'ta aynı anda tek yazan
+    işlem olur: bu kayıt, işlem bitene kadar aynı anda gelen denemeleri
+    bekletir. Sayım ve parola denetimi böylece sıraya girer; eş zamanlı
+    denemeler de CAPTCHA'sız 3 hatalı denemeyi aşamaz (ADR-006).
     """
     name = _clean_username(username)
     now = clock.now()
-    if captcha_required(session, name) and not _captcha_solved(session, clock, captcha):
-        session.add(LoginAttempt(username=name, attempted_at=now, success=False))
-        session.flush()
+    attempt = LoginAttempt(username=name, attempted_at=now, success=False)
+    session.add(attempt)
+    session.flush()
+    # Sayım bu denemeyi de içerir; öncesinde 3 hata varsa CAPTCHA gerekir.
+    if _failures(session, name) > CAPTCHA_AFTER and not _captcha_solved(
+        session, clock, captcha
+    ):
         raise AuthenticationError(CAPTCHA_FAILED)
     staff = session.scalar(select(Staff).where(Staff.username == name))
-    ok = _password_ok(staff, password)
-    session.add(LoginAttempt(username=name, attempted_at=now, success=ok))
-    if not ok:
-        session.flush()
+    if not _password_ok(staff, password):
         raise AuthenticationError(LOGIN_FAILED)
+    attempt.success = True
     if _hasher.check_needs_rehash(staff.password_hash):
         staff.password_hash = _hasher.hash(password)
     staff.last_login_at = now
