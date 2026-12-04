@@ -58,6 +58,14 @@ def test_borudan_parolayla_ilk_yonetici_acilir(db_path, clock, capsys):
 
 
 @pytest.mark.req("FR-02")
+def test_powershell_borusunun_bom_isareti_parolaya_girmez(db_path, clock):
+    """Windows PowerShell 5.1 boruya UTF-8 BOM ve CRLF ekler."""
+    stdin = io.StringIO(f"﻿{PAROLA}\r\n{PAROLA}\r\n\r\n")
+    assert create_manager.main(ARGS, stdin) == 0
+    assert can_login(db_path, "yonetici", PAROLA, clock) == "manager"
+
+
+@pytest.mark.req("FR-02")
 def test_terminalde_parola_getpass_ile_sorulur(db_path, clock, monkeypatch):
     answers = iter([PAROLA, PAROLA])
     monkeypatch.setattr(create_manager.getpass, "getpass", lambda _: next(answers))

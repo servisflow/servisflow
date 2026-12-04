@@ -23,7 +23,9 @@ from servisflow.services.errors import ServisFlowError
 def _read_passwords(stdin) -> tuple[str, str]:
     if stdin.isatty():
         return getpass.getpass("Parola: "), getpass.getpass("Parola (tekrar): ")
-    return stdin.readline().rstrip("\r\n"), stdin.readline().rstrip("\r\n")
+    # Windows PowerShell 5.1 boruya UTF-8 BOM ekler; parolanın parçası değildir.
+    first = stdin.readline().removeprefix("﻿")
+    return first.rstrip("\r\n"), stdin.readline().rstrip("\r\n")
 
 
 def main(argv: list[str] | None = None, stdin=None) -> int:
