@@ -19,3 +19,7 @@ class ConflictError(ServisFlowError):
 
 class AuthenticationError(ServisFlowError):
     """Giriş reddedildi. Mesaj, kullanıcı adının var olup olmadığını sızdırmaz."""
+
+
+class PermissionDeniedError(ServisFlowError):
+    """Rol bu eylemi yapamaz ya da kayıt bu personele ait değil (ADR-009)."""

@@ -1,0 +1,83 @@
+"""Rol ve yetki denetimi (ADR-009, NFR-04).
+
+`PERMISSIONS`, gereksinimlerdeki rol ve yetki matrisinin (Bölüm 3) satır satır
+kodudur. Personel ekranlarına hizmet eden her servis fonksiyonu `actor` alır
+ve ilk iş `require(actor, Action.X)` çağırır. Teknisyen ayrıca yalnız kendisine
+atanmış iş emrinde çalışır (`require_assigned`).
+"""
+
+from dataclasses import dataclass
+from enum import Enum, StrEnum
+
+from servisflow.repository.codes import Role
+from servisflow.services.errors import PermissionDeniedError
+
+PERMISSION_DENIED = "Bu işlem için yetkiniz yok."
+
+
+class Action(StrEnum):
+    MANAGE_STAFF = "manage_staff"
+    MANAGE_SETTINGS = "manage_settings"
+    MANAGE_VEHICLES = "manage_vehicles"
+    CREATE_INTAKE = "create_intake"
+    MANAGE_WORK_ORDER = "manage_work_order"
+    ADD_FINDING = "add_finding"
+    REQUEST_APPROVAL = "request_approval"
+    CHANGE_STATUS = "change_status"
+    VIEW_BOARD = "view_board"
+    CLOSE_WORK_ORDER = "close_work_order"
+    VIEW_WORK_ORDER = "view_work_order"
+
+
+_ALL = frozenset(Role)
+_DESK = frozenset({Role.MANAGER, Role.ADVISOR})
+_MANAGER = frozenset({Role.MANAGER})
+
+PERMISSIONS: dict[Action, frozenset[Role]] = {
+    Action.MANAGE_STAFF: _MANAGER,
+    Action.MANAGE_SETTINGS: _MANAGER,
+    Action.MANAGE_VEHICLES: _DESK,
+    Action.CREATE_INTAKE: _DESK,
+    Action.MANAGE_WORK_ORDER: _DESK,
+    Action.ADD_FINDING: _ALL,
+    Action.REQUEST_APPROVAL: _DESK,
+    Action.CHANGE_STATUS: _ALL,
+    Action.VIEW_BOARD: _DESK,
+    Action.CLOSE_WORK_ORDER: _DESK,
+    # Matriste satır değildir: FR-09'a göre teknisyen kendi iş emrini açar;
+    # yönetici ve danışman iş emrini zaten yönetir.
+    Action.VIEW_WORK_ORDER: _ALL,
+}
+
+
+@dataclass(frozen=True)
+class Actor:
+    """Oturumdan kurulan personel kimliği; rol her istekte veritabanından okunur."""
+
+    staff_id: int
+    role: Role
+
+
+class System(Enum):
+    """Kişi olmayan tetikleyici: onay sonrası ve kapanış geçişleri (ADR-010)."""
+
+    SYSTEM = "system"
+
+
+SYSTEM = System.SYSTEM
+
+
+def require(actor: Actor, action: Action) -> None:
+    if actor.role not in PERMISSIONS[action]:
+        raise PermissionDeniedError(PERMISSION_DENIED)
+
+
+def require_assigned(actor: Actor, technician_id: int | None) -> None:
+    """Teknisyen yalnız kendisine atanmış iş emrine erişir (FR-09, NFR-04)."""
+    if actor.role == Role.TECHNICIAN and technician_id != actor.staff_id:
+        raise PermissionDeniedError(PERMISSION_DENIED)
+
+
+def permissions_for(role: Role) -> list[Action]:
+    """Rolün yapabildiği eylemler; ön yüz yalnız düğme göstermek için kullanır."""
+    return [action for action in Action if role in PERMISSIONS[action]]
