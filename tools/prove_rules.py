@@ -626,6 +626,20 @@ CASES = (
         "pytest -q tests/architecture/test_entry_points.py",
         "yalnız `run(main)` çağırır",
     ),
+    Case(
+        "giris-noktasi-arac",
+        ENTRY,
+        (
+            replace(
+                "tools/check_docs.py",
+                '    sys.stdout.reconfigure(encoding="utf-8")\n'
+                "    sys.exit(main(sys.argv))",
+                "    sys.exit(main(sys.argv))",
+            ),
+        ),
+        "pytest -q tests/architecture/test_entry_points.py",
+        'bloğu `sys.stdout.reconfigure(encoding="utf-8")` ile başlar',
+    ),
 )
 
 
