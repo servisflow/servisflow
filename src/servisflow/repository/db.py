@@ -38,9 +38,3 @@ def make_engine(url: str | None = None) -> Engine:
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(engine, expire_on_commit=False)
-
-
-def init_db(engine: Engine) -> None:
-    from . import models  # noqa: F401  (tabloların metadata'ya kaydı için)
-
-    Base.metadata.create_all(engine)

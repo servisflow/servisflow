@@ -1,20 +1,10 @@
-"""Ortak test hazırlıkları: her test temiz bir bellek veritabanı ve sabit saat alır."""
+"""Ortak test hazırlıkları: her test sabit bir saatle başlar."""
 
 from datetime import datetime
 
 import pytest
 
-from servisflow.repository.db import init_db, make_engine, make_session_factory
 from servisflow.services.clock import ISTANBUL, FixedClock
-
-
-@pytest.fixture
-def session():
-    engine = make_engine("sqlite://")
-    init_db(engine)
-    with make_session_factory(engine)() as s:
-        yield s
-    engine.dispose()
 
 
 @pytest.fixture

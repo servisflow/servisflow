@@ -14,11 +14,11 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = ["req(code): testin karşıladığı gereksinim kodu (BR-12, FR-07, NFR-04 ...)"]
 
 [tool.coverage.run]
-source = ["src/servisflow"]
+source = ["src/servisflow/services", "src/servisflow/repository"]
 branch = true
-omit = ["src/servisflow/ui/*"]
 
 [tool.coverage.report]
 fail_under = 80
