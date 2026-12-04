@@ -4,6 +4,9 @@ FR-01, FR-02, BR-16, NFR-04, ADR-006, ADR-016.
 """
 
 import re
+import threading
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
@@ -67,6 +70,28 @@ def answer_of(question):
     return str(int(left) + int(right))
 
 
+def solved_captcha(client, username="yonetici"):
+    captcha = client.post("/api/auth/captcha", json={"username": username}).json()
+    return {
+        "captcha_token": captcha["token"],
+        "captcha_answer": answer_of(captcha["question"]),
+    }
+
+
+def login_together(app, bodies):
+    """Her giriş gövdesini ayrı istemciden aynı anda gönderir; mesajları sayar."""
+    start = threading.Barrier(len(bodies))
+
+    def send(body):
+        with new_client(app) as client:
+            start.wait()
+            response = client.post("/api/auth/login", json=body)
+        return response.json().get("message", response.status_code)
+
+    with ThreadPoolExecutor(len(bodies)) as pool:
+        return Counter(pool.map(send, bodies))
+
+
 @pytest.fixture
 def manager(client):
     assert login(client).status_code == 200
@@ -107,13 +132,20 @@ def test_captcha_ucuncu_hatadan_sonra_istenir_ve_cozulunce_giris_acilir(
 def test_kullanilan_captcha_ikinci_girisde_gecmez(client):
     for attempt in range(3):
         login(client, password=f"yanlis-{attempt}")
-    captcha = client.post("/api/auth/captcha", json={"username": "yonetici"}).json()
-    reply = {
-        "captcha_token": captcha["token"],
-        "captcha_answer": answer_of(captcha["question"]),
-    }
+    reply = solved_captcha(client)
     assert login(client, password="yanlis-4", **reply).status_code == 401
     assert login(client, **reply).status_code == 401
+
+
+@pytest.mark.req("FR-01")
+def test_ayni_captcha_es_zamanli_girislerde_tek_denemeyi_gecirir(app, client):
+    for attempt in range(3):
+        login(client, password=f"yanlis-{attempt}")
+    reply = solved_captcha(client)
+    bodies = [
+        {"username": "yonetici", "password": f"yanlis-{i}", **reply} for i in range(6)
+    ]
+    assert login_together(app, bodies) == {auth.LOGIN_FAILED: 1, auth.CAPTCHA_FAILED: 5}
 
 
 @pytest.mark.req("FR-02")
