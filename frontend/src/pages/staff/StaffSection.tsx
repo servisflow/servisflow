@@ -251,6 +251,7 @@ function AddStaffForm({ onAdded }: { onAdded: (staff: StaffOut) => void }) {
       <div className={styles.actions}>
         <Button
           type="submit"
+          variant="secondary"
           icon={UserPlus}
           label="Personel ekle"
           loading={saving}

@@ -162,6 +162,8 @@ function ShopSettingsForm({ initial }: { initial: SettingsOut | null }) {
           label="Varsayılan saat ücreti (TL)"
           name="hourly_rate"
           inputMode="numeric"
+          pattern="[0-9]+"
+          title="Tam TL yazın, ör. 1500. Kuruş girilmez."
           helper="Tam TL, 1–1.000.000."
           defaultValue={initial?.hourly_rate_try}
           required
