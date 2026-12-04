@@ -86,6 +86,13 @@ def test_workflow_durumu_gercekten_yaziyor():
         "session.query(WorkOrder).update({'status': 'ready'})",
         "session.execute(insert(WorkOrder).values(status='open'))",
         "setattr(work_order, 'status', 'ready')",
+        "session.execute(update(WorkOrder).values({WorkOrder.status: 'ready'}))",
+        "session.execute(update(WorkOrder).values(payload))",
+        "session.execute(update(WorkOrder).values(**payload))",
+        "session.execute(update(WorkOrder).values({**payload}))",
+        "session.execute(text('UPDATE work_order SET status = :s'), {'s': 'x'})",
+        'session.execute(text(f"update work_order set closed_at = 1, status = {s}"))',
+        "session.execute(text('INSERT INTO work_order (id, status) VALUES (1, 2)'))",
     ],
 )
 def test_tarayici_yazma_kaliplarini_bulur(source):
@@ -101,6 +108,10 @@ def test_tarayici_yazma_kaliplarini_bulur(source):
         "WorkOrderOut(status=work_order.status)",
         "select(WorkOrder).where(WorkOrder.status == 'open')",
         "Response(status_code=204)",
+        "session.execute(update(Staff).values(active=False))",
+        "for path in schema['paths'].values(): pass",
+        "text('SELECT status FROM work_order')",
+        "CheckConstraint(\"status <> 'cancelled' OR cancel_reason IS NOT NULL\")",
     ],
 )
 def test_tarayici_okumayi_yazma_saymaz(source):
