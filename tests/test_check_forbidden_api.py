@@ -5,6 +5,9 @@ fonksiyonu ya da türü söyler ("Lint mesajı doğru yolu söyler").
 """
 
 import importlib.util
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -121,6 +124,22 @@ def test_cikis_kodu_ve_satir_bicimi(tmp_path, capsys):
     assert line.startswith(
         f"{(tmp_path / 'servisflow/services/ornek.py').as_posix()}:1:"
     )
+
+
+@pytest.mark.req("NFR-13")
+def test_bulgu_ansi_kod_sayfali_boruya_okunur_yazilir(tmp_path):
+    """Windows'ta boru cp1252 ile açılır; Türkçe mesaj araç çökmeden yazılmalı."""
+    run(tmp_path, "services/ornek.py", CLOCK_BAD[0])
+    env = dict(os.environ, PYTHONIOENCODING="cp1252")
+    env.pop("PYTHONUTF8", None)
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "check_forbidden_api.py"), str(tmp_path)],
+        capture_output=True,
+        env=env,
+        timeout=60,
+    )
+    assert result.returncode == 1, result.stderr.decode("utf-8", "replace")
+    assert "Servis saati doğrudan okumaz" in result.stdout.decode("utf-8")
 
 
 def test_depodaki_kod_kurallara_uyar():
