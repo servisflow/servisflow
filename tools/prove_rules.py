@@ -120,8 +120,8 @@ CASES = (
         (
             replace(
                 MONEY_PY,
-                "    return int(amount) * 100\n",
-                "    return int(float(amount) * 100)\n",
+                "    return _scaled(try_amount, 0, MAX_PRICE_TRY, PRICE_INVALID)",
+                "    return int(float(try_amount))",
             ),
         ),
         FORBIDDEN_API,
