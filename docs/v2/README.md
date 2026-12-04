@@ -1,0 +1,36 @@
+# ServisFlow v2: UX süreci belgeleri
+
+Bu klasör, ServisFlow v2'nin kullanıcı deneyimi (UX) sürecinde üretilen çıktıları içerir. Asıl çalışma FigJam süreç board'unda yapıldı; buradaki belgeler o çalışmanın metin hâlidir. Diyagramlar Mermaid ile yazıldığı için GitHub'da doğrudan çizilir ve değişiklikleri satır satır izlenebilir.
+
+- Süreç board'u (FigJam): https://www.figma.com/board/spNyr7Pdxc1nDNZjVLXZo7
+- Tasarım dosyası (Figma): https://www.figma.com/design/kZ6F2vbq4dkTqJMqDK90CM
+- Tasarım sistemi kütüphanesi (Figma): https://www.figma.com/design/BdpNT5gP7u1E4O9a1sg0qn
+
+Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tanımlama → Yapı → Tasarım → Doğrulama → Tasarım sistemi.
+
+## Belgeler
+
+| Aşama | Belge | İçerik | Board'daki kaynak | Ders fazı |
+|---|---|---|---|---|
+| 2. Tanımlama | [personalar.md](02-tanimlama/personalar.md) | 4 proto-persona | 2. Tanımlama (21:1230) | Faz 1 · gereksinim |
+| 2. Tanımlama | [yolculuk-haritasi.md](02-tanimlama/yolculuk-haritasi.md) | Araç sahibinin 7 aşamalı yolculuğu | 2. Tanımlama (21:1230) | Faz 1 · gereksinim |
+| 2. Tanımlama | [problem-ve-deger.md](02-tanimlama/problem-ve-deger.md) | Problem, değer önerisi, "Nasıl sağlarız?", başarı ölçütleri | 2. Tanımlama (21:1230) | Faz 1 · kapsam |
+| 2. Tanımlama | [kullanici-hikayeleri.md](02-tanimlama/kullanici-hikayeleri.md) | MoSCoW önceliklendirmeli MVP hikâyeleri | 2. Tanımlama (21:1230) | Faz 1 · gereksinim |
+| 3. Yapı | [veri-modeli.md](03-yapi/veri-modeli.md) | 24 varlıklı ERD ve iki revizyon | Veri modeli + Revizyon 1 ve 2 notları | Faz 1 · gereksinim, Faz 3 · tasarım |
+| 3. Yapı | [is-emri-durumlari.md](03-yapi/is-emri-durumlari.md) | İş emri durum diyagramı | İş Emri Durumları (19:1209) | Faz 3 · tasarım |
+| 3. Yapı | [ana-akis.md](03-yapi/ana-akis.md) | Araç kabulden teslime kulvarlı akış | Ana Akış (19:1210) | Faz 1 · gereksinim |
+| 3. Yapı | [ekran-envanteri.md](03-yapi/ekran-envanteri.md) | 3 yüzey, 18 ekran, hikâye eşlemesi | 3. Yapı devam (21:1251) | Faz 3 · tasarım |
+| 3. Yapı | [site-haritasi.md](03-yapi/site-haritasi.md) | Yüzeyler ve ekranlar arası geçişler | 3. Yapı devam (21:1251) | Faz 3 · tasarım |
+| 3. Yapı | [ek-akislar.md](03-yapi/ek-akislar.md) | Müşteri onayı, randevu, yeni servis kaydı akışları | 3. Yapı devam (21:1251) | Faz 1 · gereksinim |
+| 4. Tasarım | [tasarim-ozeti.md](04-tasarim/tasarim-ozeti.md) | Tasarım sistemi özeti, prototip akışları, kararlar, 10 ekran | 4. Tasarım (37:2835) | Faz 3 · tasarım |
+| 5. Doğrulama | [sezgisel-degerlendirme.md](05-dogrulama/sezgisel-degerlendirme.md) | Nielsen ilkelerine göre 13 bulgu ve v0.1'deki karşılıkları | 5. Doğrulama (39:2835) | Faz 2 · inceleme |
+| 5. Doğrulama | [erisilebilirlik-denetimi.md](05-dogrulama/erisilebilirlik-denetimi.md) | WCAG 2.2 kontrolleri | 5. Doğrulama (39:2835) | Faz 2 · inceleme |
+| 5. Doğrulama | [bilissel-gozden-gecirme.md](05-dogrulama/bilissel-gozden-gecirme.md) | Persona görevleriyle gözden geçirme | 5. Doğrulama (39:2835) | Faz 2 · inceleme |
+| 5. Doğrulama | [kullanilabilirlik-testi-plani.md](05-dogrulama/kullanilabilirlik-testi-plani.md) | Amaç, katılımcı, görev, ölçüt ve sonuç şablonu | 5. Doğrulama (39:2835) | Faz 2 · test planı, Faz 4 · kullanıcı testi |
+| Tasarım sistemi | [envanter-ve-kapsam.md](06-tasarim-sistemi/envanter-ve-kapsam.md) | Arayüz envanteri, v0.1 kapsamı, isimlendirme, ad eşlemesi, durum değerleri | Tasarım sistemi · Aşama 0 (40:3275) | Faz 3 · tasarım |
+
+## Notlar
+
+- Görüşme yapılamadığı için personalar proto-persona'dır; gerçek kullanıcı testi henüz yapılmadı.
+- Keşif aşamasının rakip analizi ve rakip ekran örnekleri telif nedeniyle depoya eklenmedi.
+- İsim, plaka ve tutarlar örnek veridir.
