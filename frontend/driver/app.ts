@@ -33,7 +33,6 @@ function appEnv(dbPath: string, dist?: string): NodeJS.ProcessEnv {
     SERVISFLOW_DB_URL: `sqlite:///${dbPath.replace(/\\/g, "/")}`,
     ...(dist ? { SERVISFLOW_FRONTEND_DIST: dist } : {}),
     PYTHONPATH: join(REPO_ROOT, "src"),
-    PYTHONIOENCODING: "utf-8",
   };
 }
 
