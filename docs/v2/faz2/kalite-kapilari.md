@@ -8,7 +8,7 @@ Kalite kapısı, bir çıktının sonraki aşamaya geçmesi için sağlaması ge
 
 | Kapı | Ne zaman | Geçiş koşulları | Denetim | Kapıyı açan (öneri) |
 |---|---|---|---|---|
-| **KK-1 Belge kapısı** | Her faz kapanmadan önce | Önceki fazın inceleme kaydı yazıldı · Yüksek önemli bulgular kapandı · her Must hikâyesi bir use case'e, FR'ye ve özellik dosyasına bağlı · belgelerin durum satırı ve değişiklik geçmişi güncel · açık soruların her birinin sahibi var | İnceleme toplantısı, Bölüm 3.1 kontrol listesi, izlenebilirlik matrisi | Üye 7 ve ilgili belge sahibi |
+| **KK-1 Belge kapısı** | Her faz kapanmadan önce | Önceki fazın inceleme kaydı yazıldı · Yüksek önemli bulgular kapandı · her Must hikâyesi bir use case'e, FR'ye ve özellik dosyasına bağlı · belgelerin durum satırı ve değişiklik geçmişi güncel · açık soruların her birinin sahibi var | İnceleme toplantısı, Bölüm 3.1 kontrol listesi, izlenebilirlik matrisi, `tools/check_docs.py` (CI) | Üye 7 ve ilgili belge sahibi |
 | **KK-2 Tasarım kapısı** | Bir ekran koda geçmeden önce; ekran kodlandıktan sonra otomatik denetimler | Bölüm 3.2 kontrol listesi · ekran kodlanınca kontrast ve 360 px denetimleri geçer | Figma ekranı, kontrol listesi, axe-core ve sürücü | Üye 4 ve use case sahibi |
 | **KK-3 Birleştirme (PR) kapısı** | Her PR, `v2`'ye ya da `main`'e birleşmeden önce | CI'daki kontrollerin tamamı geçer (Bölüm 2) · doğrulayıcı raporu PASS ya da PASS+NOTES; kanıt PR'da · PR'ı açan dışında 1 ekip üyesinin onayı · ilgili issue bağlı · inceleme bulguları KR-NN olarak kayıtlı | GitHub Actions, doğrulayıcı raporu, dal koruma kuralı, Bölüm 3.3 kontrol listesi | PR'ı açan dışındaki üye |
 | **KK-4 Test tamamlama kapısı** | Faz 4 sonu | Tam tarama yapıldı: her özellik PASS ya da gerekçesi yazılı "erişilemedi" · keşif turu yapıldı · Kritik ve Yüksek açık hata 0 · TLA+ modeli D1 – D5'i denetledi · kullanılabilirlik testi eşikleri ölçüldü; karşılanmayan eşik için iyileştirme kararı yazılı · McCabe raporu modül bazında yorumlandı | Tam tarama ve keşif turu sonuç tablosu, GitHub issue'ları, model çıktısı, radon raporu | Üye 7 |
@@ -18,7 +18,7 @@ FAIL ya da "belirsiz" sonuçlu bir doğrulayıcı raporu varken PR birleşmez. D
 
 ## 2. KK-3'ün otomatik kontrolleri (CI)
 
-`.github/workflows/ci.yml`, `main` ve `v2` dallarına her push'ta ve PR'da çalışır. 2 iş paralel koşar.
+`.github/workflows/ci.yml`, `main` ve `v2` dallarına her push'ta ve hangi dala açılırsa açılsın her PR'da çalışır. 2 iş paralel koşar.
 
 **Arka uç işi**
 
@@ -33,6 +33,7 @@ FAIL ya da "belirsiz" sonuçlu bir doğrulayıcı raporu varken PR birleşmez. D
 | 7 | Karmaşıklık | radon ve xenon | Fonksiyon başına McCabe ≤ 10 | NFR-01 |
 | 8 | Testler | pytest (birim, entegrasyon, mimari testler, Hypothesis) | Başarısız test 0 | Tüm FR |
 | 9 | Kapsama | pytest-cov | `api`, `services`, `repository` satır ve dal kapsaması ≥ %80 | NFR-02 |
+| 10 | Belge tutarlılığı | `tools/check_docs.py docs/v2` | Kırık bağlantı ya da bölüm çapası, sürüm uyumsuzluğu, tanımsız kod 0 | KK-1 |
 
 **Ön yüz işi**
 
@@ -57,7 +58,7 @@ Sürücüyle yapılan sistem doğrulamasını CI değil, doğrulayıcı yapar. D
 
 - Belge, dersin o faz için istediği maddeyi karşılıyor mu?
 - Her gereksinim tek anlamlı, doğrulanabilir, tutarlı, eksiksiz ve izlenebilir mi (ISO/IEC/IEEE 29148)?
-- Atıf yapılan her kod (UC, FR, BR, NFR, KT, D) tanımlı mı; bağlantılar çalışıyor mu?
+- Atıf yapılan her kod (UC, FR, BR, NFR, KT, D) tanımlı mı; bağlantılar çalışıyor mu? Bağlantıları, bölüm çapalarını, sürümleri ve KT, D ve B kodlarını `tools/check_docs.py` denetler; kalan kodlara inceleyen bakar.
 - Gerçekleşmemiş bir test, inceleme ya da ölçüm yapılmış gibi yazılmış mı?
 - Öneri durumundaki kararlar açıkça "öneri" olarak işaretli mi?
 - Belgede öğrenci numarası, gerçek müşteri verisi ya da rakip ekran görüntüsü var mı?
@@ -102,4 +103,4 @@ Zorlanabilir maddeler [kural tablosundadır](dogrulama-cercevesi.md#32-kural-tab
 |---|---|---|
 | v0.1 | 25.11.2026 | İlk taslak: beş kapı, CI kontrolleri, üç kontrol listesi, dal koruma |
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: CI'ya ön yüz işi eklendi; tasarım kapısı ve kod incelemesi listeleri API ve ön yüz maddeleriyle güncellendi |
-| v0.3 | 04.12.2026 | [Doğrulama çerçevesine](dogrulama-cercevesi.md) göre sadeleşti: KK-3'e doğrulayıcı raporu, KK-4 ve KK-5'e tam tarama ve keşif turu eklendi; CI'ya katman sınırları, yasak API kuralları ve stylelint eklendi; kontrol listelerinin zorlanabilir maddeleri kural tablosuna taşındı, yalnız yargı maddeleri kaldı |
+| v0.3 | 04.12.2026 | [Doğrulama çerçevesine](dogrulama-cercevesi.md) göre sadeleşti: KK-3'e doğrulayıcı raporu, KK-4 ve KK-5'e tam tarama ve keşif turu eklendi; CI'ya katman sınırları, yasak API kuralları ve stylelint eklendi; kontrol listelerinin zorlanabilir maddeleri kural tablosuna taşındı, yalnız yargı maddeleri kaldı; belge tutarlılık betiği (`tools/check_docs.py`) CI'a ve KK-1'e eklendi |

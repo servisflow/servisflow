@@ -166,6 +166,7 @@ Her kuralın yanında onu zorlayan araç yazar. Zorlayanı olmayan kural yumuşa
 | Müşteri kaydında TCKN ve VKN alanı yoktur | BR-07 | 2 | Veritabanı şemasını okuyan test |
 | Durum geçişinin zamanı ve yapanı kaydedilir | FR-07 | 2 | `transition()` testi |
 | Lint mesajı doğru yolu söyler | B14 | 2 | Her özel kural mesajında kullanılacak fonksiyon ya da tür yazar |
+| Belgelerde bağlantılar, bölüm çapaları, sürümler ve kodlar tutarlıdır | KK-1 | 2 | `tools/check_docs.py` (CI) |
 
 ### 3.3. Test yazma kuralları
 
@@ -333,4 +334,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 04.12.2026 | İlk taslak: dayanak (LT1–LT4, PS, 28 bulgu), katmanlar ve denetim sırası, kural tablosu, test yazma kuralları, zamanlama, kanıt kuralları, özellik haritası dizini, biçimsel doğrulama hedefi, test teknikleri seçimi, açık kararlar |
-| v0.2 | 04.12.2026 | A1 – A4 kabul edildi; haritanın yeri yazıldı; kural tablosuna eski kod inceleme listesinden 5 kural eklendi; Bölüm 5'teki değişiklikler uygulandı |
+| v0.2 | 04.12.2026 | A1 – A4 kabul edildi; haritanın yeri yazıldı; kural tablosuna eski kod inceleme listesinden 5 kural ve belge tutarlılık betiği eklendi; Bölüm 5'teki değişiklikler uygulandı |
