@@ -27,3 +27,26 @@ show_missing = true
 [tool.black]
 line-length = 88
 target-version = ["py311"]
+
+# Katman sınırları (ADR-001). Sözleşme adı ihlalde ne yapılacağını söyler.
+[tool.importlinter]
+root_package = "servisflow"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Katmanlar api -> services -> repository: alt katman üst katmanı içe aktarmaz (ADR-001)"
+type = "layers"
+layers = ["servisflow.api", "servisflow.services", "servisflow.repository"]
+
+[[tool.importlinter.contracts]]
+name = "api, repository'yi içe aktarmaz: servisflow.services fonksiyonunu çağırın (ADR-001)"
+type = "forbidden"
+source_modules = ["servisflow.api"]
+forbidden_modules = ["servisflow.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "services ve repository web çatısını içe aktarmaz: HTTP işini servisflow.api'de yapın (ADR-001)"
+type = "forbidden"
+source_modules = ["servisflow.services", "servisflow.repository"]
+forbidden_modules = ["fastapi", "starlette"]

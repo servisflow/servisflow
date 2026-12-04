@@ -6,8 +6,11 @@ on:
   pull_request:
 
 jobs:
-  kalite:
+  arka-uc:
+    name: Arka uç
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
     steps:
       - uses: actions/checkout@v4
 
@@ -17,6 +20,7 @@ jobs:
           cache: pip
 
       - name: Bağımlılıkları kur
+        id: deps
         run: pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Biçim denetimi (black)
@@ -25,19 +29,29 @@ jobs:
       - name: Stil denetimi (flake8)
         run: flake8 src tests tools
 
-      - name: Belge tutarlılığı (docs/v2)
-        run: python tools/check_docs.py docs/v2
+      - name: Katman sınırları (import-linter)
+        run: lint-imports
+
+      - name: Yasak API kuralları (saat, float, bölme)
+        run: python tools/check_forbidden_api.py src
 
       - name: Güvenlik taraması (bandit, yüksek önem = 0)
         run: bandit -r src --severity-level high
 
+      - name: Hedefli güvenlik kuralları (bandit B311 rastgelelik, B608 SQL; her önem)
+        run: bandit -r src -t B311,B608
+
       - name: Bağımlılık açık taraması (pip-audit)
         run: pip-audit -r requirements.txt -r requirements-dev.txt
 
-      - name: McCabe karmaşıklığı (fonksiyon başına ≤ 10)
-        run: |
-          radon cc src -s -a
-          xenon src --max-absolute B --max-modules B --max-average A
+      - name: McCabe raporu (radon)
+        run: radon cc src -s -a
 
-      - name: Testler ve kapsama (≥ %80, satır + dal)
+      - name: McCabe eşiği (xenon, fonksiyon başına ≤ 10)
+        run: xenon src --max-absolute B --max-modules B --max-average A
+
+      - name: Testler ve kapsama (api, services, repository ≥ %80, satır + dal)
         run: pytest --cov --cov-report=term-missing
+
+      - name: Belge tutarlılığı (docs/v2)
+        run: python tools/check_docs.py docs/v2
