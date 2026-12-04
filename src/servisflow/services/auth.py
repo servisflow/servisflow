@@ -170,17 +170,20 @@ def captcha_for(
 
 
 def _captcha_solved(session: Session, clock: Clock, reply: CaptchaReply | None) -> bool:
-    """Yanıtı denetler ve soruyu siler; aynı soru ikinci kez kullanılamaz."""
+    """Soruyu siler ve yanıtı denetler; aynı soru ikinci kez kullanılamaz.
+
+    Silme ve okuma tek deyimdir: aynı anahtarla gelen eş zamanlı denemelerden
+    yalnız satırı silen deneme yanıtı görür, diğerleri satırı bulamaz.
+    """
     if reply is None or not reply.token:
         return False
-    row = session.scalar(
-        select(CaptchaChallenge).where(
-            CaptchaChallenge.token_hash == _digest(reply.token)
-        )
-    )
+    row = session.execute(
+        delete(CaptchaChallenge)
+        .where(CaptchaChallenge.token_hash == _digest(reply.token))
+        .returning(CaptchaChallenge.answer, CaptchaChallenge.expires_at)
+    ).first()
     if row is None:
         return False
-    session.delete(row)
     given = (reply.answer or "").strip()[:CAPTCHA_ANSWER_MAX]
     return row.expires_at > clock.now() and hmac.compare_digest(
         given.encode(), str(row.answer).encode()
