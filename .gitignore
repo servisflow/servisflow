@@ -29,6 +29,11 @@ desktop.ini
 # Hocaya teslim edilen, öğrenci numarası içeren dosyalar — repoya girmez
 teslim/
 
-# YZ aracının yerel ayarları ve notları — repoya girmez
+# YZ aracının talimatları (CLAUDE.md), yerel ayarları, becerileri ve istemleri — repoya girmez
 .claude/
+CLAUDE.md
 CLAUDE.local.md
+
+# pstack'in yerel çıktıları (karar günlükleri, inceleme kayıtları) — repoya girmez
+decisions.tsv
+.audit/
