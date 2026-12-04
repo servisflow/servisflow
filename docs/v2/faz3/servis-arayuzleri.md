@@ -1,6 +1,6 @@
 # Faz 3 · Servis ve API sözleşmesi
 
-> **Durum:** v0.3 taslak · 04.12.2026 · ekip incelemesi bekliyor
+> **Durum:** v0.5 taslak · 05.12.2026 · kodlanan modüllerin imzaları koda bırakıldı · ekip incelemesi bekliyor
 >
 > Her use case sahibinin uygulayacağı servis fonksiyonları ve API yolları. v1'deki gibi bu bir **öneridir**; sahibi gerekçesini PR'a yazarak değiştirebilir, değişiklik bu belgeye de işlenir. Adlar İngilizce, açıklamalar Türkçe.
 
@@ -8,25 +8,35 @@
 
 - Her servis fonksiyonu ilk parametre olarak `session` (SQLAlchemy oturumu) alır; zaman gerekiyorsa `clock` alır (v1 ADR-004). `datetime.now()` çağrılmaz.
 - Personel ekranlarına hizmet eden her fonksiyon `actor: Actor` alır ve ilk iş yetkisini denetler (ADR-009). Müşteri sayfasının fonksiyonları `actor` almaz; erişimin dayanağı `token`'dır (ADR-011).
+- Teknisyenin de erişebildiği bir iş emri fonksiyonu, iş emrini okuduktan sonra `require_assigned(actor, work_order.technician_id)` çağırır. Teknisyen yalnız kendisine atanmış iş emrine erişir (FR-09).
+- Kişi olmayan tetikleyici, yani onay sonrası ve kapanış geçişleri, `transition()`'a `actor` yerine `SYSTEM` verir (ADR-010).
+- Veritabanında saklanan kod değerlerinin (`Role`, `Status`, `ApprovalStatus` …) tek sahibi `repository/codes.py`'dir. `repository` katmanı `services`'i içe aktaramadığı için değerler orada durur. Servisler onları yeniden dışa açar: `services.access.Role`, `services.workflow.Status`. `api` katmanı bu adları `services`'ten alır.
 - Kullanıcıya gösterilebilir hatalar `services.errors` türleridir: `ValidationError`, `NotFoundError`, `ConflictError`, `AuthenticationError` (v1) ve v2'de eklenen `PermissionDeniedError`. Mesajlar Türkçedir ve iç bilgi içermez; API bunları ADR-007'deki durum kodlarına çevirir.
 - Para kuruş tamsayı, miktar ve süre `quantity_x100` tamsayıdır (ADR-003 güncellemesi). API'ye gelen ondalık değerler `Decimal` olarak alınır.
 - Servisler ORM nesnesi ya da `dataclass(frozen=True)` görünüm nesnesi döner; API bunları Pydantic yanıt şemalarına çevirir. Yanıtlarda parola özeti, oturum anahtarı ya da (müşteri uç noktalarında) müşteri telefonu yer almaz.
-- API yolları `/api` altındadır; personel yolları oturum ister ve durumu değiştiren istekler CSRF denetiminden geçer (ADR-016). `/api/public/links/{token}` altındaki yollar oturum istemez.
+- API yolları `/api` altındadır; personel yolları oturum ister (ADR-016). `/api/public/links/{token}` altındaki yollar oturum istemez.
+- CSRF denetimi uygulamanın her yolundadır; tek muafiyet listesi `api/deps.py` içindeki `CSRF_EXEMPT`'tir (ADR-016). Oturumsuz yeni bir yol bu listeye girmelidir. Kural tablosundaki CSRF testi bunu zorlar.
 
 ## Ortak modüller (iskelet PR'ı)
 
-| Modül | Fonksiyonlar |
+Bu modüller kodlandı. İmzaların kaynağı koddur. Aşağıdaki tablo imzaları tekrar etmez; yalnız hangi modülün hangi konunun sahibi olduğunu söyler.
+
+| Modül | Sahip olduğu konu |
 |---|---|
-| `services/access.py` | `Role`, `Action`, `PERMISSIONS: dict[Action, frozenset[Role]]` · `Actor(staff_id: int, role: Role)` · `SYSTEM` · `require(actor, action) -> None` |
-| `services/sessions.py` | `start_session(session, clock, staff) -> tuple[str, str]` (oturum anahtarı ve CSRF değeri) · `resolve_actor(session, clock, token) -> Actor` (geçersiz, süresi dolmuş ya da pasif personelde `AuthenticationError`) · `end_session(session, token) -> None` · `end_all_sessions(session, staff_id) -> None` |
-| `services/workflow.py` | `Status` · `TRANSITIONS` · `GUARDS` · `transition(session, clock, actor, work_order_id, to_status, reason=None) -> WorkOrder` · `history(session, actor, work_order_id) -> list[StatusChange]` · `is_late(work_order, now) -> bool` |
-| `services/money.py` | `to_kurus(try_amount: Decimal) -> int` (yalnız tam TL) · `to_x100(value: Decimal) -> int` (en fazla 2 ondalık) · `line_net_kurus(quantity_x100, unit_price_kurus) -> int` · `vat_kurus(net_kurus, vat_rate) -> int` |
-| `services/photos.py` | `sanitize_image(data: bytes) -> bytes` (biçim denetimi, küçültme, meta verisiz JPEG) · `photo_bytes(session, actor, photo_id) -> bytes` · `photo_bytes_for_link(session, token, photo_id) -> bytes` |
-| `services/clock.py`, `services/errors.py` | v1'den; `errors.py`'ye `PermissionDeniedError` eklenir |
-| `api/app.py` | Uygulama kurulumu: hata işleyicileri (ADR-007), güvenlik başlıkları ve ön yüz dosyalarının sunulması (ADR-017) |
-| `api/deps.py` | `db_session`, `clock`, `current_actor` (oturum çerezinden `Actor`), `csrf_protect` bağımlılıkları |
+| `services/access.py` | Roller, eylemler, yetki tablosu (`PERMISSIONS`), `require`, `require_assigned` (ADR-009) |
+| `services/sessions.py` | Personel oturumu ve CSRF değeri (ADR-016) |
+| `services/auth.py` | Parola özeti, ilk yönetici, CAPTCHA eşiği, giriş (UC-01'in iskeletteki alt kümesi) |
+| `services/workflow.py` | Durum makinesi: `TRANSITIONS`, `GUARDS`, `transition`, geçmiş, gecikme (ADR-010) |
+| `services/money.py` | Tutar çevirme ve hesap (ADR-003) |
+| `services/photos.py` | Fotoğraf temizleme ve okuma (ADR-012) |
+| `services/clock.py`, `services/errors.py` | Saat ve kullanıcıya gösterilen hata türleri |
+| `repository/codes.py`, `repository/models.py`, `repository/db.py` | Kod değerleri, tablolar ve CHECK kısıtları, bağlantı ve şema sürümü (ADR-014) |
+| `api/app.py`, `api/deps.py`, `api/auth.py` | Uygulama kurulumu, hata gövdesi, güvenlik başlıkları, CSRF, oturum bağımlılıkları, giriş yolları |
+| `main.py`, `cli.py`, `openapi.py`, `create_manager.py`, `demo_data.py` | Bileşim kökü ve komut satırı giriş noktaları |
 
 ## Use case modülleri
+
+Bu satırlar öneridir, çünkü bu modüller henüz kodlanmadı. Bir use case kodlanınca satırı kısalır: yalnız modülün adı ve sahip olduğu konu kalır, imzaların kaynağı kod olur.
 
 | UC | Servis modülü ve fonksiyonlar | API yolları | FR |
 |---|---|---|---|
@@ -40,6 +50,8 @@
 | UC-07 | `services/delivery.py`: `closing_checklist(session, actor, work_order_id, km_out=None, received_by_name=None, declaration_accepted=False) -> Checklist` · `close_work_order(session, clock, actor, work_order_id, km_out, received_by_name, declaration_accepted) -> ServiceSlip` (fiş, durum geçişi, link kapanışı tek işlemde) · `slip_view(session, actor, work_order_id) -> SlipView` | `GET /api/work-orders/{id}/closing-checklist` · `POST /api/work-orders/{id}/close` · `GET /api/work-orders/{id}/slip` | FR-14 |
 
 ## Ön yüz modülleri
+
+Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler, `labels.ts`, giriş ve ana sayfa) kaynağı koddur. Kalan satırlar öneridir.
 
 | Modül | İçerik |
 |---|---|
@@ -57,3 +69,5 @@
 | v0.1 | 25.11.2026 | İlk taslak: ortak kurallar, 4 ortak modül, 7 use case için 8 modül, Streamlit arayüz modülleri (commit edilmedi) |
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: her use case'e API yolları, `sessions`, `api/app.py` ve `api/deps.py` modülleri, ön yüz modülleri eklendi; Streamlit modülleri çıkarıldı |
 | v0.3 | 04.12.2026 | Ad kuralının kaynağı olarak `CLAUDE.md` atfı kaldırıldı (dosya artık depoda değil) |
+| v0.4 | 04.12.2026 | Ortak modüller iskelet PR'ındaki koda göre güncellendi. `sessions`: `end_session` ve `end_all_sessions` `clock` alır; `resolve_staff` ve `verify_csrf` eklendi. `access`: `require_assigned`, `permissions_for`, `Action.VIEW_WORK_ORDER` (FR-09) ve `System` eklendi. `api/deps.py`'deki `clock` bağımlılığının adı `get_clock` oldu; `current_staff`, `CSRF_EXEMPT` ve tür kısaltmaları eklendi. `services/auth.py` ve `api/auth.py` alt kümeleri, `repository/codes.py`, `main.py`, `openapi.py`, `create_manager.py` ve `demo_data.py` satırları eklendi. Ortak kurallara sahiplik denetimi, `SYSTEM`, kod değerlerinin sahibi ve uygulama genelindeki CSRF denetimi yazıldı |
+| v0.5 | 05.12.2026 | Kodlanan ortak modüllerin imza tablosu kaldırıldı; modül başına sahip olduğu konu yazıldı. İmzaların kaynağı kod. Use case ve ön yüz bölümlerine "öneri" notu eklendi |

@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.2 taslak · 04.12.2026 · açık kararlar A1 – A4 kabul edildi, diğer belgeler bu belgeye göre güncellendi · ekip incelemesi bekliyor
+> **Durum:** v0.5 taslak · 05.12.2026 · iş emri modeli tasarım düzeyinde kuruldu (Bölüm 3.7) · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -144,29 +144,32 @@ Her denetimin hata mesajı kullanılacak fonksiyonu, türü ya da dosyayı söyl
 
 Her kuralın yanında onu zorlayan araç yazar. Zorlayanı olmayan kural yumuşaktır. Aynı düzeltme 2. kez yapılırsa kuralı bir üst katmana taşı (Bölüm 3.4, "Her düzeltmede").
 
-| Kural | Kaynak | Katman | Zorlayan (öneri) |
+| Kural | Kaynak | Katman | Zorlayan |
 |---|---|---|---|
-| Servis saati `Clock`'tan alır | ADR · BR-15 | 2 | Yasak API kuralı: `services` altında `datetime.now`, `datetime.utcnow`, `time.time` |
-| Para tamsayı kuruştur | BR-01 · NFR-08 | 1, 2 | Tek para türü; para modüllerinde `float` yasak |
-| Durum yalnız `transition()` ile değişir | BR-12 | 1, 2 | `status` alanına başka bir yerden yazan kodu bulan mimari test |
-| Her servis fonksiyonu yetki denetler | NFR-04 | 1, 2 | `PERMISSIONS` tablosunda olmayan servis fonksiyonunda kalan test |
-| `api` yalnız `services`'i, `services` yalnız `repository`'yi içe aktarır | ADR | 2 | import-linter sözleşmesi |
-| Yalnız ORM ya da parametreli sorgu | ADR | 2 | bandit B608 |
-| Link anahtarı `secrets` ile üretilir | BR-11 · NFR-05 | 2 | bandit B311 |
-| Kullanıcı metni HTML olarak basılmaz | NFR-14 | 2 | ESLint `react/no-danger` |
-| Oturum ve link anahtarı tarayıcı deposuna yazılmaz | NFR-14 | 2 | ESLint `no-restricted-globals` (`localStorage`, `sessionStorage`) |
-| Ön yüz renk ve boşluğu token'dan alır | Tasarım sistemi | 2 | stylelint: CSS Modules'te sabit renk yasak |
-| Kontrast ≥ 4,5:1 ve 3:1 | NFR-10 | 3a | axe-core, her ekranda |
-| Teknisyen ve müşteri ekranları 360 px'te yatay kaydırmasız | NFR-10 | 3a | Sürücü, 360 px görünümde sayfa genişliğini ölçer |
-| Hata yanıtında yığın izi ve iç bilgi yok | NFR-06 | 2 | API testleri: hata yanıtının şeması sabit |
-| Fotoğrafta konum bilgisi yok | NFR-12 | 2 | EXIF'inde GPS olan örnek dosyayla test |
-| Durumu değiştiren her API yolu CSRF denetiminden geçer | NFR-14 | 1, 2 | POST, PUT, PATCH ve DELETE yollarının hepsini gezen test |
-| Geçersiz, kapanmış ve hiç var olmamış link anahtarı aynı yanıtı alır | NFR-05 | 2 | API testi |
-| Fotoğraf türü içerikten denetlenir; boyut sınırı vardır | ADR-012 | 2 | Uzantısı değiştirilmiş dosyayla ve sınırdan 1 bayt büyük dosyayla test |
-| Müşteri kaydında TCKN ve VKN alanı yoktur | BR-07 | 2 | Veritabanı şemasını okuyan test |
-| Durum geçişinin zamanı ve yapanı kaydedilir | FR-07 | 2 | `transition()` testi |
-| Lint mesajı doğru yolu söyler | B14 | 2 | Her özel kural mesajında kullanılacak fonksiyon ya da tür yazar |
-| Belgelerde bağlantılar, bölüm çapaları, sürümler ve kodlar tutarlıdır | KK-1 | 2 | `tools/check_docs.py` (CI) |
+| Servis saati `Clock`'tan alır | ADR · BR-15 | 2 | `tools/check_forbidden_api.py`, `KURAL-SAAT`: `services` altında `datetime.now`, `datetime.utcnow`, `datetime.today`, `date.today` ve `time.time` yasak. Saatin tek kaynağı `services/clock.py` muaftır. |
+| Para tamsayı kuruştur | BR-01 · NFR-08 | 1, 2 | Katman 1: kuruş `int`'tir; çevirme ve hesap fonksiyonları `services/money.py`'dedir. Katman 2: `tools/check_forbidden_api.py`, `KURAL-FLOAT` (`services` ve `repository` altında `float` adı ve ondalıklı sabit) ve `KURAL-BOLME` (`services/money.py` içinde `/`). |
+| Durum yalnız `transition()` ile değişir | BR-12 | 1, 2 | `tests/architecture/test_status_writes.py`: `services/workflow.py` dışında `status` alanına yazan satırı bulur. |
+| Her servis fonksiyonu yetki denetler | NFR-04 | 1, 2 | `tests/architecture/test_require_first.py`: `actor` alan her açık servis fonksiyonunun ilk deyimi `require(actor, Action.X)` olmalı ve `X` `PERMISSIONS`'ta bulunmalı. Muafiyetler testteki `EXEMPT` sözlüğünde gerekçesiyle durur. `tests/architecture/test_permissions.py`: `PERMISSIONS` gereksinimlerdeki rol ve yetki matrisiyle aynıdır. |
+| `api` yalnız `services`'i, `services` yalnız `repository`'yi içe aktarır | ADR | 2 | import-linter (`lint-imports`), `pyproject.toml` içindeki 3 sözleşme: katman sırası; `api`'den `repository`'ye içe aktarma yasak; `services` ve `repository`'den `fastapi` ve `starlette`'e içe aktarma yasak. |
+| Yalnız ORM ya da parametreli sorgu | ADR | 2 | bandit B608, her önem derecesinde: `bandit -r src -t B311,B608` (CI). |
+| Link anahtarı `secrets` ile üretilir | BR-11 · NFR-05 | 2 | bandit B311 (`random` modülü), aynı CI adımında. |
+| Kullanıcı metni HTML olarak basılmaz | NFR-14 | 2 | ESLint `react/no-danger` ve `no-restricted-syntax` (`dangerouslySetInnerHTML` özniteliği), `frontend/eslint.config.js`. |
+| Oturum ve link anahtarı tarayıcı deposuna yazılmaz | NFR-14 | 2 | ESLint `no-restricted-globals` (`localStorage`, `sessionStorage`) ve `no-restricted-properties` (aynı adlar `window`, `globalThis` ve `self` üzerinden), `frontend/eslint.config.js`. |
+| Ön yüz renk ve boşluğu token'dan alır | Tasarım sistemi | 2 | stylelint, `frontend/stylelint.config.mjs`: `color-no-hex`, `color-named`, `function-disallowed-list` (`rgb`, `hsl` ve `color-mix` dahil 11 renk fonksiyonu) ve `declaration-property-value-allowed-list` (`margin`, `padding` ve `gap` yalnız `0`, `auto` ya da `var(--sf-space-N)` alır). Kural `src/` altındaki her CSS dosyasına uygulanır; token'ların tanımı `src/styles/tokens.css` muaftır. |
+| Kontrast ≥ 4,5:1 ve 3:1 | NFR-10 | 3a | Sürücünün `audit` komutu (`npm run driver -- audit`). |
+| Teknisyen ve müşteri ekranları 360 px'te yatay kaydırmasız | NFR-10 | 3a | Sürücünün `audit` komutu (`npm run driver -- audit`). |
+| Hata yanıtında yığın izi ve iç bilgi yok | NFR-06 | 2 | `tests/test_api.py`: `test_hata_govdesi_yalniz_mesajdir` (her hata türünde gövde yalnız `message`), `test_beklenmeyen_hatanin_ayrintisi_yalniz_gunlukte`, `test_cerceve_hatalari_da_ayni_govdeyi_kullanir`. |
+| Fotoğrafta konum bilgisi yok | NFR-12 | 2 | `tests/test_photos.py::test_konum_bilgisi_silinir`: EXIF'inde GPS olan JPEG `sanitize_image`'dan meta verisiz çıkar. |
+| Durumu değiştiren her API yolu CSRF denetiminden geçer | NFR-14 | 1, 2 | Katman 1: `build_app`, `csrf_protect` bağımlılığını uygulamanın her yoluna bağlar; tek muafiyet listesi `api/deps.py` içindeki `CSRF_EXEMPT`'tir. Katman 2: `tests/test_api.py::test_durumu_degistiren_her_yol_csrf_denetler` POST, PUT, PATCH ve DELETE yollarının hepsini gezer. |
+| Geçersiz, kapanmış ve hiç var olmamış link anahtarı aynı yanıtı alır | NFR-05 | 2 | `tests/test_photos.py::test_gecersiz_kapanmis_ve_baska_is_emrine_ait_link_ayni_yaniti_alir`. Test API yolunda değil, servis fonksiyonu `photo_bytes_for_link` üzerindedir. Link API yolları UC-06 ile gelir. |
+| Fotoğraf türü içerikten denetlenir; boyut sınırı vardır | ADR-012 | 2 | `tests/test_photos.py`: `test_turu_icerikten_denetlenir`, `test_sinirdaki_dosya_kabul_edilir`, `test_sinirdan_1_bayt_buyuk_dosya_reddedilir`, `test_acilinca_buyuyen_dosya_reddedilir`. `sanitize_image` dosya adını almaz; bu yüzden test, uzantı yerine JPEG ya da PNG olmayan içerik verir (PDF, GIF, BMP, yarım JPEG, boş dosya). Veritabanında `ck_photo_size` kısıtı da vardır (`tests/test_models.py`). |
+| Müşteri kaydında TCKN ve VKN alanı yoktur | BR-07 | 2 | `tests/architecture/test_schema.py`: kurulan şemanın her sütun adını kimlik ve vergi numarası kalıplarıyla karşılaştırır. |
+| Durum geçişinin zamanı ve yapanı kaydedilir | FR-07 | 2 | `tests/test_workflow.py`: `test_gecisin_zamani_ve_yapani_kaydedilir`, `test_sistem_gecisinde_yapan_bos_kalir`. |
+| Lint mesajı doğru yolu söyler | B14 | 2 | `tests/test_check_forbidden_api.py`, yasak API mesajlarında kullanılacak fonksiyonun adını arar (`services.clock.Clock`, `services.money.to_kurus`, `line_net_kurus`). import-linter sözleşme adları, mimari testler, ESLint ve stylelint mesajları da kullanılacak yolu yazar; bu mesajları bir test denetlemez. |
+| Belgelerde bağlantılar, bölüm çapaları, sürümler ve kodlar tutarlıdır | KK-1 | 2 | `tools/check_docs.py docs/v2` (CI). |
+| Komut satırı betiği Türkçe çıktıyı Windows borusuna ve dosyasına da okunur yazar | NFR-13 | 1, 2 | Katman 1: `src/servisflow/cli.py`; giriş noktası `run(main)` ile çalışır ve çıktıyı UTF-8'e çevirir. Katman 2: `tests/architecture/test_entry_points.py`, `if __name__ == "__main__":` bloğu yalnız `run(main)` çağırmazsa kalır. `tests/test_scripts.py` ve `tests/test_main.py`, betikleri ve v1 dosyası hatasını `PYTHONIOENCODING=cp1252` ile alt süreçte çalıştırır. Kural, aynı düzeltme 2. kez gerekince eklendi. |
+
+`python tools/prove_rules.py`, tablodaki her kuralın zorlayanını bilerek bozulmuş bir örnekte çalıştırır ve kuralın kaldığını gösterir.
 
 ### 3.3. Test yazma kuralları
 
@@ -256,7 +259,7 @@ Haritadaki her kayıt davranış düzeyindedir. Kayıt, kodu okumadan sürülebi
 
 Hedef: iş emri durumları ve ek iş onayı. Bu kısımda 2 kanal (müşteri linki ve danışmanın telefonla girdiği karar) aynı kalemi değiştirebilir. Testler bu sıralamaları seyrek yakalar.
 
-Modeli UC-04 ve UC-06 kodu yazılınca kur. Modelin her adımı koddaki bir fonksiyona bağlıdır. Aşağıdaki değişmezler öneridir:
+Tasarım düzeyindeki model [`docs/v2/bicimsel-dogrulama/is-emri/`](../bicimsel-dogrulama/is-emri/README.md) klasöründedir (05.12.2026). ADR-013'teki tasarımda D1 – D5 tutar. Önce okuyup sonra yazan saf yöntemde D3 ve D4 kalır. UC-04 ve UC-06 kodlanınca model koda bağlanır; modelin her adımı koddaki bir fonksiyona bağlanır. Değişmezler:
 
 | Değişmez | Kaynak |
 |---|---|
@@ -335,3 +338,6 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 |---|---|---|
 | v0.1 | 04.12.2026 | İlk taslak: dayanak (LT1–LT4, PS, 28 bulgu), katmanlar ve denetim sırası, kural tablosu, test yazma kuralları, zamanlama, kanıt kuralları, özellik haritası dizini, biçimsel doğrulama hedefi, test teknikleri seçimi, açık kararlar |
 | v0.2 | 04.12.2026 | A1 – A4 kabul edildi; haritanın yeri yazıldı; kural tablosuna eski kod inceleme listesinden 5 kural ve belge tutarlılık betiği eklendi; Bölüm 5'teki değişiklikler uygulandı; düzyazı katmanında `CLAUDE.md`'nin yerel olduğu yazıldı |
+| v0.3 | 04.12.2026 | Kural tablosunun "Zorlayan (öneri)" sütunu "Zorlayan" oldu: her satıra iskelet PR'ındaki araç, test ya da lint kuralı yazıldı. Link yanıtı kuralının servis fonksiyonunda test edildiği ve mesaj kuralını yalnız yasak API aracında bir testin denetlediği yazıldı. Tablodan sonra `tools/prove_rules.py` eklendi |
+| v0.4 | 04.12.2026 | Kural tablosuna komut satırı betiklerinin UTF-8 çıktısı eklendi: `create_manager` ve `demo_data` için yapılan düzeltme `main.py` ve `openapi.py` için 2. kez gerekti; kural `servisflow/cli.py` ve bir mimari testle zorlanır |
+| v0.5 | 05.12.2026 | Bölüm 3.7: iş emri ve ek iş onayının TLA+ modeli kod yazılmadan önce, tasarım düzeyinde kuruldu; sonuçlar ve modelin yeri yazıldı |

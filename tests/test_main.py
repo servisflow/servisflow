@@ -1,7 +1,11 @@
 """Bileşim kökü ve OpenAPI dışa aktarımı (ADR-014, ADR-017, ADR-018)."""
 
 import json
+import os
 import sqlite3
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -30,6 +34,25 @@ def test_v1_dosyasiyla_turkce_hatayla_cikar(monkeypatch, tmp_path, capsys):
         main.create_app()
     assert info.value.code == 1
     assert DB_URL_ENV in capsys.readouterr().err
+
+
+def test_v1_hatasi_ansi_kod_sayfali_boruda_okunur(tmp_path):
+    """Windows'ta uvicorn'un stderr'i boruya ya da dosyaya gidince cp1252 ile açılır;
+    Türkçe hata kaçış dizisine dönmemeli (NFR-13)."""
+    path = tmp_path / "v1.db"
+    with sqlite3.connect(path) as connection:
+        connection.execute("CREATE TABLE user (id INTEGER PRIMARY KEY)")
+    root = Path(__file__).resolve().parents[1]
+    env = dict(os.environ, PYTHONPATH=str(root / "src"), PYTHONIOENCODING="cp1252")
+    env[DB_URL_ENV] = f"sqlite:///{path}"
+    result = subprocess.run(
+        [sys.executable, "-c", "from servisflow.main import create_app; create_app()"],
+        capture_output=True,
+        env=env,
+        timeout=60,
+    )
+    assert result.returncode == 1
+    assert "şemasına uymuyor" in result.stderr.decode("utf-8")
 
 
 def test_openapi_belgesi_yazilir(tmp_path):

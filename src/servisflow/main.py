@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from servisflow.api.app import build_app
+from servisflow.cli import utf8_output
 from servisflow.repository.db import (
     PROJECT_ROOT,
     SchemaMismatchError,
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
         prepare_database(engine)
     except SchemaMismatchError as exc:
         engine.dispose()
+        utf8_output()
         print(exc, file=sys.stderr)
         raise SystemExit(1) from exc
     dist = os.environ.get(FRONTEND_DIST_ENV) or PROJECT_ROOT / "frontend" / "dist"

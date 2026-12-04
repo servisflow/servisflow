@@ -1,7 +1,7 @@
 # ServisFlow — Araç Bazlı Servis İş Takibi ve Dönemsel Brüt İş Bedeli Raporlama
 
-> **Durum:** Faz 1 ve Faz 2 tamamlandı. Faz 3 sürüyor: yedi use case'in servis katmanı ve ekranları `main`'de, uygulama uçtan uca çalışıyor.  
-> **Ders:** Yazılım Kalite Standartları · **Ekip:** 7 kişi · **Son güncelleme:** 13.11.2026
+> **Durum:** Faz 1 ve Faz 2 tamamlandı. Faz 3 sürüyor: yedi use case'in servis katmanı ve ekranları `main`'de, uygulama uçtan uca çalışıyor. `v2` dalında v2 iskeleti (FastAPI + React) var; teknoloji, depo düzeni ve kurulum bölümleri v2'yi anlatır.  
+> **Ders:** Yazılım Kalite Standartları · **Ekip:** 7 kişi · **Son güncelleme:** 04.12.2026
 
 **ServisFlow**, küçük bir oto serviste her araç için **To-Do uygulaması mantığında yapılacak işler listesi** tutan, işler **✓** ile tamamlandığında tutarlarını tamamlanma gününe yazan ve **günlük / haftalık / aylık / yıllık brüt iş bedelini** raporlayan sade bir web uygulamasıdır.
 
@@ -101,101 +101,186 @@ Stok/envanter, parça bazlı fiyat satırları, çoklu rol ve yetki matrisi, öd
 
 | Katman | Araç |
 | :--- | :--- |
-| Dil / arayüz | Python 3.11+ / Streamlit |
-| Veri | SQLite / SQLAlchemy |
+| Arka uç | Python 3.11+, FastAPI, Uvicorn, Pydantic |
+| Ön yüz | React, TypeScript (katı mod), Vite, React Router |
+| Veri | SQLite, SQLAlchemy |
 | Parola güvenliği | Argon2id (`argon2-cffi`) |
-| Test / kapsama | pytest / pytest-cov |
-| Karmaşıklık | radon (McCabe) |
-| Stil / statik analiz | black / flake8 |
-| Güvenlik taraması | bandit (kaynak kod), pip-audit (bağımlılıklar) |
-| Karmaşıklık eşiği (CI) | xenon (radon tabanlı) |
+| Fotoğraf işleme | Pillow |
+| Test ve kapsama | pytest, pytest-cov, Hypothesis · Vitest, Testing Library |
+| Karmaşıklık | radon (McCabe raporu), xenon (CI eşiği) · ESLint `complexity` |
+| Stil ve statik analiz | black, flake8, import-linter · ESLint (Prettier dahil), stylelint, `tsc` |
+| Güvenlik taraması | bandit (kaynak kod) · pip-audit ve `npm audit` (bağımlılıklar) |
 | Süreç | GitHub Projects (Scrumban), PR + code review, GitHub Actions (CI) |
 
-**Mimari:** Katmanlı monolit — `ui` (Streamlit ekranları) → `services` (iş kuralları, arayüzden bağımsız ve test edilebilir) → `repository` (veritabanı erişimi).
+**Mimari:** Katmanlı monolit. `api` katmanı (FastAPI uç noktaları) yalnız `services`'i çağırır. `services` katmanı (iş kuralları) yalnız `repository`'yi çağırır ve web çatısını içe aktarmaz. `repository` katmanı veritabanına erişir. Ön yüz (`frontend/`) yalnız API'yi çağırır. FastAPI, ön yüzün derlenmiş dosyalarını da sunar; uygulamanın tek kökeni vardır. Kararlar: [mimari ve kararlar](docs/v2/faz3/mimari-ve-kararlar.md), ADR-001 ve ADR-017.
 
-**Kalite hedefleri (ekip önerisi):** `services` katmanında ≥ %80 satır kapsama; fonksiyon başına McCabe ≤ 10; bandit'te yüksek önemli bulgu = 0; her PR'da en az 1 onay; CI yeşil olmadan `main`'e birleştirme yok.
+**Kalite hedefleri:** Arka uçta (`api`, `services`, `repository`) satır ve dal kapsaması ≥ %80, ön yüzde ≥ %70. Fonksiyon başına McCabe ≤ 10. bandit'te yüksek önemli bulgu 0. Her PR'da PR'ı açan dışında en az 1 onay. CI yeşil olmadan birleştirme yok. Ayrıntı: [kalite kapıları](docs/v2/faz2/kalite-kapilari.md).
 
-## 📂 Planlanan dosya düzeni
+## 📂 Depo düzeni
+
+v2'nin başlıca klasörleri ve dosyaları:
 
 ```text
 servisflow/
-├── README.md
-├── docs/
-│   ├── Faz1_Raporu.md
-│   ├── Faz2_Raporu.md
-│   ├── Faz3_Raporu.md
-│   └── Sunum_Notlari.md
 ├── src/servisflow/
-│   ├── ui/            # Streamlit ekranları
-│   ├── services/      # İş kuralları (UC mantığı)
-│   └── repository/    # SQLAlchemy modelleri ve sorgular
-├── tests/             # pytest birim ve entegrasyon testleri
-├── pyproject.toml     # pytest, coverage ve black ayarları
-├── .flake8            # flake8 ayarları
-├── requirements.txt / requirements-dev.txt
-└── .github/           # CI (black, flake8, bandit, pip-audit, radon/xenon, pytest-cov)
+│   ├── api/                 # FastAPI uç noktaları, hata gövdesi, CSRF, güvenlik başlıkları
+│   ├── services/            # İş kuralları; web çatısını içe aktarmaz
+│   ├── repository/          # SQLAlchemy modelleri, kod değerleri, veritabanı bağlantısı
+│   ├── main.py              # Bileşim kökü: ayarları ortamdan okur, katmanları bağlar
+│   ├── create_manager.py    # İlk yönetici hesabını açar
+│   ├── demo_data.py         # Boş veritabanına sentetik demo verisi yükler
+│   └── openapi.py           # OpenAPI belgesini dosyaya yazar (ön yüzün API türleri için)
+├── frontend/
+│   ├── src/
+│   │   ├── components/      # Tasarım sistemi bileşenleri (Button, TextField …)
+│   │   ├── pages/staff/     # Personel ekranları
+│   │   ├── styles/          # Tasarım token'ları (tokens.css) ve genel stil
+│   │   └── api/             # API istemcisi ve OpenAPI'den üretilen türler
+│   └── driver/              # Doğrulama sürücüsü (npm run driver)
+├── tests/                   # pytest testleri
+│   └── architecture/        # Mimari testler: durum yazımı, yetki, şema
+├── tools/                   # check_docs, check_forbidden_api, run_ci, prove_rules
+├── docs/
+│   ├── v2/                  # v2 belgeleri: faz belgeleri, UX süreci, özellik haritası
+│   └── Faz1_Raporu.md …     # v1 faz raporları ve sunum notları
+├── pyproject.toml           # Paket, pytest, coverage, black ve import-linter ayarları
+├── .flake8                  # flake8 ayarları
+├── requirements.txt, requirements-dev.txt
+└── .github/workflows/ci.yml # CI: arka-uc ve on-yuz işleri
 ```
 
 ## 🚀 Kurulum
 
-```bash
-git clone https://github.com/servisflow/servisflow.git
-cd servisflow
-python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt -r requirements-dev.txt
-pip install -e .
-```
+Gerekenler: Python 3.11 ya da üstü, Node.js 24 ve Git. CI, Python 3.11 ve Node.js 24 kullanır. v2'nin kodu `v2` dalındadır; `main` dalı v1'in son hâlidir.
 
-İşletme sorumlusu hesabını oluşturma (bir kez; parola en az 8 karakter):
+1. Depoyu klonla ve `v2` dalına geç:
 
-```bash
-python -m servisflow.create_owner
-```
-
-Uygulamayı çalıştırma (repo kökünden):
-
-```bash
-streamlit run src/servisflow/ui/app.py
-```
-
-Tarayıcıda `http://localhost:8501` açılır: giriş → **Müşteriler ve araçlar** → **Servis ve işler** (ziyaret, iş, ✓) → **Rapor**.
-
-> **Eski veritabanı notu:** Tablolar yalnızca veritabanı dosyası yokken oluşturulur; sonradan eklenen sütunlar ve kısıtlar (örneğin tam TL kuralı) eski bir `servisflow.db` dosyasına işlenmez (veritabanı göç aracı kapsam dışı). Uygulama `no such column` hatası verirse ya da proje eski bir sürümden güncellendiyse dosya eskidir. Dosyayı silip `python -m servisflow.create_owner` ile hesabı yeniden açın; içindeki kayıtlar silinir.
-
-> **Windows notu:** `pip install -e .` *WinError 145 (The directory is not empty)* ile durursa sorun koddan değil, geçici klasörü kilitleyen antivirüsten kaynaklanır. `python -m pip install --upgrade pip setuptools` sonrası komutu tekrarlayın; acil durumda `$env:PYTHONPATH = "src"` ile paket kurulmadan çalıştırılabilir.
-
-### ☁️ Bulutta çalıştırma (Streamlit Community Cloud)
-
-**Canlı sürüm:** https://servisflow.streamlit.app/ (yalnızca uydurma verilerle deneyin; veriler kalıcı değildir)
-
-Kendi kopyanızı yayınlamak için (Faz 4 - iv):
-
-1. share.streamlit.io'ya GitHub hesabıyla girin → **Create app** → depo `servisflow/servisflow`, dal `main`, ana dosya `streamlit_app.py`.
-2. **Advanced settings** → Python 3.12; **Secrets** alanına sorumlu hesabını yazın (parola depoya girmez):
-
-   ```toml
-   [owner]
-   username = "sorumlu"
-   password = "en-az-8-karakterlik-parola"
+   ```bash
+   git clone https://github.com/servisflow/servisflow.git
+   cd servisflow
+   git switch v2
    ```
 
-3. **Deploy**. İlk açılışta hesap sırlardan oluşturulur; giriş ekranı gelir.
+2. Arka ucun bağımlılıklarını kur:
 
-> **Bilinen kısıt:** Bulutta veritabanı kalıcı değildir; uygulama uyuyup yeniden başladığında veya yeniden yayınlandığında kayıtlar silinir, hesap sırlardan yeniden oluşur. Adres herkese açıktır; **gerçek müşteri bilgisi girmeyin**, yalnızca uydurma verilerle deneyin.
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate            # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt -r requirements-dev.txt
+   pip install -e .
+   ```
 
-Kalite kapılarını yerelde çalıştırma (CI'daki adımların aynısı):
+3. Ön yüzü derle. `npm run build` derlemeyi `frontend/dist` klasörüne yazar. FastAPI bu klasörü sunar.
+
+   ```bash
+   cd frontend
+   npm ci
+   npm run build
+   cd ..
+   ```
+
+4. Hesap aç. Aşağıdaki 2 betik yalnız personeli olmayan veritabanına yazar. Bu yüzden ikisinden yalnız birini çalıştır. Veritabanı dosyası yoksa betik onu kurar.
+
+   - Gerçek kullanım için ilk yönetici hesabını aç. Parola terminalde 2 kez sorulur ve ekranda görünmez. Parola 8–128, kullanıcı adı 3–50 karakterdir.
+
+     ```bash
+     python -m servisflow.create_manager --full-name "Ad Soyad" --username kullanici_adi
+     ```
+
+   - Deneme için sentetik demo verisini yükle. Betik servis ayarlarını, 4 personeli, 2 müşteriyi ve 2 aracı yazar. Kullanıcı adlarını ve ortak parolayı ekrana yazar.
+
+     ```bash
+     python -m servisflow.demo_data
+     ```
+
+5. Uygulamayı başlat:
+
+   ```bash
+   uvicorn servisflow.main:create_app --factory
+   ```
+
+6. Tarayıcıda http://127.0.0.1:8000 adresini aç. Oturum yoksa giriş ekranı açılır.
+
+   > **Uyarı:** Aynı kullanıcı adıyla 3 kez üst üste hatalı parola girme. 3. hatadan sonra giriş CAPTCHA ister. CAPTCHA ekranı UC-01 ile gelir; iskelette o kullanıcı adıyla giriş artık açılmaz. Bu olursa yeni bir veritabanı dosyasıyla başla.
+
+`frontend/dist/index.html` yoksa uygulama yalnız API'yi sunar. O durumda diğer adresler 404 döner.
+
+Bu adımlar uygulamayı yerel makinede çalıştırır. Yayın ortamı Faz 4 kararıdır ([mimari ve kararlar](docs/v2/faz3/mimari-ve-kararlar.md#3-yeni-kararlar), ADR-017).
+
+### Ortam değişkenleri
+
+| Değişken | Varsayılan | Ne belirler |
+| :--- | :--- | :--- |
+| `SERVISFLOW_DB_URL` | Depo kökündeki `servisflow.db` (SQLite) | Veritabanı adresi, SQLAlchemy biçiminde. Örnek: `sqlite:///servisflow-v2.db` |
+| `SERVISFLOW_FRONTEND_DIST` | `frontend/dist` (depo kökünde) | FastAPI'nin sunduğu ön yüz derlemesinin klasörü |
+
+`create_manager`, `demo_data` ve `uvicorn` aynı `SERVISFLOW_DB_URL` değerini okur. Değişkeni bu komutlardan önce aynı terminalde ayarla:
 
 ```bash
-black --check src tests streamlit_app.py                 # biçim
-flake8 src tests streamlit_app.py                        # stil
-bandit -r src --severity-level high                      # güvenlik (kod)
-pip-audit -r requirements.txt -r requirements-dev.txt    # güvenlik (bağımlılık)
-xenon src --max-absolute B --max-modules B --max-average A   # McCabe ≤ 10
-pytest --cov                                             # testler + satır/dal kapsama ≥ %80
+export SERVISFLOW_DB_URL=sqlite:///servisflow-v2.db       # bash
+$env:SERVISFLOW_DB_URL = "sqlite:///servisflow-v2.db"    # PowerShell
 ```
 
-Her push ve pull request'te bu adımlar [GitHub Actions](.github/workflows/ci.yml) tarafından otomatik çalıştırılır.
+`sqlite:///` sonrasındaki göreli yol, komutu çalıştırdığın klasöre göredir.
+
+> **v1 veritabanı notu:** v1 de depo kökündeki `servisflow.db` dosyasını kullanır. Bu dosya v1'den kaldıysa v2 onu açmaz. Uygulama ve betikler "Bu veritabanı dosyası ServisFlow v2 şemasına uymuyor" hatasıyla durur ve dosyaya dokunmaz. `SERVISFLOW_DB_URL`'i yeni bir dosyaya yönlendir ya da eski dosyayı başka bir klasöre taşı. v2 şemasının sürümü değişince de aynı hata gelir, çünkü göç aracı yoktur (ADR-014). O durumda da yeni bir veritabanı dosyası kullan.
+
+### Windows notları
+
+- `pip install -e .` *WinError 145 (The directory is not empty)* ile durursa sorun koddan değil, geçici klasörü kilitleyen antivirüsten kaynaklanır. `python -m pip install --upgrade pip setuptools` komutundan sonra kurulumu tekrarla. Geçici çözüm olarak `$env:PYTHONPATH = "src"` ile paketi kurmadan depo kökünden çalıştır.
+- `black`'in derlenmiş paketi uzun dosya yollarında kurulamayabilir. Bu durumda paketi kaynaktan kur: `pip install --no-binary black black==26.10.1`.
+
+### Geliştirme modu
+
+Ön yüzü değiştirirken Vite geliştirme sunucusunu kullan. Vite, `/api` isteklerini http://127.0.0.1:8000 adresindeki FastAPI'ye yönlendirir. Böylece geliştirmede de tek köken vardır (ADR-017).
+
+1. Birinci terminalde API'yi başlat:
+
+   ```bash
+   uvicorn servisflow.main:create_app --factory
+   ```
+
+2. İkinci terminalde Vite'ı başlat:
+
+   ```bash
+   cd frontend
+   npm run dev
+   ```
+
+3. Vite'ın yazdığı adresi aç. Varsayılan adres http://localhost:5173'tür.
+
+API'deki bir istek ya da yanıt şeması değişince ön yüzün API türlerini (`frontend/src/api/schema.d.ts`) yeniden üret. `openapi.json` geçici bir dosyadır; onu commit etme.
+
+```bash
+python -m servisflow.openapi openapi.json
+cd frontend
+npm run gen:api -- ../openapi.json
+```
+
+### Kalite kapıları ve doğrulama
+
+[`tools/run_ci.py`](tools/run_ci.py), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) dosyasındaki her adımı aynı sırayla yerelde çalıştırır:
+
+```bash
+python tools/run_ci.py                  # arka-uc ve on-yuz işlerinin her adımı
+python tools/run_ci.py --job arka-uc    # yalnız arka uç işi
+python tools/run_ci.py --job on-yuz     # yalnız ön yüz işi
+```
+
+Her push ve pull request'te aynı adımları GitHub Actions çalıştırır. Adımlar ve eşikler [kalite kapılarının](docs/v2/faz2/kalite-kapilari.md) 2. bölümündedir.
+
+[`tools/prove_rules.py`](tools/prove_rules.py), [doğrulama çerçevesinin](docs/v2/faz2/dogrulama-cercevesi.md) 3.2. bölümündeki her sert kuralın bilerek bozulmuş bir örnekte kaldığını gösterir:
+
+```bash
+python tools/prove_rules.py
+```
+
+Doğrulama sürücüsü uygulamayı kullanıcı gibi kullanır ve kanıt toplar. Komutlar ve özellik dosyaları [özellik haritasındadır](docs/v2/ozellik-haritasi/README.md).
+
+```bash
+cd frontend
+npm run driver -- <komut>
+```
 
 📄 Faz 1 raporu: [`docs/Faz1_Raporu.md`](docs/Faz1_Raporu.md) · Faz 2 raporu: [`docs/Faz2_Raporu.md`](docs/Faz2_Raporu.md) · Faz 3 raporu: [`docs/Faz3_Raporu.md`](docs/Faz3_Raporu.md) · Faz 4 raporu: [`docs/Faz4_Raporu.md`](docs/Faz4_Raporu.md) · Final rapor (taslak): [`docs/Faz5_Final_Raporu.md`](docs/Faz5_Final_Raporu.md)
 
