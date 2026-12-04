@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.4 taslak · 04.12.2026 · açık kararlar A1 – A4 kabul edildi, diğer belgeler bu belgeye göre güncellendi · kural tablosu iskelet PR'ındaki zorlayanları yazar · ekip incelemesi bekliyor
+> **Durum:** v0.5 taslak · 05.12.2026 · iş emri modeli tasarım düzeyinde kuruldu (Bölüm 3.7) · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -259,7 +259,7 @@ Haritadaki her kayıt davranış düzeyindedir. Kayıt, kodu okumadan sürülebi
 
 Hedef: iş emri durumları ve ek iş onayı. Bu kısımda 2 kanal (müşteri linki ve danışmanın telefonla girdiği karar) aynı kalemi değiştirebilir. Testler bu sıralamaları seyrek yakalar.
 
-Modeli UC-04 ve UC-06 kodu yazılınca kur. Modelin her adımı koddaki bir fonksiyona bağlıdır. Aşağıdaki değişmezler öneridir:
+Tasarım düzeyindeki model [`docs/v2/bicimsel-dogrulama/is-emri/`](../bicimsel-dogrulama/is-emri/README.md) klasöründedir (05.12.2026). ADR-013'teki tasarımda D1 – D5 tutar. Önce okuyup sonra yazan saf yöntemde D3 ve D4 kalır. UC-04 ve UC-06 kodlanınca model koda bağlanır; modelin her adımı koddaki bir fonksiyona bağlanır. Değişmezler:
 
 | Değişmez | Kaynak |
 |---|---|
@@ -340,3 +340,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.2 | 04.12.2026 | A1 – A4 kabul edildi; haritanın yeri yazıldı; kural tablosuna eski kod inceleme listesinden 5 kural ve belge tutarlılık betiği eklendi; Bölüm 5'teki değişiklikler uygulandı; düzyazı katmanında `CLAUDE.md`'nin yerel olduğu yazıldı |
 | v0.3 | 04.12.2026 | Kural tablosunun "Zorlayan (öneri)" sütunu "Zorlayan" oldu: her satıra iskelet PR'ındaki araç, test ya da lint kuralı yazıldı. Link yanıtı kuralının servis fonksiyonunda test edildiği ve mesaj kuralını yalnız yasak API aracında bir testin denetlediği yazıldı. Tablodan sonra `tools/prove_rules.py` eklendi |
 | v0.4 | 04.12.2026 | Kural tablosuna komut satırı betiklerinin UTF-8 çıktısı eklendi: `create_manager` ve `demo_data` için yapılan düzeltme `main.py` ve `openapi.py` için 2. kez gerekti; kural `servisflow/cli.py` ve bir mimari testle zorlanır |
+| v0.5 | 05.12.2026 | Bölüm 3.7: iş emri ve ek iş onayının TLA+ modeli kod yazılmadan önce, tasarım düzeyinde kuruldu; sonuçlar ve modelin yeri yazıldı |
