@@ -30,8 +30,8 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
 | Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-018, kodlama planı | v0.3 taslak |
 | Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması, kısıtlar, kod değerleri | v0.2 taslak |
-| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.2 taslak |
-| Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.1 · kayıt yok |
+| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.3 taslak |
+| Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.2 · kayıt yok |
 
 Henüz yazılmayanlar: Faz 4–5 belgeleri.
 

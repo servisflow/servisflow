@@ -125,7 +125,7 @@ Bir hata sınıfını, onu deterministik olarak yakalayan en ucuz katmana koy.
 | 2. Statik analiz ve testler | black, flake8, bandit, pip-audit, xenon · ESLint, TypeScript, `npm audit` · içe aktarma (import) kuralları · yasak API kuralları · pytest ve Vitest | Biçim, yasak kalıp, katman ihlali, bilinen açık, iş kuralı hatası | Sert (CI) |
 | 3a. Çalışma zamanı doğrulaması | Sürücü + özellik haritası; erişilebilirlik denetimi (axe-core); 360 px denetimi | Akış hatası, kalıcılık hatası, ekran hatası, erişilebilirlik hatası | Sert (doğrulayıcı FAIL verir) |
 | 3b. Biçimsel doğrulama | İş emri durumları ve ek iş onayı için TLA+ modeli; `statechart` | Yarış durumu, yanlış sırada gelen olay, son durumdan çıkış | Sert (model denetimi) |
-| 4. Düzyazı | CLAUDE.md, yerel beceriler | Yalnız yargı gerektiren konular | Yumuşak |
+| 4. Düzyazı | Yerel `CLAUDE.md` ve beceriler (git dışında) | Yalnız yargı gerektiren konular | Yumuşak |
 | 5. İnsan | Kanıt incelemesi, örnekleme, kullanılabilirlik testi | Amaç hatası ("doğru şeyi mi yaptık?"), kullanılabilirlik | Karar |
 
 Aynı hata, sistem onu ne kadar erken reddederse o kadar ucuzdur (B25). Denetimleri bu sırayla kur:
@@ -334,4 +334,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 04.12.2026 | İlk taslak: dayanak (LT1–LT4, PS, 28 bulgu), katmanlar ve denetim sırası, kural tablosu, test yazma kuralları, zamanlama, kanıt kuralları, özellik haritası dizini, biçimsel doğrulama hedefi, test teknikleri seçimi, açık kararlar |
-| v0.2 | 04.12.2026 | A1 – A4 kabul edildi; haritanın yeri yazıldı; kural tablosuna eski kod inceleme listesinden 5 kural ve belge tutarlılık betiği eklendi; Bölüm 5'teki değişiklikler uygulandı |
+| v0.2 | 04.12.2026 | A1 – A4 kabul edildi; haritanın yeri yazıldı; kural tablosuna eski kod inceleme listesinden 5 kural ve belge tutarlılık betiği eklendi; Bölüm 5'teki değişiklikler uygulandı; düzyazı katmanında `CLAUDE.md`'nin yerel olduğu yazıldı |

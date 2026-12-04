@@ -1,8 +1,8 @@
 # Faz 3 · Servis ve API sözleşmesi
 
-> **Durum:** v0.2 taslak · 25.11.2026 · ekip incelemesi bekliyor
+> **Durum:** v0.3 taslak · 04.12.2026 · ekip incelemesi bekliyor
 >
-> Her use case sahibinin uygulayacağı servis fonksiyonları ve API yolları. v1'deki gibi bu bir **öneridir**; sahibi gerekçesini PR'a yazarak değiştirebilir, değişiklik bu belgeye de işlenir. Adlar İngilizce, açıklamalar Türkçe (CLAUDE.md).
+> Her use case sahibinin uygulayacağı servis fonksiyonları ve API yolları. v1'deki gibi bu bir **öneridir**; sahibi gerekçesini PR'a yazarak değiştirebilir, değişiklik bu belgeye de işlenir. Adlar İngilizce, açıklamalar Türkçe.
 
 ## Ortak kurallar
 
@@ -56,3 +56,4 @@
 |---|---|---|
 | v0.1 | 25.11.2026 | İlk taslak: ortak kurallar, 4 ortak modül, 7 use case için 8 modül, Streamlit arayüz modülleri (commit edilmedi) |
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: her use case'e API yolları, `sessions`, `api/app.py` ve `api/deps.py` modülleri, ön yüz modülleri eklendi; Streamlit modülleri çıkarıldı |
+| v0.3 | 04.12.2026 | Ad kuralının kaynağı olarak `CLAUDE.md` atfı kaldırıldı (dosya artık depoda değil) |

@@ -78,7 +78,7 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
    - Oturum ve CSRF; güvenlik başlıkları.
    - Tasarım token'ları ve ilk bileşenler (`Button`, `TextField`, `StatusBadge`, `LicensePlate`).
    - Örnek olarak giriş ekranı ve uç noktaları; sentetik veri betiği.
-   - README ile CLAUDE.md'nin depo düzeni ve kurulum bölümleri.
+   - README'nin depo düzeni ve kurulum bölümleri.
 2. **Use case dalları:** [Süreç belgesindeki](../faz1/surec-ve-araclar.md#5-plan) sırayla, her use case kendi dalında (`uc-0X-kisa-ad`) ve kendi PR'ında. Servis ve API imzaları [servis-arayuzleri.md](servis-arayuzleri.md)'deki sözleşmeye uyar. Her use case kendi ekranlarını ve ihtiyaç duyduğu tasarım sistemi bileşenlerini de içerir.
 
 ## Değişiklik geçmişi
@@ -87,4 +87,4 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
 |---|---|---|
 | v0.1 | 25.11.2026 | İlk taslak: üç seçenek, A (Streamlit) seçili; ADR-009 – ADR-015 (commit edilmedi) |
 | v0.2 | 25.11.2026 | Ekip kararıyla C (FastAPI + React) seçildi: seçenek tablosu yeniden yazıldı; ADR-001 ve ADR-007 güncellemeleri eklendi; ADR-011 ve ADR-015 yeni yığına göre yeniden yazıldı; ADR-016 (oturum ve CSRF), ADR-017 (tek köken ve dağıtım), ADR-018 (API sözleşmesi) eklendi; kodlama planı güncellendi |
-| v0.3 | 04.12.2026 | Kararların "Sonuç" satırlarındaki test senaryosu (TC) atıfları [doğrulama çerçevesine](../faz2/dogrulama-cercevesi.md) göre test, model ve özellik dosyası atıflarıyla değiştirildi |
+| v0.3 | 04.12.2026 | Kararların "Sonuç" satırlarındaki test senaryosu (TC) atıfları [doğrulama çerçevesine](../faz2/dogrulama-cercevesi.md) göre test, model ve özellik dosyası atıflarıyla değiştirildi; kodlama planından `CLAUDE.md` atfı kaldırıldı (dosya artık depoda değil) |
