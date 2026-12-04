@@ -1,8 +1,10 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.2 taslak · 25.11.2026 · ekip incelemesi bekliyor
+> **Durum:** v0.3 taslak · 05.12.2026 · şemanın kaynağı kod oldu · ekip incelemesi bekliyor
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
+>
+> Şemanın kaynağı koddur: `src/servisflow/repository/models.py` (tablolar ve CHECK kısıtları) ve `codes.py` (kod değerleri). Bu belge yalnız genel bakış diyagramını ve her kısıtın dayanağını tutar. Sütun türleri ve sınır değerleri koddadır. Belge ile kod çelişirse çelişkiyi bir issue olarak aç.
 
 ## Diyagram
 
@@ -174,36 +176,25 @@ erDiagram
 
 Bunlara ek olarak şemayla ilişkisi olmayan üç tablo: `login_attempt` (v1'deki gibi), `shop_settings` (tek satır: servis adı, telefon, adres, varsayılan saat ücreti, varsayılan KDV oranı) ve `schema_version` (ADR-014).
 
-## Kısıtlar
+## Kısıtlar ve dayanakları
 
-| Tablo | Kısıt | Dayanak |
+| Tablo | Kısıtlanan | Dayanak |
 |---|---|---|
-| `staff` | `role` üç değerden biri; `username` tekil, 3–50 karakter; `full_name` 1–100 karakter | FR-02 |
-| `staff_session` | `token_hash` tekil, 64 karakter; `expires_at` > `created_at` | ADR-016, NFR-14 |
-| `customer` | `phone` 10 rakam ve 5 ile başlar; `kind` iki değerden biri; `full_name` 1–100 karakter | BR-06, BR-07 |
-| `vehicle` | `plate_normalized` tekil, 2–12 karakter; `vin` boş ya da 17 karakter ve tekil | BR-04, BR-05 |
-| `odometer_reading`, `intake` | `km` 0–2.000.000 tamsayı | BR-08 |
-| `intake` | `declaration_accepted` doğru; `complaint` 1–1.000 karakter; her araç için açık iş emri tekilliği servis katmanında | BR-08, YN-06 |
-| `photo` | `intake_id` ile `finding_id`'den tam olarak biri dolu; `size_bytes` ≤ 10 MB | ADR-012, YN-05 |
-| `work_order` | `status` sekiz değerden biri; `closed_at` yalnız `delivered` ve `cancelled` durumunda dolu; `cancelled` ise `cancel_reason` dolu; `intake_id` tekil | BR-12 |
-| `finding` | `color` üç değerden biri; `ok` dışında `note` dolu (fotoğraf şartı servis katmanında) | BR-13 |
-| `line_item` | `kind` iki değerden biri; `quantity_x100` 1–100.000; `unit_price_kurus` boş ya da 100–100.000.000 arası ve 100'ün katı; `vat_rate` 0, 1, 10 ya da 20; `approval_status` üç değerden biri; `approved` ise `approval_channel` dolu | BR-02, BR-03, BR-09 |
-| `approval_link` | `token` tekil; `work_order_id` tekil | BR-11 |
-| `approval` | `approved_total_kurus` ≥ 0; `channel` iki değerden biri; `phone` ise `recorded_by_id` dolu | BR-10, FR-13 |
-| `service_slip` | `work_order_id` tekil; `total_kurus = total_net_kurus + total_vat_kurus`; `declaration_accepted` doğru | BR-14 |
+| `staff` | Rol değeri; kullanıcı adının tekilliği ve uzunluğu; ad uzunluğu | FR-02 |
+| `staff_session` | Anahtar özetinin tekilliği; bitiş zamanının başlangıçtan sonra olması | ADR-016, NFR-14 |
+| `customer` | Telefon biçimi; müşteri türü; ad uzunluğu | BR-06, BR-07 |
+| `vehicle` | Normalize plakanın tekilliği ve uzunluğu; şasi numarasının uzunluğu ve tekilliği | BR-04, BR-05 |
+| `odometer_reading`, `intake` | Km aralığı | BR-08 |
+| `intake` | Beyan; şikâyet uzunluğu; araç başına tek açık iş emri (servis katmanında) | BR-08 |
+| `photo` | Fotoğrafın kabule ya da bulguya bağlı olması (yalnız biri); boyut sınırı | ADR-012 |
+| `work_order` | Durum değeri; kapanış zamanı ve iptal gerekçesi; kabul başına tek iş emri | BR-12 |
+| `finding` | Renk değeri; sarı ve kırmızıda not (fotoğraf şartı servis katmanında) | BR-13 |
+| `line_item` | Kalem türü; miktar ve birim fiyat aralığı; KDV oranı; onay durumu ve kanalı | BR-02, BR-03, BR-09 |
+| `approval_link` | Anahtarın ve iş emrinin tekilliği | BR-11 |
+| `approval` | Onaylanan toplam; kanal; telefonda kaydeden personel | BR-10, FR-13 |
+| `service_slip` | İş emri başına tek fiş; toplamın matrah ile KDV'nin toplamı olması; beyan | BR-14 |
 
-Metin uzunluk sınırları YN-06'daki öneriye göre yazıldı; Faz 1 incelemesinde değişirse bu tablo da değişir.
-
-## Kod değerleri
-
-Durum ve onay değerleri tasarım sistemindeki değerlerin alt çizgili hâlidir ([envanter-ve-kapsam.md](../06-tasarim-sistemi/envanter-ve-kapsam.md#durum-değerleri-token-ve-kodda)).
-
-| Alan | Değerler |
-|---|---|
-| `work_order.status` | `open`, `diagnosis`, `awaiting_approval`, `in_progress`, `awaiting_parts`, `ready`, `delivered`, `cancelled` |
-| `line_item.approval_status` | `proposed`, `approved`, `deferred` (tasarım sistemindeki `declined` MVP'de kullanılmaz) |
-| `finding.color` | `ok`, `soon`, `urgent` |
-| `staff.role` | `manager` (servis sahibi), `advisor` (danışman), `technician` (teknisyen) |
+Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Kod değerleri `codes.py`'dedir; değerler tasarım sistemindekilerin alt çizgili hâlidir ([envanter-ve-kapsam.md](../06-tasarim-sistemi/envanter-ve-kapsam.md#durum-değerleri-token-ve-kodda)).
 
 ## Değişiklik geçmişi
 
@@ -211,3 +202,4 @@ Durum ve onay değerleri tasarım sistemindeki değerlerin alt çizgili hâlidir
 |---|---|---|
 | v0.1 | 25.11.2026 | İlk taslak: 13 tablo ve 3 yardımcı tablo, kısıtlar, kod değerleri (commit edilmedi) |
 | v0.2 | 25.11.2026 | Personel oturumları için `staff_session` tablosu eklendi (ADR-016) |
+| v0.3 | 05.12.2026 | Şemanın kaynağı kod oldu: sınır değerleri ve kod değerleri tablosu kaldırıldı, kısıtların yalnız dayanağı kaldı; diyagram genel bakış olarak kaldı |
