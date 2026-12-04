@@ -81,6 +81,7 @@ TCKN = "Müşteri kaydında TCKN ve VKN alanı yoktur (BR-07)"
 HISTORY = "Durum geçişinin zamanı ve yapanı kaydedilir (FR-07)"
 LINT_MESSAGE = "Lint mesajı doğru yolu söyler"
 DOCS = "Belgelerde bağlantılar, bölüm çapaları, sürümler ve kodlar tutarlıdır (KK-1)"
+ENTRY = "Komut satırı betiği Türkçe çıktıyı Windows borusuna da okunur yazar (NFR-13)"
 
 FORBIDDEN_API = "python tools/check_forbidden_api.py src"
 BANDIT = "bandit -r src -t B311,B608"
@@ -527,6 +528,19 @@ CASES = (
         ),
         CHECK_DOCS,
         "Tanımsız kod: B98",
+    ),
+    Case(
+        "giris-noktasi",
+        ENTRY,
+        (
+            replace(
+                "src/servisflow/demo_data.py",
+                'if __name__ == "__main__":\n    run(main)',
+                'if __name__ == "__main__":\n    sys.exit(main())',
+            ),
+        ),
+        "pytest -q tests/architecture/test_entry_points.py",
+        "yalnız `run(main)` çağırır",
     ),
 )
 

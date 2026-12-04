@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.3 taslak · 04.12.2026 · açık kararlar A1 – A4 kabul edildi, diğer belgeler bu belgeye göre güncellendi · kural tablosu iskelet PR'ındaki zorlayanları yazar · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 04.12.2026 · açık kararlar A1 – A4 kabul edildi, diğer belgeler bu belgeye göre güncellendi · kural tablosu iskelet PR'ındaki zorlayanları yazar · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -167,6 +167,7 @@ Her kuralın yanında onu zorlayan araç yazar. Zorlayanı olmayan kural yumuşa
 | Durum geçişinin zamanı ve yapanı kaydedilir | FR-07 | 2 | `tests/test_workflow.py`: `test_gecisin_zamani_ve_yapani_kaydedilir`, `test_sistem_gecisinde_yapan_bos_kalir`. |
 | Lint mesajı doğru yolu söyler | B14 | 2 | `tests/test_check_forbidden_api.py`, yasak API mesajlarında kullanılacak fonksiyonun adını arar (`services.clock.Clock`, `services.money.to_kurus`, `line_net_kurus`). import-linter sözleşme adları, mimari testler, ESLint ve stylelint mesajları da kullanılacak yolu yazar; bu mesajları bir test denetlemez. |
 | Belgelerde bağlantılar, bölüm çapaları, sürümler ve kodlar tutarlıdır | KK-1 | 2 | `tools/check_docs.py docs/v2` (CI). |
+| Komut satırı betiği Türkçe çıktıyı Windows borusuna ve dosyasına da okunur yazar | NFR-13 | 1, 2 | Katman 1: `src/servisflow/cli.py`; giriş noktası `run(main)` ile çalışır ve çıktıyı UTF-8'e çevirir. Katman 2: `tests/architecture/test_entry_points.py`, `if __name__ == "__main__":` bloğu yalnız `run(main)` çağırmazsa kalır. `tests/test_scripts.py` ve `tests/test_main.py`, betikleri ve v1 dosyası hatasını `PYTHONIOENCODING=cp1252` ile alt süreçte çalıştırır. Kural, aynı düzeltme 2. kez gerekince eklendi. |
 
 `python tools/prove_rules.py`, tablodaki her kuralın zorlayanını bilerek bozulmuş bir örnekte çalıştırır ve kuralın kaldığını gösterir.
 
@@ -338,3 +339,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.1 | 04.12.2026 | İlk taslak: dayanak (LT1–LT4, PS, 28 bulgu), katmanlar ve denetim sırası, kural tablosu, test yazma kuralları, zamanlama, kanıt kuralları, özellik haritası dizini, biçimsel doğrulama hedefi, test teknikleri seçimi, açık kararlar |
 | v0.2 | 04.12.2026 | A1 – A4 kabul edildi; haritanın yeri yazıldı; kural tablosuna eski kod inceleme listesinden 5 kural ve belge tutarlılık betiği eklendi; Bölüm 5'teki değişiklikler uygulandı; düzyazı katmanında `CLAUDE.md`'nin yerel olduğu yazıldı |
 | v0.3 | 04.12.2026 | Kural tablosunun "Zorlayan (öneri)" sütunu "Zorlayan" oldu: her satıra iskelet PR'ındaki araç, test ya da lint kuralı yazıldı. Link yanıtı kuralının servis fonksiyonunda test edildiği ve mesaj kuralını yalnız yasak API aracında bir testin denetlediği yazıldı. Tablodan sonra `tools/prove_rules.py` eklendi |
+| v0.4 | 04.12.2026 | Kural tablosuna komut satırı betiklerinin UTF-8 çıktısı eklendi: `create_manager` ve `demo_data` için yapılan düzeltme `main.py` ve `openapi.py` için 2. kez gerekti; kural `servisflow/cli.py` ve bir mimari testle zorlanır |
