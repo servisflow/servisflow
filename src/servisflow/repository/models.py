@@ -428,12 +428,46 @@ class LoginAttempt(Base):
     success: Mapped[bool]
 
 
+class CaptchaChallenge(Base):
+    """Girişte sorulan robot doğrulaması sorusu (ADR-006).
+
+    Anahtarın yalnız SHA-256 özeti saklanır. Soru tek kullanımlıktır: yanıt
+    denetlenince satır silinir; süresi geçen satırlar yeni soru üretilirken
+    silinir.
+    """
+
+    __tablename__ = "captcha_challenge"
+    __table_args__ = (
+        CheckConstraint("length(token_hash) = 64", name="ck_captcha_token_hash"),
+        CheckConstraint(
+            "typeof(answer) = 'integer' AND answer BETWEEN 0 AND 99",
+            name="ck_captcha_answer",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    answer: Mapped[int]
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
 class ShopSettings(Base):
-    """Servis bilgileri ve varsayılanlar; tek satırdır (K1)."""
+    """Servis bilgileri ve varsayılanlar; tek satırdır (K1).
+
+    Telefon 10 hanedir ve 0 ile başlamaz: sabit hat (2xx–4xx), 850 ve cep
+    numarası kabul edilir.
+    """
 
     __tablename__ = "shop_settings"
     __table_args__ = (
         CheckConstraint("id = 1", name="ck_settings_single_row"),
+        CheckConstraint(_length("name", 1, 100), name="ck_settings_name"),
+        CheckConstraint(_length("address", 1, 200), name="ck_settings_address"),
+        CheckConstraint(
+            "length(phone) = 10 AND phone NOT GLOB '0*'"
+            " AND phone NOT GLOB '*[^0-9]*'",
+            name="ck_settings_phone",
+        ),
         CheckConstraint(_whole_kurus("hourly_rate_kurus"), name="ck_settings_rate"),
         CheckConstraint(
             _in("default_vat_rate", sorted(VAT_RATES)), name="ck_settings_vat_rate"

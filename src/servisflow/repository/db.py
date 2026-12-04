@@ -9,7 +9,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 DB_URL_ENV = "SERVISFLOW_DB_URL"
 # Proje kökü: src/servisflow/repository/db.py -> üç üst dizin
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2: captcha_challenge, servis ayarı kısıtları (UC-01)
 SCHEMA_MISMATCH = (
     "Bu veritabanı dosyası ServisFlow v2 şemasına uymuyor (v1 dosyası ya da başka"
     " bir şema sürümü). Var olan dosyaya dokunulmadı. {env} ortam değişkenini yeni"
