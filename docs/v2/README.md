@@ -23,7 +23,7 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.1 taslak |
 | Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, kalite araçları, mimari ön kabul, süreç, kalite kapıları, bitti tanımı, ortam, plan | v0.3 taslak |
 | Faz 2 | [faz1-incelemesi.md](faz2/faz1-incelemesi.md) | Faz 1'in gözden geçirilmesi: yöntem, otomatik denetimler, açık noktalar, bulgu kaydı | v0.1 · inceleme yapılmadı |
-| Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri (arka uç ve ön yüz), yargı maddelerinden oluşan kontrol listeleri, dal koruma | v0.3 taslak |
+| Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri (arka uç ve ön yüz), yargı maddelerinden oluşan kontrol listeleri, dal koruma | v0.4 taslak |
 | Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.3 taslak |
 | Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.3 taslak |
 | Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 29 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.3 taslak |
