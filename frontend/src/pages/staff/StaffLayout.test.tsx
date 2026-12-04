@@ -7,6 +7,7 @@ import {
   renderAt,
   sentRequest,
   SYNTHETIC_ME,
+  SYNTHETIC_TECHNICIAN,
 } from "../../test/api";
 
 const CSRF_COOKIE = "sf_csrf=sentetik-csrf-degeri";
@@ -15,7 +16,7 @@ afterEach(() => {
   document.cookie = "sf_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
 });
 
-describe("HomePage [FR-01]", () => {
+describe("StaffLayout oturum [FR-01]", () => {
   it("oturum yoksa giriş ekranına yönlendirir", async () => {
     mockApi({
       "GET /api/auth/me": () => json(401, { message: "Oturum bulunamadı." }),
@@ -32,7 +33,9 @@ describe("HomePage [FR-01]", () => {
     mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
     renderAt("/");
 
-    expect(await screen.findByText("Murat Kaya")).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Hoş geldiniz, Murat Kaya" }),
+    ).toBeVisible();
     expect(screen.getByText("Danışman")).toBeVisible();
   });
 
@@ -88,7 +91,7 @@ describe("HomePage [FR-01]", () => {
   });
 });
 
-describe("HomePage çıkış [FR-01, NFR-14]", () => {
+describe("StaffLayout çıkış [FR-01, NFR-14]", () => {
   it("çıkış, sf_csrf çerezindeki değeri X-CSRF-Token ile POST eder ve giriş ekranına döner (ADR-016)", async () => {
     document.cookie = CSRF_COOKIE;
     const fetchMock = mockApi({
@@ -145,5 +148,55 @@ describe("HomePage çıkış [FR-01, NFR-14]", () => {
     );
     expect(router.state.location.pathname).toBe("/");
     expect(screen.getByRole("button", { name: "Çıkış yap" })).toBeEnabled();
+  });
+});
+
+describe("StaffLayout genel arama [FR-03, ADR-009]", () => {
+  it("danışman Ctrl+K ile arama penceresini açar", async () => {
+    mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
+    renderAt("/");
+    await screen.findByRole("button", { name: "Genel arama" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+
+    expect(
+      screen.getByRole("dialog", { name: "Genel arama" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "Araç ara" })).toHaveFocus();
+  });
+
+  it("ana sayfadaki Araç ara düğmesi de pencereyi açar", async () => {
+    mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
+    renderAt("/");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Araç ara" }),
+    );
+
+    expect(screen.getByRole("dialog", { name: "Genel arama" })).toBeVisible();
+  });
+
+  it("teknisyende arama düğmesi yoktur; Ctrl+K pencere açmaz ve tarayıcıya kalır", async () => {
+    mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_TECHNICIAN) });
+    renderAt("/");
+    await screen.findByText("Teknisyen");
+    const shortcut = new KeyboardEvent("keydown", {
+      key: "k",
+      ctrlKey: true,
+      cancelable: true,
+    });
+
+    document.dispatchEvent(shortcut);
+
+    expect(shortcut.defaultPrevented).toBe(false);
+
+    expect(
+      screen.queryByRole("button", { name: "Genel arama" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Yeni araç kaydı" }),
+    ).not.toBeInTheDocument();
   });
 });

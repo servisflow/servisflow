@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
+import type { VehicleCard } from "../api/vehicles";
 import { routes } from "../router";
 
 type Handler = (init: RequestInit | undefined) => Promise<Response>;
@@ -10,11 +11,41 @@ export const SYNTHETIC_ME = {
   id: 7,
   full_name: "Murat Kaya",
   username: "murat",
-  role: "advisor",
+  role: "advisor" as const,
   must_change_password: false,
-  permissions: ["VIEW_BOARD"],
-} as const;
+  permissions: ["manage_vehicles", "create_intake", "view_board"],
+};
 
+/** Sentetik teknisyen; araç arama ve kayıt izni yoktur (ADR-009). */
+export const SYNTHETIC_TECHNICIAN = {
+  ...SYNTHETIC_ME,
+  id: 9,
+  full_name: "Hasan Usta",
+  username: "hasan",
+  role: "technician" as const,
+  permissions: ["add_finding", "change_status", "view_work_order"],
+};
+
+/** Sentetik araç kartı; plaka, şasi ve kişi uydurmadır. */
+export const SYNTHETIC_CARD: VehicleCard = {
+  id: 5,
+  plate: "34 ABC 123",
+  plate_foreign: false,
+  vin: "VF1RFB00X56123456",
+  brand: "Fiat",
+  model: "Egea",
+  model_year: 2019,
+  color: null,
+  owner: {
+    id: 12,
+    full_name: "Elif Örnek",
+    phone: "0555 000 00 01",
+    kind: "person",
+    contact_consent: true,
+  },
+  work_orders: [],
+  deferred_lines: [],
+};
 export const json = async (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,

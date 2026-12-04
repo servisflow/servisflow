@@ -1,13 +1,27 @@
-import type { paths } from "./schema";
+import type { components, paths } from "./schema";
 
-/** API'nin hata yanıtı: durum kodu ve sunucunun Türkçe mesajı (ADR-007). */
+type ErrorOut = components["schemas"]["ErrorOut"];
+
+/**
+ * API'nin hata yanıtı: durum kodu ve sunucunun Türkçe mesajı (ADR-007).
+ * `field` hatanın ait olduğu istek alanıdır; `existingId` tekil değer zaten
+ * kayıtlıysa var olan kaydın kimliğidir.
+ */
 export class ApiError extends Error {
   readonly status: number;
+  readonly field?: string;
+  readonly existingId?: number;
 
-  constructor(status: number, message: string) {
+  constructor(
+    status: number,
+    message: string,
+    details: { field?: string; existingId?: number } = {},
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.field = details.field;
+    this.existingId = details.existingId;
   }
 }
 
@@ -17,9 +31,23 @@ const UNREACHABLE_ERROR =
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
+/** Yoldaki {ad} parçaları ve sorgu dizesi; değerler adrese kodlanarak yazılır. */
+export type RequestOptions = {
+  params?: Record<string, string | number>;
+  query?: Record<string, string>;
+};
+
 /** Hatayı kullanıcıya gösterilecek metne çevirir; ApiError dışındaki hatanın ayrıntısı gösterilmez. */
 export function errorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : UNEXPECTED_ERROR;
+}
+
+export function buildUrl(path: keyof paths, options: RequestOptions = {}) {
+  const filled = path.replace(/\{(\w+)\}/g, (_, name: string) =>
+    encodeURIComponent(String(options.params?.[name])),
+  );
+  const query = new URLSearchParams(options.query).toString();
+  return query ? `${filled}?${query}` : filled;
 }
 
 /**
@@ -30,6 +58,7 @@ export async function request<T>(
   method: Method,
   path: keyof paths,
   body?: unknown,
+  options?: RequestOptions,
 ): Promise<T> {
   const headers = new Headers();
   if (body !== undefined) {
@@ -41,7 +70,7 @@ export async function request<T>(
   }
   let response: Response;
   try {
-    response = await fetch(path, {
+    response = await fetch(buildUrl(path, options), {
       method,
       headers,
       credentials: "same-origin",
@@ -51,7 +80,7 @@ export async function request<T>(
     throw new ApiError(0, UNREACHABLE_ERROR);
   }
   if (!response.ok) {
-    throw new ApiError(response.status, await readErrorMessage(response));
+    throw await readError(response);
   }
   if (response.status === 204) {
     return undefined as T;
@@ -67,15 +96,22 @@ function readCookie(name: string): string | undefined {
     ?.slice(prefix.length);
 }
 
-async function readErrorMessage(response: Response): Promise<string> {
-  const body: unknown = await response.json().catch(() => undefined);
-  if (
+function isErrorOut(body: unknown): body is ErrorOut {
+  return (
     typeof body === "object" &&
     body !== null &&
     "message" in body &&
     typeof body.message === "string"
-  ) {
-    return body.message;
+  );
+}
+
+async function readError(response: Response): Promise<ApiError> {
+  const body: unknown = await response.json().catch(() => undefined);
+  if (!isErrorOut(body)) {
+    return new ApiError(response.status, UNEXPECTED_ERROR);
   }
-  return UNEXPECTED_ERROR;
+  return new ApiError(response.status, body.message, {
+    field: body.field ?? undefined,
+    existingId: body.existing_id ?? undefined,
+  });
 }
