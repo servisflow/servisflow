@@ -51,7 +51,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["*.config.{js,ts,mjs}"],
+    files: ["*.config.{js,ts,mjs}", "driver/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
   prettierRecommended,
