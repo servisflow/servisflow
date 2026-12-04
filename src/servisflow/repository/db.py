@@ -22,6 +22,18 @@ class Base(DeclarativeBase):
     pass
 
 
+def turkish_lower(text: str | None) -> str | None:
+    """Türkçe küçük harf: `I → ı`, `İ → i`, diğer harfler `str.lower()`.
+
+    SQLite'ın `lower()` fonksiyonu yalnız ASCII harfleri çevirir; Python'un
+    `lower()` fonksiyonu da `I`'yı `i`, `İ`'yi noktalı iki karakter yapar.
+    Bağlantıya `tr_lower` adıyla SQL fonksiyonu olarak da kaydedilir.
+    """
+    if text is None:
+        return None
+    return text.replace("I", "ı").replace("İ", "i").lower()
+
+
 class SchemaMismatchError(Exception):
     """Veritabanı bu sürümün şemasında değil; uygulama bu dosyayla açılmaz."""
 
@@ -38,11 +50,14 @@ def make_engine(url: str | None = None) -> Engine:
     engine = create_engine(url or default_url())
 
     @event.listens_for(engine, "connect")
-    def _enable_foreign_keys(dbapi_connection, _record) -> None:
+    def _prepare_connection(dbapi_connection, _record) -> None:
         # SQLite yabancı anahtarları varsayılan olarak denetlemez.
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
+        dbapi_connection.create_function(
+            "tr_lower", 1, turkish_lower, deterministic=True
+        )
 
     return engine
 

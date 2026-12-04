@@ -1,0 +1,479 @@
+"""Araç bulma, hızlı araç kaydı ve araç kartı (UC-02; FR-03, FR-04, FR-15).
+
+Plaka, şasi numarası ve telefon burada normalize edilir (BR-04, BR-05, BR-06).
+Arama, `_CRITERIA` tablosundaki her ölçütü ayrı sorguyla çalıştırır ve bir aracı
+eşleştiği bütün ölçütlerin adıyla döndürür. Müşteriden yalnız ad, telefon, tür
+ve iletişim izni alınır (BR-07). Araç ve müşteri silinmez (BR-16).
+"""
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+
+from sqlalchemy import ColumnElement, String, func, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from servisflow.repository.codes import ApprovalStatus, CustomerKind, LineKind, Status
+from servisflow.repository.db import turkish_lower
+from servisflow.repository.models import (
+    MIN_MODEL_YEAR,
+    Approval,
+    Customer,
+    Intake,
+    LineItem,
+    Vehicle,
+    WorkOrder,
+)
+from servisflow.services.access import Action, Actor, require
+from servisflow.services.clock import ISTANBUL, Clock
+from servisflow.services.errors import DuplicateError, NotFoundError, ValidationError
+
+SEARCH_LIMIT = 50
+CUSTOMER_LIMIT = 20
+SEARCH_MIN = 2
+PHONE_SEARCH_MIN = 4
+VIN_SEARCH_MIN = 6
+BRAND_MAX = MODEL_MAX = 50
+COLOR_MAX = 30
+NAME_MAX = 100
+
+PLATE_REQUIRED = "Plaka zorunludur."
+PLATE_CHARS = "Plaka yalnız Latin harf ve rakam içerir (Ç, Ğ, İ, Ö, Ş, Ü olamaz)."
+TURKISH_PLATE_INVALID = (
+    "Plaka biçimi geçersiz: il kodu (01–81), 1–3 harf, 2–4 rakam olmalıdır."
+)
+FOREIGN_PLATE_INVALID = "Yabancı plaka 2–12 harf ve rakamdan oluşmalıdır."
+VIN_INVALID = "Şasi numarası 17 karakter olmalı; I, O ve Q harflerini içermez."
+PHONE_INVALID = "Telefon 5 ile başlayan 10 haneli bir numara olmalıdır."
+VEHICLE_NOT_FOUND = "Araç bulunamadı."
+CUSTOMER_NOT_FOUND = "Müşteri bulunamadı."
+
+_ASCII_ALNUM = re.compile(r"[0-9A-Za-z]+")
+_TURKISH_PLATE = re.compile(r"(0[1-9]|[1-7][0-9]|8[01])([A-Z]{1,3})([0-9]{2,4})")
+_FOREIGN_PLATE = re.compile(r"[0-9A-Z]{2,12}")
+_VIN = re.compile(r"[0-9A-HJ-NPR-Z]{17}")
+_PHONE_SEPARATORS = re.compile(r"[\s\-()]")
+# `\d` Unicode rakamlarını da kabul eder; veritabanı yalnız ASCII rakam saklar.
+_MOBILE = re.compile(r"5[0-9]{9}")
+_PHONE_QUERY = re.compile(r"[0-9\s\-()]+")
+_SEARCH_SEPARATORS = re.compile(r"[\s\-]")
+
+
+class MatchReason(StrEnum):
+    """Aramada aracın neden listelendiği (FR-03)."""
+
+    PLATE = "plate"
+    VIN = "vin"
+    PHONE = "phone"
+    NAME = "name"
+
+
+@dataclass(frozen=True)
+class NewCustomer:
+    """Hızlı kayıtta girilen yeni sahip; TCKN ve VKN alınmaz (BR-07)."""
+
+    full_name: str
+    phone: str
+    kind: CustomerKind
+    contact_consent: bool
+
+
+@dataclass(frozen=True)
+class SearchHit:
+    vehicle: Vehicle
+    owner: Customer
+    reasons: tuple[MatchReason, ...]
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    """Eşleşen araçlar ve girdi geçerli bir Türk plakasıysa normalize hâli.
+
+    `plate_candidate`, sonuç yokken "Yeni araç kaydı" formunun plaka alanını
+    doldurmak içindir (FR-03).
+    """
+
+    hits: list[SearchHit]
+    plate_candidate: str | None
+
+
+@dataclass(frozen=True)
+class WorkOrderSummary:
+    id: int
+    number: str
+    status: Status
+    opened_at: datetime
+    km_in: int
+    complaint: str
+
+
+@dataclass(frozen=True)
+class DeferredLine:
+    id: int
+    kind: LineKind
+    description: str
+    work_order_number: str
+    deferred_at: datetime | None
+
+
+@dataclass(frozen=True)
+class VehicleCard:
+    """Araç kartı (FR-15): iş emirleri yeniden eskiye, ertelenen kalemler ayrı."""
+
+    vehicle: Vehicle
+    owner: Customer
+    work_orders: list[WorkOrderSummary]
+    deferred_lines: list[DeferredLine]
+
+
+# --- Normalizasyon (BR-04, BR-05, BR-06) -------------------------------------
+
+
+def normalize_plate(raw: str, foreign: bool = False) -> str:
+    """Boşlukları atar ve Latin büyük harfe çevirir; biçimi denetler (BR-04).
+
+    Türkçe harf büyütülmeden reddedilir: Python'da `"ı".upper()` `"I"` verir,
+    önce büyütmek `34 abı 12` girişini sessizce geçirirdi.
+    """
+    text = "".join((raw or "").split())
+    if not text:
+        raise ValidationError(PLATE_REQUIRED)
+    if not _ASCII_ALNUM.fullmatch(text):
+        raise ValidationError(PLATE_CHARS)
+    plate = text.upper()
+    if foreign and not _FOREIGN_PLATE.fullmatch(plate):
+        raise ValidationError(FOREIGN_PLATE_INVALID)
+    if not foreign and not _TURKISH_PLATE.fullmatch(plate):
+        raise ValidationError(TURKISH_PLATE_INVALID)
+    return plate
+
+
+def format_plate(plate: str, foreign: bool = False) -> str:
+    """Türk plakasını üzerinde yazıldığı gibi gösterir: `34ABC123` → `34 ABC 123`."""
+    parts = None if foreign else _TURKISH_PLATE.fullmatch(plate)
+    return " ".join(parts.groups()) if parts else plate
+
+
+def normalize_vin(raw: str | None) -> str | None:
+    """Şasi numarası isteğe bağlıdır; girilirse 17 karakter, I, O, Q yok (BR-05)."""
+    text = "".join((raw or "").split())
+    if not text:
+        return None
+    vin = text.upper()
+    if not _ASCII_ALNUM.fullmatch(text) or not _VIN.fullmatch(vin):
+        raise ValidationError(VIN_INVALID)
+    return vin
+
+
+def normalize_phone(raw: str) -> str:
+    """Boşluk, tire, parantez ve baştaki 0 atılır; 5 ile başlayan 10 hane (BR-06)."""
+    digits = _PHONE_SEPARATORS.sub("", raw or "")
+    if digits.startswith("0"):
+        digits = digits[1:]
+    if not _MOBILE.fullmatch(digits):
+        raise ValidationError(PHONE_INVALID)
+    return digits
+
+
+def format_phone(phone: str) -> str:
+    """`5321234567` → `0532 123 45 67`."""
+    return f"0{phone[:3]} {phone[3:6]} {phone[6:8]} {phone[8:]}"
+
+
+def mask_phone(phone: str) -> str:
+    """Listede telefonun yalnız başı ve sonu görünür: `0532 *** ** 67`."""
+    return f"0{phone[:3]} *** ** {phone[8:]}"
+
+
+# --- Arama (FR-03, NFR-11) ---------------------------------------------------
+
+
+def _plate_condition(text: str) -> ColumnElement[bool] | None:
+    key = _SEARCH_SEPARATORS.sub("", text)
+    if len(key) < SEARCH_MIN or not _ASCII_ALNUM.fullmatch(key):
+        return None
+    return Vehicle.plate_normalized.contains(key.upper(), autoescape=True)
+
+
+def _vin_condition(text: str) -> ColumnElement[bool] | None:
+    key = "".join(text.split())
+    if len(key) < VIN_SEARCH_MIN or not _ASCII_ALNUM.fullmatch(key):
+        return None
+    return Vehicle.vin.endswith(key.upper(), autoescape=True)
+
+
+def _phone_condition(text: str) -> ColumnElement[bool] | None:
+    if not _PHONE_QUERY.fullmatch(text):
+        return None
+    digits = _PHONE_SEPARATORS.sub("", text).removeprefix("0")
+    if len(digits) < PHONE_SEARCH_MIN:
+        return None
+    return Customer.phone.contains(digits, autoescape=True)
+
+
+def _name_condition(text: str) -> ColumnElement[bool] | None:
+    key = turkish_lower(" ".join(text.split()))
+    if len(key) < SEARCH_MIN or not any(c.isalpha() for c in key):
+        return None
+    folded = func.tr_lower(Customer.full_name, type_=String)
+    return folded.contains(key, autoescape=True)
+
+
+# Sıra, sonuç listesindeki önceliktir: önce plaka eşleşmeleri gelir.
+_CRITERIA: tuple[
+    tuple[MatchReason, Callable[[str], ColumnElement[bool] | None]], ...
+] = (
+    (MatchReason.PLATE, _plate_condition),
+    (MatchReason.VIN, _vin_condition),
+    (MatchReason.PHONE, _phone_condition),
+    (MatchReason.NAME, _name_condition),
+)
+
+
+def _plate_candidate(text: str) -> str | None:
+    try:
+        return format_plate(normalize_plate(text))
+    except ValidationError:
+        return None
+
+
+def _matching_ids(session: Session, text: str) -> dict[int, list[MatchReason]]:
+    """Araç kimliği → eşleştiği ölçütler; ilk eşleşme sırası korunur."""
+    reasons: dict[int, list[MatchReason]] = {}
+    for reason, condition_for in _CRITERIA:
+        condition = condition_for(text)
+        if condition is None:
+            continue
+        ids = session.scalars(
+            select(Vehicle.id)
+            .join(Customer, Vehicle.customer_id == Customer.id)
+            .where(condition)
+            .order_by(Vehicle.plate_normalized)
+            .limit(SEARCH_LIMIT)
+        )
+        for vehicle_id in ids:
+            reasons.setdefault(vehicle_id, []).append(reason)
+    return reasons
+
+
+def search(session: Session, actor: Actor, text: str) -> SearchResult:
+    """Plaka, şasinin son 6 hanesi, telefon ya da müşteri adıyla arar (FR-03).
+
+    En fazla `SEARCH_LIMIT` araç döner. Girdi 2 karakterden kısaysa sonuç yoktur.
+    """
+    require(actor, Action.MANAGE_VEHICLES)
+    text = " ".join((text or "").split())
+    if len(text) < SEARCH_MIN:
+        return SearchResult(hits=[], plate_candidate=None)
+    reasons = _matching_ids(session, text)
+    ids = list(reasons)[:SEARCH_LIMIT]
+    rows = session.execute(
+        select(Vehicle, Customer)
+        .join(Customer, Vehicle.customer_id == Customer.id)
+        .where(Vehicle.id.in_(ids))
+    )
+    by_id = {vehicle.id: (vehicle, owner) for vehicle, owner in rows}
+    hits = [SearchHit(*by_id[i], reasons=tuple(reasons[i])) for i in ids]
+    return SearchResult(hits=hits, plate_candidate=_plate_candidate(text))
+
+
+def search_customers(session: Session, actor: Actor, text: str) -> list[Customer]:
+    """Hızlı kayıtta sahip seçmek için müşteriyi ad ya da telefonla arar (FR-04)."""
+    require(actor, Action.MANAGE_VEHICLES)
+    text = " ".join((text or "").split())
+    conditions = [
+        condition
+        for condition in (_phone_condition(text), _name_condition(text))
+        if condition is not None
+    ]
+    if len(text) < SEARCH_MIN or not conditions:
+        return []
+    return list(
+        session.scalars(
+            select(Customer)
+            .where(or_(*conditions))
+            .order_by(Customer.full_name, Customer.id)
+            .limit(CUSTOMER_LIMIT)
+        )
+    )
+
+
+# --- Hızlı kayıt (FR-04) -----------------------------------------------------
+
+
+def _for_field(field: str, parse: Callable, *args):
+    """Normalizasyon hatasını isteğin alanına bağlar; ön yüz alanın altında gösterir."""
+    try:
+        return parse(*args)
+    except ValidationError as exc:
+        raise ValidationError(str(exc), field=field) from exc
+
+
+def _text(field: str, value: str | None, label: str, maximum: int) -> str:
+    cleaned = " ".join((value or "").split())
+    if not 1 <= len(cleaned) <= maximum:
+        raise ValidationError(f"{label} 1–{maximum} karakter olmalıdır.", field=field)
+    return cleaned
+
+
+def _optional_text(
+    field: str, value: str | None, label: str, maximum: int
+) -> str | None:
+    return _text(field, value, label, maximum) if (value or "").strip() else None
+
+
+def _model_year(clock: Clock, year: int | None) -> int | None:
+    latest = clock.now().astimezone(ISTANBUL).year + 1
+    if year is not None and not MIN_MODEL_YEAR <= year <= latest:
+        raise ValidationError(
+            f"Model yılı {MIN_MODEL_YEAR}–{latest} arasında olmalıdır.",
+            field="model_year",
+        )
+    return year
+
+
+def _new_customer(clock: Clock, owner: NewCustomer) -> Customer:
+    return Customer(
+        full_name=_text("owner.full_name", owner.full_name, "Ad soyad", NAME_MAX),
+        phone=_for_field("owner.phone", normalize_phone, owner.phone),
+        kind=CustomerKind(owner.kind),
+        contact_consent=owner.contact_consent,
+        created_at=clock.now(),
+    )
+
+
+def _owner(session: Session, clock: Clock, owner: int | NewCustomer) -> Customer:
+    if isinstance(owner, NewCustomer):
+        return _new_customer(clock, owner)
+    customer = session.get(Customer, owner)
+    if customer is None:
+        raise NotFoundError(CUSTOMER_NOT_FOUND, field="owner")
+    return customer
+
+
+def _reject_duplicates(session: Session, vehicle: Vehicle) -> None:
+    """Aynı plaka ya da şasi kayıtlıysa var olan aracın kimliğiyle reddeder."""
+    plate_owner = session.scalar(
+        select(Vehicle.id).where(Vehicle.plate_normalized == vehicle.plate_normalized)
+    )
+    if plate_owner is not None:
+        plate = format_plate(vehicle.plate_normalized, vehicle.plate_foreign)
+        raise DuplicateError(
+            f"{plate} plakası zaten kayıtlı.", field="plate", existing_id=plate_owner
+        )
+    vin_owner = vehicle.vin and session.scalar(
+        select(Vehicle.id).where(Vehicle.vin == vehicle.vin)
+    )
+    if vin_owner:
+        raise DuplicateError(
+            "Bu şasi numarası başka bir araçta kayıtlı.",
+            field="vin",
+            existing_id=vin_owner,
+        )
+
+
+def register_vehicle(
+    session: Session,
+    clock: Clock,
+    actor: Actor,
+    plate: str,
+    plate_foreign: bool,
+    brand: str,
+    model: str,
+    owner: int | NewCustomer,
+    vin: str | None = None,
+    model_year: int | None = None,
+    color: str | None = None,
+) -> Vehicle:
+    """Aracı ve gerekiyorsa yeni sahibini tek işlemde kaydeder (FR-04).
+
+    Bütün alanlar yazmadan önce denetlenir; ilk hatalı alan `field` ile döner.
+    Aynı plaka ya da şasi tekil kısıta takılır; iç işlem (savepoint) yalnız bu
+    kaydı geri alır ve `DuplicateError` var olan aracın kimliğiyle döner.
+    """
+    require(actor, Action.MANAGE_VEHICLES)
+    vehicle = Vehicle(
+        plate_normalized=_for_field("plate", normalize_plate, plate, plate_foreign),
+        plate_foreign=plate_foreign,
+        brand=_text("brand", brand, "Marka", BRAND_MAX),
+        model=_text("model", model, "Model", MODEL_MAX),
+        vin=_for_field("vin", normalize_vin, vin),
+        model_year=_model_year(clock, model_year),
+        color=_optional_text("color", color, "Renk", COLOR_MAX),
+        created_at=clock.now(),
+    )
+    customer = _owner(session, clock, owner)
+    try:
+        with session.begin_nested():
+            session.add(customer)
+            session.flush()
+            vehicle.customer_id = customer.id
+            session.add(vehicle)
+    except IntegrityError:
+        _reject_duplicates(session, vehicle)
+        raise
+    return vehicle
+
+
+# --- Araç kartı (FR-15) ------------------------------------------------------
+
+
+def _work_orders(session: Session, vehicle_id: int) -> list[WorkOrderSummary]:
+    rows = session.execute(
+        select(WorkOrder, Intake)
+        .join(Intake, WorkOrder.intake_id == Intake.id)
+        .where(Intake.vehicle_id == vehicle_id)
+        .order_by(WorkOrder.opened_at.desc(), WorkOrder.id.desc())
+    )
+    return [
+        WorkOrderSummary(
+            id=work_order.id,
+            number=work_order.number,
+            status=Status(work_order.status),
+            opened_at=work_order.opened_at,
+            km_in=intake.km_in,
+            complaint=intake.complaint,
+        )
+        for work_order, intake in rows
+    ]
+
+
+def _deferred_lines(session: Session, vehicle_id: int) -> list[DeferredLine]:
+    rows = session.execute(
+        select(LineItem, WorkOrder.number, Approval.decided_at)
+        .join(WorkOrder, LineItem.work_order_id == WorkOrder.id)
+        .join(Intake, WorkOrder.intake_id == Intake.id)
+        .outerjoin(Approval, LineItem.approval_id == Approval.id)
+        .where(
+            Intake.vehicle_id == vehicle_id,
+            LineItem.approval_status == ApprovalStatus.DEFERRED,
+        )
+        .order_by(WorkOrder.opened_at.desc(), LineItem.id)
+    )
+    return [
+        DeferredLine(
+            id=line.id,
+            kind=LineKind(line.kind),
+            description=line.description,
+            work_order_number=number,
+            deferred_at=decided_at,
+        )
+        for line, number, decided_at in rows
+    ]
+
+
+def vehicle_card(session: Session, actor: Actor, vehicle_id: int) -> VehicleCard:
+    """Araç, sahibi, geçmiş iş emirleri ve ertelenen kalemler (FR-15)."""
+    require(actor, Action.MANAGE_VEHICLES)
+    vehicle = session.get(Vehicle, vehicle_id)
+    if vehicle is None:
+        raise NotFoundError(VEHICLE_NOT_FOUND)
+    return VehicleCard(
+        vehicle=vehicle,
+        owner=session.get(Customer, vehicle.customer_id),
+        work_orders=_work_orders(session, vehicle_id),
+        deferred_lines=_deferred_lines(session, vehicle_id),
+    )
