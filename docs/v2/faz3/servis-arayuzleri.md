@@ -1,6 +1,6 @@
 # Faz 3 · Servis ve API sözleşmesi
 
-> **Durum:** v0.6 taslak · 05.12.2026 · UC-01 kodlandı; satırları modül ve sorumluluğa kısaldı · ekip incelemesi bekliyor
+> **Durum:** v0.7 taslak · 05.12.2026 · UC-02 kodlandı; satırı modül ve sahip olduğu konuya kısaldı · ekip incelemesi bekliyor
 >
 > Her use case sahibinin uygulayacağı servis fonksiyonları ve API yolları. v1'deki gibi bu bir **öneridir**; sahibi gerekçesini PR'a yazarak değiştirebilir, değişiklik bu belgeye de işlenir. Adlar İngilizce, açıklamalar Türkçe.
 
@@ -11,7 +11,7 @@
 - Teknisyenin de erişebildiği bir iş emri fonksiyonu, iş emrini okuduktan sonra `require_assigned(actor, work_order.technician_id)` çağırır. Teknisyen yalnız kendisine atanmış iş emrine erişir (FR-09).
 - Kişi olmayan tetikleyici, yani onay sonrası ve kapanış geçişleri, `transition()`'a `actor` yerine `SYSTEM` verir (ADR-010).
 - Veritabanında saklanan kod değerlerinin (`Role`, `Status`, `ApprovalStatus` …) tek sahibi `repository/codes.py`'dir. `repository` katmanı `services`'i içe aktaramadığı için değerler orada durur. Servisler onları yeniden dışa açar: `services.access.Role`, `services.workflow.Status`. `api` katmanı bu adları `services`'ten alır.
-- Kullanıcıya gösterilebilir hatalar `services.errors` türleridir: `ValidationError`, `NotFoundError`, `ConflictError`, `AuthenticationError` (v1) ve v2'de eklenen `PermissionDeniedError`. Mesajlar Türkçedir ve iç bilgi içermez; API bunları ADR-007'deki durum kodlarına çevirir.
+- Kullanıcıya gösterilebilir hatalar `services.errors` türleridir: `ValidationError`, `NotFoundError`, `ConflictError`, `AuthenticationError` (v1) ve v2'de eklenen `PermissionDeniedError` ile `DuplicateError` (`ConflictError` alt türü). Hata bir istek alanına aitse `field` taşır; `DuplicateError` var olan kaydın kimliğini (`existing_id`) de taşır. Mesajlar Türkçedir ve iç bilgi içermez; API bunları ADR-007'deki durum kodlarına çevirir.
 - Para kuruş tamsayı, miktar ve süre `quantity_x100` tamsayıdır (ADR-003 güncellemesi). API'ye gelen ondalık değerler `Decimal` olarak alınır.
 - Servisler ORM nesnesi ya da `dataclass(frozen=True)` görünüm nesnesi döner; API bunları Pydantic yanıt şemalarına çevirir. Yanıtlarda parola özeti, oturum anahtarı ya da (müşteri uç noktalarında) müşteri telefonu yer almaz.
 - API yolları `/api` altındadır; personel yolları oturum ister (ADR-016). `/api/public/links/{token}` altındaki yollar oturum istemez.
@@ -53,7 +53,7 @@ Bu satırlar öneridir. Bir use case kodlanınca satırı yukarıdaki tabloya k�
 
 | UC | Servis modülü ve fonksiyonlar | API yolları | FR |
 |---|---|---|---|
-| UC-02 | `services/vehicles.py`: `normalize_plate(raw, foreign=False) -> str` · `format_plate(plate) -> str` (`34 ABC 123`) · `normalize_vin(raw) -> str \| None` · `normalize_phone(raw) -> str` · `search(session, actor, text) -> list[SearchHit]` (araç, sahip, eşleşme nedeni; en fazla 50 sonuç) · `register_vehicle(session, clock, actor, plate, plate_foreign, brand, model, owner: int \| NewCustomer, vin=None, model_year=None, color=None) -> Vehicle` · `vehicle_card(session, actor, vehicle_id) -> VehicleCard` (geçmiş iş emirleri, ertelenen kalemler) | `GET /api/search?q=` · `POST /api/vehicles` · `GET /api/vehicles/{id}` · `GET /api/customers?q=` | FR-03, FR-04, FR-15 |
+| UC-02 | `services/vehicles.py`: plaka, şasi ve telefon normalizasyonu; ölçüt tablosuyla genel arama ve eşleşme nedeni; müşteri arama; hızlı araç kaydı (yeni ya da kayıtlı sahip, aynı plaka ve şasi `DuplicateError`); araç kartı. Kodlandı; imzaların kaynağı kod. | `api/vehicles.py`: `GET /api/search?q=` · `GET /api/customers?q=` · `POST /api/vehicles` · `GET /api/vehicles/{id}` | FR-03, FR-04, FR-15 |
 | UC-03 | `services/intake.py`: `last_km(session, vehicle_id) -> int \| None` · `create_intake(session, clock, actor, vehicle_id, km_in, complaint, photos: list[PhotoUpload], handed_over_by, declaration_accepted, km_reason=None) -> WorkOrder` (kabul, fotoğraflar, km kaydı ve Açık iş emri tek işlemde) | `POST /api/vehicles/{id}/intakes` (`multipart/form-data`) · `GET /api/photos/{id}` | FR-05 |
 | UC-04 | `services/workorders.py`: `assign(session, clock, actor, work_order_id, technician_id, promised_at, needs_diagnosis) -> WorkOrder` · `add_line(session, clock, actor, work_order_id, kind, description, quantity, unit, unit_price_try, vat_rate, finding_id=None) -> LineItem` · `update_line(session, actor, line_id, description, quantity, unit, unit_price_try, vat_rate) -> LineItem` · `delete_line(session, actor, line_id) -> None` · `totals(session, work_order_id) -> Totals` (onaylı, önerilen ve ertelenen ayrı) · `board(session, clock, actor) -> dict[Status, list[BoardCard]]` · `cancel(session, clock, actor, work_order_id, reason) -> WorkOrder` | `GET /api/board` · `GET /api/work-orders/{id}` · `POST /api/work-orders/{id}/assign` · `POST /api/work-orders/{id}/lines` · `PATCH, DELETE /api/lines/{id}` · `POST /api/work-orders/{id}/transitions` · `POST /api/work-orders/{id}/cancel` · `GET /api/work-orders/{id}/history` | FR-06, FR-07, FR-08 |
 | UC-05 | `services/technician.py`: `my_jobs(session, clock, actor) -> list[JobCard]` · `job_detail(session, actor, work_order_id) -> JobDetail` · `add_finding(session, clock, actor, work_order_id, color, note, photos: list[bytes], dtc_code=None) -> Finding` · `propose_line(session, clock, actor, finding_id, kind, description, quantity, unit) -> LineItem` (fiyatsız) | `GET /api/my-jobs` · `GET /api/my-jobs/{id}` · `POST /api/work-orders/{id}/findings` (`multipart/form-data`) · `POST /api/findings/{id}/lines` | FR-09, FR-10 |
@@ -62,7 +62,7 @@ Bu satırlar öneridir. Bir use case kodlanınca satırı yukarıdaki tabloya k�
 
 ## Ön yüz modülleri
 
-Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler ve `Select`, `labels.ts`, giriş, parola değişimi, ana sayfa ve ayarlar) kaynağı koddur. Kalan satırlar öneridir.
+Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler, `Select`, `Checkbox`, `SegmentedControl`, `labels.ts`, giriş, parola değişimi, ana sayfa, ayarlar, personel çerçevesi, genel arama, hızlı araç kaydı ve araç kartı) kaynağı koddur. Kalan satırlar öneridir.
 
 | Modül | İçerik |
 |---|---|
@@ -83,3 +83,4 @@ Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler ve `Select`, 
 | v0.4 | 04.12.2026 | Ortak modüller iskelet PR'ındaki koda göre güncellendi. `sessions`: `end_session` ve `end_all_sessions` `clock` alır; `resolve_staff` ve `verify_csrf` eklendi. `access`: `require_assigned`, `permissions_for`, `Action.VIEW_WORK_ORDER` (FR-09) ve `System` eklendi. `api/deps.py`'deki `clock` bağımlılığının adı `get_clock` oldu; `current_staff`, `CSRF_EXEMPT` ve tür kısaltmaları eklendi. `services/auth.py` ve `api/auth.py` alt kümeleri, `repository/codes.py`, `main.py`, `openapi.py`, `create_manager.py` ve `demo_data.py` satırları eklendi. Ortak kurallara sahiplik denetimi, `SYSTEM`, kod değerlerinin sahibi ve uygulama genelindeki CSRF denetimi yazıldı |
 | v0.5 | 05.12.2026 | Kodlanan ortak modüllerin imza tablosu kaldırıldı; modül başına sahip olduğu konu yazıldı. İmzaların kaynağı kod. Use case ve ön yüz bölümlerine "öneri" notu eklendi |
 | v0.6 | 05.12.2026 | UC-01 kodlandı: iki öneri satırı yerine 3 modül satırı (`auth`, `staff`, `shop`) ve öneriden farkları yazıldı; `services/auth.py` ortak modüller tablosundan use case tablosuna taşındı |
+| v0.7 | 05.12.2026 | UC-02 kodlandı; satırı modül adı ve sahip olduğu konuya kısaldı. Öneriden sapmalar: `search` `SearchResult` döner (eşleşmeler ve plaka önerisi `plate_candidate`); müşteri arama `search_customers`; `format_plate` yabancı plaka için `foreign` alır; telefon gösterimi için `format_phone` ve `mask_phone` eklendi. Ortak kurallara `DuplicateError`, `field` ve `existing_id` yazıldı (ADR-007 güncellemesi) |
