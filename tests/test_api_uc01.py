@@ -138,6 +138,12 @@ def test_kullanilan_captcha_ikinci_girisde_gecmez(client):
 
 
 @pytest.mark.req("FR-01")
+def test_es_zamanli_hatali_girislerde_captchasiz_en_fazla_uc_parola_denenir(app):
+    bodies = [{"username": "yonetici", "password": f"yanlis-{i}"} for i in range(8)]
+    assert login_together(app, bodies) == {auth.LOGIN_FAILED: 3, auth.CAPTCHA_FAILED: 5}
+
+
+@pytest.mark.req("FR-01")
 def test_ayni_captcha_es_zamanli_girislerde_tek_denemeyi_gecirir(app, client):
     for attempt in range(3):
         login(client, password=f"yanlis-{attempt}")
