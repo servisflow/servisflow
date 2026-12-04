@@ -1,18 +1,28 @@
-"""Veritabanı bağlantısı ve oturum fabrikası (ADR-002)."""
+"""Veritabanı bağlantısı, oturum fabrikası ve şema sürümü (ADR-002, ADR-014)."""
 
 import os
 from pathlib import Path
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine, event, inspect, insert, select
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 DB_URL_ENV = "SERVISFLOW_DB_URL"
 # Proje kökü: src/servisflow/repository/db.py -> üç üst dizin
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+SCHEMA_VERSION = 1
+SCHEMA_MISMATCH = (
+    "Bu veritabanı dosyası ServisFlow v2 şemasına uymuyor (v1 dosyası ya da başka"
+    " bir şema sürümü). Var olan dosyaya dokunulmadı. {env} ortam değişkenini yeni"
+    " bir dosyaya yönlendirin, örneğin: {env}=sqlite:///servisflow-v2.db"
+).format(env=DB_URL_ENV)
 
 
 class Base(DeclarativeBase):
     pass
+
+
+class SchemaMismatchError(Exception):
+    """Veritabanı bu sürümün şemasında değil; uygulama bu dosyayla açılmaz."""
 
 
 def default_url() -> str:
@@ -40,7 +50,24 @@ def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(engine, expire_on_commit=False)
 
 
-def init_db(engine: Engine) -> None:
-    from . import models  # noqa: F401  (tabloların metadata'ya kaydı için)
+def prepare_database(engine: Engine) -> None:
+    """Boş veritabanında tabloları kurar; dolu veritabanının sürümünü denetler.
 
-    Base.metadata.create_all(engine)
+    Göç aracı yoktur (ADR-014): boş dosyada `create_all` ve tek `schema_version`
+    satırı yazılır. Aynı sürüm varsa hiçbir şey değişmez. Tablo olup sürüm
+    satırı olmayan (v1) ya da başka sürümdeki dosyada `SchemaMismatchError`.
+    """
+    from .models import SchemaVersion
+
+    tables = inspect(engine).get_table_names()
+    if not tables:
+        with engine.begin() as connection:
+            Base.metadata.create_all(connection)
+            connection.execute(insert(SchemaVersion).values(version=SCHEMA_VERSION))
+        return
+    if SchemaVersion.__tablename__ not in tables:
+        raise SchemaMismatchError(SCHEMA_MISMATCH)
+    with engine.connect() as connection:
+        version = connection.scalar(select(SchemaVersion.version))
+    if version != SCHEMA_VERSION:
+        raise SchemaMismatchError(SCHEMA_MISMATCH)

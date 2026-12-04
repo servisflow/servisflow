@@ -1,0 +1,71 @@
+"""Veritabanında saklanan kod değerleri; her değerin tek sahibi bu modüldür.
+
+Değerler veri şemasındaki "Kod değerleri" tablosudur (veri-semasi.md).
+`models.py` CHECK kısıtlarını bu sınıflardan üretir. `repository` katmanı
+`services`'i içe aktaramadığı için değerler burada durur; `services.access`
+`Role`'ü, `services.workflow` `Status`'u yeniden dışa açar.
+"""
+
+from enum import StrEnum
+
+
+class Role(StrEnum):
+    MANAGER = "manager"
+    ADVISOR = "advisor"
+    TECHNICIAN = "technician"
+
+
+class Status(StrEnum):
+    OPEN = "open"
+    DIAGNOSIS = "diagnosis"
+    AWAITING_APPROVAL = "awaiting_approval"
+    IN_PROGRESS = "in_progress"
+    AWAITING_PARTS = "awaiting_parts"
+    READY = "ready"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+
+
+class ApprovalStatus(StrEnum):
+    PROPOSED = "proposed"
+    APPROVED = "approved"
+    DEFERRED = "deferred"
+
+
+class ApprovalChannel(StrEnum):
+    IN_PERSON = "in_person"
+    LINK = "link"
+    PHONE = "phone"
+
+
+class FindingColor(StrEnum):
+    OK = "ok"
+    SOON = "soon"
+    URGENT = "urgent"
+
+
+class LineKind(StrEnum):
+    LABOR = "labor"
+    PART = "part"
+
+
+class PhotoAngle(StrEnum):
+    FRONT = "front"
+    REAR = "rear"
+    LEFT = "left"
+    RIGHT = "right"
+    DAMAGE = "damage"
+    FINDING = "finding"
+
+
+class OdometerSource(StrEnum):
+    INTAKE = "intake"
+    DELIVERY = "delivery"
+
+
+class CustomerKind(StrEnum):
+    PERSON = "person"
+    COMPANY = "company"
+
+
+VAT_RATES = frozenset({0, 1, 10, 20})

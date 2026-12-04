@@ -6,3 +6,6 @@ bandit==1.9.4
 radon==6.0.1
 xenon==0.9.3
 pip-audit==2.10.1
+hypothesis==6.170.28
+import-linter==2.17
+httpx==0.29.0
