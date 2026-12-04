@@ -37,6 +37,9 @@ export default {
   extends: ["stylelint-config-standard"],
   rules: {
     ...tokenRules,
+    // Kısa hex önerisi ("#fff" yaz) sabit renk hatasının yanında yanlış yolu gösterir;
+    // tokens.css'te de Figma değerleri uzun biçimiyle kalır.
+    "color-hex-length": null,
     "selector-class-pattern": [
       "^[a-z][a-zA-Z0-9]*$",
       {
@@ -49,12 +52,9 @@ export default {
     {
       // Token değerlerinin tek kaynağı; Figma değerleri olduğu gibi yazılır.
       files: ["src/styles/tokens.css"],
-      rules: {
-        ...Object.fromEntries(
-          Object.keys(tokenRules).map((rule) => [rule, null]),
-        ),
-        "color-hex-length": null,
-      },
+      rules: Object.fromEntries(
+        Object.keys(tokenRules).map((rule) => [rule, null]),
+      ),
     },
   ],
 };
