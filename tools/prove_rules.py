@@ -292,6 +292,42 @@ CASES = (
         folder="frontend",
     ),
     Case(
+        "html-innerhtml",
+        HTML,
+        (
+            replace(
+                LOGIN,
+                "    setError(undefined);\n",
+                '    setError(undefined);\n    document.body.innerHTML = "x";\n',
+            ),
+        ),
+        "npm run lint",
+        "Metni JSX içinde {değer} olarak yaz",
+        folder="frontend",
+    ),
+    Case(
+        "html-createelement",
+        HTML,
+        (
+            replace(
+                "frontend/src/components/StatusBadge/StatusBadge.tsx",
+                "      {STATUS_LABELS[status]}\n",
+                '      {createElement("span", {\n'
+                "        dangerouslySetInnerHTML: { __html: STATUS_LABELS[status] },\n"
+                "      })}\n",
+            ),
+            replace(
+                "frontend/src/components/StatusBadge/StatusBadge.tsx",
+                'import { STATUS_LABELS, type Status } from "../../labels";\n',
+                'import { createElement } from "react";\n'
+                'import { STATUS_LABELS, type Status } from "../../labels";\n',
+            ),
+        ),
+        "npm run lint",
+        "Metni JSX içinde {değer} olarak yaz",
+        folder="frontend",
+    ),
+    Case(
         "depo-local",
         STORAGE,
         (
@@ -372,6 +408,24 @@ CASES = (
         ),
         "npm run lint:css",
         "yalnız 0, auto ya da var(--sf-space-N) alır",
+        folder="frontend",
+    ),
+    Case(
+        "token-satir-ici",
+        TOKENS,
+        (
+            replace(
+                "frontend/src/components/StatusBadge/StatusBadge.tsx",
+                "    <span className={styles.badge} data-status={status}>\n",
+                "    <span\n"
+                "      className={styles.badge}\n"
+                "      data-status={status}\n"
+                '      style={{ color: "#ff0000", padding: "16px" }}\n'
+                "    >\n",
+            ),
+        ),
+        "npm run lint",
+        "Satır içi stil yok (ADR-015)",
         folder="frontend",
     ),
     Case(
