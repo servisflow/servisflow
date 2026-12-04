@@ -12,6 +12,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from servisflow.services import money
 from servisflow.services.errors import ValidationError
 from servisflow.services.money import line_net_kurus, to_kurus, to_x100, vat_kurus
 
@@ -71,10 +72,25 @@ def test_miktar_yuzde_birlik_tamsayiya_cevrilir(value, x100):
 
 
 @pytest.mark.req("BR-02")
-@pytest.mark.parametrize("value", ["0", "-0.01", "0.001", "1.005", "NaN", "-Infinity"])
+@pytest.mark.parametrize(
+    "value", ["0", "-0.01", "0.001", "1.005", "1000.01", "100000", "NaN", "-Infinity"]
+)
 def test_gecersiz_miktar_reddedilir(value):
     with pytest.raises(ValidationError):
         to_x100(Decimal(value))
+
+
+@pytest.mark.req("BR-02")
+@pytest.mark.parametrize("value, x100", [("0.01", 1), ("1.5", 150), ("100", 10_000)])
+def test_iscilik_suresi_yuzde_birlik_tamsayiya_cevrilir(value, x100):
+    assert money.hours_to_x100(Decimal(value)) == x100
+
+
+@pytest.mark.req("BR-02")
+@pytest.mark.parametrize("value", ["0", "0.001", "100.01", "1000", "NaN"])
+def test_gecersiz_iscilik_suresi_reddedilir(value):
+    with pytest.raises(ValidationError):
+        money.hours_to_x100(Decimal(value))
 
 
 @pytest.mark.req("BR-03")
@@ -142,7 +158,7 @@ def test_to_kurus_yalniz_araliktaki_tam_tli_kabul_eder(amount):
 @given(st.decimals(allow_nan=True, allow_infinity=True))
 def test_to_x100_en_fazla_iki_ondaligi_kabul_eder(value):
     exact = Fraction(value) * 100 if value.is_finite() else None
-    valid = exact is not None and exact.denominator == 1 and exact > 0
+    valid = exact is not None and exact.denominator == 1 and 0 < exact <= 100_000
     if valid:
         assert to_x100(value) == int(exact)
     else:
