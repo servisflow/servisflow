@@ -23,6 +23,7 @@ CSRF_EXEMPT = frozenset(
     {
         # Girişte henüz oturum ve CSRF değeri yoktur.
         ("POST", "/api/auth/login"),
+        ("POST", "/api/auth/captcha"),
     }
 )
 
