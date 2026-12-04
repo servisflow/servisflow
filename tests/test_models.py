@@ -1,0 +1,381 @@
+"""Veri şemasının CHECK ve tekillik kısıtları (veri-semasi.md, "Kısıtlar" tablosu).
+
+Her satır geçerli bir kayıttan tek alanı bozar; veritabanı kaydı reddetmeli.
+Beklenen sınırlar BR ve FR metninden alındı, koddan hesaplanmadı.
+"""
+
+from datetime import datetime, timedelta, timezone
+from itertools import count
+
+import pytest
+from factories import make_staff, make_vehicle, make_work_order
+from sqlalchemy.exc import IntegrityError
+
+from servisflow.repository.models import (
+    Approval,
+    ApprovalLink,
+    Customer,
+    Finding,
+    Intake,
+    LineItem,
+    OdometerReading,
+    Photo,
+    SchemaVersion,
+    ServiceSlip,
+    ShopSettings,
+    Staff,
+    StaffSession,
+    StatusChange,
+    Vehicle,
+    WorkOrder,
+)
+
+MB10 = 10 * 1024 * 1024
+CLOSED_AT = datetime(2026, 10, 22, 12, 0, tzinfo=timezone.utc)
+_serial = count(1)
+
+
+def staff_row(session, clock, **kw):
+    return Staff(
+        **{
+            "full_name": "Deneme Kişi",
+            "username": "deneme",
+            "password_hash": "x",
+            "role": "advisor",
+            **kw,
+        }
+    )
+
+
+def session_row(session, clock, **kw):
+    now = clock.now()
+    return StaffSession(
+        **{
+            "staff_id": make_staff(session).id,
+            "token_hash": f"{next(_serial):064d}",
+            "csrf_token": "c",
+            "created_at": now,
+            "expires_at": now + timedelta(hours=12),
+            **kw,
+        }
+    )
+
+
+def customer_row(session, clock, **kw):
+    return Customer(
+        **{
+            "full_name": "Deneme Müşteri",
+            "phone": "5550000001",
+            "kind": "person",
+            "contact_consent": False,
+            "created_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def vehicle_row(session, clock, **kw):
+    customer = customer_row(session, clock)
+    session.add(customer)
+    session.flush()
+    return Vehicle(
+        **{
+            "customer_id": customer.id,
+            "plate_normalized": f"34ABC{next(_serial):03d}",
+            "vin": f"VF1AAAAAAAA{next(_serial):06d}",
+            "brand": "Deneme",
+            "model": "Model",
+            "created_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def odometer_row(session, clock, **kw):
+    return OdometerReading(
+        **{
+            "vehicle_id": make_vehicle(session, clock).id,
+            "km": 84_200,
+            "source": "intake",
+            "read_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def intake_row(session, clock, **kw):
+    return Intake(
+        **{
+            "vehicle_id": make_vehicle(session, clock).id,
+            "received_by_id": make_staff(session).id,
+            "plate_snapshot": "34ABC123",
+            "km_in": 84_200,
+            "complaint": "Frenlerden ses geliyor.",
+            "handed_over_by": "Deneme Müşteri",
+            "declaration_accepted": True,
+            "handed_over_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def photo_row(session, clock, **kw):
+    return Photo(
+        **{
+            "intake_id": make_work_order(session, clock).intake_id,
+            "angle": "front",
+            "data": b"jpeg",
+            "size_bytes": 4,
+            "created_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def work_order_row(session, clock, **kw):
+    if "intake_id" not in kw:
+        intake = intake_row(session, clock)
+        session.add(intake)
+        session.flush()
+        kw["intake_id"] = intake.id
+    return WorkOrder(
+        **{
+            "number": f"IE-T{next(_serial)}",
+            "advisor_id": make_staff(session).id,
+            "opened_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def finding_row(session, clock, **kw):
+    return Finding(
+        **{
+            "work_order_id": make_work_order(session, clock).id,
+            "technician_id": make_staff(session, "technician").id,
+            "color": "urgent",
+            "note": "Ön balata bitmiş.",
+            "created_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def line_row(session, clock, **kw):
+    work_order = make_work_order(session, clock)
+    return LineItem(
+        **{
+            "work_order_id": work_order.id,
+            "kind": "labor",
+            "description": "Balata değişimi",
+            "quantity_x100": 100,
+            "unit": "saat",
+            "unit_price_kurus": 150_000,
+            "vat_rate": 20,
+            "approval_status": "approved",
+            "approval_channel": "link",
+            "created_by_id": work_order.advisor_id,
+            "created_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def link_row(session, clock, **kw):
+    return ApprovalLink(
+        **{
+            "work_order_id": make_work_order(session, clock).id,
+            "token": f"t{next(_serial):042d}",
+            "created_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def approval_row(session, clock, **kw):
+    return Approval(
+        **{
+            "work_order_id": make_work_order(session, clock).id,
+            "channel": "link",
+            "approver_name": "Deneme Müşteri",
+            "declaration_accepted": True,
+            "approved_total_kurus": 468_000,
+            "decided_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def slip_row(session, clock, **kw):
+    return ServiceSlip(
+        **{
+            "work_order_id": make_work_order(session, clock).id,
+            "km_out": 84_250,
+            "received_by_name": "Deneme Müşteri",
+            "declaration_accepted": True,
+            "total_net_kurus": 390_000,
+            "total_vat_kurus": 78_000,
+            "total_kurus": 468_000,
+            "delivered_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def status_change_row(session, clock, **kw):
+    return StatusChange(
+        **{
+            "work_order_id": make_work_order(session, clock).id,
+            "from_status": "open",
+            "to_status": "diagnosis",
+            "changed_at": clock.now(),
+            **kw,
+        }
+    )
+
+
+def settings_row(session, clock, **kw):
+    return ShopSettings(
+        **{
+            "name": "Deneme Oto Servis",
+            "phone": "5550000000",
+            "address": "Deneme Mah. Örnek Sok. No: 1",
+            "hourly_rate_kurus": 150_000,
+            "default_vat_rate": 20,
+            **kw,
+        }
+    )
+
+
+def schema_version_row(session, clock, **kw):
+    return SchemaVersion(**{"id": 2, "version": 1, **kw})
+
+
+def _case(code, builder, **overrides):
+    label = f"{builder.__name__}-{'-'.join(overrides)}"
+    return pytest.param(builder, overrides, marks=pytest.mark.req(code), id=label)
+
+
+BUILDERS = [
+    staff_row,
+    session_row,
+    customer_row,
+    vehicle_row,
+    odometer_row,
+    intake_row,
+    photo_row,
+    work_order_row,
+    finding_row,
+    line_row,
+    link_row,
+    approval_row,
+    slip_row,
+    status_change_row,
+    settings_row,
+]
+
+
+@pytest.mark.req("NFR-13")
+@pytest.mark.parametrize("builder", BUILDERS, ids=lambda b: b.__name__)
+def test_gecerli_kayit_kabul_edilir(session, clock, builder):
+    session.add(builder(session, clock))
+    session.flush()
+
+
+INVALID = [
+    _case("FR-02", staff_row, role="owner"),
+    _case("FR-02", staff_row, username="ab"),
+    _case("FR-02", staff_row, username="x" * 51),
+    _case("FR-02", staff_row, full_name="  "),
+    _case("FR-02", staff_row, full_name="x" * 101),
+    _case("NFR-14", session_row, token_hash="a" * 63),
+    _case("NFR-14", session_row, expires_at=CLOSED_AT - timedelta(days=1)),
+    _case("BR-06", customer_row, phone="4550000001"),
+    _case("BR-06", customer_row, phone="555000001"),
+    _case("BR-06", customer_row, phone="55500000ab"),
+    _case("BR-07", customer_row, kind="foundation"),
+    _case("BR-07", customer_row, full_name=""),
+    _case("BR-04", vehicle_row, plate_normalized="A"),
+    _case("BR-04", vehicle_row, plate_normalized="A" * 13),
+    _case("BR-05", vehicle_row, vin="VF1AAAAAAAA00000"),
+    _case("BR-08", odometer_row, km=-1),
+    _case("BR-08", odometer_row, km=2_000_001),
+    _case("BR-08", odometer_row, km=84_200.5),
+    _case("BR-08", odometer_row, source="manual"),
+    _case("BR-08", intake_row, km_in=2_000_001),
+    _case("BR-08", intake_row, declaration_accepted=False),
+    _case("BR-08", intake_row, complaint=" "),
+    _case("BR-08", intake_row, complaint="x" * 1001),
+    _case("FR-05", photo_row, intake_id=None),
+    _case("FR-05", photo_row, size_bytes=MB10 + 1),
+    _case("FR-05", photo_row, angle="top"),
+    _case("BR-12", work_order_row, status="paused"),
+    _case("BR-12", work_order_row, status="delivered"),
+    _case("BR-12", work_order_row, status="cancelled", closed_at=CLOSED_AT),
+    _case("BR-12", work_order_row, closed_at=CLOSED_AT),
+    _case("BR-13", finding_row, color="red"),
+    _case("BR-13", finding_row, color="soon", note=None),
+    _case("BR-13", finding_row, color="urgent", note="  "),
+    _case("BR-09", line_row, kind="service"),
+    _case("BR-02", line_row, quantity_x100=0),
+    _case("BR-02", line_row, quantity_x100=100_001),
+    _case("BR-02", line_row, quantity_x100=1.5),
+    _case("BR-02", line_row, unit_price_kurus=99),
+    _case("BR-02", line_row, unit_price_kurus=100_000_100),
+    _case("BR-02", line_row, unit_price_kurus=150_050),
+    _case("BR-03", line_row, vat_rate=18),
+    _case("BR-09", line_row, approval_status="declined"),
+    _case("BR-09", line_row, approval_channel=None),
+    _case("BR-09", line_row, approval_channel="email"),
+    _case("BR-10", approval_row, approved_total_kurus=-1),
+    _case("BR-10", approval_row, channel="in_person"),
+    _case("FR-13", approval_row, channel="phone"),
+    _case("BR-14", slip_row, total_kurus=468_001),
+    _case("BR-14", slip_row, declaration_accepted=False),
+    _case("FR-07", status_change_row, to_status="paused"),
+    _case("FR-07", status_change_row, from_status="paused"),
+    _case("FR-02", settings_row, id=2),
+    _case("BR-02", settings_row, hourly_rate_kurus=150_050),
+    _case("BR-03", settings_row, default_vat_rate=18),
+    _case("NFR-13", schema_version_row),
+]
+
+
+@pytest.mark.parametrize("builder, overrides", INVALID)
+def test_kisiti_bozan_kayit_reddedilir(session, clock, builder, overrides):
+    session.add(builder(session, clock, **overrides))
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+def test_fotograf_hem_kabule_hem_bulguya_baglanamaz(session, clock):
+    finding = finding_row(session, clock)
+    session.add(finding)
+    session.flush()
+    session.add(photo_row(session, clock, finding_id=finding.id))
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+UNIQUE = [
+    _case("FR-02", staff_row, username=None),
+    _case("NFR-14", session_row, token_hash=None),
+    _case("BR-04", vehicle_row, plate_normalized=None),
+    _case("BR-05", vehicle_row, vin=None),
+    _case("BR-12", work_order_row, intake_id=None),
+    _case("BR-12", work_order_row, number=None),
+    _case("BR-11", link_row, token=None),
+    _case("BR-11", link_row, work_order_id=None),
+    _case("BR-14", slip_row, work_order_id=None),
+]
+
+
+@pytest.mark.parametrize("builder, field", UNIQUE)
+def test_tekil_alan_ikinci_kez_kullanilamaz(session, clock, builder, field):
+    (name,) = field.keys()
+    first = builder(session, clock)
+    session.add(first)
+    session.flush()
+    session.add(builder(session, clock, **{name: getattr(first, name)}))
+    with pytest.raises(IntegrityError):
+        session.flush()

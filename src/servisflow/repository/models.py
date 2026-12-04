@@ -1,0 +1,447 @@
+"""v2 veri modeli (veri-semasi.md, ADR-012, ADR-014).
+
+Kayıtlar silinmez (BR-16), bu yüzden ilişkilerde silme zinciri yoktur.
+Asıl denetim servis katmanındadır; buradaki CHECK kısıtları son savunma
+hattıdır ve veri şemasındaki "Kısıtlar" tablosunun satırlarıdır. SQLite
+sütun türünü ve `String(n)` uzunluğunu dayatmaz; tür ve sınırlar bu yüzden
+açık CHECK kısıtıyla yazılır. Kod değerlerinin listesi `codes.py`'den gelir.
+"""
+
+from collections.abc import Iterable
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    LargeBinary,
+    String,
+    TypeDecorator,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .codes import (
+    VAT_RATES,
+    ApprovalChannel,
+    ApprovalStatus,
+    CustomerKind,
+    FindingColor,
+    LineKind,
+    OdometerSource,
+    PhotoAngle,
+    Role,
+    Status,
+)
+from .db import Base
+
+MAX_KM = 2_000_000  # BR-08
+PHOTO_MAX_BYTES = 10 * 1024 * 1024  # YN-05
+MIN_PRICE_KURUS = 100  # 1 TL, tam TL (BR-02)
+MAX_PRICE_KURUS = 100_000_000  # 1.000.000 TL (BR-02)
+MAX_QUANTITY_X100 = 100_000  # 1.000 birim (BR-02)
+CLOSED_STATUSES = (Status.DELIVERED, Status.CANCELLED)
+
+
+def _in(column: str, values: Iterable[object]) -> str:
+    literals = ", ".join(f"'{v}'" if isinstance(v, str) else str(v) for v in values)
+    return f"{column} IN ({literals})"
+
+
+def _length(column: str, low: int, high: int) -> str:
+    return f"length(trim({column})) BETWEEN {low} AND {high}"
+
+
+def _whole_kurus(column: str) -> str:
+    return (
+        f"typeof({column}) = 'integer'"
+        f" AND {column} BETWEEN {MIN_PRICE_KURUS} AND {MAX_PRICE_KURUS}"
+        f" AND {column} % 100 = 0"
+    )
+
+
+class UTCDateTime(TypeDecorator):
+    """SQLite saat dilimi tutmaz: UTC'ye çevirip yazar, okurken UTC olarak işaretler."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            raise ValueError("Saat dilimi bilgisi olmayan zaman kaydedilemez")
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+
+    def process_result_value(self, value, dialect):
+        return None if value is None else value.replace(tzinfo=timezone.utc)
+
+
+class Staff(Base):
+    __tablename__ = "staff"
+    __table_args__ = (
+        CheckConstraint(_in("role", Role), name="ck_staff_role"),
+        CheckConstraint(_length("username", 3, 50), name="ck_staff_username"),
+        CheckConstraint(_length("full_name", 1, 100), name="ck_staff_full_name"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(100))
+    username: Mapped[str] = mapped_column(String(50), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20))
+    active: Mapped[bool] = mapped_column(default=True)
+    must_change_password: Mapped[bool] = mapped_column(default=False)
+    last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class StaffSession(Base):
+    """Personel oturumu; anahtarın kendisi değil SHA-256 özeti saklanır (ADR-016)."""
+
+    __tablename__ = "staff_session"
+    __table_args__ = (
+        CheckConstraint("length(token_hash) = 64", name="ck_session_token_hash"),
+        CheckConstraint("expires_at > created_at", name="ck_session_expiry"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    staff_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    csrf_token: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    ended_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Customer(Base):
+    """Araç sahibi. TCKN ve VKN tutulmaz (BR-07, K6)."""
+
+    __tablename__ = "customer"
+    __table_args__ = (
+        CheckConstraint(
+            "length(phone) = 10 AND phone GLOB '5*' AND phone NOT GLOB '*[^0-9]*'",
+            name="ck_customer_phone",
+        ),
+        CheckConstraint(_in("kind", CustomerKind), name="ck_customer_kind"),
+        CheckConstraint(_length("full_name", 1, 100), name="ck_customer_full_name"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    full_name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str] = mapped_column(String(10))
+    kind: Mapped[str] = mapped_column(String(10))
+    contact_consent: Mapped[bool]
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Vehicle(Base):
+    __tablename__ = "vehicle"
+    __table_args__ = (
+        CheckConstraint(
+            "length(plate_normalized) BETWEEN 2 AND 12", name="ck_vehicle_plate"
+        ),
+        CheckConstraint("vin IS NULL OR length(vin) = 17", name="ck_vehicle_vin"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customer.id"))
+    plate_normalized: Mapped[str] = mapped_column(String(12), unique=True)
+    plate_foreign: Mapped[bool] = mapped_column(default=False)
+    vin: Mapped[str | None] = mapped_column(String(17), unique=True)
+    brand: Mapped[str] = mapped_column(String(50))
+    model: Mapped[str] = mapped_column(String(50))
+    model_year: Mapped[int | None]
+    color: Mapped[str | None] = mapped_column(String(30))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class OdometerReading(Base):
+    __tablename__ = "odometer_reading"
+    __table_args__ = (
+        CheckConstraint(
+            f"typeof(km) = 'integer' AND km BETWEEN 0 AND {MAX_KM}",
+            name="ck_odometer_km",
+        ),
+        CheckConstraint(_in("source", OdometerSource), name="ck_odometer_source"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vehicle_id: Mapped[int] = mapped_column(ForeignKey("vehicle.id"))
+    work_order_id: Mapped[int | None] = mapped_column(ForeignKey("work_order.id"))
+    km: Mapped[int]
+    source: Mapped[str] = mapped_column(String(10))
+    read_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Intake(Base):
+    """Araç kabul belgesi; kaydedildikten sonra değişmez (BR-08)."""
+
+    __tablename__ = "intake"
+    __table_args__ = (
+        CheckConstraint(
+            f"typeof(km_in) = 'integer' AND km_in BETWEEN 0 AND {MAX_KM}",
+            name="ck_intake_km",
+        ),
+        CheckConstraint("declaration_accepted = 1", name="ck_intake_declaration"),
+        CheckConstraint(_length("complaint", 1, 1000), name="ck_intake_complaint"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vehicle_id: Mapped[int] = mapped_column(ForeignKey("vehicle.id"))
+    received_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    plate_snapshot: Mapped[str] = mapped_column(String(12))
+    km_in: Mapped[int]
+    km_reason: Mapped[str | None] = mapped_column(String(200))
+    complaint: Mapped[str] = mapped_column(String(1000))
+    handed_over_by: Mapped[str] = mapped_column(String(100))
+    declaration_accepted: Mapped[bool]
+    handed_over_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Photo(Base):
+    """Temizlenmiş JPEG; ya kabule ya bulguya bağlıdır (ADR-012)."""
+
+    __tablename__ = "photo"
+    __table_args__ = (
+        CheckConstraint(
+            "(intake_id IS NULL) <> (finding_id IS NULL)", name="ck_photo_owner"
+        ),
+        CheckConstraint(
+            f"size_bytes BETWEEN 1 AND {PHOTO_MAX_BYTES}", name="ck_photo_size"
+        ),
+        CheckConstraint(_in("angle", PhotoAngle), name="ck_photo_angle"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    intake_id: Mapped[int | None] = mapped_column(ForeignKey("intake.id"))
+    finding_id: Mapped[int | None] = mapped_column(ForeignKey("finding.id"))
+    angle: Mapped[str] = mapped_column(String(10))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    size_bytes: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class WorkOrder(Base):
+    """İş emri. `status` yalnız `services.workflow.transition()` ile değişir (ADR-010).
+
+    Varsayılan durum Açık'tır; böylece iş emrini açan kod da durumu yazmaz.
+    """
+
+    __tablename__ = "work_order"
+    __table_args__ = (
+        CheckConstraint(_in("status", Status), name="ck_work_order_status"),
+        CheckConstraint(
+            f"(closed_at IS NOT NULL) = ({_in('status', CLOSED_STATUSES)})",
+            name="ck_work_order_closed_at",
+        ),
+        CheckConstraint(
+            f"status <> '{Status.CANCELLED}'"
+            " OR (cancel_reason IS NOT NULL AND length(trim(cancel_reason)) > 0)",
+            name="ck_work_order_cancel_reason",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    number: Mapped[str] = mapped_column(String(20), unique=True)
+    intake_id: Mapped[int] = mapped_column(ForeignKey("intake.id"), unique=True)
+    advisor_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    technician_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    status: Mapped[str] = mapped_column(String(20), default=Status.OPEN)
+    promised_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    opened_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    closed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    cancel_reason: Mapped[str | None] = mapped_column(String(200))
+
+
+class StatusChange(Base):
+    """Durum geçiş geçmişi (FR-07). `staff_id` boşsa geçişi sistem yaptı."""
+
+    __tablename__ = "status_change"
+    __table_args__ = (
+        CheckConstraint(
+            f"from_status IS NULL OR {_in('from_status', Status)}",
+            name="ck_status_change_from",
+        ),
+        CheckConstraint(_in("to_status", Status), name="ck_status_change_to"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"))
+    from_status: Mapped[str | None] = mapped_column(String(20))
+    to_status: Mapped[str] = mapped_column(String(20))
+    staff_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    reason: Mapped[str | None] = mapped_column(String(200))
+    changed_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Finding(Base):
+    __tablename__ = "finding"
+    __table_args__ = (
+        CheckConstraint(_in("color", FindingColor), name="ck_finding_color"),
+        CheckConstraint(
+            f"color = '{FindingColor.OK}'"
+            " OR (note IS NOT NULL AND length(trim(note)) > 0)",
+            name="ck_finding_note",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"))
+    technician_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    color: Mapped[str] = mapped_column(String(10))
+    note: Mapped[str | None] = mapped_column(String(500))
+    dtc_code: Mapped[str | None] = mapped_column(String(10))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class LineItem(Base):
+    """İşçilik ya da parça kalemi; `unit_price_kurus` boşsa fiyatsız öneridir."""
+
+    __tablename__ = "line_item"
+    __table_args__ = (
+        CheckConstraint(_in("kind", LineKind), name="ck_line_kind"),
+        CheckConstraint(
+            "typeof(quantity_x100) = 'integer'"
+            f" AND quantity_x100 BETWEEN 1 AND {MAX_QUANTITY_X100}",
+            name="ck_line_quantity",
+        ),
+        CheckConstraint(
+            f"unit_price_kurus IS NULL OR ({_whole_kurus('unit_price_kurus')})",
+            name="ck_line_unit_price",
+        ),
+        CheckConstraint(_in("vat_rate", sorted(VAT_RATES)), name="ck_line_vat_rate"),
+        CheckConstraint(
+            _in("approval_status", ApprovalStatus), name="ck_line_approval_status"
+        ),
+        CheckConstraint(
+            "approval_channel IS NULL OR " + _in("approval_channel", ApprovalChannel),
+            name="ck_line_approval_channel",
+        ),
+        CheckConstraint(
+            f"approval_status <> '{ApprovalStatus.APPROVED}'"
+            " OR approval_channel IS NOT NULL",
+            name="ck_line_approved_channel",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"))
+    finding_id: Mapped[int | None] = mapped_column(ForeignKey("finding.id"))
+    approval_id: Mapped[int | None] = mapped_column(ForeignKey("approval.id"))
+    kind: Mapped[str] = mapped_column(String(10))
+    description: Mapped[str] = mapped_column(String(200))
+    quantity_x100: Mapped[int]
+    unit: Mapped[str] = mapped_column(String(20))
+    unit_price_kurus: Mapped[int | None]
+    vat_rate: Mapped[int]
+    approval_status: Mapped[str] = mapped_column(String(10))
+    approval_channel: Mapped[str | None] = mapped_column(String(10))
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class ApprovalLink(Base):
+    """İş emri başına tek müşteri linki (BR-11); anahtar düz metindir (ADR-011)."""
+
+    __tablename__ = "approval_link"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"), unique=True)
+    token: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Approval(Base):
+    """Müşteri kararı kaydı; onaylanan toplam o anın kopyasıdır (BR-10)."""
+
+    __tablename__ = "approval"
+    __table_args__ = (
+        CheckConstraint(
+            "typeof(approved_total_kurus) = 'integer' AND approved_total_kurus >= 0",
+            name="ck_approval_total",
+        ),
+        CheckConstraint(
+            _in("channel", (ApprovalChannel.LINK, ApprovalChannel.PHONE)),
+            name="ck_approval_channel",
+        ),
+        CheckConstraint(
+            f"channel <> '{ApprovalChannel.PHONE}' OR recorded_by_id IS NOT NULL",
+            name="ck_approval_phone_recorder",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"))
+    channel: Mapped[str] = mapped_column(String(10))
+    approver_name: Mapped[str] = mapped_column(String(100))
+    declaration_accepted: Mapped[bool]
+    approved_total_kurus: Mapped[int]
+    recorded_by_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    decided_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class ServiceSlip(Base):
+    """Kapanışta üretilen servis fişi; toplamlar anlık kopyadır (BR-14)."""
+
+    __tablename__ = "service_slip"
+    __table_args__ = (
+        CheckConstraint(
+            "total_kurus = total_net_kurus + total_vat_kurus", name="ck_slip_total"
+        ),
+        CheckConstraint("declaration_accepted = 1", name="ck_slip_declaration"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"), unique=True)
+    km_out: Mapped[int]
+    received_by_name: Mapped[str] = mapped_column(String(100))
+    declaration_accepted: Mapped[bool]
+    total_net_kurus: Mapped[int]
+    total_vat_kurus: Mapped[int]
+    total_kurus: Mapped[int]
+    delivered_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class LoginAttempt(Base):
+    """Giriş denemeleri (ADR-006).
+
+    Hatalı deneme sayısı yalnız buradan, kullanıcı adına göre hesaplanır; var
+    olan ve olmayan adlar aynı sayılır, böylece CAPTCHA'nın çıkması kullanıcı
+    adının var olup olmadığını sızdırmaz.
+    """
+
+    __tablename__ = "login_attempt"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50))
+    attempted_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    success: Mapped[bool]
+
+
+class ShopSettings(Base):
+    """Servis bilgileri ve varsayılanlar; tek satırdır (K1)."""
+
+    __tablename__ = "shop_settings"
+    __table_args__ = (
+        CheckConstraint("id = 1", name="ck_settings_single_row"),
+        CheckConstraint(_whole_kurus("hourly_rate_kurus"), name="ck_settings_rate"),
+        CheckConstraint(
+            _in("default_vat_rate", sorted(VAT_RATES)), name="ck_settings_vat_rate"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, default=1)
+    name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str] = mapped_column(String(10))
+    address: Mapped[str] = mapped_column(String(200))
+    hourly_rate_kurus: Mapped[int]
+    default_vat_rate: Mapped[int]
+
+
+class SchemaVersion(Base):
+    """Veritabanındaki şema sürümü; tek satırdır (ADR-014)."""
+
+    __tablename__ = "schema_version"
+    __table_args__ = (CheckConstraint("id = 1", name="ck_schema_version_single"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, default=1)
+    version: Mapped[int]
