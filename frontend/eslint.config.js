@@ -13,7 +13,7 @@ const storageObjects = ["window", "globalThis", "self"];
 const storageNames = ["localStorage", "sessionStorage"];
 const htmlMessage =
   "Kullanıcı metni HTML olarak basılmaz (NFR-14). Metni JSX içinde {değer} olarak yaz; React kaçışlar.";
-// ADR-015: renk ve boşluk bileşenin CSS Module dosyasında token'dan gelir; CSP style-src 'self' satır içi stili de engeller (ADR-017).
+// ADR-015: renk ve boşluk bileşenin CSS Module dosyasında token'dan gelir.
 const styleMessage =
   "Satır içi stil yok (ADR-015). Stili bileşenin CSS Module dosyasına yaz ve değeri token'dan al: var(--sf-...).";
 
