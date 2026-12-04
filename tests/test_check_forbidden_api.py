@@ -44,6 +44,29 @@ def test_serviste_saat_okumak_yasak(tmp_path, source):
 
 
 @pytest.mark.req("BR-15")
+def test_fonksiyon_icindeki_import_modul_adini_golgelemez(tmp_path):
+    """Yerel `import datetime` yalnız kendi fonksiyonunda geçerlidir."""
+    source = (
+        "from datetime import datetime\n"
+        "def a():\n    return datetime.now()\n"
+        "def b():\n    import datetime\n    return datetime.timezone.utc\n"
+    )
+    (finding,) = run(tmp_path, "services/ornek.py", source)
+    assert ":3: KURAL-SAAT" in finding
+
+
+@pytest.mark.req("BR-15")
+def test_yerel_import_kendi_fonksiyonunda_yakalanir(tmp_path):
+    source = (
+        "from datetime import date\n"
+        "def a():\n    from time import time as now\n    return now()\n"
+        "def b():\n    now = date.min\n    return now\n"
+    )
+    (finding,) = run(tmp_path, "services/ornek.py", source)
+    assert ":4: KURAL-SAAT" in finding
+
+
+@pytest.mark.req("BR-15")
 def test_clock_parametresi_kullanan_servis_gecer(tmp_path):
     source = "def f(clock):\n    return clock.now()\n"
     assert run(tmp_path, "services/ornek.py", source) == []
