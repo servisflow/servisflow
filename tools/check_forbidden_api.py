@@ -39,10 +39,24 @@ BOLME = (
 )
 
 
-def _aliases(tree):
-    """İçe aktarılan adların tam adları: `from datetime import date` -> date."""
+SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+
+
+def _own_nodes(scope):
+    """Kapsamın kendi düğümleri; iç kapsamların gövdesine inmez, onları da verir."""
+    pending = list(ast.iter_child_nodes(scope))
+    while pending:
+        node = pending.pop()
+        yield node
+        if not isinstance(node, SCOPES):
+            pending.extend(ast.iter_child_nodes(node))
+
+
+def _aliases(scope):
+    """Kapsamda içe aktarılan adların tam adları: `from datetime import date`
+    -> `datetime.date`. Fonksiyon içindeki import yalnız o fonksiyonda geçerlidir."""
     names = {}
-    for node in ast.walk(tree):
+    for node in _own_nodes(scope):
         if isinstance(node, ast.Import):
             for alias in node.names:
                 head = alias.name.split(".")[0]
@@ -62,9 +76,13 @@ def _dotted(node):
     return None
 
 
-def _clock_reads(tree):
-    aliases = _aliases(tree)
-    for node in ast.walk(tree):
+def _clock_reads(scope, outer=None):
+    """Adları kapsam kapsam çözer; iç kapsam dışarıdaki adları görür ve gölgeler."""
+    aliases = {**(outer or {}), **_aliases(scope)}
+    for node in _own_nodes(scope):
+        if isinstance(node, SCOPES):
+            yield from _clock_reads(node, aliases)
+            continue
         dotted = _dotted(node) if isinstance(node, (ast.Name, ast.Attribute)) else None
         if dotted:
             head, _, rest = dotted.partition(".")
