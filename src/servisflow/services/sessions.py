@@ -71,9 +71,15 @@ def resolve_actor(session: Session, clock: Clock, token: str | None) -> Actor:
 
 
 def verify_csrf(session: Session, token: str | None, csrf_header: str | None) -> None:
-    """Başlıktaki değer oturumun CSRF değerine eşit olmalı (çift gönderim)."""
+    """Başlıktaki değer oturumun CSRF değerine eşit olmalı (çift gönderim).
+
+    Oturum çerezi yoksa ya da bilinmiyorsa CSRF'in koruyacağı oturum yoktur;
+    istek oturum hatasıyla (401) reddedilir ve ön yüz girişe döner.
+    """
     row = _find(session, token)
-    if row is None or not csrf_header:
+    if row is None:
+        raise AuthenticationError(SESSION_ENDED)
+    if not csrf_header:
         raise PermissionDeniedError(CSRF_FAILED)
     if not hmac.compare_digest(row.csrf_token.encode(), csrf_header.encode()):
         raise PermissionDeniedError(CSRF_FAILED)
