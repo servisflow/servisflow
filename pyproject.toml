@@ -17,7 +17,11 @@ testpaths = ["tests"]
 markers = ["req(code): testin karşıladığı gereksinim kodu (BR-12, FR-07, NFR-04 ...)"]
 
 [tool.coverage.run]
-source = ["src/servisflow/services", "src/servisflow/repository"]
+source = [
+    "src/servisflow/api",
+    "src/servisflow/services",
+    "src/servisflow/repository",
+]
 branch = true
 
 [tool.coverage.report]
