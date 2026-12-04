@@ -1,0 +1,75 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.label {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+/* Görünmeyen ama ekran okuyucunun okuduğu etiket. */
+.hiddenLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--sf-size-control-md);
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.control:hover {
+  border-color: var(--sf-color-border-input-hover);
+}
+
+/* 2 px odak kenarı: 1 px kenar + 1 px iç gölge; TextField ile aynı. */
+.control:focus-within {
+  border-color: var(--sf-color-border-input-focus);
+  box-shadow: inset 0 0 0 var(--sf-border-width-default)
+    var(--sf-color-border-input-focus);
+}
+
+.control:has(.select:disabled) {
+  border-color: var(--sf-color-border-input-disabled);
+  background-color: var(--sf-color-bg-disabled);
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--sf-space-8) 0 var(--sf-space-3);
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  appearance: none;
+  cursor: pointer;
+}
+
+.select:disabled {
+  color: var(--sf-color-text-disabled);
+  cursor: default;
+}
+
+.icon {
+  position: absolute;
+  right: var(--sf-space-3);
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-default);
+  pointer-events: none;
+}
