@@ -199,6 +199,31 @@ def test_ayni_gecis_ikinci_kez_bir_sey_degistirmez(session, clock, staff, work_o
     assert changes(session, work_order) == 1
 
 
+REPEATS = [(status, kind) for status in STATUSES for kind in (M, A, T, S)]
+
+
+@pytest.mark.req("BR-12")
+@pytest.mark.parametrize("status, kind", REPEATS, ids=[f"{s}-{k}" for s, k in REPEATS])
+def test_hedef_durumdaki_tekrar_yalniz_o_duruma_gecebilene_basarilidir(
+    session, clock, staff, work_order, status, kind
+):
+    """İki sekmenin aynı geçişi idempotenttir; o duruma geçiremeyen rol reddedilir."""
+    put_in(session, clock, work_order, status)
+    act = actor_of(staff, kind)
+    reason = REASON if status == "cancelled" else None
+    triggers = [roles for (_, target), roles in EXPECTED.items() if target == status]
+    if not triggers:
+        with pytest.raises(ConflictError):
+            transition(session, clock, act, work_order.id, Status(status), reason)
+    elif not any(kind in roles for roles in triggers):
+        with pytest.raises(PermissionDeniedError):
+            transition(session, clock, act, work_order.id, Status(status), reason)
+    else:
+        result = transition(session, clock, act, work_order.id, Status(status), reason)
+        assert result.status == status
+    assert changes(session, work_order) == 0
+
+
 @pytest.mark.req("NFR-04")
 def test_teknisyen_baskasinin_is_emrinde_gecis_yapamaz(session, clock, work_order):
     other = make_staff(session, Role.TECHNICIAN)
