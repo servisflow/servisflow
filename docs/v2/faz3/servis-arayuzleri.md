@@ -1,0 +1,58 @@
+# Faz 3 · Servis ve API sözleşmesi
+
+> **Durum:** v0.2 taslak · 25.11.2026 · ekip incelemesi bekliyor
+>
+> Her use case sahibinin uygulayacağı servis fonksiyonları ve API yolları. v1'deki gibi bu bir **öneridir**; sahibi gerekçesini PR'a yazarak değiştirebilir, değişiklik bu belgeye de işlenir. Adlar İngilizce, açıklamalar Türkçe (CLAUDE.md).
+
+## Ortak kurallar
+
+- Her servis fonksiyonu ilk parametre olarak `session` (SQLAlchemy oturumu) alır; zaman gerekiyorsa `clock` alır (v1 ADR-004). `datetime.now()` çağrılmaz.
+- Personel ekranlarına hizmet eden her fonksiyon `actor: Actor` alır ve ilk iş yetkisini denetler (ADR-009). Müşteri sayfasının fonksiyonları `actor` almaz; erişimin dayanağı `token`'dır (ADR-011).
+- Kullanıcıya gösterilebilir hatalar `services.errors` türleridir: `ValidationError`, `NotFoundError`, `ConflictError`, `AuthenticationError` (v1) ve v2'de eklenen `PermissionDeniedError`. Mesajlar Türkçedir ve iç bilgi içermez; API bunları ADR-007'deki durum kodlarına çevirir.
+- Para kuruş tamsayı, miktar ve süre `quantity_x100` tamsayıdır (ADR-003 güncellemesi). API'ye gelen ondalık değerler `Decimal` olarak alınır.
+- Servisler ORM nesnesi ya da `dataclass(frozen=True)` görünüm nesnesi döner; API bunları Pydantic yanıt şemalarına çevirir. Yanıtlarda parola özeti, oturum anahtarı ya da (müşteri uç noktalarında) müşteri telefonu yer almaz.
+- API yolları `/api` altındadır; personel yolları oturum ister ve durumu değiştiren istekler CSRF denetiminden geçer (ADR-016). `/api/public/links/{token}` altındaki yollar oturum istemez.
+
+## Ortak modüller (iskelet PR'ı)
+
+| Modül | Fonksiyonlar |
+|---|---|
+| `services/access.py` | `Role`, `Action`, `PERMISSIONS: dict[Action, frozenset[Role]]` · `Actor(staff_id: int, role: Role)` · `SYSTEM` · `require(actor, action) -> None` |
+| `services/sessions.py` | `start_session(session, clock, staff) -> tuple[str, str]` (oturum anahtarı ve CSRF değeri) · `resolve_actor(session, clock, token) -> Actor` (geçersiz, süresi dolmuş ya da pasif personelde `AuthenticationError`) · `end_session(session, token) -> None` · `end_all_sessions(session, staff_id) -> None` |
+| `services/workflow.py` | `Status` · `TRANSITIONS` · `GUARDS` · `transition(session, clock, actor, work_order_id, to_status, reason=None) -> WorkOrder` · `history(session, actor, work_order_id) -> list[StatusChange]` · `is_late(work_order, now) -> bool` |
+| `services/money.py` | `to_kurus(try_amount: Decimal) -> int` (yalnız tam TL) · `to_x100(value: Decimal) -> int` (en fazla 2 ondalık) · `line_net_kurus(quantity_x100, unit_price_kurus) -> int` · `vat_kurus(net_kurus, vat_rate) -> int` |
+| `services/photos.py` | `sanitize_image(data: bytes) -> bytes` (biçim denetimi, küçültme, meta verisiz JPEG) · `photo_bytes(session, actor, photo_id) -> bytes` · `photo_bytes_for_link(session, token, photo_id) -> bytes` |
+| `services/clock.py`, `services/errors.py` | v1'den; `errors.py`'ye `PermissionDeniedError` eklenir |
+| `api/app.py` | Uygulama kurulumu: hata işleyicileri (ADR-007), güvenlik başlıkları ve ön yüz dosyalarının sunulması (ADR-017) |
+| `api/deps.py` | `db_session`, `clock`, `current_actor` (oturum çerezinden `Actor`), `csrf_protect` bağımlılıkları |
+
+## Use case modülleri
+
+| UC | Servis modülü ve fonksiyonlar | API yolları | FR |
+|---|---|---|---|
+| UC-01 | `services/auth.py`: `create_first_manager(session, full_name, username, password) -> Staff` · `ensure_first_manager(...) -> bool` (yayın) · `captcha_required(session, username) -> bool` · `authenticate(session, clock, username, password, captcha_passed) -> Staff` · `change_password(session, actor, old_password, new_password) -> None` · `failed_attempts_since_last_login(session, username) -> list[datetime]` · `new_captcha() -> tuple[str, int]` · `check_captcha(expected, given) -> bool` | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` (personel, rol, izinler) · `POST /api/auth/password` · `GET /api/auth/captcha` | FR-01 |
+| UC-01 | `services/staff.py`: `add_staff(session, actor, full_name, username, role, temp_password) -> Staff` · `change_role(session, actor, staff_id, role) -> Staff` · `deactivate(session, actor, staff_id) -> Staff` · `list_staff(session, actor, include_inactive=False) -> list[Staff]` · `get_settings(session) -> ShopSettings` · `update_settings(session, actor, name, phone, address, hourly_rate_try, default_vat_rate) -> ShopSettings` | `GET, POST /api/staff` · `PATCH /api/staff/{id}` · `POST /api/staff/{id}/deactivate` · `GET, PUT /api/settings` | FR-02 |
+| UC-02 | `services/vehicles.py`: `normalize_plate(raw, foreign=False) -> str` · `format_plate(plate) -> str` (`34 ABC 123`) · `normalize_vin(raw) -> str \| None` · `normalize_phone(raw) -> str` · `search(session, actor, text) -> list[SearchHit]` (araç, sahip, eşleşme nedeni; en fazla 50 sonuç) · `register_vehicle(session, clock, actor, plate, plate_foreign, brand, model, owner: int \| NewCustomer, vin=None, model_year=None, color=None) -> Vehicle` · `vehicle_card(session, actor, vehicle_id) -> VehicleCard` (geçmiş iş emirleri, ertelenen kalemler) | `GET /api/search?q=` · `POST /api/vehicles` · `GET /api/vehicles/{id}` · `GET /api/customers?q=` | FR-03, FR-04, FR-15 |
+| UC-03 | `services/intake.py`: `last_km(session, vehicle_id) -> int \| None` · `create_intake(session, clock, actor, vehicle_id, km_in, complaint, photos: list[PhotoUpload], handed_over_by, declaration_accepted, km_reason=None) -> WorkOrder` (kabul, fotoğraflar, km kaydı ve Açık iş emri tek işlemde) | `POST /api/vehicles/{id}/intakes` (`multipart/form-data`) · `GET /api/photos/{id}` | FR-05 |
+| UC-04 | `services/workorders.py`: `assign(session, clock, actor, work_order_id, technician_id, promised_at, needs_diagnosis) -> WorkOrder` · `add_line(session, clock, actor, work_order_id, kind, description, quantity, unit, unit_price_try, vat_rate, finding_id=None) -> LineItem` · `update_line(session, actor, line_id, description, quantity, unit, unit_price_try, vat_rate) -> LineItem` · `delete_line(session, actor, line_id) -> None` · `totals(session, work_order_id) -> Totals` (onaylı, önerilen ve ertelenen ayrı) · `board(session, clock, actor) -> dict[Status, list[BoardCard]]` · `cancel(session, clock, actor, work_order_id, reason) -> WorkOrder` | `GET /api/board` · `GET /api/work-orders/{id}` · `POST /api/work-orders/{id}/assign` · `POST /api/work-orders/{id}/lines` · `PATCH, DELETE /api/lines/{id}` · `POST /api/work-orders/{id}/transitions` · `POST /api/work-orders/{id}/cancel` · `GET /api/work-orders/{id}/history` | FR-06, FR-07, FR-08 |
+| UC-05 | `services/technician.py`: `my_jobs(session, clock, actor) -> list[JobCard]` · `job_detail(session, actor, work_order_id) -> JobDetail` · `add_finding(session, clock, actor, work_order_id, color, note, photos: list[bytes], dtc_code=None) -> Finding` · `propose_line(session, clock, actor, finding_id, kind, description, quantity, unit) -> LineItem` (fiyatsız) | `GET /api/my-jobs` · `GET /api/my-jobs/{id}` · `POST /api/work-orders/{id}/findings` (`multipart/form-data`) · `POST /api/findings/{id}/lines` | FR-09, FR-10 |
+| UC-06 | `services/approvals.py`: `request_approval(session, clock, actor, work_order_id, base_url) -> ApprovalRequest` (link ve hazır mesaj metni) · `customer_view(session, token) -> CustomerView \| None` · `submit_customer_decision(session, clock, token, decisions: dict[int, Decision], shown_ids: frozenset[int], approver_name, declaration_accepted) -> DecisionResult` · `record_phone_decision(session, clock, actor, work_order_id, decisions: dict[int, Decision], approver_name) -> Approval` | `POST /api/work-orders/{id}/approval-request` · `POST /api/work-orders/{id}/phone-decision` · `GET /api/public/links/{token}` · `POST /api/public/links/{token}/decision` · `GET /api/public/links/{token}/photos/{photo_id}` | FR-11, FR-12, FR-13 |
+| UC-07 | `services/delivery.py`: `closing_checklist(session, actor, work_order_id, km_out=None, received_by_name=None, declaration_accepted=False) -> Checklist` · `close_work_order(session, clock, actor, work_order_id, km_out, received_by_name, declaration_accepted) -> ServiceSlip` (fiş, durum geçişi, link kapanışı tek işlemde) · `slip_view(session, actor, work_order_id) -> SlipView` | `GET /api/work-orders/{id}/closing-checklist` · `POST /api/work-orders/{id}/close` · `GET /api/work-orders/{id}/slip` | FR-14 |
+
+## Ön yüz modülleri
+
+| Modül | İçerik |
+|---|---|
+| `frontend/src/api/` | API istemcisi: OpenAPI'den üretilen türler (ADR-018), CSRF başlığını ekleyen `fetch` sarmalayıcısı, hata gövdesini mesaja çeviren yardımcı |
+| `frontend/src/styles/tokens.css` | Tasarım sistemi token'ları (CSS değişkenleri, `--sf-` önekli) |
+| `frontend/src/components/` | Tasarım sistemi bileşenleri, tasarım sistemindeki adlarla: `Button`, `IconButton`, `TextField`, `TextArea`, `Select`, `Checkbox`, `SegmentedControl`, `Tabs`, `Chip`, `StatusBadge`, `ApprovalBadge`, `FindingIndicator`, `LicensePlate`, `PhotoTile`, `Card`, `Table`, `KeyValueRow`, `Banner`, `Toast`, `EmptyState`, `Dialog`, `BottomSheet`, `Stepper`; desenler `WorkOrderCard`, `LineItemRow`, `ApprovalItem` |
+| `frontend/src/labels.ts` | Durum, onay, bulgu ve rol adları (gereksinimlerdeki Türkçe adlar) |
+| `frontend/src/pages/staff/` | Personel ekranları: giriş, parola değişimi, atölye panosu, arama, araç kartı, hızlı araç kaydı, kabul, iş emri, kapanış ve servis fişi, ayarlar, işlerim, iş detayı ve bulgu |
+| `frontend/src/pages/customer/` | Müşteri onay sayfası (`/l/:token`); yalnız `/api/public/links/` yollarını çağırır |
+
+## Değişiklik geçmişi
+
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| v0.1 | 25.11.2026 | İlk taslak: ortak kurallar, 4 ortak modül, 7 use case için 8 modül, Streamlit arayüz modülleri (commit edilmedi) |
+| v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: her use case'e API yolları, `sessions`, `api/app.py` ve `api/deps.py` modülleri, ön yüz modülleri eklendi; Streamlit modülleri çıkarıldı |

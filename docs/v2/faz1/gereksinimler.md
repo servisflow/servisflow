@@ -1,6 +1,6 @@
 # Faz 1 · Kapsam ve gereksinimler
 
-> **Durum:** v0.1 taslak · 24.11.2026 · ekip incelemesi bekliyor
+> **Durum:** v0.3 taslak · 04.12.2026 · karar tabloları test planından taşındı · ekip incelemesi bekliyor
 >
 > **Dayandığı belgeler:** [problem ve değer](../02-tanimlama/problem-ve-deger.md) · [personalar](../02-tanimlama/personalar.md) · [kullanıcı hikâyeleri](../02-tanimlama/kullanici-hikayeleri.md) · [veri modeli](../03-yapi/veri-modeli.md) · [iş emri durumları](../03-yapi/is-emri-durumlari.md) · [ekran envanteri](../03-yapi/ekran-envanteri.md)
 >
@@ -47,7 +47,7 @@ MVP, kullanıcı hikâyelerindeki **Must** hikâyelerdir (M1–M11), aşağıdak
 | K2 | **Mesaj gönderimi yok.** Sistem link ve hazır mesaj metnini üretir; danışman WhatsApp ya da SMS ile kendisi gönderir. | Mesaj servisi entegrasyonu ücretli ve dış bağımlılık. | Kabul edildi |
 | K3 | **e-Fatura / e-Arşiv yok.** Kapanışta yalnız servis fişi üretilir. Tahsilat da MVP dışı (S2). | GİB entegrasyonu özel entegratör gerektiriyor. | Kabul edildi |
 | K4 | **Stok ve katalog yok.** Parça kalemi serbest metinle (ad, miktar, birim, birim fiyat) girilir. Araç tipi, parça ve bakım planı katalogları (TecDoc vb.) yok. | Katalog verisi lisanslı; stok ayrı bir ürün alanı. | Stok: kabul edildi · Katalog: öneri |
-| K5 | **İmza yerine beyan.** Kabulde, onayda ve teslimde kişi adını yazar ve beyan kutusunu işaretler. Elle çizilen imza Faz 3 teknik kararına bırakılır. | Streamlit'te çizim için ek bileşen gerekiyor. | Öneri |
+| K5 | **İmza yerine beyan.** Kabulde, onayda ve teslimde kişi adını yazar ve beyan kutusunu işaretler. Elle çizilen imza MVP dışında kalır. | İmzanın saklanması ve kanıt değeri ayrı bir iş; MVP'de beyan yeterli. Tasarımda imza alanı var (S6, S9b) ve React'te çizim teknik olarak kolay; Faz 3'te yeniden değerlendirilebilir. | Öneri |
 | K6 | **Kişisel veri en aza indirilir.** Müşteriden ad, telefon, kişi/şirket türü ve iletişim izni alınır; TCKN ve VKN tutulmaz. | Bu veriler yalnız e-Fatura için gerekliydi (K3). KVKK'nın veri en aza indirme ilkesi. | Öneri |
 | K7 | **Çoklu şube ve çevrimdışı çalışma yok.** | Kapsamı dar tutmak. | Kabul edildi |
 | K8 | **Should ve Could hikâyeler MVP dışı.** Zaman kalırsa önerilen sıra: S1 durum sayfası → S4 sonraki bakım → S3 randevu → S5 yönetici panosu → S2 tahsilat. | Önce Must akışını test edilmiş ve ölçülmüş biçimde bitirmek (v1'in "kapsamı sınırla, derinliği artır" dersi). | Öneri |
@@ -126,6 +126,39 @@ MVP, kullanıcı hikâyelerindeki **Must** hikâyelerdir (M1–M11), aşağıdak
 | Açık → İptal, Teşhis → İptal | Danışman: müşteri vazgeçti; gerekçe zorunlu |
 | Onay bekliyor → İptal | Danışman: hiç onaylı kalem yoksa; gerekçe zorunlu |
 
+**Karar tabloları**
+
+Aşağıdaki tablolar BR-12, BR-13 ve BR-14'ün koşul birleşimlerini tanımlar. Testler girdilerini bu tablolardan alır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md), Bölüm 3.3). E: evet, H: hayır.
+
+**KT-1 · Müşteri kararından sonra iş emri durumu (BR-12, UC-06)**
+
+| Koşul | 1 | 2 | 3 | 4 |
+|---|:---:|:---:|:---:|:---:|
+| İş emrinde daha önce onaylanmış kalem var mı? | E | E | H | H |
+| Bu gönderimde en az bir kalem onaylandı mı? | E | H | E | H |
+| **Sonuç** | İşlemde | İşlemde | İşlemde | Onay bekliyor kalır; danışman yeni öneri yapar ya da İptal'e alır |
+
+**KT-2 · Bulgu kaydı (BR-13, UC-05)**
+
+| Koşul | 1 | 2 | 3 | 4 | 5 |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Renk | Yeşil | Sarı / kırmızı | Sarı / kırmızı | Sarı / kırmızı | Sarı / kırmızı |
+| Not var mı? | – | E | E | H | H |
+| Fotoğraf var mı? | – | E | H | E | H |
+| **Sonuç** | Kaydedilir | Kaydedilir | Red | Red | Red |
+
+**KT-3 · Kapanış kontrol listesi (BR-14, UC-07)**
+
+| Koşul | 1 | 2 | 3 | 4 | 5 |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Durum Teslime hazır mı? | E | H | E | E | E |
+| Önerildi durumunda kalem yok mu? | E | E | H | E | E |
+| Çıkış km ≥ giriş km mi? | E | E | E | H | E |
+| Teslim alanın adı ve beyanı alındı mı? | E | E | E | E | H |
+| **Sonuç** | Kapanır, fiş üretilir | Red | Red | Red | Red |
+
+Her red durumunda eksik madde kullanıcıya gösterilir.
+
 ## 5. Fonksiyonel gereksinimler (FR)
 
 | Kod | Gereksinim | Kabul ölçütü |
@@ -150,9 +183,9 @@ MVP, kullanıcı hikâyelerindeki **Must** hikâyelerdir (M1–M11), aşağıdak
 
 | Kod | ISO/IEC 25010 özelliği | Ölçülebilir hedef | Ölçüm |
 |---|---|---|---|
-| **NFR-01** | Bakım yapılabilirlik | Fonksiyon başına McCabe karmaşıklığı ≤ 10 | `radon`, `xenon` (CI) |
-| **NFR-02** | Bakım yapılabilirlik · test edilebilirlik | `ui` hariç satır ve dal kapsaması ≥ %80 | `pytest-cov` (CI) |
-| **NFR-03** | Güvenlik · özgünlük | Parolalar Argon2id; `bandit` yüksek önemli bulgu 0; `pip-audit` açık 0 | CI |
+| **NFR-01** | Bakım yapılabilirlik | Fonksiyon başına McCabe karmaşıklığı ≤ 10 | Python'da `radon` ve `xenon`, TypeScript'te ESLint `complexity` kuralı (CI) |
+| **NFR-02** | Bakım yapılabilirlik · test edilebilirlik | Python arka ucunda (`api`, `services`, `repository`) satır ve dal kapsaması ≥ %80; ön yüzde ≥ %70 | `pytest-cov`, Vitest (CI) |
+| **NFR-03** | Güvenlik · özgünlük | Parolalar Argon2id; `bandit` yüksek önemli bulgu 0; `pip-audit` ve `npm audit` yüksek önemli açık 0 | CI |
 | **NFR-04** | Güvenlik · gizlilik ve bütünlük | Her servis fonksiyonu rolü ve kaydın sahipliğini denetler; rol ve yetki matrisindeki her izinsiz eylem reddedilir (teknisyenin başka teknisyenin iş emrine erişimi dahil) | Rol × eylem testleri |
 | **NFR-05** | Güvenlik · gizlilik | Müşteri linki anahtarı ≥ 128 bit kriptografik rastgele; geçersiz, kapanmış ve hiç var olmamış anahtar aynı genel mesajı alır; sayfa yalnız ilgili iş emrini gösterir, müşterinin telefonunu göstermez | Birim testleri, kod incelemesi |
 | **NFR-06** | Güvenlik | Hata durumunda kullanıcıya genel mesaj gösterilir; yığın izi ve iç yapı bilgisi arayüze yansımaz | Hata senaryosu testi |
@@ -163,6 +196,7 @@ MVP, kullanıcı hikâyelerindeki **Must** hikâyelerdir (M1–M11), aşağıdak
 | **NFR-11** | Performans verimliliği | 10.000 araçlık sentetik veride genel arama ≤ 1 sn (yerel ortam) | Zamanlı test |
 | **NFR-12** | Güvenlik · gizlilik (KVKK) | Demo ve testlerde yalnız sentetik veri; TCKN ve VKN tutulmaz; yüklenen fotoğrafların konum (EXIF GPS) bilgisi silinir; fotoğraflar yalnız yetkili personele ve ilgili müşteri linkine açılır | Veri seti incelemesi, birim testi |
 | **NFR-13** | Taşınabilirlik | Uygulama README'deki komutlarla kurulup çalışır ve bulutta yayınlanır | Faz 4 devreye alma kaydı |
+| **NFR-14** | Güvenlik · gizlilik ve bütünlük | Personel oturumu `HttpOnly`, `Secure` ve `SameSite=Strict` çerezle taşınır; durumu değiştiren her API isteği CSRF denetiminden geçer; kullanıcının girdiği metin ön yüzde HTML olarak yorumlanmaz | API testleri, tarayıcı testi, kod incelemesi |
 
 Eşikler ekibin önerisidir; ders yönergesindeki zorunlu sayısal sınırlar değildir. NFR-09'un eşikleri henüz ölçülmedi; kullanılabilirlik testi Faz 4'te yapılacak.
 
@@ -224,3 +258,5 @@ Kalemlerdeki "ödeyen" alanı MVP'de her zaman araç sahibidir; sigorta ve garan
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 24.11.2026 | İlk taslak: kapsam kararları, BR-01–16, FR-01–15, NFR-01–13, MVP veri kapsamı |
+| v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: K5 gerekçesi, NFR-01–03 ölçümleri ön yüzü de kapsayacak biçimde güncellendi; tarayıcı oturumu, CSRF ve XSS için NFR-14 eklendi |
+| v0.3 | 04.12.2026 | Karar tabloları KT-1 – KT-3 test planından BR-12'nin altına taşındı, çünkü davranışı tanımlarlar. Kural sütunları K1… yerine 1… diye numaralandı (kapsam kısıtlarıyla karışmasın diye). |

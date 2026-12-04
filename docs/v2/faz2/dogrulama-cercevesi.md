@@ -1,0 +1,336 @@
+# Faz 2 · Doğrulama çerçevesi
+
+> **Durum:** v0.2 taslak · 04.12.2026 · açık kararlar A1 – A4 kabul edildi, diğer belgeler bu belgeye göre güncellendi · ekip incelemesi bekliyor
+>
+> Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
+
+<details>
+<summary>Yazım kuralları (ASD-STE100'ün Türkçe uyarlaması)</summary>
+
+- Bir cümlede bir bilgi verilir. Talimat cümlesi en çok 20, açıklama cümlesi en çok 25 sözcüktür.
+- Talimat emir kipindedir: "Testi çalıştır."
+- Açıklamada özne bellidir: "CI testleri çalıştırır."
+- Bir terimin tek anlamı vardır. Terimler Bölüm 1'dedir.
+- "Gerekirse", "uygun", "çeşitli", "vb." gibi belirsiz sözcükler kullanılmaz.
+- Sayılar rakamla yazılır. Paragraf en çok 6 cümledir.
+- Kısıt ya da uyarı, ilgili adımdan önce gelir.
+
+</details>
+
+## 1. Terimler
+
+| Terim | Anlam |
+|---|---|
+| **Test** | Kodla yazılmış, her çalıştırmada aynı sonucu veren denetim. Sonucu "geçti" ya da "kaldı"dır. Örnek: pytest, Vitest. |
+| **Doğrulama** | Bir değişikliğin kullanıcıya görünen davranışını çalışan uygulamada denetlemek. |
+| **Kanıt** | Doğrulamanın ürettiği ve bir insanın açıp denetleyebildiği dosya. Örnek: ekran görüntüsü, video, erişilebilirlik ağacı (ARIA) çıktısı, komut çıktısı, veritabanı okuması. |
+| **Özellik haritası** | Kullanıcıya görünen özelliklerin listesi. Her özellik için şunları yazar: özelliğe nasıl ulaşılır, nasıl sürülür, ne kanıtlar. |
+| **Sürücü** | Uygulamayı başlatan, kullanıcı gibi kullanan ve kanıt toplayan komut satırı aracı. |
+| **Doğrulayıcı** | Değişikliği yazmamış ve onu çalışan uygulamada süren ajan ya da ekip üyesi. |
+| **Değişmez** | Uygulamanın her durumunda doğru kalan kural. |
+| **Sert kural** | İhlal edildiğinde CI'ı kırmızı yapan kural. |
+| **Yumuşak kural** | Yazılı olan ama hiçbir aracın zorlamadığı kural. |
+| **Tam tarama** | Özellik haritasındaki her özelliği baştan sona sürmek. |
+| **Keşif turu** | Doğrulayıcının uygulamayı plansız, gerçek kullanıcı gibi kullanarak hata araması (fuzzing). |
+
+## 2. Dayanak: Lauren Tan nasıl test ediyor?
+
+### 2.1. Kaynaklar
+
+| Kod | Kaynak | Not |
+|---|---|---|
+| LT1 | "All Code Is Slop (Except Mine)", AI Engineer Code Summit, YouTube `O_zcc6Xl12g`, 17:31 | 52 slaytın hepsi incelendi |
+| LT2 | Colin Matthews ile söyleşi, YouTube `Zc07HI9Ppxk`, ~59 dk | Ekran paylaşımı var: doğrulama becerisi ve özellik haritası dosyaları |
+| LT3 | Matt Pocock ile canlı yayın, YouTube `MN9dGgmLyso`, ~65 dk | Yalnız konuşma; ekran paylaşımı yok |
+| LT4 | "i shipped 2000 PRs (good) last month", X (@poteto), 21.09.2026, 38:01 | Paylaşımlarda "2,500 PRs" adıyla geçer. 42 slaytın hepsi incelendi. |
+| PS | pstack 0.15.51 (`cursor/plugins`): doğrulama ve biçimsel doğrulama becerileri, `statechart`, test ilkeleri, `tdd`, `correct`, Shipping ve Bug fix playbook'ları, rehberin 6. bölümü | Birincil kaynak |
+
+Zaman damgaları videodaki dakika:saniyedir. Alıntılar otomatik altyazıdan çevrildi.
+
+### 2.2. Bulgular
+
+| # | Bulgu | Kaynak |
+|---|---|---|
+| B1 | Doğrulama en önemli adımdır. Ajan kodu kendisi çalıştıramazsa insan test aracına dönüşür ve darboğaz olur. | LT1 09:39 · LT2 07:46, 10:42 |
+| B2 | Güven için 5 katman vardır ("poteto piramidi"): kod tabanı → statik analiz → doğrulama → düzyazı → insan incelemesi. Maliyet aşağı doğru artar. İlk 2 katman deterministiktir. | LT1 02:02 |
+| B3 | Testler 2. katmandadır: lint, tür, derleyici, test ve CI birlikte. Lauren test sayısı, kapsama hedefi ya da TDD kuralı vermez. Totolojik (hiçbir şeyi kanıtlamayan) testleri sevmez. | LT1 02:09 · LT3 09:27 |
+| B4 | Her uygulamanın bir doğrulama becerisi vardır. Beceri bir sürücü (Playwright ve Chrome DevTools Protocol üzerine CLI) ve bir özellik haritası içerir. Sürücü deterministik kısmı taşır; böylece her ajan uygulamayı aynı yolla kullanır. | LT1 10:02–10:38 · LT3 22:00–23:22 |
+| B5 | Özellik haritası, uygulamanın kullanıcı gözünden "site haritası"dır: hangi özellik var, kullanıcı ona nasıl ulaşır, onu ne kanıtlar. Her özellik bir dosyadır. Harita "sürdürülen doğrulama kaynağı"dır. | LT1 10:17 · LT2 12:20–15:30 |
+| B6 | Haritadaki kanıt kuralları: ilgili özellik dosyası kapsamı belirler. Her erişilebilir giriş yolu ile başarı, iptal, hata, boş ve kalıcılık yolları sürülür. Eylem ve son görünen durum kaydedilir. Erişilemeyen yol adıyla ve nedeniyle raporlanır. | LT2 14:46 (ekranda) |
+| B7 | Tam tarama haritayı baştan sona yürür. Haritada olmayan bir hata, yeni harita kaydı olur. | LT2 14:48 (ekranda) |
+| B8 | Harita uygulamayla birlikte eskir. Bakım becerisi haritayı en az günde 1 kez gerçek uygulamayla karşılaştırır. | LT2 15:27 · PS |
+| B9 | Kod incelemesi kanıt incelemesine dönüştü: video, ekran görüntüsü, diyagram, biçimsel doğrulama. | LT1 09:50 |
+| B10 | Biçimsel doğrulama bir katmandır, "gümüş kurşun" değildir. TLA+ ana kullanıcı akışlarını (çoklu cihazda bildirimler), Lean algoritmaları denetler. `statechart` durum makinesini kullanıcı gözünden çizer; Lauren onu videolarla birlikte inceler. | LT1 10:51–12:55 |
+| B11 | Arayüz için özellik tabanlı test (Bombadil) rastgele girdiyle arayüzü sürer ve hata bulmuştur. | LT1 11:40 |
+| B12 | Her sürümde bir ajan tüm uygulamayı gerçek kullanıcı gibi kullanır (keşif turu). Bulguları "yeni" ve "önceden var" diye ayırır, önem derecesiyle sıralar ve her biri için düzeltme PR'ı açar. | LT1 16:22 |
+| B13 | Hata raporu gelince ajan hatayı sürücüyle yeniden üretir. Hatayı hem önceki commit'te hem düzeltmede dener ("main'de zaten düzelmiş"). | LT2 27:54 · LT3 37:11 |
+| B14 | Bir ajan hatası düzeltilince hata yapıya dönüşür: önce mimari, sonra lint ya da CI denetimi. Lint mesajı doğru yolu söyler. Grafikteki sayı Temmuz'da 7, Kasım'da 167'dir. Eksende etiket yok; sayı kümülatif kural sayısı olarak okundu. | LT1 09:09 · LT2 50:14 |
+| B15 | 5 zorlama düzeyinden 2'si serttir (kod tabanı, statik analiz). 3'ü yumuşaktır (kurallar ve otomatik inceleme, beceriler, stil kılavuzu). Yalnız yumuşak kurallarla kod tabanı zamanla bozulur. | LT2 45:30–48:43 |
+| B16 | İnsan her değişikliği değil, örneklemi inceler. Birleşmiş commit geçmişini okur. Aynı hata birden çok ajanda görünürse ajanı değil ortamı düzeltir. | LT3 49:40–54:06 |
+| B17 | Her PR'ı onu yazmamış bir doğrulayıcı sürer ve PASS, PASS+NOTES ya da FAIL verir. Yeşil CI ve otomatik inceleme onayı karar sayılmaz. | PS Shipping · LT3 52:47 |
+| B18 | Becerinin testi "eval"dir. Farklı model ailesinden bir yargıç puan verir. Döngü 10/10 olana kadar sürer. | LT2 20:07–24:21 |
+| B19 | Kötü bir döngüyü otomatikleştirme. Önce yerelde izle, sonra ölçekle. | LT1 15:36 · LT2 26:24, 29:23 |
+| B20 | Cindy Sridharan'ın listesi test tekniklerini üretim öncesi, dağıtım, sürüm ve sürüm sonrası diye ayırır. Lauren'a göre ajanlar maliyeti düşürdüğü için bu tekniklerin hepsi artık ekonomiktir. | LT1 12:21–12:44 |
+
+### 2.3. "2.000 PR" konuşması (LT4)
+
+Bu konuşmada "test" sözcüğü hiç söylenmez. Testler yalnız 3 slaytta yazılı olarak görünür: Dune'un 06. ve 08. sayfaları ve bir Slack ekran görüntüsü (B25, B26).
+
+| # | Bulgu | Kaynak |
+|---|---|---|
+| B21 | Güven 3 yoldan gelir: doğruluk için doğrulama, ajana mühendis gibi çalışmayı öğreten beceriler (pstack) ve ajan dostu mimari. | LT4 06:47 |
+| B22 | Doğrulamanın düzeyleri vardır. Alt uç doğrulama becerisidir: uygulamayı çalıştır, iz ve bellek görüntüsü al. Üst uç biçimsel yöntemlerdir (Lean, TLA+): iş kuralı değişmezlerini denetler. "Doğrulama becerileriyle çok yol alınır." | LT4 07:05–08:25 |
+| B23 | Doğrulama doğruluğu gösterir: özellik istenen şeyi yapıyor mu? Performansı ve kod kalitesini göstermez. Kalite için beceriler ve gerçek ölçümler gerekir. | LT4 12:38, 14:18 |
+| B24 | "Yüksek kaliteli doğrulama" slaytı: özellik haritası bağlam verir, CLI kontrol verir (`drive settings`, `capture proof`). Sonuç: "Ajan kendi işini doğrulayabilir." Harita beceri klasöründe, kod tabanında durur. Bir otomasyon haritayı günceller. | LT4 09:02–12:29 |
+| B25 | Dune çatısının 06. sayfasına göre aynı hata, sistem onu ne kadar erken reddederse o kadar ucuzdur. Denetim sırası: düzenleme anı → derleme → başlatma → lint → test ("kamuya açık sözleşme testleri ve kalabilen testler"). Her denetimin mesajı beklenen sahibi ya da API'yi söyler. "Önce türler. Sonra derleme denetimleri. Sonra iskeletler. Düzyazı en son." | LT4 29:18 (ekranda) |
+| B26 | Bir ajan hata raporunu 3 kez yeniden üretir, kök nedeni yazar ve var olan testlerin bu durumu kapsamadığını söyler. Düzeltecek ajana talimatı: "Düzeltmeni doğrulamak için yeniden üretme yolunu tekrar çalıştır. Önce kalan bir test yaz, sonra hatayı düzelt." | LT4 34:59 (ekranda) |
+| B27 | Ajanı düzelttiğinde dersi 5 düzeyin en güçlüsüne koy: kod tabanı, statik analiz, kurallar ve otomatik inceleme, beceriler, stil kılavuzu. Stil kılavuzunu yalnız insan zorlar; ona tek başına güvenme. Konuşmanın tek dersi budur. Bu liste B15'teki listedir. Piramitten (B2) farklıdır; doğrulama bu listede yoktur. | LT4 15:37–18:27, 36:08 |
+| B28 | Ekibin bir "bahçıvan" rolü olur. Bahçıvan teknik borcu siler, tek bir "asfalt yol" tutar ve kötü kalıba lint kuralı yazar. | LT4 24:28–26:24 |
+
+### 2.4. "3 aşamalı test listesi" ve arayüz testi videosu
+
+LT1'deki test listesi Cindy Sridharan'ın çizelgesidir (LT1 12:21). Çizelge testleri 2 bölüme ayırır: üretim öncesi ve üretimde test. Üretimde test 3 aşamadır: dağıtım, sürüm, sürüm sonrası.
+
+| Bölüm | Teknikler |
+|---|---|
+| Üretim öncesi | Birim, fonksiyonel, bileşen, fuzz, özellik tabanlı, biçimsel doğrulama, statik analiz, mutasyon, kapsama, benchmark, sözleşme, lint, kabul, regresyon, smoke, kullanılabilirlik, UI/UX, sızma testi, tehdit modelleme, performans |
+| Dağıtım | Entegrasyon, tap compare, yük, shadowing, yapılandırma, soak |
+| Sürüm | Canary, izleme, trafik şekillendirme, özellik bayrağı, istisna izleme |
+| Sürüm sonrası | Teeing, profil çıkarma, günlük ve olay, kaos testi, izleme, A/B testi, iz sürme, dinamik keşif, gerçek kullanıcı izleme, denetim, nöbet deneyimi |
+
+Lauren'ın yorumu: "Bunların hiçbiri yeni değil. Eskiden pahalıydılar. Ajanlar maliyeti düşürdü; test ve doğrulamanın altın çağına giriyoruz." (LT1 12:24–12:44)
+
+Arayüz testi videosu LT1 11:34'tedir. Bombadil, "dev smoke" adlı bir test botuna rastgele Unicode mesajlar ve komutlar gönderir. Aynı turda ayarlar ve yeni bot ekranlarını da açar. Lauren'a göre bu yöntem birkaç arayüz hatası buldu.
+
+ServisFlow'un bu listeden seçimi Bölüm 3.10'dadır.
+
+### 2.5. Lauren'ın yazmadıkları
+
+- El ile yazılmış test planından ya da test senaryosu listesinden söz etmez.
+- Yazılı bir test envanteri tutar, ama bu envanter ajan için yazılmıştır ve çalıştırılabilir: özellik haritası.
+- Kuralı önce yapıya koyar: mimari, tür, lint, test. Düzyazıyı yalnız yargı gerektiren konular için yazar (B25, B27).
+- TDD'yi bir yöntem olarak savunmaz. Hata düzeltmede "önce kalan test" sırasını kullanır (B26).
+- Kapsama hedefi, test sayısı ya da test türü dağılımı vermez.
+- Sonuç: Lauren kalite güvenceyi kodlamadan önce bir çerçeve olarak belirler. Tek tek senaryoları elle yazmaz; senaryolar testlerde ve haritada yaşar.
+
+## 3. ServisFlow doğrulama çerçevesi
+
+### 3.1. Katmanlar
+
+Bir hata sınıfını, onu deterministik olarak yakalayan en ucuz katmana koy.
+
+| Katman | ServisFlow'da | Yakaladığı hata sınıfı | Zorlama |
+|---|---|---|---|
+| 1. Kod tabanı | Katmanlar (`api` → `services` → `repository`), tek durum geçiş fonksiyonu (`transition()`), tek yetki tablosu (`PERMISSIONS`), tek saat (`Clock`), tamsayı kuruş, tasarım sistemi bileşenleri | Yanlış yerden yazılan durum, unutulan yetki denetimi, `float` para, sabit renk | Sert |
+| 2. Statik analiz ve testler | black, flake8, bandit, pip-audit, xenon · ESLint, TypeScript, `npm audit` · içe aktarma (import) kuralları · yasak API kuralları · pytest ve Vitest | Biçim, yasak kalıp, katman ihlali, bilinen açık, iş kuralı hatası | Sert (CI) |
+| 3a. Çalışma zamanı doğrulaması | Sürücü + özellik haritası; erişilebilirlik denetimi (axe-core); 360 px denetimi | Akış hatası, kalıcılık hatası, ekran hatası, erişilebilirlik hatası | Sert (doğrulayıcı FAIL verir) |
+| 3b. Biçimsel doğrulama | İş emri durumları ve ek iş onayı için TLA+ modeli; `statechart` | Yarış durumu, yanlış sırada gelen olay, son durumdan çıkış | Sert (model denetimi) |
+| 4. Düzyazı | CLAUDE.md, yerel beceriler | Yalnız yargı gerektiren konular | Yumuşak |
+| 5. İnsan | Kanıt incelemesi, örnekleme, kullanılabilirlik testi | Amaç hatası ("doğru şeyi mi yaptık?"), kullanılabilirlik | Karar |
+
+Aynı hata, sistem onu ne kadar erken reddederse o kadar ucuzdur (B25). Denetimleri bu sırayla kur:
+
+| An | ServisFlow'daki denetim |
+|---|---|
+| Düzenleme anı | TypeScript katı mod; OpenAPI'den üretilen API türleri; Pydantic şemaları |
+| Derleme | `tsc`; Vite derlemesi |
+| Başlatma | Uygulama açılırken `PERMISSIONS` her servis fonksiyonunu, geçiş tablosu her durumu kapsar (öneri) |
+| Lint | flake8, ESLint, import-linter, bandit, yasak API kuralları |
+| Test | pytest ve Vitest: servis fonksiyonlarının ve API yollarının sözleşme testleri |
+
+Her denetimin hata mesajı kullanılacak fonksiyonu, türü ya da dosyayı söyler.
+
+### 3.2. Kural tablosu
+
+Her kuralın yanında onu zorlayan araç yazar. Zorlayanı olmayan kural yumuşaktır. Aynı düzeltme 2. kez yapılırsa kuralı bir üst katmana taşı (Bölüm 3.4, "Her düzeltmede").
+
+| Kural | Kaynak | Katman | Zorlayan (öneri) |
+|---|---|---|---|
+| Servis saati `Clock`'tan alır | ADR · BR-15 | 2 | Yasak API kuralı: `services` altında `datetime.now`, `datetime.utcnow`, `time.time` |
+| Para tamsayı kuruştur | BR-01 · NFR-08 | 1, 2 | Tek para türü; para modüllerinde `float` yasak |
+| Durum yalnız `transition()` ile değişir | BR-12 | 1, 2 | `status` alanına başka bir yerden yazan kodu bulan mimari test |
+| Her servis fonksiyonu yetki denetler | NFR-04 | 1, 2 | `PERMISSIONS` tablosunda olmayan servis fonksiyonunda kalan test |
+| `api` yalnız `services`'i, `services` yalnız `repository`'yi içe aktarır | ADR | 2 | import-linter sözleşmesi |
+| Yalnız ORM ya da parametreli sorgu | ADR | 2 | bandit B608 |
+| Link anahtarı `secrets` ile üretilir | BR-11 · NFR-05 | 2 | bandit B311 |
+| Kullanıcı metni HTML olarak basılmaz | NFR-14 | 2 | ESLint `react/no-danger` |
+| Oturum ve link anahtarı tarayıcı deposuna yazılmaz | NFR-14 | 2 | ESLint `no-restricted-globals` (`localStorage`, `sessionStorage`) |
+| Ön yüz renk ve boşluğu token'dan alır | Tasarım sistemi | 2 | stylelint: CSS Modules'te sabit renk yasak |
+| Kontrast ≥ 4,5:1 ve 3:1 | NFR-10 | 3a | axe-core, her ekranda |
+| Teknisyen ve müşteri ekranları 360 px'te yatay kaydırmasız | NFR-10 | 3a | Sürücü, 360 px görünümde sayfa genişliğini ölçer |
+| Hata yanıtında yığın izi ve iç bilgi yok | NFR-06 | 2 | API testleri: hata yanıtının şeması sabit |
+| Fotoğrafta konum bilgisi yok | NFR-12 | 2 | EXIF'inde GPS olan örnek dosyayla test |
+| Durumu değiştiren her API yolu CSRF denetiminden geçer | NFR-14 | 1, 2 | POST, PUT, PATCH ve DELETE yollarının hepsini gezen test |
+| Geçersiz, kapanmış ve hiç var olmamış link anahtarı aynı yanıtı alır | NFR-05 | 2 | API testi |
+| Fotoğraf türü içerikten denetlenir; boyut sınırı vardır | ADR-012 | 2 | Uzantısı değiştirilmiş dosyayla ve sınırdan 1 bayt büyük dosyayla test |
+| Müşteri kaydında TCKN ve VKN alanı yoktur | BR-07 | 2 | Veritabanı şemasını okuyan test |
+| Durum geçişinin zamanı ve yapanı kaydedilir | FR-07 | 2 | `transition()` testi |
+| Lint mesajı doğru yolu söyler | B14 | 2 | Her özel kural mesajında kullanılacak fonksiyon ya da tür yazar |
+
+### 3.3. Test yazma kuralları
+
+1. Testi kamuya açık sözleşmeye yaz: servis fonksiyonu, API yolu, bileşenin kullanıcıya görünen çıktısı. Davranış: dönüş değeri, hata türü, geri okunan durum, dış sisteme giden veri.
+2. Her testi 2 düşünce deneyiyle sına. Davranışı boz: test kalmalı. İç yapıyı değiştir, davranışı koru: test geçmeli.
+3. Yeni bir testin en az 1 kez kaldığını gör. Hata düzeltmede testi düzeltmeden önce çalıştır. Yeni davranışta kodu geçici olarak boz.
+4. Beklenen değeri iş kuralından (BR) türet. Beklenen değeri test edilen kodla hesaplama.
+5. Hata mesajını değil, hata türünü denetle (`services.errors`).
+6. "Bu asla olmaz" testini, olduğu bir durumla eşleştir.
+7. Totolojik test yazma. Örnek: sahte nesneyi (mock) test eden ya da testin kendi kurduğu veriyi denetleyen test.
+8. Kötü bir test yazma. Ucuz bir test yolu yoksa en yakın gerçek denetimi kullan ve PR'a yaz.
+9. Hata düzeltirken ucuz bir test yolu varsa önce kalan testi commit et. Düzeltmeyi sonraki commit'e koy.
+10. Test girdilerini tekniklerle seç: denklik sınıfı, sınır değer, karar tablosu, durum geçişi. Girdileri parametre tablosu olarak yaz. Her satırı bir BR'ye bağla.
+11. Kuralı bir girdi aralığı için geçerli olan fonksiyonlarda özellik tabanlı test kullan (Hypothesis). Örnek: tutar yuvarlama (BR-03), plaka normalizasyonu (BR-04), telefon (BR-06).
+12. Her testi gereksinim koduyla işaretle (örnek: `@pytest.mark.req("BR-12")`). İzlenebilirlik matrisini bu işaretlerden bir betik üretir.
+13. Her test sabit saat (`FixedClock`) ve bellekte temiz bir SQLite ile başlar. Testlerde yalnız sentetik veri kullan.
+
+Kapsama bir ölçüdür, hedef değildir. NFR-02 eşikleri CI'da kalır. Kapsama artsın diye test yazma.
+
+### 3.4. Ne zaman ne yapılır
+
+**Bir kez, use case'lerden önce (iskelet PR'ı):**
+
+1. Katman 1'in yapılarını kur: katmanlar, `transition()`, `PERMISSIONS`, `Clock`, para türü.
+2. CI'ı kur. Bölüm 3.2'deki sert kuralları ekle.
+3. Her yeni kuralın, bilerek bozulmuş bir örnekte kaldığını göster.
+4. `/pstack:create-verification-skill` ile sürücüyü ve özellik haritasının iskeletini üret.
+5. Sentetik tohum verisini ve `doctor` denetimini ekle. `doctor`, sürülecek uygulamanın sağlıklı olduğunu söyler.
+6. Sürücüyü 1 özellikte baştan sona dene: başlat, `doctor`, sür, kanıt al, temizle. Kanıt temizlikten sonra da durmalı.
+
+**Her değişiklikte (PR):**
+
+> **Uyarı:** FAIL ya da "belirsiz" sonuçlu PR'ı birleştirme.
+
+1. **Yazan:** Hata düzeltiyorsan önce hatayı sürücüyle `v2`'de yeniden üret. Yeniden üretme yolunu issue'ya yaz.
+2. **Yazan:** Kodu ve davranış testlerini yaz (Bölüm 3.3). Hata düzeltmede yeniden üretme yolunu düzeltmeden sonra tekrar çalıştır.
+3. **Yazan:** CI'ı yeşile getir.
+4. **Doğrulayıcı:** İlgili özellik dosyasını sür. Kanıtı PR'a ekle (Bölüm 3.5).
+5. **Doğrulayıcı:** Sonucu yaz: PASS, PASS+NOTES ya da FAIL.
+6. **Onaylayan** (PR'ı açan dışında 1 ekip üyesi): Kanıtı, CI'ı ve doğrulayıcı raporunu incele. Sonra onay ver.
+
+**Her faz sonunda ve sürümde:**
+
+1. Tam tarama yap. Sonucu özellik başına PASS, FAIL ya da "erişilemedi" olarak yaz.
+2. Keşif turu yap. Her bulgu için 1 issue aç. Issue'ya önem derecesini ve "yeni" ya da "önceden var" etiketini yaz.
+3. `/pstack:maintain-verification-skill` ile haritayı uygulamayla karşılaştır.
+4. McCabe ve kapsama raporlarını al.
+5. Biçimsel modeli yeniden çalıştır. Model koda uymuyorsa önce modeli güncelle.
+
+**Her düzeltmede (insan bir ajan ya da ekip hatasını düzeltince):**
+
+1. Hatayı Bölüm 3.2'ye bir satır olarak ekle.
+2. Hatayı en üst katmanda engelle: mimari → tür → lint → test → düzyazı. `/pstack:correct` bu sırayı uygular.
+3. Yeni denetimin geçmişteki gerçek hatada kaldığını göster.
+
+### 3.5. Kanıt kuralları
+
+> **Uyarı:** Kanıtta yalnız sentetik veri kullan (NFR-12). Kanıt dosyalarını depoya commit etme. Kanıtı PR yorumuna ekle.
+
+1. İlgili özellik dosyası kapsamı belirler.
+2. Değişikliğin etkilediği her giriş yolunu sür. Başarı, iptal, hata, boş ve kalıcılık yollarını da sür.
+3. Eylemi ve son görünen durumu kaydet. Yalnız son ekranı kaydetme.
+4. Veri değiştiren işlemde değeri ikinci bir görünümden yeniden oku. Örnek: müşteri linkten onay verir, danışman iş emrinde kalemi "onaylandı" görür.
+5. Arayüz kanıtı: ARIA çıktısı ve ekran görüntüsü. Akış kanıtı: video. API kanıtı: komut, yanıt ve durum kodu.
+6. Sahte nesne yalnız sistem dışı bir bağımlılığın yerini alır. Örnek: WhatsApp ve SMS gönderimi (kapsam kısıtı K2). Servisi, veritabanını ya da API'yi atlayan sahte nesne kanıt sayılmaz.
+7. Erişilemeyen yolu adıyla ve nedeniyle yaz. En yakın gerçek yolu sür. Atlanan yolu başka bir yoldan doğrulanmış gibi yazma.
+8. "Belirsiz" sonuç geçti sayılmaz.
+
+### 3.6. Özellik haritası
+
+Harita `docs/v2/ozellik-haritasi/` klasöründedir (A1). Klasörü iskelet PR'ında kur. Harita, use case'leri kullanıcı gözünden özelliklere böler. Her özellik dosyasında 4 bölüm vardır: alt özellikler, kullanıcının ulaşma yolları, sürücüyle sürme adımları, tuzaklar. Sürme adımlarını iskelet PR'ında sürücü yazılınca ekle.
+
+| Özellik dosyası | UC | Alt özellikler (özet) | Ne kanıtlar |
+|---|---|---|---|
+| `giris-ve-personel` | UC-01 | Giriş, hatalı giriş, CAPTCHA, çıkış, servis ayarları, personel ekleme ve pasifleştirme | Rolün ilk ekranı açılır; pasif personel giremez; 3. hatalı denemeden sonra CAPTCHA görünür |
+| `arac-bulma-ve-kayit` | UC-02 | Genel arama, boş sonuç, hızlı kayıt, araç kartı | Farklı yazılmış plaka aynı aracı bulur; yeni kayıt araç kartında görünür |
+| `arac-kabulu` | UC-03 | Km, şikâyet, 4 açı fotoğraf, kabul belgesi | Kabulden sonra iş emri "Açık" durumda panoda görünür |
+| `is-emri-ve-pano` | UC-04 | İş emri, kalemler, durum geçişleri, pano | Geçiş, panoda ve iş emri geçmişinde görünür |
+| `teknisyen-islerim` | UC-05 | İşlerim, bulgu (renk, not, fotoğraf), kalem önerisi | Bulgu ve önerilen kalem danışman ekranında görünür; 360 px'te çalışır |
+| `ek-is-onayi` | UC-06 | Onay isteme, müşteri sayfası, kalem kararı, telefonla karar, geçersiz link | Müşteri kararı danışman ekranında görünür; geçersiz link genel mesaj verir |
+| `teslim-ve-kapanis` | UC-07 | Kontrol listesi, kapanış, servis fişi | Fiş toplamı onaylı kalemlerin toplamıdır; ertelenen kalem araç kartında görünür |
+| `ortak-akislar` | Tümü | [Ana akış](../03-yapi/ana-akis.md): kabulden teslime | Örnek senaryonun her adımı; fiş toplamı 4.680,00 TL |
+
+Haritadaki her kayıt davranış düzeyindedir. Kayıt, kodu okumadan sürülebilecek kadar kısadır.
+
+### 3.7. Biçimsel doğrulama hedefi
+
+Hedef: iş emri durumları ve ek iş onayı. Bu kısımda 2 kanal (müşteri linki ve danışmanın telefonla girdiği karar) aynı kalemi değiştirebilir. Testler bu sıralamaları seyrek yakalar.
+
+Modeli UC-04 ve UC-06 kodu yazılınca kur. Modelin her adımı koddaki bir fonksiyona bağlıdır. Aşağıdaki değişmezler öneridir:
+
+| Değişmez | Kaynak |
+|---|---|
+| D1. "Teslim edildi" ve "İptal" son durumdur. Bu durumlardan çıkış yoktur. | BR-12 |
+| D2. "Önerildi" durumunda kalem varken iş emri kapanmaz. | BR-14 |
+| D3. Bir kalemin müşteri kararı kesindir. Karar 2. kez değişmez. | BR-10 |
+| D4. Linkten ve telefondan aynı kalem için gelen 2 karardan yalnız 1'i kaydedilir. | NFR-07 |
+| D5. Bir iş emrinin en çok 1 müşteri linki vardır. | BR-11 |
+
+`/pstack:create-formal-verification-skill` modeli ve denetim komutunu üretir. Her değişmezin bozuk bir kod örneğinde kaldığını göster. `/pstack:statechart` modeli danışmanın ve müşterinin gördüğü durumlarla çizer. Model bir hata yolu bulursa yolu gerçek kodda test olarak yeniden üret.
+
+### 3.8. İnsanın görevi
+
+İnsan süreçten çıkmaz; görevi değişir.
+
+- Çerçeveyi kurar: değişmezleri, haritayı ve kural tablosunu onaylar.
+- Kanıtı inceler: video, ekran görüntüsü, statechart. Kodu örnekleyerek okur.
+- Haftada 1 kez birleşmiş commit geçmişini okur. Aynı hata 2 kez görünürse "Her düzeltmede" adımlarını uygular.
+- Durdurur: FAIL ya da "belirsiz" sonuçlu PR'ı birleştirmez.
+- Ajanın yapamadığını yapar: gerçek kullanıcılarla kullanılabilirlik testi (NFR-09) ve gerçek telefon denetimi.
+- Bahçıvanlık yapar (B28): teknik borcu siler, her iş için tek yol tutar, kötü kalıba lint kuralı yazar. Öneri: bu rol her hafta 1 ekip üyesine geçer.
+
+### 3.9. Ders çıktılarıyla eşleme
+
+| Ders çıktısı | Çerçevedeki karşılığı | Faz |
+|---|---|---|
+| Test planı | Bu belge: katmanlar, kurallar, kanıt kuralları, harita dizini | Faz 2 |
+| Kod incelemesi | CI + doğrulayıcı raporu + ekip üyesi onayı; bulgular KR-NN | Faz 3 |
+| Beyaz kutu test | Dal kapsaması; mutasyon testi (öneri: `services` için mutmut) | Faz 4 |
+| Kara kutu test | Tam tarama + teknikle seçilmiş parametre tablolu testler | Faz 4 |
+| Kullanıcı testi | [Kullanılabilirlik testi planı](../05-dogrulama/kullanilabilirlik-testi-plani.md) | Faz 4 |
+| McCabe | radon ve xenon, ESLint `complexity`; modül bazında yorum | Faz 4 |
+| Devreye alma | Bulutta tam tarama ve keşif turu | Faz 4 |
+
+### 3.10. Test teknikleri listesinden seçim
+
+ServisFlow'un gerçek kullanıcısı ve üretim trafiği yok. Bu nedenle üretimde test tekniklerinin çoğu kapsam dışıdır.
+
+| Bölüm | Kullandıklarımız | Kapsam dışı (gerekçe) |
+|---|---|---|
+| Üretim öncesi | Birim, fonksiyonel (API), bileşen, özellik tabanlı (Hypothesis), biçimsel doğrulama (TLA+), statik analiz, lint, kapsama, sözleşme (OpenAPI türleri), regresyon (tam tarama), smoke (`doctor` ve ana akış), kabul ve kullanılabilirlik, UI/UX (axe-core, 360 px), tehdit modelleme ([güvenlik risk değerlendirmesi](guvenlik-risk.md)), performans (NFR-11), fuzz (keşif turu) | Sızma testi (ders kapsamı dışında). Mutasyon testi ve arayüz için özellik tabanlı test öneridir (A3). |
+| Dağıtım | Entegrasyon; yapılandırma (bulutta README kurulumu, NFR-13) | Tap compare, shadowing (karşılaştırılacak eski üretim sistemi yok) · yük, soak (tek servis, birkaç kullanıcı) |
+| Sürüm | — | Canary, trafik şekillendirme, özellik bayrağı, izleme, istisna izleme (gerçek trafik yok) |
+| Sürüm sonrası | Dinamik keşif (bulutta keşif turu) | Diğerleri (gerçek kullanıcı ve nöbet yok) |
+
+## 4. Önem dereceleri
+
+Hata issue'larında [test-plani.md](test-plani.md) Bölüm 6'daki 4 derece kullanılır: Kritik, Yüksek, Orta, Düşük. Keşif turu bulgularına "yeni" ya da "önceden var" etiketi eklenir.
+
+## 5. Mevcut belgelere etkisi
+
+Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
+
+| Belge | Değişiklik |
+|---|---|
+| [test-plani.md](test-plani.md) v0.3 | 65 senaryoluk liste ve sorumluluk tablosundaki TC numaraları kalktı. Kapsam, seviyeler, teknikler, ortam, hata yönetimi ve metrikler kaldı. Karar tabloları [gereksinimler.md](../faz1/gereksinimler.md)'ye (v0.3) KT-1 – KT-3 adıyla taşındı, çünkü davranışı tanımlarlar. |
+| [kalite-kapilari.md](kalite-kapilari.md) v0.3 | Kod incelemesi listesinin zorlanabilir maddeleri Bölüm 3.2'ye geçti. Tasarım kapısında kontrast, 360 px ve token maddeleri otomatik oldu. Listelerde yalnız yargı maddeleri kaldı. KK-3'e doğrulayıcı raporu, KK-4 ve KK-5'e tam tarama ve keşif turu eklendi. |
+| [izlenebilirlik.md](../faz1/izlenebilirlik.md) v0.4 | Test sütunu yerine özellik dosyası sütunu geldi. Test düzeyindeki matrisi Faz 3'te test işaretlerinden bir betik üretir. |
+| [guvenlik-risk.md](guvenlik-risk.md) v0.3 | Her riskin doğrulama sütunu bir katmana ve araca bağlandı. |
+| [mimari-ve-kararlar.md](../faz3/mimari-ve-kararlar.md) v0.3, [use-case-ler.md](../faz1/use-case-ler.md) v0.2, [faz2-incelemesi.md](../faz3/faz2-incelemesi.md) v0.3 | TC atıfları test, model ve özellik dosyası atıflarıyla değişti. |
+
+## 6. Kararlar
+
+Üye 4 aşağıdaki önerileri 04.12.2026'da kabul etti. Ekip incelemesinde yeniden ele alınabilir.
+
+| # | Soru | Karar |
+|---|---|---|
+| A1 | Özellik haritası ve sürücü depoda mı olsun? | Harita (`docs/v2/ozellik-haritasi/`) ve sürücü kodu depoda olur; harita Faz 4'te elle kara kutu test için de kullanılır. Beceri dosyası (`SKILL.md`) yerelde kalır; `.claude/` git dışındadır. |
+| A2 | Doğrulayıcı raporu PR'a nasıl eklenir? | "Doğrulama raporu" başlığıyla yalnız komutlar, kanıtlar ve sonuç yazılır. Rapor onay değildir; onayı ekip üyesi verir. |
+| A3 | Mutasyon testi ve arayüz için özellik tabanlı test (Bombadil) kullanılsın mı? | Faz 4'te 1 modülde denenir; sonuç Faz 4 raporuna yazılır. |
+| A4 | Keşif turu ne sıklıkta yapılsın? | Her faz sonunda ve `v2` → `main` sürüm PR'ından önce. |
+
+## Değişiklik geçmişi
+
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| v0.1 | 04.12.2026 | İlk taslak: dayanak (LT1–LT4, PS, 28 bulgu), katmanlar ve denetim sırası, kural tablosu, test yazma kuralları, zamanlama, kanıt kuralları, özellik haritası dizini, biçimsel doğrulama hedefi, test teknikleri seçimi, açık kararlar |
+| v0.2 | 04.12.2026 | A1 – A4 kabul edildi; haritanın yeri yazıldı; kural tablosuna eski kod inceleme listesinden 5 kural eklendi; Bölüm 5'teki değişiklikler uygulandı |
