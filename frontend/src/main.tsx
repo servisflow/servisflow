@@ -6,6 +6,8 @@ import "./styles/tokens.css";
 import "./styles/global.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { createBrowserRouter, RouterProvider } from "react-router";
+import { routes } from "./router";
 
 const root = document.getElementById("root");
 if (root === null) {
@@ -14,6 +16,6 @@ if (root === null) {
 
 createRoot(root).render(
   <StrictMode>
-    <h1>ServisFlow</h1>
+    <RouterProvider router={createBrowserRouter(routes)} />
   </StrictMode>,
 );

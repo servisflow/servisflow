@@ -13,7 +13,7 @@ const storageObjects = ["window", "globalThis", "self"];
 const storageNames = ["localStorage", "sessionStorage"];
 
 export default defineConfig([
-  globalIgnores(["dist", "coverage"]),
+  globalIgnores(["dist", "coverage", "src/api/schema.d.ts"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   react.configs.flat.recommended,

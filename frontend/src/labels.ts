@@ -1,3 +1,5 @@
+import type { components } from "./api/schema";
+
 // Ekranda görünen Türkçe adlar gereksinimlerdeki adlarla aynıdır (ADR-015).
 // Anahtarlar arka ucun kod değerleridir; tasarım sistemindeki değerin alt çizgili hâli.
 
@@ -28,9 +30,10 @@ export const FINDING_LABELS = {
 } as const;
 export type FindingColor = keyof typeof FINDING_LABELS;
 
-export const ROLE_LABELS = {
+// Rol API'de var; tür OpenAPI'den gelir, arka uçta değişen bir rol burada tür hatası olur (ADR-018).
+export type Role = components["schemas"]["MeOut"]["role"];
+export const ROLE_LABELS: Record<Role, string> = {
   manager: "Yönetici",
   advisor: "Danışman",
   technician: "Teknisyen",
-} as const;
-export type Role = keyof typeof ROLE_LABELS;
+};
