@@ -2,9 +2,13 @@
 
 import json
 import os
+import socket
 import sqlite3
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -53,6 +57,54 @@ def test_v1_hatasi_ansi_kod_sayfali_boruda_okunur(tmp_path):
     )
     assert result.returncode == 1
     assert "şemasına uymuyor" in result.stderr.decode("utf-8")
+
+
+def _free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _get(url):
+    try:
+        urllib.request.urlopen(url, timeout=1).read()  # nosec B310: yerel sunucu
+    except urllib.error.HTTPError:
+        pass
+
+
+@pytest.mark.req("NFR-05")
+def test_link_anahtari_erisim_gunlugunde_maskelenir(tmp_path):
+    """ADR-011: anahtar adreste geçer; uvicorn'un erişim günlüğü onu yazmaz."""
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<div id='root'></div>", encoding="utf-8")
+    root = Path(__file__).resolve().parents[1]
+    port = _free_port()
+    env = dict(os.environ, PYTHONPATH=str(root / "src"), PYTHONIOENCODING="utf-8")
+    env[DB_URL_ENV] = f"sqlite:///{tmp_path / 'log.db'}"
+    env[main.FRONTEND_DIST_ENV] = str(dist)
+    server = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "servisflow.main:create_app", "--factory"]
+        + ["--host", "127.0.0.1", "--port", str(port)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        env=env,
+    )
+    base = f"http://127.0.0.1:{port}"
+    try:
+        for _ in range(100):
+            try:
+                _get(f"{base}/l/GIZLI-ANAHTAR-1")
+                break
+            except OSError:
+                time.sleep(0.1)
+        _get(f"{base}/api/public/links/GIZLI-ANAHTAR-2/photos/1?x=1")
+    finally:
+        server.terminate()
+        log = server.communicate(timeout=10)[0].decode("utf-8")
+    assert "GIZLI-ANAHTAR" not in log
+    assert '"GET /l/*** HTTP/1.1"' in log
+    assert '"GET /api/public/links/***/photos/1?x=1 HTTP/1.1"' in log
 
 
 def test_openapi_belgesi_yazilir(tmp_path):
