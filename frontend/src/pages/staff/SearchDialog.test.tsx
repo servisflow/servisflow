@@ -2,7 +2,13 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { SearchHit } from "../../api/vehicles";
-import { json, mockApi, renderAt, SYNTHETIC_ME } from "../../test/api";
+import {
+  json,
+  mockApi,
+  renderAt,
+  SEARCH_BUTTON,
+  SYNTHETIC_ME,
+} from "../../test/api";
 
 /** Sentetik arama sonucu; plaka ve kişi uydurmadır. */
 const HIT: SearchHit = {
@@ -20,17 +26,13 @@ const ME = { "GET /api/auth/me": () => json(200, SYNTHETIC_ME) };
 
 async function openSearch() {
   await userEvent.click(
-    await screen.findByRole("button", { name: "Genel arama" }),
+    await screen.findByRole("button", { name: SEARCH_BUTTON }),
   );
   return screen.getByRole("searchbox", { name: "Araç ara" });
 }
 
-// Ana sayfada da aynı adlı bağlantı var; gerçek tarayıcıda modal pencere dışını
-// erişilebilirlik ağacından çıkarır, jsdom çıkarmaz.
 const newVehicleLink = () =>
-  within(screen.getByRole("dialog")).getByRole("link", {
-    name: "Yeni araç kaydı",
-  });
+  screen.getByRole("link", { name: "Yeni araç olarak kaydet" });
 
 describe("SearchDialog [FR-03]", () => {
   it("sonuç plakayı, aracı, sahibi ve eşleşme nedenini gösterir; tıklanınca araç kartı açılır", async () => {

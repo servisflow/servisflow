@@ -91,7 +91,6 @@ export function StaffLayout() {
           <button
             type="button"
             className={styles.searchTrigger}
-            aria-label="Genel arama"
             aria-keyshortcuts="Control+K"
             onClick={openSearch}
           >
@@ -99,7 +98,9 @@ export function StaffLayout() {
             <span className={styles.searchHint}>
               Plaka, şasi, telefon veya müşteri ara
             </span>
-            <kbd className={styles.kbd}>Ctrl K</kbd>
+            <kbd className={styles.kbd} aria-hidden>
+              Ctrl K
+            </kbd>
           </button>
         )}
         {session.kind === "signedIn" && (

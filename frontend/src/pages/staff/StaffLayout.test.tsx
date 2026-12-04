@@ -5,6 +5,7 @@ import {
   json,
   mockApi,
   renderAt,
+  SEARCH_BUTTON,
   sentRequest,
   SYNTHETIC_ME,
   SYNTHETIC_TECHNICIAN,
@@ -155,7 +156,7 @@ describe("StaffLayout genel arama [FR-03, ADR-009]", () => {
   it("danışman Ctrl+K ile arama penceresini açar", async () => {
     mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
     renderAt("/");
-    await screen.findByRole("button", { name: "Genel arama" });
+    await screen.findByRole("button", { name: SEARCH_BUTTON });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await userEvent.keyboard("{Control>}k{/Control}");
@@ -192,7 +193,7 @@ describe("StaffLayout genel arama [FR-03, ADR-009]", () => {
     expect(shortcut.defaultPrevented).toBe(false);
 
     expect(
-      screen.queryByRole("button", { name: "Genel arama" }),
+      screen.queryByRole("button", { name: SEARCH_BUTTON }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(

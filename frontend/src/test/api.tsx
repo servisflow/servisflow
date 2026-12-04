@@ -6,6 +6,9 @@ import { routes } from "../router";
 
 type Handler = (init: RequestInit | undefined) => Promise<Response>;
 
+/** Üst çubuktaki genel arama düğmesinin görünen ve erişilebilir adı. */
+export const SEARCH_BUTTON = "Plaka, şasi, telefon veya müşteri ara";
+
 /** Sentetik personel; gerçek kişi verisi değildir. */
 export const SYNTHETIC_ME = {
   id: 7,

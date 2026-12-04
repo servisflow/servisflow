@@ -131,7 +131,7 @@ export function SearchDialog({
           onClick={close}
         >
           <Plus className={styles.icon} aria-hidden />
-          Yeni araç kaydı
+          Yeni araç olarak kaydet
         </Link>
       </footer>
     </dialog>
@@ -149,7 +149,7 @@ function StatusText({ results }: { results: Results }) {
     case "done":
       return results.result.hits.length > 0
         ? `${results.result.hits.length} araç bulundu.`
-        : `“${results.text}” için kayıtlı araç yok. Yeni araç kaydı açabilirsiniz.`;
+        : `“${results.text}” için kayıtlı araç yok. Yeni araç olarak kaydedebilirsiniz.`;
   }
 }
 
