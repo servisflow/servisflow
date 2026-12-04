@@ -25,7 +25,7 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 2 | [faz1-incelemesi.md](faz2/faz1-incelemesi.md) | Faz 1'in gözden geçirilmesi: yöntem, otomatik denetimler, açık noktalar, bulgu kaydı | v0.1 · inceleme yapılmadı |
 | Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri (arka uç ve ön yüz), yargı maddelerinden oluşan kontrol listeleri, dal koruma | v0.3 taslak |
 | Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.3 taslak |
-| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.2 taslak |
+| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.3 taslak |
 | Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 29 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.3 taslak |
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
 | Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-018, kodlama planı | v0.3 taslak |
