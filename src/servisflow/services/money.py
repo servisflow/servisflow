@@ -15,7 +15,12 @@ from servisflow.services.errors import ValidationError
 MIN_PRICE_TRY = 1
 MAX_PRICE_TRY = 1_000_000
 PRICE_INVALID = "Tutar 1–1.000.000 TL arası tam TL olmalıdır."
-QUANTITY_INVALID = "Miktar sıfırdan büyük olmalı ve en fazla 2 ondalık içermelidir."
+MAX_QUANTITY = 1_000
+MAX_HOURS = 100
+QUANTITY_INVALID = "Miktar 0,01–1.000 arası olmalı ve en fazla 2 ondalık içermelidir."
+HOURS_INVALID = (
+    "İşçilik süresi 0,01–100 saat arası olmalı ve en fazla 2 ondalık içermelidir."
+)
 
 
 def _exact(value: Decimal, message: str) -> Fraction:
@@ -32,12 +37,21 @@ def to_kurus(try_amount: Decimal) -> int:
     return int(amount) * 100
 
 
-def to_x100(value: Decimal) -> int:
-    """Miktarı ya da süreyi yüzde birlik tamsayıya çevirir (1,5 saat -> 150)."""
-    scaled = _exact(value, QUANTITY_INVALID) * 100
-    if scaled.denominator != 1 or scaled <= 0:
-        raise ValidationError(QUANTITY_INVALID)
+def _x100(value: Decimal, maximum: int, message: str) -> int:
+    scaled = _exact(value, message) * 100
+    if scaled.denominator != 1 or not 0 < scaled <= maximum * 100:
+        raise ValidationError(message)
     return int(scaled)
+
+
+def to_x100(value: Decimal) -> int:
+    """Miktarı yüzde birlik tamsayıya çevirir (1,5 -> 150); 0,01–1.000 (BR-02)."""
+    return _x100(value, MAX_QUANTITY, QUANTITY_INVALID)
+
+
+def hours_to_x100(value: Decimal) -> int:
+    """İşçilik süresini yüzde birlik tamsayıya çevirir; 0,01–100 saat (BR-02)."""
+    return _x100(value, MAX_HOURS, HOURS_INVALID)
 
 
 def line_net_kurus(quantity_x100: int, unit_price_kurus: int) -> int:
