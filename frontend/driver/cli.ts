@@ -132,6 +132,10 @@ const COMMANDS: Record<string, Command> = {
     onPage(values, (page) =>
       browser.fill(page, need(values, "label"), need(values, "value")),
     ),
+  select: (values) =>
+    onPage(values, (page) =>
+      browser.select(page, need(values, "label"), need(values, "value")),
+    ),
   click: (values) =>
     onPage(values, (page) =>
       browser.click(page, need(values, "role"), need(values, "name")),
