@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
 
-from servisflow.api import auth
+from servisflow.api import auth, shop, staff
 from servisflow.api.deps import csrf_protect
 from servisflow.services.clock import Clock
 from servisflow.services.errors import (
@@ -180,6 +180,8 @@ def build_app(
     app.add_exception_handler(HTTPException, _http_error)
     app.add_middleware(GuardMiddleware)
     app.include_router(auth.router)
+    app.include_router(staff.router)
+    app.include_router(shop.router)
     if frontend_dist is not None and (frontend_dist / "index.html").is_file():
         _serve_frontend(app, frontend_dist)
     return app

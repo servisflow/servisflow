@@ -1,0 +1,69 @@
+"""Personel yönetimi yolları (UC-01; FR-02). Yetkiyi servis denetler (ADR-009)."""
+
+from fastapi import APIRouter
+from pydantic import BaseModel, Field
+
+from servisflow.api.deps import ClockDep, CurrentActor, DbSession
+from servisflow.services import staff as staff_service
+from servisflow.services.access import Role
+from servisflow.services.auth import FULL_NAME_MAX, PASSWORD_MAX, USERNAME_MAX
+
+router = APIRouter(prefix="/api/staff", tags=["staff"])
+
+
+class StaffOut(BaseModel):
+    id: int
+    full_name: str
+    username: str
+    role: Role
+    active: bool
+    must_change_password: bool
+
+
+class StaffIn(BaseModel):
+    full_name: str = Field(max_length=FULL_NAME_MAX)
+    username: str = Field(max_length=USERNAME_MAX)
+    role: Role
+    temp_password: str = Field(max_length=PASSWORD_MAX)
+
+
+class RoleIn(BaseModel):
+    role: Role
+
+
+def _out(staff) -> StaffOut:
+    return StaffOut(
+        id=staff.id,
+        full_name=staff.full_name,
+        username=staff.username,
+        role=Role(staff.role),
+        active=staff.active,
+        must_change_password=staff.must_change_password,
+    )
+
+
+@router.get("")
+def list_staff(actor: CurrentActor, session: DbSession) -> list[StaffOut]:
+    return [_out(s) for s in staff_service.list_staff(session, actor)]
+
+
+@router.post("", status_code=201)
+def add_staff(body: StaffIn, actor: CurrentActor, session: DbSession) -> StaffOut:
+    staff = staff_service.add_staff(
+        session, actor, body.full_name, body.username, body.role, body.temp_password
+    )
+    return _out(staff)
+
+
+@router.patch("/{staff_id}")
+def change_role(
+    staff_id: int, body: RoleIn, actor: CurrentActor, session: DbSession
+) -> StaffOut:
+    return _out(staff_service.change_role(session, actor, staff_id, body.role))
+
+
+@router.post("/{staff_id}/deactivate")
+def deactivate(
+    staff_id: int, actor: CurrentActor, session: DbSession, clock: ClockDep
+) -> StaffOut:
+    return _out(staff_service.deactivate(session, clock, actor, staff_id))
