@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.4 taslak · 05.12.2026 · servis fişinin km ve tutar kısıtları eklendi · ekip incelemesi bekliyor
+> **Durum:** v0.5 taslak · 05.12.2026 · UC-01: `captcha_challenge` tablosu ve `shop_settings` kısıtları, şema sürümü 2 · ekip incelemesi bekliyor
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -174,7 +174,7 @@ erDiagram
     }
 ```
 
-Bunlara ek olarak şemayla ilişkisi olmayan üç tablo: `login_attempt` (v1'deki gibi), `shop_settings` (tek satır: servis adı, telefon, adres, varsayılan saat ücreti, varsayılan KDV oranı) ve `schema_version` (ADR-014).
+Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'deki gibi), `captcha_challenge` (girişteki robot doğrulaması sorusu; tek kullanımlık, 10 dakika geçerli, ADR-006), `shop_settings` (tek satır: servis adı, telefon, adres, varsayılan saat ücreti, varsayılan KDV oranı) ve `schema_version` (ADR-014). Şema sürümü 2'dir: UC-01 `captcha_challenge` tablosunu ve `shop_settings` kısıtlarını ekledi. Sürüm 1 dosyasıyla uygulama açılmaz; yeni bir veritabanı dosyası kullanılır (ADR-014).
 
 ## Kısıtlar ve dayanakları
 
@@ -192,6 +192,8 @@ Bunlara ek olarak şemayla ilişkisi olmayan üç tablo: `login_attempt` (v1'dek
 | `line_item` | Kalem türü; miktar ve birim fiyat aralığı; KDV oranı; onay durumu ve kanalı | BR-02, BR-03, BR-09 |
 | `approval_link` | Anahtarın ve iş emrinin tekilliği | BR-11 |
 | `approval` | Onaylanan toplam; kanal; telefonda kaydeden personel | BR-10, FR-13 |
+| `captcha_challenge` | Anahtar özetinin uzunluğu ve tekilliği; yanıtın 0–99 tamsayı olması | FR-01, ADR-006 |
+| `shop_settings` | Tek satır; ad ve adres uzunluğu; telefonun 0 ile başlamayan 10 hane olması; saat ücretinin tam TL ve aralıkta olması; KDV oranı | FR-02, BR-02, BR-03 |
 | `service_slip` | İş emri başına tek fiş; çıkış km'sinin aralığı; tutarların negatif olmayan tamsayı olması; toplamın matrah ile KDV'nin toplamı olması; beyan | BR-08, BR-14 |
 
 Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunun alt sınırı baştaki ve sondaki boşluk atılarak, üst sınırı saklanan metnin tamamıyla denetlenir. Kod değerleri `codes.py`'dedir; değerler tasarım sistemindekilerin alt çizgili hâlidir ([envanter-ve-kapsam.md](../06-tasarim-sistemi/envanter-ve-kapsam.md#durum-değerleri-token-ve-kodda)).
@@ -204,3 +206,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.2 | 25.11.2026 | Personel oturumları için `staff_session` tablosu eklendi (ADR-016) |
 | v0.3 | 05.12.2026 | Şemanın kaynağı kod oldu: sınır değerleri ve kod değerleri tablosu kaldırıldı, kısıtların yalnız dayanağı kaldı; diyagram genel bakış olarak kaldı |
 | v0.4 | 05.12.2026 | Metin uzunluğunun üst sınırı boşluklarla birlikte denetlenir; `service_slip` için çıkış km'si ve tutar kısıtları eklendi (iskelet incelemesi) |
+| v0.5 | 05.12.2026 | UC-01: `captcha_challenge` tablosu; `shop_settings` için ad, adres ve telefon kısıtları; kısıt tablosuna iki satır; şema sürümü 2 |

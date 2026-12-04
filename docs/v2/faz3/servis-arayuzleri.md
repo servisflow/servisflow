@@ -1,6 +1,6 @@
 # Faz 3 · Servis ve API sözleşmesi
 
-> **Durum:** v0.5 taslak · 05.12.2026 · kodlanan modüllerin imzaları koda bırakıldı · ekip incelemesi bekliyor
+> **Durum:** v0.6 taslak · 05.12.2026 · UC-01 kodlandı; satırları modül ve sorumluluğa kısaldı · ekip incelemesi bekliyor
 >
 > Her use case sahibinin uygulayacağı servis fonksiyonları ve API yolları. v1'deki gibi bu bir **öneridir**; sahibi gerekçesini PR'a yazarak değiştirebilir, değişiklik bu belgeye de işlenir. Adlar İngilizce, açıklamalar Türkçe.
 
@@ -25,23 +25,34 @@ Bu modüller kodlandı. İmzaların kaynağı koddur. Aşağıdaki tablo imzalar
 |---|---|
 | `services/access.py` | Roller, eylemler, yetki tablosu (`PERMISSIONS`), `require`, `require_assigned` (ADR-009) |
 | `services/sessions.py` | Personel oturumu ve CSRF değeri (ADR-016) |
-| `services/auth.py` | Parola özeti, ilk yönetici, CAPTCHA eşiği, giriş (UC-01'in iskeletteki alt kümesi) |
 | `services/workflow.py` | Durum makinesi: `TRANSITIONS`, `GUARDS`, `transition`, geçmiş, gecikme (ADR-010) |
 | `services/money.py` | Tutar çevirme ve hesap (ADR-003) |
 | `services/photos.py` | Fotoğraf temizleme ve okuma (ADR-012) |
 | `services/clock.py`, `services/errors.py` | Saat ve kullanıcıya gösterilen hata türleri |
 | `repository/codes.py`, `repository/models.py`, `repository/db.py` | Kod değerleri, tablolar ve CHECK kısıtları, bağlantı ve şema sürümü (ADR-014) |
-| `api/app.py`, `api/deps.py`, `api/auth.py` | Uygulama kurulumu, hata gövdesi, güvenlik başlıkları, CSRF, oturum bağımlılıkları, giriş yolları |
+| `api/app.py`, `api/deps.py` | Uygulama kurulumu, hata gövdesi, güvenlik başlıkları, CSRF, oturum bağımlılıkları |
 | `main.py`, `cli.py`, `openapi.py`, `create_manager.py`, `demo_data.py` | Bileşim kökü ve komut satırı giriş noktaları |
 
 ## Use case modülleri
 
-Bu satırlar öneridir, çünkü bu modüller henüz kodlanmadı. Bir use case kodlanınca satırı kısalır: yalnız modülün adı ve sahip olduğu konu kalır, imzaların kaynağı kod olur.
+### Kodlananlar
+
+İmzaların ve yolların kaynağı koddur.
+
+| UC | Modül | Sahip olduğu konu | FR |
+|---|---|---|---|
+| UC-01 | `services/auth.py`, `api/auth.py` | Parola özeti, ilk yönetici, giriş, CAPTCHA (3 hatalı denemeden sonra, tek kullanımlık soru), parola değişimi (bütün oturumlar biter) | FR-01, FR-02 |
+| UC-01 | `services/staff.py`, `api/staff.py` | Personel listesi, geçici parolayla ekleme, rol değişimi, pasifleştirme; son aktif yöneticinin korunması | FR-02, BR-16 |
+| UC-01 | `services/shop.py`, `api/shop.py` | Servis bilgileri ve varsayılanlar (saat ücreti, KDV oranı); servis telefonunun temizlenmesi | FR-02, BR-02, BR-03 |
+
+UC-01'in öneriden farkları: ayarlar `services/staff.py` yerine ayrı `services/shop.py` modülündedir (personel ile servis ayarı ayrı konulardır). `list_staff` pasif personeli de döner; `include_inactive` parametresi yoktur, çünkü ayarlar ekranı pasif personeli de gösterir. `new_captcha() -> tuple[str, int]` ve `check_captcha` yerine soru veritabanında durur (`new_captcha`, `captcha_for`) ve `authenticate` yanıtı kendisi denetler; böylece yanıt istemciye hiç gitmez ve soru tek kullanımlıktır. `GET /api/auth/captcha` yerine `POST /api/auth/captcha` vardır, çünkü yol soru kaydı açar. `failed_attempts_since_last_login` ve `ensure_first_manager` yazılmadı; ilkinin yerini `captcha_required` aldı, ikincisi yayın kararıyla (Faz 4) gelir. `change_password` `actor` yerine `staff_id` alır: geçici parolalı personel iş yapamaz ama parolasını değiştirebilir. `GET /api/settings` ayar henüz kaydedilmediyse `null` döner.
+
+### Kodlanmayanlar
+
+Bu satırlar öneridir. Bir use case kodlanınca satırı yukarıdaki tabloya kısalarak taşınır.
 
 | UC | Servis modülü ve fonksiyonlar | API yolları | FR |
 |---|---|---|---|
-| UC-01 | `services/auth.py`: `create_first_manager(session, full_name, username, password) -> Staff` · `ensure_first_manager(...) -> bool` (yayın) · `captcha_required(session, username) -> bool` · `authenticate(session, clock, username, password, captcha_passed) -> Staff` · `change_password(session, actor, old_password, new_password) -> None` · `failed_attempts_since_last_login(session, username) -> list[datetime]` · `new_captcha() -> tuple[str, int]` · `check_captcha(expected, given) -> bool` | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` (personel, rol, izinler) · `POST /api/auth/password` · `GET /api/auth/captcha` | FR-01 |
-| UC-01 | `services/staff.py`: `add_staff(session, actor, full_name, username, role, temp_password) -> Staff` · `change_role(session, actor, staff_id, role) -> Staff` · `deactivate(session, actor, staff_id) -> Staff` · `list_staff(session, actor, include_inactive=False) -> list[Staff]` · `get_settings(session) -> ShopSettings` · `update_settings(session, actor, name, phone, address, hourly_rate_try, default_vat_rate) -> ShopSettings` | `GET, POST /api/staff` · `PATCH /api/staff/{id}` · `POST /api/staff/{id}/deactivate` · `GET, PUT /api/settings` | FR-02 |
 | UC-02 | `services/vehicles.py`: `normalize_plate(raw, foreign=False) -> str` · `format_plate(plate) -> str` (`34 ABC 123`) · `normalize_vin(raw) -> str \| None` · `normalize_phone(raw) -> str` · `search(session, actor, text) -> list[SearchHit]` (araç, sahip, eşleşme nedeni; en fazla 50 sonuç) · `register_vehicle(session, clock, actor, plate, plate_foreign, brand, model, owner: int \| NewCustomer, vin=None, model_year=None, color=None) -> Vehicle` · `vehicle_card(session, actor, vehicle_id) -> VehicleCard` (geçmiş iş emirleri, ertelenen kalemler) | `GET /api/search?q=` · `POST /api/vehicles` · `GET /api/vehicles/{id}` · `GET /api/customers?q=` | FR-03, FR-04, FR-15 |
 | UC-03 | `services/intake.py`: `last_km(session, vehicle_id) -> int \| None` · `create_intake(session, clock, actor, vehicle_id, km_in, complaint, photos: list[PhotoUpload], handed_over_by, declaration_accepted, km_reason=None) -> WorkOrder` (kabul, fotoğraflar, km kaydı ve Açık iş emri tek işlemde) | `POST /api/vehicles/{id}/intakes` (`multipart/form-data`) · `GET /api/photos/{id}` | FR-05 |
 | UC-04 | `services/workorders.py`: `assign(session, clock, actor, work_order_id, technician_id, promised_at, needs_diagnosis) -> WorkOrder` · `add_line(session, clock, actor, work_order_id, kind, description, quantity, unit, unit_price_try, vat_rate, finding_id=None) -> LineItem` · `update_line(session, actor, line_id, description, quantity, unit, unit_price_try, vat_rate) -> LineItem` · `delete_line(session, actor, line_id) -> None` · `totals(session, work_order_id) -> Totals` (onaylı, önerilen ve ertelenen ayrı) · `board(session, clock, actor) -> dict[Status, list[BoardCard]]` · `cancel(session, clock, actor, work_order_id, reason) -> WorkOrder` | `GET /api/board` · `GET /api/work-orders/{id}` · `POST /api/work-orders/{id}/assign` · `POST /api/work-orders/{id}/lines` · `PATCH, DELETE /api/lines/{id}` · `POST /api/work-orders/{id}/transitions` · `POST /api/work-orders/{id}/cancel` · `GET /api/work-orders/{id}/history` | FR-06, FR-07, FR-08 |
@@ -51,7 +62,7 @@ Bu satırlar öneridir, çünkü bu modüller henüz kodlanmadı. Bir use case k
 
 ## Ön yüz modülleri
 
-Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler, `labels.ts`, giriş ve ana sayfa) kaynağı koddur. Kalan satırlar öneridir.
+Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler ve `Select`, `labels.ts`, giriş, parola değişimi, ana sayfa ve ayarlar) kaynağı koddur. Kalan satırlar öneridir.
 
 | Modül | İçerik |
 |---|---|
@@ -71,3 +82,4 @@ Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler, `labels.ts`,
 | v0.3 | 04.12.2026 | Ad kuralının kaynağı olarak `CLAUDE.md` atfı kaldırıldı (dosya artık depoda değil) |
 | v0.4 | 04.12.2026 | Ortak modüller iskelet PR'ındaki koda göre güncellendi. `sessions`: `end_session` ve `end_all_sessions` `clock` alır; `resolve_staff` ve `verify_csrf` eklendi. `access`: `require_assigned`, `permissions_for`, `Action.VIEW_WORK_ORDER` (FR-09) ve `System` eklendi. `api/deps.py`'deki `clock` bağımlılığının adı `get_clock` oldu; `current_staff`, `CSRF_EXEMPT` ve tür kısaltmaları eklendi. `services/auth.py` ve `api/auth.py` alt kümeleri, `repository/codes.py`, `main.py`, `openapi.py`, `create_manager.py` ve `demo_data.py` satırları eklendi. Ortak kurallara sahiplik denetimi, `SYSTEM`, kod değerlerinin sahibi ve uygulama genelindeki CSRF denetimi yazıldı |
 | v0.5 | 05.12.2026 | Kodlanan ortak modüllerin imza tablosu kaldırıldı; modül başına sahip olduğu konu yazıldı. İmzaların kaynağı kod. Use case ve ön yüz bölümlerine "öneri" notu eklendi |
+| v0.6 | 05.12.2026 | UC-01 kodlandı: iki öneri satırı yerine 3 modül satırı (`auth`, `staff`, `shop`) ve öneriden farkları yazıldı; `services/auth.py` ortak modüller tablosundan use case tablosuna taşındı |

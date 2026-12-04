@@ -31,7 +31,7 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
 | Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-018, kodlama planı | v0.3 taslak |
 | Faz 3 | Genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | MVP'nin fiziksel şeması, kısıtlar, kod değerleri | v0.3 taslak |
-| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.5 taslak |
+| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.6 taslak |
 | Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.2 · kayıt yok |
 
 Henüz yazılmayanlar: Faz 4–5 belgeleri.
@@ -42,8 +42,8 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 
 | Belge | İçerik | Durum |
 |---|---|---|
-| [README.md](ozellik-haritasi/README.md) | 8 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.1 taslak |
-| [giris-ve-personel.md](ozellik-haritasi/giris-ve-personel.md) | UC-01: giriş, hatalı giriş, çıkış ve oturumsuz yönlendirme; erişilemeyen yollar | v0.1 taslak |
+| [README.md](ozellik-haritasi/README.md) | 8 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.2 taslak |
+| [giris-ve-personel.md](ozellik-haritasi/giris-ve-personel.md) | UC-01: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları ve personel yönetimi; erişilemeyen yollar | v0.2 taslak |
 
 ## UX süreci belgeleri
 

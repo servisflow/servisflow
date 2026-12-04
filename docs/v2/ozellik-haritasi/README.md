@@ -1,6 +1,6 @@
 # Özellik haritası
 
-> **Durum:** v0.1 taslak · 04.12.2026 · iskelet PR'ı: dizin, kurallar ve `giris-ve-personel` yazıldı; diğer özellik dosyalarını use case PR'ları yazar
+> **Durum:** v0.2 taslak · 05.12.2026 · UC-01 PR'ı: `giris-ve-personel` v0.2, sürücüye `select` komutu; diğer özellik dosyalarını use case PR'ları yazar
 >
 > Bu klasör, ServisFlow'un kullanıcıya görünen davranışını doğrulamanın kaynağıdır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#36-özellik-haritası), Bölüm 3.6). Uygulamayı sürmeden önce bu dizini oku. Sonra ilgili özellik dosyasını tarif olarak kullan.
 
@@ -8,7 +8,7 @@
 
 | Özellik dosyası | UC | Durum |
 |---|---|---|
-| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.1: giriş, hatalı giriş, çıkış ve oturumsuz yönlendirme sürülür. CAPTCHA, parola değişikliği, personel ve ayarlar erişilemedi. |
+| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.2: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları, personel ekleme, rol, pasifleştirme ve yetkisiz erişim sürülür. Erişilemedi: başka tarayıcıdaki pasif oturum, rolün ilk ekranı. |
 | `arac-bulma-ve-kayit` | UC-02 | Yazılmadı. UC-02 PR'ı yazar. |
 | `arac-kabulu` | UC-03 | Yazılmadı. UC-03 PR'ı yazar. |
 | `is-emri-ve-pano` | UC-04 | Yazılmadı. UC-04 PR'ı yazar. |
@@ -46,6 +46,7 @@
 | `manager --username <ad> --full-name <ad> --password <parola>` | İlk yönetici hesabını açar (`python -m servisflow.create_manager`). |
 | `open <yol>` | Sayfayı açar ve ağ trafiği durana kadar bekler. |
 | `fill --label <etiket> --value <değer>` | Etiketi verilen alanı doldurur. |
+| `select --label <etiket> --value <seçenek>` | Etiketi verilen seçim kutusunda görünen adı verilen seçeneği seçer. |
 | `click --role <rol> --name <ad>` | Öğeyi tıklar. |
 | `wait-for --role <rol> --name <ad>` | Öğe görünene kadar bekler (en çok 10 sn; `--timeout <ms>`). |
 | `text --role <rol> [--name <ad>]` | Eşleşen öğelerin metnini `texts` alanına yazar. |
@@ -83,3 +84,4 @@ Dosyanın sonunda `Değişiklik geçmişi` tablosu vardır. Haritaya kod ayrınt
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 04.12.2026 | İlk sürüm: 8 özellik dosyasının dizini, temel ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi |
+| v0.2 | 05.12.2026 | `giris-ve-personel` durumu UC-01'e göre güncellendi; `select` komutu eklendi |
