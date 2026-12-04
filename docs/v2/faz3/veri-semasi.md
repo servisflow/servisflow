@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.3 taslak · 05.12.2026 · şemanın kaynağı kod oldu · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 05.12.2026 · servis fişinin km ve tutar kısıtları eklendi · ekip incelemesi bekliyor
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -192,9 +192,9 @@ Bunlara ek olarak şemayla ilişkisi olmayan üç tablo: `login_attempt` (v1'dek
 | `line_item` | Kalem türü; miktar ve birim fiyat aralığı; KDV oranı; onay durumu ve kanalı | BR-02, BR-03, BR-09 |
 | `approval_link` | Anahtarın ve iş emrinin tekilliği | BR-11 |
 | `approval` | Onaylanan toplam; kanal; telefonda kaydeden personel | BR-10, FR-13 |
-| `service_slip` | İş emri başına tek fiş; toplamın matrah ile KDV'nin toplamı olması; beyan | BR-14 |
+| `service_slip` | İş emri başına tek fiş; çıkış km'sinin aralığı; tutarların negatif olmayan tamsayı olması; toplamın matrah ile KDV'nin toplamı olması; beyan | BR-08, BR-14 |
 
-Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Kod değerleri `codes.py`'dedir; değerler tasarım sistemindekilerin alt çizgili hâlidir ([envanter-ve-kapsam.md](../06-tasarim-sistemi/envanter-ve-kapsam.md#durum-değerleri-token-ve-kodda)).
+Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunun alt sınırı baştaki ve sondaki boşluk atılarak, üst sınırı saklanan metnin tamamıyla denetlenir. Kod değerleri `codes.py`'dedir; değerler tasarım sistemindekilerin alt çizgili hâlidir ([envanter-ve-kapsam.md](../06-tasarim-sistemi/envanter-ve-kapsam.md#durum-değerleri-token-ve-kodda)).
 
 ## Değişiklik geçmişi
 
@@ -203,3 +203,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Kod değerleri `c
 | v0.1 | 25.11.2026 | İlk taslak: 13 tablo ve 3 yardımcı tablo, kısıtlar, kod değerleri (commit edilmedi) |
 | v0.2 | 25.11.2026 | Personel oturumları için `staff_session` tablosu eklendi (ADR-016) |
 | v0.3 | 05.12.2026 | Şemanın kaynağı kod oldu: sınır değerleri ve kod değerleri tablosu kaldırıldı, kısıtların yalnız dayanağı kaldı; diyagram genel bakış olarak kaldı |
+| v0.4 | 05.12.2026 | Metin uzunluğunun üst sınırı boşluklarla birlikte denetlenir; `service_slip` için çıkış km'si ve tutar kısıtları eklendi (iskelet incelemesi) |

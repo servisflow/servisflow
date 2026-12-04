@@ -108,9 +108,11 @@ def test_baska_oturumun_csrf_degeri_gecmez(session, clock, staff, tokens):
         verify_csrf(session, tokens[0], other_csrf)
 
 
-def test_oturumsuz_csrf_reddedilir(session, tokens):
-    with pytest.raises(PermissionDeniedError):
-        verify_csrf(session, None, tokens[1])
+@pytest.mark.parametrize("token", [None, "", "bilinmeyen-anahtar"])
+def test_oturumsuz_istek_401_ile_reddedilir(session, tokens, token):
+    """Korunacak oturum yoksa CSRF değil oturum hatasıdır; ön yüz girişe döner."""
+    with pytest.raises(AuthenticationError):
+        verify_csrf(session, token, tokens[1])
 
 
 @pytest.mark.req("FR-02")

@@ -48,7 +48,8 @@ def _in(column: str, values: Iterable[object]) -> str:
 
 
 def _length(column: str, low: int, high: int) -> str:
-    return f"length(trim({column})) BETWEEN {low} AND {high}"
+    """Alt sınır boşluksuz metne, üst sınır saklanan metnin tamamına uygulanır."""
+    return f"length(trim({column})) >= {low} AND length({column}) <= {high}"
 
 
 def _whole_kurus(column: str) -> str:
@@ -388,6 +389,16 @@ class ServiceSlip(Base):
             "total_kurus = total_net_kurus + total_vat_kurus", name="ck_slip_total"
         ),
         CheckConstraint("declaration_accepted = 1", name="ck_slip_declaration"),
+        CheckConstraint(
+            f"typeof(km_out) = 'integer' AND km_out BETWEEN 0 AND {MAX_KM}",
+            name="ck_slip_km_out",
+        ),
+        CheckConstraint(
+            "typeof(total_net_kurus) = 'integer' AND total_net_kurus >= 0"
+            " AND typeof(total_vat_kurus) = 'integer' AND total_vat_kurus >= 0"
+            " AND typeof(total_kurus) = 'integer'",
+            name="ck_slip_amounts",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

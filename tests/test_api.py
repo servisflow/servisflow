@@ -27,6 +27,7 @@ from servisflow.services.errors import (
     PermissionDeniedError,
     ValidationError,
 )
+from servisflow.services.sessions import SESSION_ENDED
 
 PAROLA = "dogru-parola-123"
 TWELVE_HOURS = 12 * 60 * 60  # ADR-016
@@ -126,6 +127,17 @@ def test_csrf_basligi_olmadan_cikis_reddedilir_ve_oturum_surer(client):
     login(client)
     assert client.post("/api/auth/logout").status_code == 403
     assert client.get("/api/auth/me").status_code == 200
+
+
+@pytest.mark.req("FR-01")
+def test_baska_sekmede_cikilmissa_cikis_401(client):
+    """İkinci sekmenin çerezleri yoktur; ön yüz 401'de girişe döner."""
+    login(client)
+    assert client.post("/api/auth/logout", headers=csrf_header(client)).status_code
+    client.cookies.clear()
+    response = client.post("/api/auth/logout")
+    assert response.status_code == 401
+    assert response.json() == {"message": SESSION_ENDED}
 
 
 @pytest.mark.req("NFR-14")

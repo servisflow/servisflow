@@ -167,6 +167,36 @@ CASES = (
         "services.workflow.transition()",
     ),
     Case(
+        "durum-sozluk",
+        STATUS,
+        (
+            new_file(
+                NEW_SERVICE,
+                "from sqlalchemy import update\n\n"
+                "from servisflow.repository.models import WorkOrder\n\n\n"
+                "def ready(session, payload):\n"
+                "    session.execute(update(WorkOrder).values(payload))\n",
+            ),
+        ),
+        "pytest -q tests/architecture/test_status_writes.py",
+        "services.workflow.transition()",
+    ),
+    Case(
+        "durum-ham-sql",
+        STATUS,
+        (
+            new_file(
+                NEW_SERVICE,
+                "from sqlalchemy import text\n\n\n"
+                "def ready(session):\n"
+                "    sql = \"UPDATE work_order SET status = 'ready'\"\n"
+                "    session.execute(text(sql))\n",
+            ),
+        ),
+        "pytest -q tests/architecture/test_status_writes.py",
+        "services.workflow.transition()",
+    ),
+    Case(
         "yetki-require",
         PERMISSION,
         (new_file(NEW_SERVICE, "def photo_count(session, actor):\n    return 0\n"),),
@@ -262,6 +292,42 @@ CASES = (
         folder="frontend",
     ),
     Case(
+        "html-innerhtml",
+        HTML,
+        (
+            replace(
+                LOGIN,
+                "    setError(undefined);\n",
+                '    setError(undefined);\n    document.body.innerHTML = "x";\n',
+            ),
+        ),
+        "npm run lint",
+        "Metni JSX içinde {değer} olarak yaz",
+        folder="frontend",
+    ),
+    Case(
+        "html-createelement",
+        HTML,
+        (
+            replace(
+                "frontend/src/components/StatusBadge/StatusBadge.tsx",
+                "      {STATUS_LABELS[status]}\n",
+                '      {createElement("span", {\n'
+                "        dangerouslySetInnerHTML: { __html: STATUS_LABELS[status] },\n"
+                "      })}\n",
+            ),
+            replace(
+                "frontend/src/components/StatusBadge/StatusBadge.tsx",
+                'import { STATUS_LABELS, type Status } from "../../labels";\n',
+                'import { createElement } from "react";\n'
+                'import { STATUS_LABELS, type Status } from "../../labels";\n',
+            ),
+        ),
+        "npm run lint",
+        "Metni JSX içinde {değer} olarak yaz",
+        folder="frontend",
+    ),
+    Case(
         "depo-local",
         STORAGE,
         (
@@ -342,6 +408,24 @@ CASES = (
         ),
         "npm run lint:css",
         "yalnız 0, auto ya da var(--sf-space-N) alır",
+        folder="frontend",
+    ),
+    Case(
+        "token-satir-ici",
+        TOKENS,
+        (
+            replace(
+                "frontend/src/components/StatusBadge/StatusBadge.tsx",
+                "    <span className={styles.badge} data-status={status}>\n",
+                "    <span\n"
+                "      className={styles.badge}\n"
+                "      data-status={status}\n"
+                '      style={{ color: "#ff0000", padding: "16px" }}\n'
+                "    >\n",
+            ),
+        ),
+        "npm run lint",
+        "Satır içi stil yok (ADR-015)",
         folder="frontend",
     ),
     Case(
@@ -541,6 +625,20 @@ CASES = (
         ),
         "pytest -q tests/architecture/test_entry_points.py",
         "yalnız `run(main)` çağırır",
+    ),
+    Case(
+        "giris-noktasi-arac",
+        ENTRY,
+        (
+            replace(
+                "tools/check_docs.py",
+                '    sys.stdout.reconfigure(encoding="utf-8")\n'
+                "    sys.exit(main(sys.argv))",
+                "    sys.exit(main(sys.argv))",
+            ),
+        ),
+        "pytest -q tests/architecture/test_entry_points.py",
+        'bloğu `sys.stdout.reconfigure(encoding="utf-8")` ile başlar',
     ),
 )
 

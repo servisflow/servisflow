@@ -17,5 +17,8 @@ def utf8_output() -> None:
 
 
 def run(main: Callable[[], int]) -> NoReturn:
+    """Girdi de UTF-8 okunur: boruyla gelen Türkçe parola ANSI kod sayfasıyla
+    çözülürse yanlış parola özetlenir."""
     utf8_output()
+    sys.stdin.reconfigure(encoding="utf-8")
     sys.exit(main())
