@@ -1,6 +1,6 @@
 # Faz 1 · Use case'ler
 
-> **Durum:** v0.1 taslak · 24.11.2026 · ekip incelemesi bekliyor
+> **Durum:** v0.2 taslak · 04.12.2026 · ekip incelemesi bekliyor
 >
 > Ders yönergesi kişi başına en az bir use case istiyor; 7 kişilik ekip için 7 use case tanımlandı. **Sahipler ekip tarafından atanacak;** v1 sahipliğinden devam eden öneri [ekip-ve-roller.md](ekip-ve-roller.md)'de. Gereksinim, kural ve rol tanımları için [gereksinimler.md](gereksinimler.md).
 
@@ -50,7 +50,7 @@ Yönetici, danışmanın yapabildiği her şeyi de yapabilir; diyagramda okunurl
 | UC-06 | Ek iş onayı | M7, M8 | FR-11, FR-12, FR-13 | Danışman, araç sahibi | Güvenlik, güvenilirlik, kullanılabilirlik | — |
 | UC-07 | Teslim ve kapanış | M10 | FR-14, FR-15 | Danışman | Bütünlük, fonksiyonel doğruluk | — |
 
-Test fikirleri Faz 2'de test planındaki senaryolara (TC) dönüştürülecek.
+Test fikirleri, use case'in testlerine ve özellik haritasındaki dosyasına girdi olur ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md), Bölüm 3.3 ve 3.6).
 
 ---
 
@@ -164,3 +164,4 @@ Test fikirleri Faz 2'de test planındaki senaryolara (TC) dönüştürülecek.
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 24.11.2026 | İlk taslak: 7 use case, diyagram, özet tablo |
+| v0.2 | 04.12.2026 | Test fikirlerinin nereye dönüşeceği doğrulama çerçevesine göre güncellendi (TC listesi kaldırıldı) |

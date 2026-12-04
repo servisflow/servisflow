@@ -20,10 +20,13 @@ jobs:
         run: pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Biçim denetimi (black)
-        run: black --check src tests streamlit_app.py
+        run: black --check src tests streamlit_app.py tools
 
       - name: Stil denetimi (flake8)
-        run: flake8 src tests streamlit_app.py
+        run: flake8 src tests streamlit_app.py tools
+
+      - name: Belge tutarlılığı (docs/v2)
+        run: python tools/check_docs.py docs/v2
 
       - name: Güvenlik taraması (bandit, yüksek önem = 0)
         run: bandit -r src --severity-level high
