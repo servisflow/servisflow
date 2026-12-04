@@ -35,6 +35,15 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 
 Henüz yazılmayanlar: Faz 4–5 belgeleri.
 
+## Özellik haritası
+
+Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğrulama çerçevesi](faz2/dogrulama-cercevesi.md), Bölüm 3.6, karar A1). Sürücünün kodu `frontend/driver/` klasöründedir. Her use case PR'ı kendi özellik dosyasını ekler.
+
+| Belge | İçerik | Durum |
+|---|---|---|
+| [README.md](ozellik-haritasi/README.md) | 8 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.1 taslak |
+| [giris-ve-personel.md](ozellik-haritasi/giris-ve-personel.md) | UC-01: giriş, hatalı giriş, çıkış ve oturumsuz yönlendirme; erişilemeyen yollar | v0.1 taslak |
+
 ## UX süreci belgeleri
 
 | Aşama | Belge | İçerik | Board'daki kaynak | Ders fazı |
