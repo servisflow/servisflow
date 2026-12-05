@@ -142,7 +142,7 @@ function WorkOrderHistory({ card }: { card: VehicleCard }) {
               {card.work_orders.map((row) => (
                 <tr key={row.id}>
                   <td>{formatDate(row.opened_at)}</td>
-                  <td>
+                  <td className={styles.nowrap}>
                     <Link
                       to={`/is-emirleri/${row.id}`}
                       className={pageStyles.link}
@@ -150,7 +150,7 @@ function WorkOrderHistory({ card }: { card: VehicleCard }) {
                       {row.number}
                     </Link>
                   </td>
-                  <td>{formatKm(row.km_in)}</td>
+                  <td className={styles.nowrap}>{formatKm(row.km_in)}</td>
                   <td>{row.complaint}</td>
                   <td>
                     <StatusBadge status={row.status} />

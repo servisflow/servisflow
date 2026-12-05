@@ -17,9 +17,26 @@ type Loaded =
 
 const DATE_TIME = new Intl.DateTimeFormat("tr-TR", {
   timeZone: "Europe/Istanbul",
-  dateStyle: "short",
-  timeStyle: "short",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
 });
+
+/** Fotoğrafın adı; birden çok hasar fotoğrafı sırayla numaralanır. */
+function photoLabels(photos: IntakeOut["photos"]) {
+  const damage = photos.filter((photo) => photo.angle === "damage").length;
+  let seen = 0;
+  return photos.map((photo) => {
+    const label = PHOTO_ANGLE_LABELS[photo.angle as IntakeAngle];
+    if (photo.angle !== "damage" || damage < 2) {
+      return label;
+    }
+    seen += 1;
+    return `${label} ${seen}`;
+  });
+}
 
 function useIntake(id: string): Loaded {
   const [loaded, setLoaded] = useState<Loaded>({ kind: "loading", id });
@@ -95,6 +112,7 @@ function WorkOrderHeader({ record }: { record: IntakeOut }) {
 }
 
 function IntakeDocument({ record }: { record: IntakeOut }) {
+  const labels = photoLabels(record.photos);
   return (
     <section className={pageStyles.panel} aria-labelledby="intake-title">
       <div className={styles.header}>
@@ -126,8 +144,8 @@ function IntakeDocument({ record }: { record: IntakeOut }) {
       <div className={styles.block}>
         <h3 className={styles.subTitle}>Fotoğraflar</h3>
         <ul className={styles.photos}>
-          {record.photos.map((photo) => {
-            const label = PHOTO_ANGLE_LABELS[photo.angle as IntakeAngle];
+          {record.photos.map((photo, index) => {
+            const label = labels[index];
             return (
               <li key={photo.id} className={styles.photo}>
                 <img

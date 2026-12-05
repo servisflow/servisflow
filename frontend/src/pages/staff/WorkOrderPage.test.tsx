@@ -83,6 +83,30 @@ describe("WorkOrderPage [FR-05]", () => {
     expect(await screen.findByText("Gösterge değişti")).toBeVisible();
   });
 
+  it("birden çok hasar fotoğrafı sırayla numaralanır", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7/intake": () =>
+        json(200, {
+          ...RECORD,
+          photos: [...RECORD.photos, { id: 16, angle: "damage" }],
+        }),
+    });
+    renderAt("/is-emirleri/7");
+
+    await screen.findByRole("heading", { name: "İş emri 2026-0001" });
+    expect(
+      screen.getAllByRole("img").map((image) => image.getAttribute("alt")),
+    ).toEqual([
+      "Ön fotoğrafı",
+      "Arka fotoğrafı",
+      "Sol fotoğrafı",
+      "Sağ fotoğrafı",
+      "Hasar 1 fotoğrafı",
+      "Hasar 2 fotoğrafı",
+    ]);
+  });
+
   it("yetkisiz ya da olmayan iş emrinde sunucunun mesajı görünür", async () => {
     mockApi({
       ...ME,
