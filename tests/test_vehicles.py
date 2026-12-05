@@ -99,6 +99,22 @@ def test_telefonla_aramada_musterinin_tum_araclari_gelir(session, clock, text):
 
 @pytest.mark.req("FR-03")
 @pytest.mark.parametrize(
+    "text, found",
+    [("0001", True), ("0555", True), ("0555 000", True), ("01234", False)],
+)
+def test_kismi_telefonda_bastaki_0_numaranin_basini_gosterir(
+    session, clock, text, found
+):
+    elif_ = register(session, clock, plate="34ABC123")
+    register(session, clock, plate="06DEF456", owner_=owner("Ali Deneme", "5329912340"))
+    expected = [elif_.id] if found else []
+    assert [hit.vehicle.id for hit in search(session, ADVISOR, text).hits] == expected
+    customers = search_customers(session, ADVISOR, text)
+    assert [c.id for c in customers] == ([elif_.customer_id] if found else [])
+
+
+@pytest.mark.req("FR-03")
+@pytest.mark.parametrize(
     "full_name, text",
     [
         ("Elif Örnek", "elif"),
