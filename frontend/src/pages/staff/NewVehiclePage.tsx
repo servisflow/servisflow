@@ -124,7 +124,11 @@ export function NewVehiclePage() {
             errorText={errorFor("plate")}
           />
           <div className={styles.checkboxCell}>
-            <Checkbox label="Yabancı plaka" name="plate_foreign" />
+            <Checkbox
+              label="Yabancı plaka"
+              name="plate_foreign"
+              defaultChecked={params.get("yabanci") === "1"}
+            />
           </div>
           <TextField
             label="Marka"

@@ -43,6 +43,7 @@ class SearchOut(BaseModel):
 
     hits: list[SearchHitOut]
     plate_candidate: str | None
+    plate_candidate_foreign: bool
     truncated: bool
 
 
@@ -143,6 +144,7 @@ def search(
     return SearchOut(
         hits=[_hit(hit) for hit in result.hits],
         plate_candidate=result.plate_candidate,
+        plate_candidate_foreign=result.plate_candidate_foreign,
         truncated=result.truncated,
     )
 

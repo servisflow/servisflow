@@ -13,11 +13,20 @@ import { useDebouncedSearch, type SearchState } from "./useDebouncedSearch";
 
 type Results = SearchState<SearchOut>;
 
-/** Yeni araç kaydı adresi; girdi plaka biçimindeyse plaka alanı dolu gelir (FR-03). */
-export function newVehiclePath(plate: string | null | undefined) {
-  return plate
-    ? `/araclar/yeni?${new URLSearchParams({ plaka: plate })}`
-    : "/araclar/yeni";
+/**
+ * Yeni araç kaydı adresi; girdi plaka biçimindeyse plaka alanı dolu, yabancı
+ * plakada "Yabancı plaka" işaretli gelir (FR-03).
+ */
+export function newVehiclePath(result: SearchOut | undefined) {
+  const plate = result?.plate_candidate;
+  if (!plate) {
+    return "/araclar/yeni";
+  }
+  const params = new URLSearchParams({ plaka: plate });
+  if (result.plate_candidate_foreign) {
+    params.set("yabanci", "1");
+  }
+  return `/araclar/yeni?${params}`;
 }
 
 /** Sonuç listesinde ok tuşlarıyla bir sonraki ya da önceki bağlantıya geçer. */
@@ -46,7 +55,7 @@ export function SearchDialog({
   const [text, setText] = useState("");
   const results = useDebouncedSearch(open ? text : "", searchVehicles);
   const hits = results.kind === "done" ? results.result.hits : [];
-  const plate = results.kind === "done" ? results.result.plate_candidate : null;
+  const result = results.kind === "done" ? results.result : undefined;
 
   useEffect(() => {
     const element = dialog.current;
@@ -126,7 +135,7 @@ export function SearchDialog({
           ↑↓ gez · Enter aç · Esc kapat
         </span>
         <Link
-          to={newVehiclePath(plate)}
+          to={newVehiclePath(result)}
           className={styles.newLink}
           onClick={close}
         >

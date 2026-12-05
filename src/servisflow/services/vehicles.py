@@ -61,6 +61,7 @@ _PHONE_SEPARATORS = re.compile(r"[\s\-()]")
 _MOBILE = re.compile(r"5[0-9]{9}")
 _PHONE_QUERY = re.compile(r"[0-9\s\-()]+")
 _SEARCH_SEPARATORS = re.compile(r"[\s\-]")
+_TURKISH_PLATE_START = re.compile(r"(0[1-9]|[1-7][0-9]|8[01])[A-Z]")
 
 
 class MatchReason(StrEnum):
@@ -91,16 +92,18 @@ class SearchHit:
 
 @dataclass(frozen=True)
 class SearchResult:
-    """Eşleşen araçlar ve girdi geçerli bir Türk plakasıysa normalize hâli.
+    """Eşleşen araçlar ve girdi plaka biçimindeyse plakanın normalize hâli.
 
     `plate_candidate`, sonuç yokken "Yeni araç kaydı" formunun plaka alanını
-    doldurmak içindir (FR-03). `truncated`, sınırdan fazla araç eşleştiğini
+    doldurmak içindir (FR-03); `plate_candidate_foreign` yabancı plaka
+    işaretini de doldurur. `truncated`, sınırdan fazla araç eşleştiğini
     gösterir; ön yüz aramayı daraltmayı önerir.
     """
 
     hits: list[SearchHit]
     plate_candidate: str | None
     truncated: bool = False
+    plate_candidate_foreign: bool = False
 
 
 @dataclass(frozen=True)
@@ -261,11 +264,29 @@ _CRITERIA: tuple[tuple[MatchReason, Callable[[str], _Match | None]], ...] = (
 )
 
 
-def _plate_candidate(text: str) -> str | None:
+def _foreign_candidate(key: str) -> str | None:
+    """Harf ve rakam içeren, Türk plakası gibi başlamayan girdi yabancı plaka
+    olabilir; "34AA" gibi yarım Türk plakası ya da yalnız ad önerilmez."""
+    if key.isalpha() or key.isdigit() or _TURKISH_PLATE_START.match(key.upper()):
+        return None
     try:
-        return format_plate(normalize_plate(text))
+        return normalize_plate(key, foreign=True)
     except ValidationError:
         return None
+
+
+def _plate_candidate(text: str, found: bool) -> tuple[str | None, bool]:
+    """Yeni kayıt formunun plaka önerisi ve yabancı plaka işareti (FR-03).
+
+    Türk plakası biçimindeki girdi (tireli de) her zaman önerilir; yabancı
+    plaka yalnız sonuç yoksa önerilir.
+    """
+    key = _SEARCH_SEPARATORS.sub("", text)
+    try:
+        return format_plate(normalize_plate(key)), False
+    except ValidationError:
+        foreign = None if found else _foreign_candidate(key)
+        return foreign, foreign is not None
 
 
 def _vehicles_with_owner():
@@ -327,7 +348,8 @@ def search(session: Session, actor: Actor, text: str) -> SearchResult:
     )
     by_id = {vehicle.id: (vehicle, owner) for vehicle, owner in rows}
     hits = [SearchHit(*by_id[i], reasons=reasons[i]) for i in ids]
-    return SearchResult(hits, _plate_candidate(text), truncated)
+    plate, foreign = _plate_candidate(text, bool(hits))
+    return SearchResult(hits, plate, truncated, foreign)
 
 
 def search_customers(session: Session, actor: Actor, text: str) -> list[Customer]:

@@ -412,6 +412,8 @@ export interface components {
             hits: components["schemas"]["SearchHitOut"][];
             /** Plate Candidate */
             plate_candidate: string | null;
+            /** Plate Candidate Foreign */
+            plate_candidate_foreign: boolean;
             /** Truncated */
             truncated: boolean;
         };
