@@ -23,9 +23,6 @@ from servisflow.repository.models import LineItem, Staff, WorkOrder
 from servisflow.services.access import Role
 
 WAIT = 0.5  # saniye; ikinci istek bu sürede biterse yarış olmuştur
-RACE = pytest.mark.xfail(
-    strict=True, reason="denetim ile yazma arasına başka istek giriyor"
-)
 
 
 class RaceClock:
@@ -112,7 +109,6 @@ def state(factory, work_order_id):  # noqa: F811
         return work_order.status, work_order.technician_id, list(lines)
 
 
-@RACE
 @pytest.mark.req("BR-09")
 def test_atama_ile_kalem_ekleme_yarisinda_kalem_dogru_onay_durumunu_alir(
     factory, race_clock, desk, desk2, order_id  # noqa: F811
@@ -135,7 +131,6 @@ def test_atama_ile_kalem_ekleme_yarisinda_kalem_dogru_onay_durumunu_alir(
     )
 
 
-@RACE
 @pytest.mark.req("BR-12")
 @pytest.mark.parametrize("first_is", ["add_line", "transition"])
 def test_kalem_ekleme_ile_isler_bitti_yarisinda_onerilen_kalem_kalmaz(
@@ -183,7 +178,6 @@ def test_plan_degisirken_eski_teknisyen_isi_bitiremez(
     assert first.status_code == expected, finished
 
 
-@RACE
 @pytest.mark.req("FR-06")
 def test_ayni_anda_iki_atamadan_biri_kazanir_digeri_cakisma_alir(
     factory, race_clock, desk, desk2, order_id  # noqa: F811
@@ -208,7 +202,6 @@ def test_ayni_anda_iki_atamadan_biri_kazanir_digeri_cakisma_alir(
     assert state(factory, order_id)[1] == expected
 
 
-@RACE
 @pytest.mark.req("BR-12")
 def test_iptal_edilen_is_emrinin_plani_degismez(
     factory, race_clock, desk, desk2, order_id  # noqa: F811

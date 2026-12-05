@@ -193,7 +193,6 @@ def test_durumu_degistiren_her_yol_csrf_denetler(app, client):
     assert "POST /api/auth/logout" in checked
 
 
-@pytest.mark.xfail(strict=True, reason="yazma kilidi henüz yok")
 @pytest.mark.req("NFR-07")
 def test_durumu_degistiren_her_istek_yazma_kilidiyle_baslar(app, client, factory):
     """Her POST, PUT, PATCH ve DELETE yolunun kullandığı her bağlantı işlemi
@@ -207,7 +206,7 @@ def test_durumu_degistiren_her_istek_yazma_kilidiyle_baslar(app, client, factory
 
     def first_statements(method, path):
         statements.clear()
-        client.request(method, path, json={}, headers=csrf_header(client))
+        client.request(method, path, json={}, headers=headers)
         first = {}
         for connection, statement in statements:
             first.setdefault(connection, statement)
@@ -220,16 +219,17 @@ def test_durumu_degistiren_her_istek_yazma_kilidiyle_baslar(app, client, factory
     )
     engine = factory.kw["bind"]
     login(client)
+    headers = csrf_header(client)
     event.listen(engine, "before_cursor_execute", record)
     try:
+        assert "BEGIN IMMEDIATE" not in first_statements("GET", "/api/auth/me")
         wrong = []
         for _, method, path_format in routes:
             path = re.sub(r"{[^}]+}", "1", path_format)
             opened = first_statements(method, path)
-            if not opened or set(opened) != {"BEGIN IMMEDIATE"}:
+            if set(opened) != {"BEGIN IMMEDIATE"}:
                 wrong.append((method, path, opened))
         assert wrong == []
-        assert "BEGIN IMMEDIATE" not in first_statements("GET", "/api/auth/me")
     finally:
         event.remove(engine, "before_cursor_execute", record)
     assert len(routes) > 10
