@@ -254,6 +254,21 @@ def test_iptal_gerekcesiz_ya_da_uzun_gerekceyle_yapilamaz(
         )
 
 
+@pytest.mark.xfail(strict=True, reason="gerekçe ortak metin denetiminden geçmiyor")
+@pytest.mark.req("BR-12")
+@pytest.mark.parametrize("reason", ["\x00", "\x01", "Müşteri\x1bvazgeçti"])
+def test_iptal_gerekcesi_denetim_karakteri_iceremez(
+    session, clock, staff, work_order, reason
+):
+    """Gerekçe ekranda görünmeyen karakter taşımaz; NUL veritabanı kısıtına
+    takılıp 500 verirdi. Gerekçe her metin alanı gibi `clean_text`'ten geçer."""
+    with pytest.raises(ValidationError, match="denetim karakteri"):
+        transition(
+            session, clock, actor_of(staff, A), work_order.id, Status.CANCELLED, reason
+        )
+    assert session.get(WorkOrder, work_order.id).status == "open"
+
+
 @pytest.mark.req("BR-12")
 def test_iptal_gerekceyi_ve_kapanis_zamanini_yazar(session, clock, staff, work_order):
     reason = "x" * 200
