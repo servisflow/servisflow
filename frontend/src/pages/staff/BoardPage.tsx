@@ -106,26 +106,34 @@ export function BoardPage({ openSearch }: { openSearch: () => void }) {
   );
 }
 
+/**
+ * Kartın tamamı tıklanır, ama bağlantının adı yalnız iş emri numarasıdır
+ * (görünen metinle aynı ad, WCAG 2.5.3). Plaka, araç, teknisyen ve zaman
+ * bağlantının açıklamasıdır; "gecikti" de orada okunur.
+ */
 function BoardCard({ card }: { card: BoardCardOut }) {
   const vehicle = [card.brand, card.model, card.model_year]
     .filter(Boolean)
     .join(" ");
   const details = `card-${card.work_order_id}-details`;
   return (
-    <Link
-      to={`/is-emirleri/${card.work_order_id}`}
-      className={styles.card}
-      data-late={card.late || undefined}
-      aria-label={`İş emri ${card.number}`}
-      aria-describedby={details}
-    >
+    <div className={styles.card} data-late={card.late || undefined}>
       <LicensePlate
         plate={card.plate}
         region={card.plate_foreign ? "foreign" : "tr"}
       />
+      <span className={styles.vehicle}>{vehicle}</span>
+      <Link
+        to={`/is-emirleri/${card.work_order_id}`}
+        className={styles.cardLink}
+        aria-describedby={details}
+      >
+        {`İş emri ${card.number}`}
+      </Link>
       <span id={details} className={styles.details}>
-        <span className={styles.vehicle}>{vehicle}</span>
-        <span className={styles.meta}>{`İş emri ${card.number}`}</span>
+        <span className={styles.visuallyHidden}>
+          {`${card.plate}, ${vehicle}.`}
+        </span>
         <span className={styles.meta}>
           <Wrench className={styles.icon} aria-hidden />
           {card.technician_name ?? "Teknisyen atanmadı"}
@@ -138,6 +146,6 @@ function BoardCard({ card }: { card: BoardCardOut }) {
           {card.late && " · gecikti"}
         </span>
       </span>
-    </Link>
+    </div>
   );
 }

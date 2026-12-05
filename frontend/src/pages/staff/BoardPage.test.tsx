@@ -47,6 +47,9 @@ function board(
   };
 }
 
+/** Kartın tamamı: bağlantı, plaka ve ayrıntılar aynı liste öğesindedir. */
+const cardOf = (link: HTMLElement) => link.closest("li") as HTMLElement;
+
 const column = (name: string) =>
   within(screen.getByRole("region", { name: new RegExp(`^${name}`) }));
 
@@ -77,7 +80,7 @@ describe("BoardPage [FR-08]", () => {
 
     const link = await screen.findByRole("link", { name: "İş emri 2026-0001" });
     expect(link).toHaveAttribute("href", "/is-emirleri/7");
-    const card = within(link);
+    const card = within(cardOf(link));
     expect(card.getByText("34 ABC 123")).toBeVisible();
     expect(card.getByText("Fiat Egea 2019")).toBeVisible();
     expect(card.getByText("Hasan Usta")).toBeVisible();
@@ -93,7 +96,7 @@ describe("BoardPage [FR-08]", () => {
     renderAt("/");
 
     const link = await screen.findByRole("link", { name: "İş emri 2026-0001" });
-    expect(within(link).getByText(/gecikti/)).toBeVisible();
+    expect(within(cardOf(link)).getByText(/gecikti/)).toBeVisible();
     expect(link).toHaveAccessibleDescription(/gecikti/);
     expect(screen.getByText("1 açık iş · 1 gecikmede")).toBeVisible();
   });
@@ -105,8 +108,10 @@ describe("BoardPage [FR-08]", () => {
     renderAt("/");
 
     const link = await screen.findByRole("link", { name: "İş emri 2026-0001" });
-    expect(within(link).getByText("Teknisyen atanmadı")).toBeVisible();
-    expect(within(link).getByText("Söz verilen zaman yok")).toBeVisible();
+    expect(within(cardOf(link)).getByText("Teknisyen atanmadı")).toBeVisible();
+    expect(
+      within(cardOf(link)).getByText("Söz verilen zaman yok"),
+    ).toBeVisible();
   });
 
   it("pano yüklenemezse sunucunun mesajı uyarıda görünür", async () => {
