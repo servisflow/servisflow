@@ -23,6 +23,7 @@ from servisflow.services.access import Role
 from servisflow.services.errors import (
     AuthenticationError,
     ConflictError,
+    DuplicateError,
     NotFoundError,
     PermissionDeniedError,
     ValidationError,
@@ -199,6 +200,8 @@ ERRORS = {
     "not-found": NotFoundError("Yok."),
     "conflict": ConflictError("Çakışma."),
     "unexpected": RuntimeError(SECRET),
+    "field": ValidationError("Plaka biçimi geçersiz.", field="plate"),
+    "duplicate": DuplicateError("Plaka kayıtlı.", field="plate", existing_id=3),
 }
 
 
@@ -232,6 +235,23 @@ def test_hata_govdesi_yalniz_mesajdir(raising_client, kind, status):
     if status != 500:
         # Ön yüz servis mesajını olduğu gibi gösterir (ADR-007).
         assert body["message"] == str(ERRORS[kind])
+
+
+@pytest.mark.req("FR-04")
+@pytest.mark.parametrize(
+    "kind, status, extra",
+    [
+        ("field", 400, {"field": "plate"}),
+        ("duplicate", 409, {"field": "plate", "existing_id": 3}),
+    ],
+)
+def test_alan_hatasi_alani_tekillik_hatasi_var_olan_kaydi_da_tasir(
+    raising_client, kind, status, extra
+):
+    """Ön yüz hatayı alanın altında, çakışmayı var olan kayda bağlantıyla gösterir."""
+    response = raising_client.get(f"/api/test/raise/{kind}")
+    assert response.status_code == status
+    assert response.json() == {"message": str(ERRORS[kind]), **extra}
 
 
 @pytest.mark.req("NFR-06")
@@ -378,5 +398,5 @@ def test_openapi_belgesi_hata_govdesini_uygulamanin_dondurdugu_gibi_yazar(app):
         assert {"400", "401", "403", "500"} <= errors.keys(), operation["operationId"]
         for response in errors.values():
             body = _error_schema(schema, response)
-            assert body["properties"].keys() == {"message"}
+            assert body["properties"].keys() == {"message", "field", "existing_id"}
             assert body["required"] == ["message"]

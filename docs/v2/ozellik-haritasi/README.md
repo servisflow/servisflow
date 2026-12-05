@@ -1,6 +1,6 @@
 # Özellik haritası
 
-> **Durum:** v0.2 taslak · 05.12.2026 · UC-01 PR'ı: `giris-ve-personel` v0.2, sürücüye `select` komutu; diğer özellik dosyalarını use case PR'ları yazar
+> **Durum:** v0.5 taslak · 05.12.2026 · UC-02 PR'ı: `arac-bulma-ve-kayit` v0.3, `giris-ve-personel` v0.3; sürücüye `press` komutu eklendi; diğer özellik dosyalarını use case PR'ları yazar
 >
 > Bu klasör, ServisFlow'un kullanıcıya görünen davranışını doğrulamanın kaynağıdır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#36-özellik-haritası), Bölüm 3.6). Uygulamayı sürmeden önce bu dizini oku. Sonra ilgili özellik dosyasını tarif olarak kullan.
 
@@ -8,8 +8,8 @@
 
 | Özellik dosyası | UC | Durum |
 |---|---|---|
-| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.2: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları, personel ekleme, rol, pasifleştirme ve yetkisiz erişim sürülür. Erişilemedi: başka tarayıcıdaki pasif oturum, rolün ilk ekranı. |
-| `arac-bulma-ve-kayit` | UC-02 | Yazılmadı. UC-02 PR'ı yazar. |
+| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.3: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları, personel ekleme, rol, pasifleştirme ve yetkisiz erişim sürülür. Erişilemedi: başka tarayıcıdaki pasif oturum, rolün ilk ekranı. |
+| [arac-bulma-ve-kayit](arac-bulma-ve-kayit.md) | UC-02 | v0.3: arama (plaka, şasi, telefon, ad), boş sonuç, sınırda kesilen sonuç, hızlı kayıt, tireli plaka, alan hataları, aynı plaka, araç kartı, danışman ve teknisyen hesabı sürülür. Kartın iş emri satırları ve kabul başlatma erişilemedi. |
 | `arac-kabulu` | UC-03 | Yazılmadı. UC-03 PR'ı yazar. |
 | `is-emri-ve-pano` | UC-04 | Yazılmadı. UC-04 PR'ı yazar. |
 | `teknisyen-islerim` | UC-05 | Yazılmadı. UC-05 PR'ı yazar. |
@@ -48,6 +48,7 @@
 | `fill --label <etiket> --value <değer>` | Etiketi verilen alanı doldurur. |
 | `select --label <etiket> --value <seçenek>` | Etiketi verilen seçim kutusunda görünen adı verilen seçeneği seçer. |
 | `click --role <rol> --name <ad>` | Öğeyi tıklar. |
+| `press --key <tuş>` | Klavye tuşuna ya da kısayola basar: `Enter`, `Escape`, `Control+K`, `ArrowDown`. |
 | `wait-for --role <rol> --name <ad>` | Öğe görünene kadar bekler (en çok 10 sn; `--timeout <ms>`). |
 | `text --role <rol> [--name <ad>]` | Eşleşen öğelerin metnini `texts` alanına yazar. |
 | `snapshot --out <dosya>` | Sayfanın ARIA ağacını `.yml` dosyasına yazar. |
@@ -85,3 +86,6 @@ Dosyanın sonunda `Değişiklik geçmişi` tablosu vardır. Haritaya kod ayrınt
 |---|---|---|
 | v0.1 | 04.12.2026 | İlk sürüm: 8 özellik dosyasının dizini, temel ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi |
 | v0.2 | 05.12.2026 | `giris-ve-personel` durumu UC-01'e göre güncellendi; `select` komutu eklendi |
+| v0.3 | 05.12.2026 | `arac-bulma-ve-kayit` özellik dosyası dizine eklendi. Sürücü komutlarına `press` eklendi (Ctrl K, Enter, Esc) |
+| v0.4 | 05.12.2026 | `arac-bulma-ve-kayit` durumu v0.2'ye göre güncellendi (sınırda kesilen sonuç) |
+| v0.5 | 05.12.2026 | `giris-ve-personel` v0.3 ve `arac-bulma-ve-kayit` v0.3 dizine işlendi; danışman ve teknisyen hesabı artık sürülür |

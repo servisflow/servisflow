@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.5 taslak · 05.12.2026 · UC-01: `captcha_challenge` tablosu ve `shop_settings` kısıtları, şema sürümü 2 · ekip incelemesi bekliyor
+> **Durum:** v0.6 taslak · 05.12.2026 · UC-02: araç kısıtları genişledi, şema sürümü 3 · ekip incelemesi bekliyor
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -183,7 +183,7 @@ Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'de
 | `staff` | Rol değeri; kullanıcı adının tekilliği ve uzunluğu; ad uzunluğu | FR-02 |
 | `staff_session` | Anahtar özetinin tekilliği; bitiş zamanının başlangıçtan sonra olması | ADR-016, NFR-14 |
 | `customer` | Telefon biçimi; müşteri türü; ad uzunluğu | BR-06, BR-07 |
-| `vehicle` | Normalize plakanın tekilliği ve uzunluğu; şasi numarasının uzunluğu ve tekilliği | BR-04, BR-05 |
+| `vehicle` | Normalize plakanın tekilliği, uzunluğu ve karakterleri (Latin büyük harf ve rakam); şasi numarasının uzunluğu, karakterleri (I, O ve Q yok) ve tekilliği; marka, model ve renk uzunluğu; model yılı aralığı | BR-04, BR-05, FR-04 |
 | `odometer_reading`, `intake` | Km aralığı | BR-08 |
 | `intake` | Beyan; şikâyet uzunluğu; araç başına tek açık iş emri (servis katmanında) | BR-08 |
 | `photo` | Fotoğrafın kabule ya da bulguya bağlı olması (yalnız biri); boyut sınırı | ADR-012 |
@@ -207,3 +207,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.3 | 05.12.2026 | Şemanın kaynağı kod oldu: sınır değerleri ve kod değerleri tablosu kaldırıldı, kısıtların yalnız dayanağı kaldı; diyagram genel bakış olarak kaldı |
 | v0.4 | 05.12.2026 | Metin uzunluğunun üst sınırı boşluklarla birlikte denetlenir; `service_slip` için çıkış km'si ve tutar kısıtları eklendi (iskelet incelemesi) |
 | v0.5 | 05.12.2026 | UC-01: `captcha_challenge` tablosu; `shop_settings` için ad, adres ve telefon kısıtları; kısıt tablosuna iki satır; şema sürümü 2 |
+| v0.6 | 05.12.2026 | `vehicle` kısıtları genişledi (UC-02): plaka yalnız Latin büyük harf ve rakam, şasi numarasında I, O ve Q yok, marka, model ve renk uzunluğu, model yılı 1900–2100. Servis katmanı model yılının üst sınırını saatten alır (gelecek yıl); şema sürümü 3 |

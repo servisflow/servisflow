@@ -37,3 +37,33 @@ export const ROLE_LABELS: Record<Role, string> = {
   advisor: "Danışman",
   technician: "Teknisyen",
 };
+
+type Schemas = components["schemas"];
+
+// Aramada aracın listelenme nedeni (FR-03).
+export const MATCH_REASON_LABELS: Record<
+  Schemas["SearchHitOut"]["reasons"][number],
+  string
+> = {
+  plate: "plaka",
+  vin: "şasi",
+  phone: "telefon",
+  name: "müşteri adı",
+};
+
+// Müşteri türü (BR-07).
+export const CUSTOMER_KIND_LABELS: Record<
+  Schemas["CustomerOut"]["kind"],
+  string
+> = {
+  person: "Kişi",
+  company: "Şirket",
+};
+
+export const LINE_KIND_LABELS: Record<
+  Schemas["DeferredLineOut"]["kind"],
+  string
+> = {
+  labor: "İşçilik",
+  part: "Parça",
+};

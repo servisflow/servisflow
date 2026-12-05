@@ -40,6 +40,7 @@ const OPTIONS = {
   width: { type: "string" },
   sql: { type: "string" },
   timeout: { type: "string" },
+  key: { type: "string" },
 } as const;
 
 type Option = keyof typeof OPTIONS;
@@ -140,6 +141,8 @@ const COMMANDS: Record<string, Command> = {
     onPage(values, (page) =>
       browser.click(page, need(values, "role"), need(values, "name")),
     ),
+  press: (values) =>
+    onPage(values, (page) => browser.press(page, need(values, "key"))),
   "wait-for": (values) =>
     onPage(values, (page) =>
       browser.waitFor(page, need(values, "role"), need(values, "name")),

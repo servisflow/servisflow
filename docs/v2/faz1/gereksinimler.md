@@ -1,6 +1,6 @@
 # Faz 1 · Kapsam ve gereksinimler
 
-> **Durum:** v0.3 taslak · 04.12.2026 · karar tabloları test planından taşındı · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 05.12.2026 · BR-04: tire de plaka ayracıdır · ekip incelemesi bekliyor
 >
 > **Dayandığı belgeler:** [problem ve değer](../02-tanimlama/problem-ve-deger.md) · [personalar](../02-tanimlama/personalar.md) · [kullanıcı hikâyeleri](../02-tanimlama/kullanici-hikayeleri.md) · [veri modeli](../03-yapi/veri-modeli.md) · [iş emri durumları](../03-yapi/is-emri-durumlari.md) · [ekran envanteri](../03-yapi/ekran-envanteri.md)
 >
@@ -96,7 +96,7 @@ MVP, kullanıcı hikâyelerindeki **Must** hikâyelerdir (M1–M11), aşağıdak
 | **BR-01** | Tutarlar TL'dir ve **kuruş cinsinden tamsayı** saklanır; hesaplarda `float` kullanılmaz. |
 | **BR-02** | Birim fiyat ve saat ücreti **tam TL** girilir, 1–1.000.000 TL arasında olmalıdır. Miktar 0,01–1.000, işçilik süresi 0,01–100 saat arasıdır ve en fazla 2 ondalık içerir. |
 | **BR-03** | Kalem matrahı = miktar × birim fiyat (işçilikte süre × saat ücreti); kuruşa **yarım yukarı** yuvarlanır. KDV = matrah × oran; kalem bazında kuruşa yarım yukarı yuvarlanır. Oranlar %0, %1, %10, %20; varsayılan servis ayarından gelir. İş emri toplamı saklanmaz, onaylı kalemlerden her seferinde hesaplanır. Örnek: 0,33 × 1.001 TL = 330,33 TL; %20 KDV 66,066 → 66,07 TL. |
-| **BR-04** | Plaka boşluklar kaldırılıp Latin büyük harfe çevrilerek normalize edilir. Türk plakası: il kodu 01–81, 1–3 harf (Ç, Ğ, İ, Ö, Ş, Ü hariç), 2–4 rakam (v1 kuralı). "Yabancı plaka" işaretlenirse biçim denetimi yerine 2–12 harf ve rakam kuralı uygulanır. Normalize plaka sistemde tekildir. |
+| **BR-04** | Plaka boşluklar ve tireler kaldırılıp Latin büyük harfe çevrilerek normalize edilir. Türk plakası: il kodu 01–81, 1–3 harf (Ç, Ğ, İ, Ö, Ş, Ü hariç), 2–4 rakam (v1 kuralı). "Yabancı plaka" işaretlenirse biçim denetimi yerine 2–12 harf ve rakam kuralı uygulanır. Normalize plaka sistemde tekildir. |
 | **BR-05** | Şasi numarası (VIN) isteğe bağlıdır; girilirse 17 karakterdir, I, O ve Q içermez ve tekildir. |
 | **BR-06** | Müşteri telefonu zorunludur. Boşluk, tire ve parantez temizlenir, baştaki 0 atılır; sonuç 5 ile başlayan 10 haneli sayı olmalıdır (v1 kuralı). |
 | **BR-07** | Müşteriden yalnız ad, telefon, tür (kişi/şirket) ve iletişim izni alınır; TCKN ve VKN tutulmaz (K6). |
@@ -260,3 +260,4 @@ Kalemlerdeki "ödeyen" alanı MVP'de her zaman araç sahibidir; sigorta ve garan
 | v0.1 | 24.11.2026 | İlk taslak: kapsam kararları, BR-01–16, FR-01–15, NFR-01–13, MVP veri kapsamı |
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: K5 gerekçesi, NFR-01–03 ölçümleri ön yüzü de kapsayacak biçimde güncellendi; tarayıcı oturumu, CSRF ve XSS için NFR-14 eklendi |
 | v0.3 | 04.12.2026 | Karar tabloları KT-1 – KT-3 test planından BR-12'nin altına taşındı, çünkü davranışı tanımlarlar. Kural sütunları K1… yerine 1… diye numaralandı (kapsam kısıtlarıyla karışmasın diye). |
+| v0.4 | 05.12.2026 | BR-04: plaka normalize edilirken tireler de kaldırılır. Arama `35-XYZ-99` yazımını kabul ediyordu, kayıt reddediyordu; iki yol aynı yazımları kabul eder (UC-02 doğrulama bulgusu). |

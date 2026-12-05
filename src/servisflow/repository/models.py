@@ -39,6 +39,10 @@ PHOTO_MAX_BYTES = 10 * 1024 * 1024  # YN-05
 MIN_PRICE_KURUS = 100  # 1 TL, tam TL (BR-02)
 MAX_PRICE_KURUS = 100_000_000  # 1.000.000 TL (BR-02)
 MAX_QUANTITY_X100 = 100_000  # 1.000 birim (BR-02)
+# Model yılı için gereksinimde sınır yok; servis üst sınırı saatten (gelecek yıl)
+# alır, veritabanı yalnız açıkça yanlış değerleri reddeder.
+MIN_MODEL_YEAR = 1900
+MAX_MODEL_YEAR = 2100
 CLOSED_STATUSES = (Status.DELIVERED, Status.CANCELLED)
 
 
@@ -138,9 +142,25 @@ class Vehicle(Base):
     __tablename__ = "vehicle"
     __table_args__ = (
         CheckConstraint(
-            "length(plate_normalized) BETWEEN 2 AND 12", name="ck_vehicle_plate"
+            "length(plate_normalized) BETWEEN 2 AND 12"
+            " AND plate_normalized NOT GLOB '*[^0-9A-Z]*'",
+            name="ck_vehicle_plate",
         ),
-        CheckConstraint("vin IS NULL OR length(vin) = 17", name="ck_vehicle_vin"),
+        CheckConstraint(
+            "vin IS NULL OR (length(vin) = 17"
+            " AND vin NOT GLOB '*[^0-9A-HJ-NPR-Z]*')",
+            name="ck_vehicle_vin",
+        ),
+        CheckConstraint(_length("brand", 1, 50), name="ck_vehicle_brand"),
+        CheckConstraint(_length("model", 1, 50), name="ck_vehicle_model"),
+        CheckConstraint(
+            f"color IS NULL OR ({_length('color', 1, 30)})", name="ck_vehicle_color"
+        ),
+        CheckConstraint(
+            "model_year IS NULL OR (typeof(model_year) = 'integer'"
+            f" AND model_year BETWEEN {MIN_MODEL_YEAR} AND {MAX_MODEL_YEAR})",
+            name="ck_vehicle_model_year",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

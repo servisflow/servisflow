@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.6 taslak · 05.12.2026 · iskelet incelemesinin bulgularıyla zorlayanlar güçlendi (Bölüm 3.2) · ekip incelemesi bekliyor
+> **Durum:** v0.7 taslak · 05.12.2026 · hata gövdesinin alan ve var olan kayıt bilgisi kural tablosuna yazıldı (Bölüm 3.2) · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -158,7 +158,7 @@ Her kuralın yanında onu zorlayan araç yazar. Zorlayanı olmayan kural yumuşa
 | Ön yüz renk ve boşluğu token'dan alır | Tasarım sistemi | 2 | stylelint, `frontend/stylelint.config.mjs`: `color-no-hex`, `color-named`, `function-disallowed-list` (`rgb`, `hsl` ve `color-mix` dahil 11 renk fonksiyonu) ve `declaration-property-value-allowed-list` (`margin`, `padding` ve `gap` yalnız `0`, `auto` ya da `var(--sf-space-N)` alır). Kural `src/` altındaki her CSS dosyasına uygulanır; token'ların tanımı `src/styles/tokens.css` muaftır. Satır içi stil için ESLint `no-restricted-syntax` JSX `style` özniteliğini reddeder (stil CSS Module dosyasında durur). |
 | Kontrast ≥ 4,5:1 ve 3:1 | NFR-10 | 3a | Sürücünün `audit` komutu (`npm run driver -- audit`). |
 | Teknisyen ve müşteri ekranları 360 px'te yatay kaydırmasız | NFR-10 | 3a | Sürücünün `audit` komutu (`npm run driver -- audit`). |
-| Hata yanıtında yığın izi ve iç bilgi yok | NFR-06 | 2 | `tests/test_api.py`: `test_hata_govdesi_yalniz_mesajdir` (her hata türünde gövde yalnız `message`), `test_beklenmeyen_hatanin_ayrintisi_yalniz_gunlukte`, `test_cerceve_hatalari_da_ayni_govdeyi_kullanir`. |
+| Hata yanıtında yığın izi ve iç bilgi yok | NFR-06 | 2 | `tests/test_api.py`: `test_hata_govdesi_yalniz_mesajdir` (her hata türünde gövde yalnız `message`; alan hatası ek olarak yalnız `field`, tekillik çakışması `field` ve `existing_id` taşır: `test_alan_hatasi_alani_tekillik_hatasi_var_olan_kaydi_da_tasir`), `test_beklenmeyen_hatanin_ayrintisi_yalniz_gunlukte`, `test_cerceve_hatalari_da_ayni_govdeyi_kullanir`. |
 | Fotoğrafta konum bilgisi yok | NFR-12 | 2 | `tests/test_photos.py::test_konum_bilgisi_silinir`: EXIF'inde GPS olan JPEG `sanitize_image`'dan meta verisiz çıkar. |
 | Durumu değiştiren her API yolu CSRF denetiminden geçer | NFR-14 | 1, 2 | Katman 1: `build_app`, `csrf_protect` bağımlılığını uygulamanın her yoluna bağlar; tek muafiyet listesi `api/deps.py` içindeki `CSRF_EXEMPT`'tir. Katman 2: `tests/test_api.py::test_durumu_degistiren_her_yol_csrf_denetler` POST, PUT, PATCH ve DELETE yollarının hepsini gezer. |
 | Geçersiz, kapanmış ve hiç var olmamış link anahtarı aynı yanıtı alır | NFR-05 | 2 | `tests/test_photos.py::test_gecersiz_kapanmis_ve_baska_is_emrine_ait_link_ayni_yaniti_alir`. Test API yolunda değil, servis fonksiyonu `photo_bytes_for_link` üzerindedir. Link API yolları UC-06 ile gelir. |
@@ -342,3 +342,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.4 | 04.12.2026 | Kural tablosuna komut satırı betiklerinin UTF-8 çıktısı eklendi: `create_manager` ve `demo_data` için yapılan düzeltme `main.py` ve `openapi.py` için 2. kez gerekti; kural `servisflow/cli.py` ve bir mimari testle zorlanır |
 | v0.5 | 05.12.2026 | Bölüm 3.7: iş emri ve ek iş onayının TLA+ modeli kod yazılmadan önce, tasarım düzeyinde kuruldu; sonuçlar ve modelin yeri yazıldı |
 | v0.6 | 05.12.2026 | İskelet incelemesinin bulgularıyla kural tablosu güncellendi: durum yazma tarayıcısı sütun anahtarını, sözlük değişkenini ve ham SQL'i bulur; ESLint `innerHTML`, `outerHTML`, `insertAdjacentHTML`, props nesnesindeki `dangerouslySetInnerHTML` ve satır içi `style` özniteliğini reddeder; giriş noktası kuralı `tools/` altındaki araçları da kapsar; satır içi stil yasağının gerekçesinden yanlış CSP iddiası çıkarıldı |
+| v0.7 | 05.12.2026 | Bölüm 3.2: hata gövdesi satırına ADR-007 güncellemesi işlendi. Alan hatası `field`, tekillik çakışması `field` ve `existing_id` taşır; bunu bir API testi denetler (UC-02) |

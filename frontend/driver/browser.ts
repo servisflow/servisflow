@@ -98,6 +98,12 @@ export async function click(page: Page, role: string, name: string) {
   return { role, name, url: page.url() };
 }
 
+/** Klavye tuşu ya da kısayolu basar: `Enter`, `Escape`, `Control+K`. */
+export async function press(page: Page, key: string) {
+  await page.keyboard.press(key);
+  return { key, url: page.url() };
+}
+
 export async function waitFor(page: Page, role: string, name: string) {
   await page.getByRole(role as Role, { name, exact: true }).waitFor();
   return { role, name, url: page.url() };

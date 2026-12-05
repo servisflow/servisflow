@@ -1,6 +1,7 @@
 """Veritabanı bağlantısı, oturum fabrikası ve şema sürümü (ADR-002, ADR-014)."""
 
 import os
+import unicodedata
 from pathlib import Path
 
 from sqlalchemy import Engine, create_engine, event, inspect, insert, select
@@ -9,7 +10,8 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 DB_URL_ENV = "SERVISFLOW_DB_URL"
 # Proje kökü: src/servisflow/repository/db.py -> üç üst dizin
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-SCHEMA_VERSION = 2  # 2: captcha_challenge, servis ayarı kısıtları (UC-01)
+# 2: captcha_challenge, servis ayarı kısıtları (UC-01); 3: araç kısıtları (UC-02)
+SCHEMA_VERSION = 3
 SCHEMA_MISMATCH = (
     "Bu veritabanı dosyası ServisFlow v2 şemasına uymuyor (v1 dosyası ya da başka"
     " bir şema sürümü). Var olan dosyaya dokunulmadı. {env} ortam değişkenini yeni"
@@ -19,6 +21,21 @@ SCHEMA_MISMATCH = (
 
 class Base(DeclarativeBase):
     pass
+
+
+def search_fold(text: str | None) -> str | None:
+    """Aramada karşılaştırılan biçim: küçük harf, Türkçe harfler Latin karşılığı.
+
+    `İ`, `I`, `ı` ve `i` aynı harf olur; `ş → s`, `ğ → g`, `ü → u`, `ö → o`,
+    `ç → c` (aksan işareti atılır). Kullanıcı adı Türkçe harfle ya da harfsiz
+    yazabilir: "ISMAIL" "İsmail"i, "kilic" "Kılıç"ı bulur. SQLite'ın `lower()`
+    fonksiyonu yalnız ASCII harfleri çevirdiği için bağlantıya `search_fold`
+    adıyla SQL fonksiyonu olarak da kaydedilir.
+    """
+    if text is None:
+        return None
+    decomposed = unicodedata.normalize("NFKD", text.replace("ı", "i"))
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).lower()
 
 
 class SchemaMismatchError(Exception):
@@ -37,11 +54,14 @@ def make_engine(url: str | None = None) -> Engine:
     engine = create_engine(url or default_url())
 
     @event.listens_for(engine, "connect")
-    def _enable_foreign_keys(dbapi_connection, _record) -> None:
+    def _prepare_connection(dbapi_connection, _record) -> None:
         # SQLite yabancı anahtarları varsayılan olarak denetlemez.
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
+        dbapi_connection.create_function(
+            "search_fold", 1, search_fold, deterministic=True
+        )
 
     return engine
 
