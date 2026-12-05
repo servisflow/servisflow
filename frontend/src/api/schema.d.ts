@@ -427,6 +427,91 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/my-jobs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My Jobs */
+    get: operations["my_jobs_api_my_jobs_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/my-jobs/{work_order_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Job */
+    get: operations["job_api_my_jobs__work_order_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/my-jobs/{work_order_id}/transitions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Change Status */
+    post: operations["change_status_api_my_jobs__work_order_id__transitions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/findings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add Finding */
+    post: operations["add_finding_api_work_orders__work_order_id__findings_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/findings/{finding_id}/lines": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Propose Line */
+    post: operations["propose_line_api_findings__finding_id__lines_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -495,6 +580,18 @@ export interface components {
     BoardOut: {
       /** Columns */
       columns: components["schemas"]["BoardColumnOut"][];
+    };
+    /** Body_add_finding_api_work_orders__work_order_id__findings_post */
+    Body_add_finding_api_work_orders__work_order_id__findings_post: {
+      /**
+       * Color
+       * @default
+       */
+      color: string;
+      /** Note */
+      note?: string | null;
+      /** Photos */
+      photos?: string[] | null;
     };
     /** Body_create_intake_api_vehicles__vehicle_id__intakes_post */
     Body_create_intake_api_vehicles__vehicle_id__intakes_post: {
@@ -606,6 +703,31 @@ export interface components {
       /** Customer Id */
       customer_id: number;
     };
+    /**
+     * FindingColor
+     * @enum {string}
+     */
+    FindingColor: "ok" | "soon" | "urgent";
+    /**
+     * FindingOut
+     * @description Bulgu: renk, not, kaydeden ve fotoğraf kimlikleri (FR-10, BR-13).
+     */
+    FindingOut: {
+      /** Id */
+      id: number;
+      color: components["schemas"]["FindingColor"];
+      /** Note */
+      note: string | null;
+      /** Staff Name */
+      staff_name: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Photo Ids */
+      photo_ids: number[];
+    };
     /** HistoryOut */
     HistoryOut: {
       from_status: components["schemas"]["Status"] | null;
@@ -674,6 +796,80 @@ export interface components {
       /** Photos */
       photos: components["schemas"]["PhotoOut"][];
     };
+    /** JobCardOut */
+    JobCardOut: {
+      /** Work Order Id */
+      work_order_id: number;
+      /** Number */
+      number: string;
+      status: components["schemas"]["Status"];
+      /** Plate */
+      plate: string;
+      /** Plate Foreign */
+      plate_foreign: boolean;
+      /** Brand */
+      brand: string;
+      /** Model */
+      model: string;
+      /** Model Year */
+      model_year: number | null;
+      /** Promised At */
+      promised_at: string | null;
+      /** Late */
+      late: boolean;
+    };
+    /**
+     * JobLineOut
+     * @description Fiyatsız kalem: teknisyen yapılacak işi ve onay durumunu görür.
+     */
+    JobLineOut: {
+      /** Id */
+      id: number;
+      /** Finding Id */
+      finding_id: number | null;
+      kind: components["schemas"]["LineKind"];
+      /** Description */
+      description: string;
+      /** Quantity X100 */
+      quantity_x100: number;
+      /** Unit */
+      unit: string;
+      approval_status: components["schemas"]["ApprovalStatus"];
+    };
+    /** JobOut */
+    JobOut: {
+      /** Id */
+      id: number;
+      /** Number */
+      number: string;
+      status: components["schemas"]["Status"];
+      /** Promised At */
+      promised_at: string | null;
+      /** Late */
+      late: boolean;
+      /** Plate */
+      plate: string;
+      /** Plate Foreign */
+      plate_foreign: boolean;
+      /** Brand */
+      brand: string;
+      /** Model */
+      model: string;
+      /** Model Year */
+      model_year: number | null;
+      /** Advisor Name */
+      advisor_name: string;
+      /** Findings */
+      findings: components["schemas"]["FindingOut"][];
+      /** Lines */
+      lines: components["schemas"]["JobLineOut"][];
+      /** History */
+      history: components["schemas"]["HistoryOut"][];
+      /** Transitions */
+      transitions: components["schemas"]["Status"][];
+      /** Findings Open */
+      findings_open: boolean;
+    };
     /** LastReadingOut */
     LastReadingOut: {
       /** Km */
@@ -707,6 +903,8 @@ export interface components {
     LineOut: {
       /** Id */
       id: number;
+      /** Finding Id */
+      finding_id: number | null;
       kind: components["schemas"]["LineKind"];
       /** Description */
       description: string;
@@ -799,6 +997,19 @@ export interface components {
       /** Id */
       id: number;
       angle: components["schemas"]["PhotoAngle"];
+    };
+    /**
+     * ProposalIn
+     * @description Bulguya bağlı kalem önerisi; fiyat alanı yoktur ve gönderilemez.
+     */
+    ProposalIn: {
+      kind: components["schemas"]["LineKind"];
+      /** Description */
+      description: string;
+      /** Quantity */
+      quantity?: number | string | null;
+      /** Unit */
+      unit?: string | null;
     };
     /**
      * Role
@@ -1032,6 +1243,8 @@ export interface components {
       technician_id: number | null;
       /** Technician Name */
       technician_name: string | null;
+      /** Findings */
+      findings: components["schemas"]["FindingOut"][];
       /** Lines */
       lines: components["schemas"]["LineOut"][];
       totals: components["schemas"]["TotalsOut"];
@@ -3089,6 +3302,396 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["WorkOrderOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  my_jobs_api_my_jobs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobCardOut"][];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  job_api_my_jobs__work_order_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  change_status_api_my_jobs__work_order_id__transitions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TransitionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  add_finding_api_work_orders__work_order_id__findings_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_add_finding_api_work_orders__work_order_id__findings_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  propose_line_api_findings__finding_id__lines_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        finding_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProposalIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
         };
       };
       /** @description Bad Request */

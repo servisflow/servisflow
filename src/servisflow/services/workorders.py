@@ -36,7 +36,6 @@ from servisflow.repository.models import (
 )
 from servisflow.services import money
 from servisflow.services.access import (
-    PERMISSIONS,
     Action,
     Actor,
     require,
@@ -44,7 +43,11 @@ from servisflow.services.access import (
 )
 from servisflow.services.clock import ISTANBUL, Clock
 from servisflow.services.errors import ConflictError, NotFoundError, ValidationError
-from servisflow.services.findings import FINDING_STATUSES
+from servisflow.services.findings import (
+    FINDING_STATUSES,
+    FindingView,
+    finding_views,
+)
 from servisflow.services.text import clean_text
 from servisflow.services.workflow import (
     TRANSITIONS,
@@ -161,12 +164,29 @@ class WorkOrderView:
     advisor_name: str
     technician_name: str | None
     late: bool
+    findings: list[FindingView]
     lines: list[LineView]
     totals: Totals
     history: list[HistoryEntry]
     transitions: list[Status]  # personelin bu durumdan yapabildiği geçişler
     lines_open: bool  # kalem eklenebilir ve önerilen kalem değiştirilebilir
     settings: ShopSettings | None  # saat ücreti ve KDV varsayılanı
+
+
+@dataclass(frozen=True)
+class JobView:
+    """Teknisyenin iş görünümü (A2; FR-09). Fiyat, tutar ve müşteri yoktur;
+    API bu görünümden fiyat alanı olmayan yanıt kurar (FR-10)."""
+
+    work_order: WorkOrder
+    vehicle: Vehicle
+    advisor_name: str
+    late: bool
+    findings: list[FindingView]
+    lines: list[LineItem]
+    history: list[HistoryEntry]
+    transitions: list[Status]
+    findings_open: bool  # bulgu eklenebilir ve bulguya kalem önerilebilir
 
 
 @dataclass(frozen=True)
@@ -268,13 +288,14 @@ def manual_transitions(status: Status, role: Role) -> list[Status]:
 def work_order_view(
     session: Session, clock: Clock, actor: Actor, work_order_id: int
 ) -> WorkOrderView:
-    """İş emri detayı (S5): başlık, kalemler ve tutarlar, geçmiş, geçişler.
+    """İş emri detayı (S5): başlık, bulgular, kalemler ve tutarlar, geçmiş,
+    geçişler.
 
-    Teknisyen yalnız kendisine atanmış iş emrini görür (FR-09).
+    Fiyatlı görünümdür; yalnız yönetici ve danışman görür. Teknisyen kendi
+    iş emrini fiyatsız `job_view` ile açar (FR-09, FR-10).
     """
-    require(actor, Action.VIEW_WORK_ORDER)
+    require(actor, Action.MANAGE_WORK_ORDER)
     work_order = _load(session, work_order_id)
-    require_assigned(actor, work_order.technician_id)
     vehicle = session.get(Vehicle, work_order.vehicle_id)
     lines = _lines(session, work_order_id)
     status = Status(work_order.status)
@@ -285,13 +306,36 @@ def work_order_view(
         advisor_name=_name(session, work_order.advisor_id),
         technician_name=_name(session, work_order.technician_id),
         late=is_late(work_order, clock.now()),
+        findings=finding_views(session, work_order_id),
         lines=[LineView(line, line_amounts(line)) for line in lines],
         totals=totals(lines),
         history=_history(session, actor, work_order_id),
         transitions=manual_transitions(status, actor.role),
-        lines_open=status in LINE_STATUSES
-        and actor.role in PERMISSIONS[Action.MANAGE_WORK_ORDER],
+        lines_open=status in LINE_STATUSES,
         settings=session.get(ShopSettings, 1),
+    )
+
+
+def job_view(
+    session: Session, clock: Clock, actor: Actor, work_order_id: int
+) -> JobView:
+    """Teknisyenin iş detayı (A2): başlık, bulgular, fiyatsız kalemler,
+    geçmiş ve yapabildiği geçişler. Teknisyen yalnız kendisine atanmış iş
+    emrini açar; başkasınınki kimlikle de açılmaz (FR-09, NFR-04)."""
+    require(actor, Action.VIEW_WORK_ORDER)
+    work_order = _load(session, work_order_id)
+    require_assigned(actor, work_order.technician_id)
+    status = Status(work_order.status)
+    return JobView(
+        work_order=work_order,
+        vehicle=session.get(Vehicle, work_order.vehicle_id),
+        advisor_name=_name(session, work_order.advisor_id),
+        late=is_late(work_order, clock.now()),
+        findings=finding_views(session, work_order_id),
+        lines=_lines(session, work_order_id),
+        history=_history(session, actor, work_order_id),
+        transitions=manual_transitions(status, actor.role),
+        findings_open=status in FINDING_STATUSES,
     )
 
 
@@ -316,12 +360,28 @@ def board(
     Söz verilen zamanı geçen kart "gecikti" olarak işaretlenir (BR-15).
     """
     require(actor, Action.VIEW_BOARD)
+    columns: dict[Status, list[BoardCard]] = {status: [] for status in BOARD_COLUMNS}
+    for card in _open_cards(session, clock):
+        columns[card.status].append(card)
+    return columns
+
+
+def my_jobs(session: Session, clock: Clock, actor: Actor) -> list[BoardCard]:
+    """İşlerim (S7): personele atanmış, kapanmamış iş emirleri söz verilen
+    zamana göre sıralı; zamanı olmayan sonda (FR-09). Başka teknisyenin iş
+    emri listede yoktur."""
+    require(actor, Action.VIEW_WORK_ORDER)
+    return _open_cards(session, clock, WorkOrder.technician_id == actor.staff_id)
+
+
+def _open_cards(session: Session, clock: Clock, *where) -> list[BoardCard]:
+    """Kapanmamış iş emirlerinin kartları, söz verilen zamana göre sıralı."""
     technician = aliased(Staff)
     rows = session.execute(
         select(WorkOrder, Vehicle, technician.full_name)
         .join(Vehicle, Vehicle.id == WorkOrder.vehicle_id)
         .outerjoin(technician, technician.id == WorkOrder.technician_id)
-        .where(WorkOrder.status.not_in(CLOSED_STATUSES))
+        .where(WorkOrder.status.not_in(CLOSED_STATUSES), *where)
         .order_by(
             WorkOrder.promised_at.is_(None),
             WorkOrder.promised_at,
@@ -330,24 +390,22 @@ def board(
         )
     )
     now = clock.now()
-    columns: dict[Status, list[BoardCard]] = {status: [] for status in BOARD_COLUMNS}
-    for work_order, vehicle, technician_name in rows:
-        columns[Status(work_order.status)].append(
-            BoardCard(
-                work_order_id=work_order.id,
-                number=work_order.number,
-                status=Status(work_order.status),
-                plate=vehicle.plate_normalized,
-                plate_foreign=vehicle.plate_foreign,
-                brand=vehicle.brand,
-                model=vehicle.model,
-                model_year=vehicle.model_year,
-                technician_name=technician_name,
-                promised_at=work_order.promised_at,
-                late=is_late(work_order, now),
-            )
+    return [
+        BoardCard(
+            work_order_id=work_order.id,
+            number=work_order.number,
+            status=Status(work_order.status),
+            plate=vehicle.plate_normalized,
+            plate_foreign=vehicle.plate_foreign,
+            brand=vehicle.brand,
+            model=vehicle.model,
+            model_year=vehicle.model_year,
+            technician_name=technician_name,
+            promised_at=work_order.promised_at,
+            late=is_late(work_order, now),
         )
-    return columns
+        for work_order, vehicle, technician_name in rows
+    ]
 
 
 # --- Atama ve plan (FR-06) ----------------------------------------------------

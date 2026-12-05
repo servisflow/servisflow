@@ -144,7 +144,7 @@ def test_kalem_ekleme_ile_isler_bitti_yarisinda_onerilen_kalem_kalmaz(
     assert desk.post(f"{path}/assign", json=body).status_code == 200
     add = lambda: desk.post(f"{path}/lines", json=PART)  # noqa: E731
     ready = lambda: tech.post(  # noqa: E731
-        f"{path}/transitions", json={"to_status": "ready"}
+        f"/api/my-jobs/{order_id}/transitions", json={"to_status": "ready"}
     )
     requests = (add, ready) if first_is == "add_line" else (ready, add)
     race(race_clock, first_is, *requests)
@@ -170,7 +170,9 @@ def test_plan_degisirken_eski_teknisyen_isi_bitiremez(
     first, second, finished = race(
         race_clock,
         "transition",
-        lambda: tech.post(f"{path}/transitions", json={"to_status": "ready"}),
+        lambda: tech.post(
+            f"/api/my-jobs/{order_id}/transitions", json={"to_status": "ready"}
+        ),
         lambda: desk.put(f"{path}/schedule", json=replan),
     )
     assert second.status_code == 200
@@ -225,3 +227,29 @@ def test_iptal_edilen_is_emrinin_plani_degismez(
     assert second.status_code == 200
     expected = 200 if finished == ["first", "second"] else 409
     assert first.status_code == expected, finished
+
+
+@pytest.mark.req("BR-12")
+@pytest.mark.parametrize("first_is", ["propose_line", "transition"])
+def test_teknisyenin_onerisi_ile_isler_bitti_yarisinda_onerilen_kalem_kalmaz(
+    factory, race_clock, desk, tech, order_id, first_is  # noqa: F811
+):
+    """Teknisyen bir sekmede bulguya kalem önerirken öbür sekmede "İşler
+    bitti" der (UC-05 5b). Teslime hazır iş emrinde önerilen kalem kalmamalıdır."""
+    body = plan(factory, race_clock, needs_diagnosis=False)
+    path = f"/api/work-orders/{order_id}"
+    assert desk.post(f"{path}/assign", json=body).status_code == 200
+    created = tech.post(f"{path}/findings", data={"color": "ok"})
+    (finding,) = created.json()["findings"]
+    propose = lambda: tech.post(  # noqa: E731
+        f"/api/findings/{finding['id']}/lines",
+        json={"kind": "labor", "description": "Disk tornalama", "quantity": "1"},
+    )
+    ready = lambda: tech.post(  # noqa: E731
+        f"/api/my-jobs/{order_id}/transitions", json={"to_status": "ready"}
+    )
+    requests = (propose, ready) if first_is == "propose_line" else (ready, propose)
+    _, _, finished = race(race_clock, first_is, *requests)
+    assert finished == ["first", "second"]
+    status, _, lines = state(factory, order_id)
+    assert not (status == "ready" and "proposed" in lines), (status, lines)
