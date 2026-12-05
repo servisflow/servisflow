@@ -87,6 +87,15 @@ export async function fill(page: Page, label: string, value: string) {
   return { label, url: page.url() };
 }
 
+/**
+ * Etiketi verilen dosya alanına dosyaları koyar; kullanıcının dosya seçmesiyle
+ * aynı `change` olayı oluşur. Tablette kamera açan alan da böyle doldurulur.
+ */
+export async function upload(page: Page, label: string, files: string[]) {
+  await page.getByLabel(label, { exact: true }).setInputFiles(files);
+  return { label, files, url: page.url() };
+}
+
 /** Etiketi verilen seçim kutusunda görünen adı `option` olan seçeneği seçer. */
 export async function select(page: Page, label: string, option: string) {
   await page.getByLabel(label, { exact: true }).selectOption({ label: option });
