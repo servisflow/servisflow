@@ -5,6 +5,7 @@ import {
   json,
   mockApi,
   renderAt,
+  SEARCH_BUTTON,
   sentRequest,
   SYNTHETIC_CARD,
   SYNTHETIC_ME,
@@ -46,6 +47,36 @@ describe("NewVehiclePage [FR-04]", () => {
     expect(await screen.findByRole("textbox", { name: "Plaka" })).toHaveValue(
       "35 XYZ 99",
     );
+  });
+
+  it("form açıkken aramadan gelen plaka, yazılmış değerin yerine geçer [FR-03]", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/search?q=35xyz99": () =>
+        json(200, {
+          hits: [],
+          plate_candidate: "35 XYZ 99",
+          plate_candidate_foreign: false,
+          truncated: false,
+        }),
+    });
+    renderAt("/araclar/yeni");
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Plaka" }),
+      "34",
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: SEARCH_BUTTON }));
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Araç ara" }),
+      "35xyz99",
+    );
+    await screen.findByText(/için kayıtlı araç yok/);
+    await userEvent.click(
+      screen.getByRole("link", { name: "Yeni araç olarak kaydet" }),
+    );
+
+    expect(field("Plaka")).toHaveValue("35 XYZ 99");
   });
 
   it("aramadan gelen yabancı plaka işaretli açılır", async () => {
