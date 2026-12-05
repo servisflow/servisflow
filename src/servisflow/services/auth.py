@@ -26,6 +26,7 @@ from servisflow.repository.models import CaptchaChallenge, LoginAttempt, Staff
 from servisflow.services.access import Role
 from servisflow.services.clock import Clock
 from servisflow.services.sessions import end_all_sessions
+from servisflow.services.text import clean_text
 from servisflow.services.errors import (
     AuthenticationError,
     ConflictError,
@@ -35,6 +36,8 @@ from servisflow.services.errors import (
 CAPTCHA_AFTER = 3
 USERNAME_MIN, USERNAME_MAX = 3, 50
 FULL_NAME_MAX = 100
+FULL_NAME_INVALID = f"Ad 1–{FULL_NAME_MAX} karakter olmalıdır."
+USERNAME_INVALID = f"Kullanıcı adı {USERNAME_MIN}–{USERNAME_MAX} karakter olmalıdır."
 PASSWORD_MIN = 8  # NIST SP 800-63B
 PASSWORD_MAX = 128  # Çok uzun parolayla özetleme maliyetini şişirmeyi önler
 CAPTCHA_TTL = timedelta(minutes=10)
@@ -68,14 +71,8 @@ def hash_password(password: str) -> str:
 
 def clean_identity(full_name: str, username: str) -> tuple[str, str]:
     """Ad ve kullanıcı adının boşluğunu atar ve uzunluğunu denetler (FR-02)."""
-    name = (full_name or "").strip()
-    login = (username or "").strip()
-    if not 1 <= len(name) <= FULL_NAME_MAX:
-        raise ValidationError(f"Ad 1–{FULL_NAME_MAX} karakter olmalıdır.")
-    if not USERNAME_MIN <= len(login) <= USERNAME_MAX:
-        raise ValidationError(
-            f"Kullanıcı adı {USERNAME_MIN}–{USERNAME_MAX} karakter olmalıdır."
-        )
+    name = clean_text(full_name, 1, FULL_NAME_MAX, FULL_NAME_INVALID)
+    login = clean_text(username, USERNAME_MIN, USERNAME_MAX, USERNAME_INVALID)
     return name, login
 
 

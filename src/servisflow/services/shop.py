@@ -15,6 +15,7 @@ from servisflow.repository.models import ShopSettings
 from servisflow.services.access import Action, Actor, require
 from servisflow.services.errors import ValidationError
 from servisflow.services.money import to_kurus
+from servisflow.services.text import clean_text
 
 NAME_MAX = 100
 ADDRESS_MAX = 200
@@ -36,13 +37,6 @@ def normalize_shop_phone(raw: str) -> str:
     return digits
 
 
-def _text(value: str, maximum: int, message: str) -> str:
-    text = (value or "").strip()
-    if not 1 <= len(text) <= maximum:
-        raise ValidationError(message)
-    return text
-
-
 def get_settings(session: Session, actor: Actor) -> ShopSettings | None:
     """Kayıtlı ayarlar; henüz kaydedilmediyse None."""
     require(actor, Action.MANAGE_SETTINGS)
@@ -60,9 +54,9 @@ def update_settings(
 ) -> ShopSettings:
     """Ayarları kaydeder; satır yoksa açar. Saat ücreti tam TL'dir (BR-02)."""
     require(actor, Action.MANAGE_SETTINGS)
-    clean_name = _text(name, NAME_MAX, NAME_INVALID)
+    clean_name = clean_text(name, 1, NAME_MAX, NAME_INVALID)
     clean_phone = normalize_shop_phone(phone)
-    clean_address = _text(address, ADDRESS_MAX, ADDRESS_INVALID)
+    clean_address = clean_text(address, 1, ADDRESS_MAX, ADDRESS_INVALID)
     hourly_rate_kurus = to_kurus(hourly_rate_try)
     if default_vat_rate not in VAT_RATES:
         raise ValidationError(VAT_INVALID)
