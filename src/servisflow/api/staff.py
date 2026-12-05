@@ -3,7 +3,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from servisflow.api.deps import ClockDep, CurrentActor, DbSession
+from servisflow.api.deps import ClockDep, CurrentActor, DbSession, RecordId
 from servisflow.services import staff as staff_service
 from servisflow.services.access import Role
 from servisflow.services.auth import FULL_NAME_MAX, PASSWORD_MAX, USERNAME_MAX
@@ -57,13 +57,13 @@ def add_staff(body: StaffIn, actor: CurrentActor, session: DbSession) -> StaffOu
 
 @router.patch("/{staff_id}")
 def change_role(
-    staff_id: int, body: RoleIn, actor: CurrentActor, session: DbSession
+    staff_id: RecordId, body: RoleIn, actor: CurrentActor, session: DbSession
 ) -> StaffOut:
     return _out(staff_service.change_role(session, actor, staff_id, body.role))
 
 
 @router.post("/{staff_id}/deactivate")
 def deactivate(
-    staff_id: int, actor: CurrentActor, session: DbSession, clock: ClockDep
+    staff_id: RecordId, actor: CurrentActor, session: DbSession, clock: ClockDep
 ) -> StaffOut:
     return _out(staff_service.deactivate(session, clock, actor, staff_id))

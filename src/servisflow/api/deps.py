@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from typing import Annotated, Any
 
 from fastapi import Depends, Request
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from servisflow.services.access import Actor
@@ -59,6 +60,10 @@ def current_actor(request: Request, session: DbSession, clock: ClockDep) -> Acto
 
 CurrentStaff = Annotated[Any, Depends(current_staff)]
 CurrentActor = Annotated[Actor, Depends(current_actor)]
+
+# Yol ve gövdedeki kayıt kimliği. SQLite INTEGER 64 bittir; daha büyük sayı
+# sürücüde OverflowError (500) verirdi. Aralık dışı kimlik 400 alır.
+RecordId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 
 
 def csrf_protect(request: Request, session: DbSession) -> None:
