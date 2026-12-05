@@ -1,6 +1,6 @@
 # Özellik haritası
 
-> **Durum:** v0.6 taslak · 05.12.2026 · UC-03 PR'ı: `arac-kabulu` v0.1, `arac-bulma-ve-kayit` v0.4; sürücüye `upload` komutu eklendi; diğer özellik dosyalarını use case PR'ları yazar
+> **Durum:** v0.7 taslak · 05.12.2026 · UC-04 PR'ı: `is-emri-ve-pano` v0.1, `arac-kabulu` v0.2, `giris-ve-personel` v0.4; diğer özellik dosyalarını use case PR'ları yazar
 >
 > Bu klasör, ServisFlow'un kullanıcıya görünen davranışını doğrulamanın kaynağıdır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#36-özellik-haritası), Bölüm 3.6). Uygulamayı sürmeden önce bu dizini oku. Sonra ilgili özellik dosyasını tarif olarak kullan.
 
@@ -8,10 +8,10 @@
 
 | Özellik dosyası | UC | Durum |
 |---|---|---|
-| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.3: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları, personel ekleme, rol, pasifleştirme ve yetkisiz erişim sürülür. Erişilemedi: başka tarayıcıdaki pasif oturum, rolün ilk ekranı. |
+| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.4: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları, personel ekleme, rol, pasifleştirme ve yetkisiz erişim sürülür; yönetici ve danışmanın ilk ekranı atölye panosudur. Erişilemedi: başka tarayıcıdaki pasif oturum, teknisyenin ilk ekranı. |
 | [arac-bulma-ve-kayit](arac-bulma-ve-kayit.md) | UC-02 | v0.4: arama (plaka, şasi, telefon, ad), boş sonuç, sınırda kesilen sonuç, hızlı kayıt ve ardından kabul formu, tireli plaka, alan hataları, aynı plaka, araç kartı, danışman ve teknisyen hesabı sürülür. Kartın ertelenen kalem satırları erişilemedi. |
-| [arac-kabulu](arac-kabulu.md) | UC-03 | v0.1: kayıttan ve karttan kabul, eksik açı, fotoğraf olmayan dosya, beyan, kabul ve iş emri sayfası, veritabanı okuması (EXIF yok), kartta açık iş emri, ikinci kabul ve teknisyen sürülür. Düşük km gerekçesi, eş zamanlı ikinci kabul, gerçek tablet kamerası ve 10 MB sınırı erişilemedi. |
-| `is-emri-ve-pano` | UC-04 | Yazılmadı. UC-04 PR'ı yazar. |
+| [arac-kabulu](arac-kabulu.md) | UC-03 | v0.2: kayıttan ve karttan kabul, eksik açı, fotoğraf olmayan dosya, beyan, kabul ve iş emri sayfası, veritabanı okuması (EXIF yok), kartta açık iş emri, ikinci kabul, iptalden sonra düşük km gerekçesi ve teknisyen sürülür. Eş zamanlı ikinci kabul, gerçek tablet kamerası ve 10 MB sınırı erişilemedi. |
+| [is-emri-ve-pano](is-emri-ve-pano.md) | UC-04 | v0.1: pano ve gecikme, atama, plan, işçilik ve parça kalemi, tutarlar (4.680,00 ₺), önerilen kalemi düzenleme ve silme, parça bekleme, gerekçeli iptal, durum geçmişi ve teknisyen görünümü sürülür. Onaylı kalemi değiştirme isteği, Onay bekliyor ve Teslime hazır durumları ve iki sekmeden geçiş erişilemedi. |
 | `teknisyen-islerim` | UC-05 | Yazılmadı. UC-05 PR'ı yazar. |
 | `ek-is-onayi` | UC-06 | Yazılmadı. UC-06 PR'ı yazar. |
 | `teslim-ve-kapanis` | UC-07 | Yazılmadı. UC-07 PR'ı yazar. |
@@ -91,3 +91,4 @@ Dosyanın sonunda `Değişiklik geçmişi` tablosu vardır. Haritaya kod ayrınt
 | v0.4 | 05.12.2026 | `arac-bulma-ve-kayit` durumu v0.2'ye göre güncellendi (sınırda kesilen sonuç) |
 | v0.5 | 05.12.2026 | `giris-ve-personel` v0.3 ve `arac-bulma-ve-kayit` v0.3 dizine işlendi; danışman ve teknisyen hesabı artık sürülür |
 | v0.6 | 05.12.2026 | `arac-kabulu` v0.1 dizine eklendi; `arac-bulma-ve-kayit` v0.4 (kayıttan sonra kabul formu). Sürücü komutlarına `upload` eklendi |
+| v0.7 | 05.12.2026 | `is-emri-ve-pano` v0.1 dizine eklendi; `arac-kabulu` v0.2 (düşük km gerekçesi), `giris-ve-personel` v0.4 (yönetici ve danışmanın ilk ekranı pano) |
