@@ -127,6 +127,41 @@ describe("IntakePage [FR-05]", () => {
     ).toHaveAccessibleDescription("Gerekçe yazın.");
   });
 
+  it("sunucu gerekçe isterse alan açılır; fotoğraflar seçili kalır ve gerekçeyle yeniden gider [BR-08]", async () => {
+    const fetchMock = mockApi({
+      ...ME,
+      ...CARD_5({ last_reading: null }),
+      [`POST ${POST}`]: () =>
+        json(400, {
+          message:
+            "Giriş km'si son okumadan (90.000 km) düşük. Gerekçeyi yazın.",
+          field: "km_reason",
+        }),
+    });
+    renderAt("/araclar/5/kabul");
+    await fillForm({ km: "80000" });
+    await submit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("90.000 km");
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Düşük km gerekçesi" }),
+      "Gösterge değişti",
+    );
+    await submit();
+
+    const posts = fetchMock.mock.calls.filter(
+      ([input, init]) => String(input) === POST && init?.method === "POST",
+    );
+    expect(posts).toHaveLength(2);
+    const form = posts[1][1]?.body as FormData;
+    expect(form.get("km_reason")).toBe("Gösterge değişti");
+    expect(
+      ["front", "rear", "left", "right"].map(
+        (angle) => (form.get(`photo_${angle}`) as File).name,
+      ),
+    ).toEqual(["Ön.jpg", "Arka.jpg", "Sol.jpg", "Sağ.jpg"]);
+  });
+
   it("gerekçe en fazla 200 karakter yazılabilir [BR-08]", async () => {
     mockApi({ ...ME, ...CARD_5({ last_reading: LAST }) });
     renderAt("/araclar/5/kabul");
