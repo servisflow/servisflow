@@ -7,7 +7,9 @@ API'den gelen ondalık değer `Decimal` olarak alınır ve büyük sayı hesabı
 yapılmadan, basamakları ve üssü okunarak tamsayıya çevrilir.
 """
 
+from dataclasses import dataclass
 from decimal import Decimal
+from typing import ClassVar
 
 from servisflow.repository.codes import VAT_RATES
 from servisflow.services.errors import ValidationError
@@ -70,3 +72,30 @@ def vat_kurus(net_kurus: int, vat_rate: int) -> int:
     if vat_rate not in VAT_RATES:
         raise ValidationError("KDV oranı %0, %1, %10 ya da %20 olmalıdır.")
     return (net_kurus * vat_rate + 50) // 100
+
+
+@dataclass(frozen=True)
+class Amounts:
+    """Matrah ve KDV, kuruş. Toplam ikisinin toplamıdır; ayrıca saklanmaz."""
+
+    net_kurus: int
+    vat_kurus: int
+    ZERO: ClassVar["Amounts"]
+
+    @property
+    def total_kurus(self) -> int:
+        return self.net_kurus + self.vat_kurus
+
+    def __add__(self, other: "Amounts") -> "Amounts":
+        return Amounts(
+            self.net_kurus + other.net_kurus, self.vat_kurus + other.vat_kurus
+        )
+
+
+Amounts.ZERO = Amounts(0, 0)
+
+
+def line_amounts(quantity_x100: int, unit_price_kurus: int, vat_rate: int) -> Amounts:
+    """Kalemin matrahı ve KDV'si; ikisi de kalem bazında yuvarlanır (BR-03)."""
+    net = line_net_kurus(quantity_x100, unit_price_kurus)
+    return Amounts(net, vat_kurus(net, vat_rate))
