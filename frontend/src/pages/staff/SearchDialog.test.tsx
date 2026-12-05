@@ -35,6 +35,22 @@ const newVehicleLink = () =>
   screen.getByRole("link", { name: "Yeni araç olarak kaydet" });
 
 describe("SearchDialog [FR-03]", () => {
+  it("sonuçlar sınırda kesildiyse bunu yazar ve aramayı daraltmayı önerir", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/search?q=0555": () =>
+        json(200, { hits: [HIT], plate_candidate: null, truncated: true }),
+    });
+    renderAt("/");
+
+    await userEvent.type(await openSearch(), "0555");
+
+    await screen.findByRole("list", { name: "Arama sonuçları" });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "İlk 1 araç gösteriliyor; daha fazla sonuç var. Aramayı daraltın: tam plaka, şasinin son 6 hanesi ya da telefon.",
+    );
+  });
+
   it("sonuç plakayı, aracı, sahibi ve eşleşme nedenini gösterir; tıklanınca araç kartı açılır", async () => {
     mockApi({
       ...ME,

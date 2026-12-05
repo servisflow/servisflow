@@ -151,7 +151,7 @@ def test_arama_esleseni_neden_ve_maskeli_telefonla_doner(client, q):
 def test_sonuc_yoksa_plaka_onerisi_doner(client):
     login(client)
     body = client.get("/api/search", params={"q": "35xyz99"}).json()
-    assert body == {"hits": [], "plate_candidate": "35 XYZ 99"}
+    assert body == {"hits": [], "plate_candidate": "35 XYZ 99", "truncated": False}
 
 
 @pytest.mark.req("FR-04")

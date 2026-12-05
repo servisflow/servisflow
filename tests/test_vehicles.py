@@ -184,6 +184,62 @@ def test_arama_en_fazla_50_arac_dondurur_once_plaka_eslesmeleri(session, clock):
     assert all(hit.reasons == (MatchReason.PLATE,) for hit in hits)
 
 
+def fleet(session, clock, plates, **owner_fields):
+    """Aynı müşteriye kayıtlı araçlar; ilk aracı döndürür."""
+    first = register(session, clock, plate=plates[0], owner_=owner(**owner_fields))
+    for plate in plates[1:]:
+        register(session, clock, plate=plate, owner_=first.customer_id)
+    return first
+
+
+@pytest.mark.req("FR-03")
+def test_tam_plaka_eslesmesi_sinirda_kesilmez_ve_ilk_gelir(session, clock):
+    fleet(session, clock, [f"{city:02d}AB123" for city in range(1, SEARCH_LIMIT + 1)])
+    exact = register(session, clock, plate="AB123", plate_foreign=True)
+    result = search(session, ADVISOR, "AB 123")
+    assert result.hits[0].vehicle.id == exact.id
+    assert len(result.hits) == SEARCH_LIMIT and result.truncated
+
+
+@pytest.mark.req("FR-03")
+def test_sasi_eslesmesi_cok_sayida_kismi_plaka_eslesmesinde_kesilmez(session, clock):
+    fleet(session, clock, [f"34AA12{n:02d}" for n in range(SEARCH_LIMIT)])
+    by_vin = register(session, clock, plate="06ZZ999", vin="VF1RFB00X5634AA12")
+    result = search(session, ADVISOR, "34AA12")
+    assert result.hits[0].vehicle.id == by_vin.id
+    assert result.hits[0].reasons == (MatchReason.VIN,)
+    assert result.truncated
+
+
+@pytest.mark.req("FR-03")
+def test_telefonla_50den_fazla_arac_kesildigini_bildirir(session, clock):
+    fleet(session, clock, [f"34AA{n}" for n in range(100, 101 + SEARCH_LIMIT)])
+    result = search(session, ADVISOR, "0555 000 00 01")
+    assert len(result.hits) == SEARCH_LIMIT and result.truncated
+
+
+@pytest.mark.req("FR-03")
+def test_sonuc_sinirin_altindaysa_kesilme_bildirilmez(session, clock):
+    fleet(session, clock, [f"34AA{n}" for n in range(100, 100 + SEARCH_LIMIT)])
+    result = search(session, ADVISOR, "0555 000 00 01")
+    assert len(result.hits) == SEARCH_LIMIT and not result.truncated
+
+
+@pytest.mark.req("FR-03")
+def test_listelenen_aracin_butun_eslesme_nedenleri_yazilir(session, clock):
+    fleet(
+        session,
+        clock,
+        [f"06BB{n}" for n in range(100, 100 + SEARCH_LIMIT)],
+        full_name="34AA Lojistik",
+    )
+    both = register(session, clock, plate="34AA100", owner_=owner("34AA Lojistik"))
+    hit = next(
+        h for h in search(session, ADVISOR, "34AA").hits if h.vehicle.id == both.id
+    )
+    assert hit.reasons == (MatchReason.PLATE, MatchReason.NAME)
+
+
 # --- Hızlı kayıt (FR-04) -------------------------------------------------------
 
 
