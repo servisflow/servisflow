@@ -1,17 +1,18 @@
 # Araç bulma ve kayıt
 
-> **Durum:** v0.1 taslak · 05.12.2026 · UC-02 PR'ı: arama, boş sonuç, hızlı kayıt, alan hataları, aynı plaka ve araç kartı sürülür; iş emri ve ertelenen kalem satırları UC-03 ve UC-04'ü bekler
+> **Durum:** v0.2 taslak · 05.12.2026 · UC-02 PR'ı: arama, boş sonuç, sınırda kesilen sonuç, hızlı kayıt, alan hataları, aynı plaka ve araç kartı sürülür; iş emri ve ertelenen kalem satırları UC-03 ve UC-04'ü bekler
 >
-> Danışman ve yönetici aracı plaka, şasi numarasının son 6 hanesi, telefon ya da müşteri adıyla arar (UC-02, FR-03). Her sonuç eşleşme nedenini yazar. Sonuç yoksa pencere yeni araç kaydını önerir; girdi plaka biçimindeyse plaka alanı dolu gelir. Hızlı kayıt aracı ve sahibini kaydeder (FR-04). Geçersiz alan kendi altında hata gösterir. Aynı plaka var olan araç kartına bağlantıyla reddedilir. Kayıttan sonra araç kartı açılır (FR-15).
+> Danışman ve yönetici aracı plaka, şasi numarasının son 6 hanesi, telefon ya da müşteri adıyla arar (UC-02, FR-03). Her sonuç eşleşme nedenini yazar. Sonuç yoksa pencere yeni araç kaydını önerir; girdi plaka biçimindeyse plaka alanı dolu gelir. 50'den fazla araç eşleşirse pencere bunu yazar ve aramayı daraltmayı önerir. Hızlı kayıt aracı ve sahibini kaydeder (FR-04). Geçersiz alan kendi altında hata gösterir. Aynı plaka var olan araç kartına bağlantıyla reddedilir. Kayıttan sonra araç kartı açılır (FR-15).
 
 ## Alt özellikler
 
 - `arama-plaka`: "34abc123", "34 ABC 123" ve "34 abc 123" aynı aracı bulur. Sonuç "eşleşen: plaka" yazar.
 - `arama-sasi`: şasi numarasının son 6 hanesi aracı bulur ("eşleşen: şasi").
-- `arama-telefon`: telefon müşterinin bütün araçlarını bulur ("eşleşen: telefon").
-- `arama-ad`: müşteri adı Türkçe büyük ve küçük harfe duyarsız bulunur ("ELİF" → "Elif Örnek", "eşleşen: müşteri adı").
+- `arama-telefon`: telefon müşterinin bütün araçlarını bulur ("eşleşen: telefon"). Kısmi numarada baştaki 0 numaranın başını gösterir: "0555" 555 ile başlayan numarayı bulur, "01234" "…1234" ile biten numarayı bulmaz.
+- `arama-ad`: müşteri adı büyük ve küçük harfe ve Türkçe harfe duyarsız bulunur ("ELİF" ve "ELIF" → "Elif Örnek", "kilic" → "Kılıç", "eşleşen: müşteri adı").
 - `arama-klavye`: Ctrl K pencereyi açar. Enter ilk sonucu açar. Esc pencereyi kapatır.
-- `arama-bos-sonuc`: sonuç yoksa durum satırı bunu söyler. "Yeni araç olarak kaydet" bağlantısı plaka biçimindeki girdiyle kayıt formunu açar.
+- `arama-bos-sonuc`: sonuç yoksa durum satırı bunu söyler. "Yeni araç olarak kaydet" bağlantısı plaka biçimindeki girdiyle ("35-XYZ-99" gibi tireli de) kayıt formunu açar. Türk plakası biçiminde olmayan, harf ve rakam içeren girdi yabancı plaka olarak önerilir; "Yabancı plaka" işaretli gelir. Form açıkken gelen öneri plaka alanındaki değerin yerine geçer.
+- `arama-sinir`: en çok 50 araç listelenir; tam plaka, şasinin son 6 hanesi ve tam telefon eşleşmeleri önce gelir. Daha fazla araç eşleşirse durum satırı "İlk 50 araç gösteriliyor; daha fazla sonuç var." yazar ve aramayı daraltmayı önerir.
 - `kayit-yeni-musteri`: plaka, marka, model ve yeni sahip (ad, telefon, tür, iletişim izni) ile kayıt. Araç kartı açılır.
 - `kayit-kayitli-musteri`: sahip, ad ya da telefonla bulunan kayıtlı müşteriden seçilir.
 - `kayit-yabanci-plaka`: "Yabancı plaka" işaretlenince Türk plakası biçimi denetlenmez.
@@ -25,7 +26,7 @@
 - Üst çubukta "Plaka, şasi, telefon veya müşteri ara" düğmesini seç.
 - Ana sayfada "Araç ara" düğmesini seç.
 - Ana sayfada "Yeni araç kaydı" bağlantısını seç. Adres: `/araclar/yeni`.
-- Arama penceresinde "Yeni araç olarak kaydet" bağlantısını seç. Adres: `/araclar/yeni?plaka=<plaka>`.
+- Arama penceresinde "Yeni araç olarak kaydet" bağlantısını seç. Adres: `/araclar/yeni?plaka=<plaka>`; yabancı plakada `&yabanci=1` eklenir.
 - Arama sonucunu seç ya da aynı plaka uyarısında "Mevcut araç kartını aç" bağlantısını seç. Adres: `/araclar/<kimlik>`.
 
 ## Sürücüyle sürme
@@ -48,7 +49,7 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - **Kayıt.** Formu yeniden aç ve doldur: `open "/araclar/yeni?plaka=34+ABC+123"`, yukarıdaki `fill` komutları; şasi `vf1rfb00x56123456`, telefon `"(0555) 000-00-01"`. Sonra `click --role checkbox --name "İletişim izni var"`, `click --role button --name Kaydet`, `wait-for --role heading --name "Fiat Egea 2019"`. `url` alanı `/araclar/1` ile biter.
 - **Araç kartı kanıtı.** Komutlar: `snapshot --out arac-karti.aria.yml`, `screenshot --out arac-karti.png`, `audit --width 1280 --out kart-audit-1280.json`, `audit --width 360 --out kart-audit-360.json`. ARIA çıktısı `TR 34 ABC 123`, `button "Kabul başlat" [disabled]`, "Araç kabulü bir sonraki sürümde açılacak.", Sahibi "Elif Örnek", Telefon "0555 000 00 01", Şasi numarası "VF1RFB00X56123456", "Bu aracın servis kaydı yok." ve "Ertelenen iş yok." satırlarını içerir. İki `audit` ihlal ve taşma vermez.
 - **Kaydın veritabanı okuması.** Komut: `db --sql "SELECT v.plate_normalized, v.vin, v.model_year, c.full_name, c.phone, c.kind, c.contact_consent FROM vehicle v JOIN customer c ON c.id = v.customer_id"`. Tek satır gelir: `34ABC123`, `VF1RFB00X56123456`, `2019`, `Elif Örnek`, `5550000001`, `person`, `1`.
-- **Farklı yazımlar.** Her girdi için: `open /`, `press --key Control+K`, `fill --label "Araç ara" --value <girdi>`, `text --role list --name "Arama sonuçları"`. `34abc123` ve `34 abc 123` "eşleşen: plaka", `123456` "eşleşen: şasi", `0555 000 00 01` "eşleşen: telefon", `ELİF` "eşleşen: müşteri adı" verir. Her sonuçta `34 ABC 123`, `Fiat Egea 2019` ve `Elif Örnek · 0555 *** ** 01` yazar.
+- **Farklı yazımlar.** Her girdi için: `open /`, `press --key Control+K`, `fill --label "Araç ara" --value <girdi>`, `text --role list --name "Arama sonuçları"`. `34abc123` ve `34 abc 123` "eşleşen: plaka", `123456` "eşleşen: şasi", `0555 000 00 01` "eşleşen: telefon", `ELİF` ve `ELIF` "eşleşen: müşteri adı" verir. Her sonuçta `34 ABC 123`, `Fiat Egea 2019` ve `Elif Örnek · 0555 *** ** 01` yazar.
 - **Enter.** Sonuç listesi açıkken: `press --key Enter`, `wait-for --role heading --name "Fiat Egea 2019"`. `url` alanı `/araclar/1` ile biter.
 - **Aynı plaka.** Komutlar: `open /araclar/yeni`, `fill --label Plaka --value 34abc123`, `fill --label Marka --value Ford`, `fill --label Model --value Focus`, `click --role radio --name "Kayıtlı müşteri"`, `fill --label "Müşteri ara" --value elif`, `click --role radio --name "Elif Örnek · 0555 *** ** 01 · Kişi"`, `click --role button --name Kaydet`, `text --role alert`. `texts` alanı "34 ABC 123 plakası zaten kayıtlı." ve "Mevcut araç kartını aç" verir. `click --role link --name "Mevcut araç kartını aç"` `/araclar/1` adresini açar.
 - **Yabancı plaka ve kayıtlı müşteri.** Komutlar: `open /araclar/yeni`, `fill --label Plaka --value "B AB 1234"`, `click --role checkbox --name "Yabancı plaka"`, marka ve model, `click --role radio --name "Kayıtlı müşteri"`, `fill --label "Müşteri ara" --value "0555 000 00 01"`, müşteri radyosu, `click --role button --name Kaydet`, `wait-for --role heading --name "Ford Focus"`. `url` alanı `/araclar/2` ile biter. Kartta plaka `BAB1234`, şasi ve renk "Girilmedi" yazar.
@@ -63,8 +64,8 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - Arama 250 ms bekledikten sonra istek atar. `fill` sonrası sonucu `text` ile oku; `text` öğe görünene kadar bekler. Durum satırı arama sürerken "Aranıyor…" yazar.
 - Arama penceresi açıkken sürücü pencerenin dışındaki öğeleri de bulur. Bu yüzden penceredeki bağlantının adı "Yeni araç olarak kaydet", ana sayfadakinin adı "Yeni araç kaydı"dır. Adları karıştırma.
 - Arama en az 2 karakter ister. Telefonla arama en az 4 rakam, şasiyle arama en az 6 karakter ister.
-- Müşteri adı Türkçe kurala göre karşılaştırılır: "ELİF" "Elif" ile eşleşir, "ELIF" eşleşmez (I'nın küçüğü ı'dır).
-- Telefon kuralı yalnız boşluk, tire, parantez ve baştaki 0'ı temizler. "+90" ile başlayan numara reddedilir (BR-06).
+- Müşteri adı karşılaştırılırken Türkçe harfler Latin karşılığına çevrilir: I, İ, ı ve i aynı harftir; ş s, ğ g, ü u, ö o, ç c olur. "ELIF" de "ELİF" de "Elif" ile eşleşir.
+- Telefon kuralı yalnız boşluk, tire, parantez ve baştaki 0'ı temizler. "+90" ile başlayan numara reddedilir (BR-06). Aramada baştaki 0 yalnız tam numarada atılır.
 - Sunucu bir seferde yalnız ilk hatalı alanı bildirir. Birden çok alan hatalıysa her düzeltmeden sonra yeniden kaydet.
 - Erişilemedi: araç kartında iş emri ve ertelenen kalem satırları. Neden: kabul ve iş emri ekranları UC-03 ve UC-04 PR'larıyla gelir; boş veritabanında iş emri açılamaz. Bu satırlar servis ve bileşen testlerinde gerçek tablolarla denetlenir.
 - Erişilemedi: "Kabul başlat" ve kayıttan sonra kabul formunun açılması (FR-04). Neden: UC-03 PR'ı ekler. Kayıttan sonra araç kartı açılır.
@@ -76,3 +77,4 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 05.12.2026 | İlk sürüm: 12 alt özellik, giriş yolları ve boş veritabanından baştan sona sürme adımları; erişilemeyen 4 yol |
+| v0.2 | 05.12.2026 | Doğrulama bulguları: ad araması Türkçe harfsiz yazımı da bulur; kısmi telefonda baştaki 0 numaranın başıdır; tireli ve yabancı plaka önerisi; `arama-sinir` alt özelliği (tam eşleşmeler önce, kesilen sonuç bildirilir) |
