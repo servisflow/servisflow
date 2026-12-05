@@ -290,10 +290,212 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/board": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Board */
+    get: operations["board_api_board_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/technicians": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Technicians */
+    get: operations["technicians_api_technicians_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Work Order */
+    get: operations["work_order_api_work_orders__work_order_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/assign": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Assign */
+    post: operations["assign_api_work_orders__work_order_id__assign_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/schedule": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Schedule */
+    put: operations["schedule_api_work_orders__work_order_id__schedule_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/transitions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Change Status */
+    post: operations["change_status_api_work_orders__work_order_id__transitions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/lines": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add Line */
+    post: operations["add_line_api_work_orders__work_order_id__lines_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/lines/{line_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Line */
+    put: operations["update_line_api_lines__line_id__put"];
+    post?: never;
+    /** Delete Line */
+    delete: operations["delete_line_api_lines__line_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AmountsOut */
+    AmountsOut: {
+      /** Net Kurus */
+      net_kurus: number;
+      /** Vat Kurus */
+      vat_kurus: number;
+      /** Total Kurus */
+      total_kurus: number;
+    };
+    /**
+     * ApprovalChannel
+     * @enum {string}
+     */
+    ApprovalChannel: "in_person" | "link" | "phone";
+    /**
+     * ApprovalStatus
+     * @enum {string}
+     */
+    ApprovalStatus: "proposed" | "approved" | "deferred";
+    /** AssignIn */
+    AssignIn: {
+      /** Technician Id */
+      technician_id: number;
+      /**
+       * Promised At
+       * Format: date-time
+       */
+      promised_at: string;
+      /** Needs Diagnosis */
+      needs_diagnosis: boolean;
+    };
+    /** BoardCardOut */
+    BoardCardOut: {
+      /** Work Order Id */
+      work_order_id: number;
+      /** Number */
+      number: string;
+      /** Plate */
+      plate: string;
+      /** Plate Foreign */
+      plate_foreign: boolean;
+      /** Brand */
+      brand: string;
+      /** Model */
+      model: string;
+      /** Model Year */
+      model_year: number | null;
+      /** Technician Name */
+      technician_name: string | null;
+      /** Promised At */
+      promised_at: string | null;
+      /** Late */
+      late: boolean;
+    };
+    /** BoardColumnOut */
+    BoardColumnOut: {
+      status: components["schemas"]["Status"];
+      /** Cards */
+      cards: components["schemas"]["BoardCardOut"][];
+    };
+    /** BoardOut */
+    BoardOut: {
+      /** Columns */
+      columns: components["schemas"]["BoardColumnOut"][];
+    };
     /** Body_create_intake_api_vehicles__vehicle_id__intakes_post */
     Body_create_intake_api_vehicles__vehicle_id__intakes_post: {
       /** Km In */
@@ -363,6 +565,16 @@ export interface components {
       phone_masked: string;
       kind: components["schemas"]["CustomerKind"];
     };
+    /**
+     * DefaultsOut
+     * @description Servis ayarındaki varsayılanlar; ayar kaydedilmediyse boş.
+     */
+    DefaultsOut: {
+      /** Hourly Rate Try */
+      hourly_rate_try: number | null;
+      /** Vat Rate */
+      vat_rate: number | null;
+    };
     /** DeferredLineOut */
     DeferredLineOut: {
       /** Id */
@@ -393,6 +605,20 @@ export interface components {
     ExistingOwnerIn: {
       /** Customer Id */
       customer_id: number;
+    };
+    /** HistoryOut */
+    HistoryOut: {
+      from_status: components["schemas"]["Status"] | null;
+      to_status: components["schemas"]["Status"];
+      /**
+       * Changed At
+       * Format: date-time
+       */
+      changed_at: string;
+      /** Staff Name */
+      staff_name: string | null;
+      /** Reason */
+      reason: string | null;
     };
     /** IntakeCreatedOut */
     IntakeCreatedOut: {
@@ -458,11 +684,44 @@ export interface components {
        */
       read_at: string;
     };
+    /** LineIn */
+    LineIn: {
+      kind: components["schemas"]["LineKind"];
+      /** Description */
+      description: string;
+      /** Quantity */
+      quantity: number | string;
+      /** Unit */
+      unit?: string | null;
+      /** Unit Price Try */
+      unit_price_try: number | string;
+      /** Vat Rate */
+      vat_rate: number;
+    };
     /**
      * LineKind
      * @enum {string}
      */
     LineKind: "labor" | "part";
+    /** LineOut */
+    LineOut: {
+      /** Id */
+      id: number;
+      kind: components["schemas"]["LineKind"];
+      /** Description */
+      description: string;
+      /** Quantity X100 */
+      quantity_x100: number;
+      /** Unit */
+      unit: string;
+      /** Unit Price Kurus */
+      unit_price_kurus: number | null;
+      /** Vat Rate */
+      vat_rate: number;
+      approval_status: components["schemas"]["ApprovalStatus"];
+      approval_channel: components["schemas"]["ApprovalChannel"] | null;
+      amounts: components["schemas"]["AmountsOut"] | null;
+    };
     /** LoginIn */
     LoginIn: {
       /** Username */
@@ -549,6 +808,16 @@ export interface components {
     /** RoleIn */
     RoleIn: {
       role: components["schemas"]["Role"];
+    };
+    /** ScheduleIn */
+    ScheduleIn: {
+      /** Technician Id */
+      technician_id: number;
+      /**
+       * Promised At
+       * Format: date-time
+       */
+      promised_at: string;
     };
     /** SearchHitOut */
     SearchHitOut: {
@@ -648,6 +917,27 @@ export interface components {
       | "ready"
       | "delivered"
       | "cancelled";
+    /** TechnicianOut */
+    TechnicianOut: {
+      /** Id */
+      id: number;
+      /** Full Name */
+      full_name: string;
+    };
+    /** TotalsOut */
+    TotalsOut: {
+      approved: components["schemas"]["AmountsOut"];
+      proposed: components["schemas"]["AmountsOut"];
+      deferred: components["schemas"]["AmountsOut"];
+      /** Unpriced */
+      unpriced: number;
+    };
+    /** TransitionIn */
+    TransitionIn: {
+      to_status: components["schemas"]["Status"];
+      /** Reason */
+      reason?: string | null;
+    };
     /**
      * VehicleCardOut
      * @description `last_reading` kabul formunun km denetimi içindir; `open_work_order` varsa
@@ -701,6 +991,57 @@ export interface components {
       owner:
         | components["schemas"]["ExistingOwnerIn"]
         | components["schemas"]["NewOwnerIn"];
+    };
+    /** WorkOrderOut */
+    WorkOrderOut: {
+      /** Id */
+      id: number;
+      /** Number */
+      number: string;
+      status: components["schemas"]["Status"];
+      /**
+       * Opened At
+       * Format: date-time
+       */
+      opened_at: string;
+      /** Closed At */
+      closed_at: string | null;
+      /** Cancel Reason */
+      cancel_reason: string | null;
+      /** Promised At */
+      promised_at: string | null;
+      /** Late */
+      late: boolean;
+      /** Vehicle Id */
+      vehicle_id: number;
+      /** Plate */
+      plate: string;
+      /** Plate Foreign */
+      plate_foreign: boolean;
+      /** Brand */
+      brand: string;
+      /** Model */
+      model: string;
+      /** Model Year */
+      model_year: number | null;
+      /** Owner Name */
+      owner_name: string;
+      /** Advisor Name */
+      advisor_name: string;
+      /** Technician Id */
+      technician_id: number | null;
+      /** Technician Name */
+      technician_name: string | null;
+      /** Lines */
+      lines: components["schemas"]["LineOut"][];
+      totals: components["schemas"]["TotalsOut"];
+      /** History */
+      history: components["schemas"]["HistoryOut"][];
+      /** Transitions */
+      transitions: components["schemas"]["Status"][];
+      /** Lines Open */
+      lines_open: boolean;
+      defaults: components["schemas"]["DefaultsOut"];
     };
     /** WorkOrderRowOut */
     WorkOrderRowOut: {
@@ -2048,6 +2389,706 @@ export interface operations {
         };
         content: {
           "image/jpeg": unknown;
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  board_api_board_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BoardOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  technicians_api_technicians_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TechnicianOut"][];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  work_order_api_work_orders__work_order_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkOrderOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  assign_api_work_orders__work_order_id__assign_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AssignIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkOrderOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  schedule_api_work_orders__work_order_id__schedule_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ScheduleIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkOrderOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  change_status_api_work_orders__work_order_id__transitions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TransitionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkOrderOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  add_line_api_work_orders__work_order_id__lines_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LineIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkOrderOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  update_line_api_lines__line_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        line_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LineIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkOrderOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  delete_line_api_lines__line_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        line_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkOrderOut"];
         };
       };
       /** @description Bad Request */
