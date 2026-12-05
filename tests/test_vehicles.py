@@ -107,6 +107,12 @@ def test_telefonla_aramada_musterinin_tum_araclari_gelir(session, clock, text):
         ("Işıl Şahin", "ışıl şahin"),
         ("İsmail Çelik", "ismail"),
         ("Örnek Lojistik Ltd.", "lojistik"),
+        ("Ismail Kilic", "ismail"),
+        ("Ismail Kilic", "ISMAIL"),
+        ("Ismail Kilic", "ismail kilic"),
+        ("Elif Örnek", "ELIF"),
+        ("İsmail Kılıç", "ismail kilic"),
+        ("Elif Ornek", "elif örnek"),
     ],
 )
 def test_musteri_adi_turkce_buyuk_kucuk_harf_duyarsiz_bulunur(
