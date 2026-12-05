@@ -5,6 +5,7 @@ sonucu `Fraction` ile kesin hesaplanan yarım yukarı yuvarlamayla karşılaşt�
 """
 
 import math
+import time
 from decimal import Decimal
 from fractions import Fraction
 
@@ -54,6 +55,17 @@ def test_tam_tl_kurusa_cevrilir(amount, kurus):
 def test_gecersiz_tutar_reddedilir(amount):
     with pytest.raises(ValidationError):
         to_kurus(Decimal(amount))
+
+
+@pytest.mark.req("BR-02")
+@pytest.mark.parametrize("convert", [to_kurus, to_x100, money.hours_to_x100])
+@pytest.mark.parametrize("value", ["1E+9999999", "1E-9999999", "-1E+9999999"])
+def test_asiri_buyuk_ya_da_kucuk_ustlu_deger_hemen_reddedilir(convert, value):
+    started = time.perf_counter()
+    with pytest.raises(ValidationError):
+        convert(Decimal(value))
+    seconds = time.perf_counter() - started
+    assert seconds < 0.5
 
 
 @pytest.mark.req("BR-01")

@@ -36,6 +36,44 @@ describe("HomePage [FR-01]", () => {
     expect(screen.getByText("Danışman")).toBeVisible();
   });
 
+  it("geçici parolası olan personeli parola ekranına yönlendirir [FR-02]", async () => {
+    const me = { ...SYNTHETIC_ME, must_change_password: true };
+    mockApi({ "GET /api/auth/me": () => json(200, me) });
+    const router = renderAt("/");
+
+    expect(
+      await screen.findByRole("heading", { name: "Parola değiştir" }),
+    ).toBeVisible();
+    expect(router.state.location.pathname).toBe("/parola");
+  });
+
+  it("Ayarlar bağlantısını yalnız ayar yetkisi olan görür [FR-02]", async () => {
+    const manager = {
+      ...SYNTHETIC_ME,
+      role: "manager",
+      permissions: ["manage_settings", "manage_staff"],
+    };
+    mockApi({ "GET /api/auth/me": () => json(200, manager) });
+    renderAt("/");
+
+    expect(await screen.findByRole("link", { name: "Ayarlar" })).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Parolayı değiştir" }),
+    ).toBeVisible();
+  });
+
+  it("danışman Ayarlar bağlantısını görmez", async () => {
+    mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
+    renderAt("/");
+
+    expect(
+      await screen.findByRole("link", { name: "Parolayı değiştir" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "Ayarlar" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("oturum dışı bir hata olursa mesajı uyarıda gösterir ve yönlendirmez", async () => {
     mockApi({
       "GET /api/auth/me": () =>
