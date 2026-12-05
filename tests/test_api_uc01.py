@@ -248,6 +248,18 @@ def test_olmayan_personel_404(manager):
 
 
 @pytest.mark.req("FR-02")
+@pytest.mark.parametrize("staff_id", ["0", str(2**63), "99999999999999999999"])
+def test_veritabani_araligi_disindaki_personel_kimligi_400(manager, staff_id):
+    role = {"role": "advisor"}
+    responses = [
+        manager.patch(f"/api/staff/{staff_id}", json=role, headers=csrf(manager)),
+        post(manager, f"/api/staff/{staff_id}/deactivate"),
+    ]
+    assert [r.status_code for r in responses] == [400, 400]
+    assert all(r.json().keys() == {"message"} for r in responses)
+
+
+@pytest.mark.req("FR-02")
 def test_ayarlar_once_bos_sonra_kaydedilen_deger(manager):
     assert manager.get("/api/settings").json() is None
     saved = manager.put("/api/settings", json=AYARLAR, headers=csrf(manager))
