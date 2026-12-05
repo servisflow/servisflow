@@ -393,6 +393,35 @@ def test_es_zamanli_ikinci_kabul_veritabaninda_durur(tmp_path, clock):
     engine.dispose()
 
 
+@pytest.mark.req("BR-08")
+def test_araya_giren_yuksek_km_okumasi_yazma_aninda_gerekce_ister(tmp_path, clock):
+    """B'nin km denetimi geçtikten sonra, ilk yazmasından hemen önce A daha yüksek
+    km'li bir kabul kaydeder ve iptal eder. B'nin km'si artık son okumadan düşüktür;
+    gerekçesiz kayıt durmalıdır."""
+    engine = make_engine(f"sqlite:///{tmp_path / 'km.db'}")
+    prepare_database(engine)
+    factory = make_session_factory(engine)
+    with factory.begin() as setup:
+        actor = Actor(make_staff(setup, Role.ADVISOR).id, Role.ADVISOR)
+        vehicle_id = make_vehicle(setup, clock).id
+    with factory() as a, factory() as b:
+        raced = []
+
+        @event.listens_for(b, "before_flush")
+        def higher_reading_first(*_):
+            if not raced:
+                raced.append(intake(a, clock, actor, vehicle_id, km_in=90_000))
+                transition(a, clock, actor, raced[0].id, Status.CANCELLED, "İptal")
+                a.commit()
+
+        with pytest.raises(ValidationError) as info:
+            intake(b, clock, actor, vehicle_id, km_in=85_000)
+        b.rollback()
+        assert info.value.field == "km_reason"
+        assert b.scalar(select(func.count()).select_from(Intake)) == 1
+    engine.dispose()
+
+
 # --- Kayıtlı kabulü gösterme ------------------------------------------------------
 
 
