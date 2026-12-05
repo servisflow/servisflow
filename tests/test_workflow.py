@@ -283,6 +283,33 @@ def test_onerilen_kalem_varken_ek_is_yok_denemez(session, clock, staff, work_ord
 
 
 @pytest.mark.req("BR-12")
+@pytest.mark.xfail(strict=True, reason="koruma henüz yok")
+def test_onerilen_kalem_varken_isler_bitti_denemez(session, clock, staff, work_order):
+    """Biçimsel modeldeki `WorkDone`: önerilen kalem varken Teslime hazır olmaz.
+
+    Olmasaydı iş emri kapanamaz (KT-3) ve önerilen kalem karara bağlanamazdı,
+    çünkü Teslime hazır'dan Onay bekliyor'a geçiş yoktur."""
+    put_in(session, clock, work_order, "in_progress")
+    make_line(session, clock, work_order, "proposed")
+    with pytest.raises(ConflictError):
+        transition(session, clock, actor_of(staff, T), work_order.id, Status.READY)
+    session.refresh(work_order)
+    assert work_order.status == "in_progress"
+
+
+@pytest.mark.req("BR-12")
+@pytest.mark.xfail(strict=True, reason="koruma henüz yok")
+@pytest.mark.parametrize("target", ["diagnosis", "in_progress"])
+def test_teknisyen_atanmadan_acik_is_emri_ilerlemez(session, clock, staff, target):
+    """BR-12: Açık'tan çıkışı danışman "teknisyen atayınca" tetikler."""
+    unassigned = make_work_order(session, clock, staff[A])
+    with pytest.raises(ConflictError):
+        transition(session, clock, actor_of(staff, A), unassigned.id, Status(target))
+    session.refresh(unassigned)
+    assert unassigned.status == "open"
+
+
+@pytest.mark.req("BR-12")
 def test_onayli_kalem_varken_onay_bekleyen_iptal_edilemez(
     session, clock, staff, work_order
 ):
