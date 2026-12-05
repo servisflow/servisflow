@@ -11,7 +11,7 @@ değişir (ADR-010).
 """
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from sqlalchemy import delete, select, update
@@ -76,6 +76,7 @@ NOT_FOUND = "İş emri bulunamadı."
 LINE_NOT_FOUND = "Kalem bulunamadı."
 TECHNICIAN_INVALID = "Aktif bir teknisyen seçin."
 PROMISED_INVALID = "Söz verilen teslim zamanı şu andan sonra olmalıdır."
+PROMISED_RANGE = "Söz verilen teslim zamanı geçerli bir tarih olmalıdır."
 ALREADY_ASSIGNED = (
     "Bu iş emrine teknisyen zaten atandı. Değiştirmek için planı güncelleyin."
 )
@@ -343,9 +344,17 @@ def _technician(session: Session, technician_id: int) -> int:
 
 
 def _promised(clock: Clock, promised_at: datetime) -> datetime:
-    """Saat dilimi verilmemişse İstanbul saatidir (BR-15); geçmiş zaman olmaz."""
+    """Saat dilimi verilmemişse İstanbul saatidir (BR-15); geçmiş zaman olmaz.
+
+    Zaman UTC olarak saklanır. UTC'de 1–9999 yılları dışına düşen zaman
+    (ör. 9999-12-31T23:59-05:00) saklanamaz; alan hatası alır.
+    """
     if promised_at.tzinfo is None:
         promised_at = promised_at.replace(tzinfo=ISTANBUL)
+    try:
+        promised_at = promised_at.astimezone(timezone.utc)
+    except OverflowError as exc:
+        raise ValidationError(PROMISED_RANGE, field="promised_at") from exc
     if promised_at <= clock.now():
         raise ValidationError(PROMISED_INVALID, field="promised_at")
     return promised_at

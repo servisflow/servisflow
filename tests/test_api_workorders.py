@@ -195,7 +195,6 @@ def test_plan_guncellenir(factory, clock, advisor, work_order_id):
     assert response.json()["promised_at"].startswith("2026-10-23T07:00:00")
 
 
-@pytest.mark.xfail(strict=True, reason="UTC'ye çevrilemeyen zaman 500 veriyor")
 @pytest.mark.req("FR-06")
 def test_utcye_cevrilemeyen_soz_zamani_alan_hatasi_alir(
     factory, clock, advisor, work_order_id
