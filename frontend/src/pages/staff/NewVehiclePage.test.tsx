@@ -92,7 +92,7 @@ describe("NewVehiclePage [FR-04]", () => {
     ).toBeChecked();
   });
 
-  it("yeni müşteriyle kayıt istek gövdesini gönderir ve araç kartını açar", async () => {
+  it("yeni müşteriyle kayıt istek gövdesini gönderir ve bu araçla kabul formunu açar", async () => {
     const fetchMock = mockApi({
       ...ME,
       ...CARD_5,
@@ -117,9 +117,9 @@ describe("NewVehiclePage [FR-04]", () => {
     await save();
 
     expect(
-      await screen.findByRole("heading", { name: "Fiat Egea 2019" }),
+      await screen.findByRole("heading", { name: "Araç kabulü" }),
     ).toBeVisible();
-    expect(router.state.location.pathname).toBe("/araclar/5");
+    expect(router.state.location.pathname).toBe("/araclar/5/kabul");
     expect(sentBody(fetchMock)).toEqual({
       plate: "34 abc 123",
       plate_foreign: false,
@@ -152,7 +152,7 @@ describe("NewVehiclePage [FR-04]", () => {
 
     await save();
 
-    await screen.findByRole("heading", { name: "Fiat Egea 2019" });
+    await screen.findByRole("heading", { name: "Araç kabulü" });
     expect(sentBody(fetchMock).plate_foreign).toBe(true);
   });
 
@@ -238,7 +238,7 @@ describe("NewVehiclePage [FR-04]", () => {
 
     await save();
 
-    await screen.findByRole("heading", { name: "Fiat Egea 2019" });
+    await screen.findByRole("heading", { name: "Araç kabulü" });
     expect(sentBody(fetchMock).owner).toEqual({ customer_id: 12 });
   });
 

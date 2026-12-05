@@ -1,0 +1,108 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 0;
+}
+
+/* Kare kutu; dosya alanı görünmez ama odaklanabilir, odak kutuda görünür. */
+.frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--sf-border-width-default) dashed var(--sf-color-border-strong);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-muted);
+  cursor: pointer;
+}
+
+.frame:hover {
+  background-color: var(--sf-color-bg-surface-hover);
+}
+
+.frame:focus-within {
+  box-shadow: var(--sf-focus-ring);
+}
+
+.tile[data-state="done"] .frame {
+  border-style: solid;
+  border-color: var(--sf-color-border-success);
+}
+
+.tile[data-state="error"] .frame {
+  border-style: solid;
+  border-color: var(--sf-color-border-danger);
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sf-space-1);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.icon {
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  color: var(--sf-color-icon-default);
+}
+
+.preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.check {
+  position: absolute;
+  top: var(--sf-space-2);
+  right: var(--sf-space-2);
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-icon-success);
+}
+
+.caption {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.status,
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  margin: 0;
+  font: var(--sf-font-body-sm);
+}
+
+.status {
+  color: var(--sf-color-text-secondary);
+}
+
+.error {
+  color: var(--sf-color-text-danger);
+}
+
+.errorIcon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-danger);
+}

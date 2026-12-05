@@ -67,3 +67,13 @@ export const LINE_KIND_LABELS: Record<
   labor: "İşçilik",
   part: "Parça",
 };
+
+// Kabul fotoğrafının açısı (BR-08); bulgu fotoğrafı kabul belgesinde yer almaz.
+export type IntakeAngle = Exclude<Schemas["PhotoOut"]["angle"], "finding">;
+export const PHOTO_ANGLE_LABELS: Record<IntakeAngle, string> = {
+  front: "Ön",
+  rear: "Arka",
+  left: "Sol",
+  right: "Sağ",
+  damage: "Hasar",
+};

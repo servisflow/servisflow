@@ -58,7 +58,7 @@ function toFormError(error: unknown): FormError {
  * yılı ve renk isteğe bağlıdır. Sahip kayıtlı müşterilerden seçilir ya da yeni
  * müşteri girilir; TCKN ve VKN sorulmaz (BR-07). Kurallar sunucudadır; hata
  * ait olduğu alanın altında, aynı plaka var olan araç kartına bağlantıyla
- * gösterilir. Kayıttan sonra araç kartı açılır. Araç yönetme yetkisi olmayan
+ * gösterilir. Kayıttan sonra kabul formu bu araçla açılır. Araç yönetme yetkisi olmayan
  * personel (teknisyen) formu görmez (ADR-009).
  */
 export function NewVehiclePage() {
@@ -124,7 +124,7 @@ function NewVehicleForm() {
         color: optional(form, "color"),
         owner,
       });
-      await navigate(`/araclar/${created.id}`);
+      await navigate(`/araclar/${created.id}/kabul`);
     } catch (caught) {
       setError(toFormError(caught));
       setSubmitting(false);

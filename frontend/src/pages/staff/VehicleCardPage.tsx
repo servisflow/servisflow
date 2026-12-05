@@ -1,53 +1,18 @@
-import { ClipboardPlus } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router";
-import { errorMessage } from "../../api/client";
-import { fetchVehicleCard, type VehicleCard } from "../../api/vehicles";
-import { Button } from "../../components/Button/Button";
+import { ClipboardPlus, FileText } from "lucide-react";
+import { Link, useParams } from "react-router";
+import type { VehicleCard } from "../../api/vehicles";
 import { LicensePlate } from "../../components/LicensePlate/LicensePlate";
 import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
 import { CUSTOMER_KIND_LABELS, LINE_KIND_LABELS } from "../../labels";
 import pageStyles from "./StaffPage.module.css";
+import { formatDate, formatKm, useVehicleCard } from "./useVehicleCard";
 import styles from "./VehicleCardPage.module.css";
-
-type Loaded =
-  | { kind: "loading"; id: string }
-  | { kind: "loaded"; id: string; card: VehicleCard }
-  | { kind: "failed"; id: string; message: string };
-
-const DATE = new Intl.DateTimeFormat("tr-TR", {
-  timeZone: "Europe/Istanbul",
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-});
-const NUMBER = new Intl.NumberFormat("tr-TR");
-const INTAKE_PENDING = "Araç kabulü bir sonraki sürümde açılacak.";
-
-export const formatDate = (iso: string) => DATE.format(new Date(iso));
-
-function useVehicleCard(id: string): Loaded {
-  const [loaded, setLoaded] = useState<Loaded>({ kind: "loading", id });
-  useEffect(() => {
-    let active = true;
-    fetchVehicleCard(id).then(
-      (card) => active && setLoaded({ kind: "loaded", id, card }),
-      (error: unknown) =>
-        active &&
-        setLoaded({ kind: "failed", id, message: errorMessage(error) }),
-    );
-    return () => {
-      active = false;
-    };
-  }, [id]);
-  // Başka bir araca geçilince eski kart gösterilmez.
-  return loaded.id === id ? loaded : { kind: "loading", id };
-}
 
 /**
  * Araç kartı (S3, FR-15): araç bilgisi, sahibi, geçmiş iş emirleri (yeniden
- * eskiye) ve ertelenen kalemler ayrı listede. "Kabul başlat" UC-03 gelene kadar
- * kapalıdır ve nedeni düğmenin açıklamasıdır.
+ * eskiye) ve ertelenen kalemler ayrı listede. "Kabul başlat" kabul formunu
+ * açar (UC-03); aracın açık iş emri varsa onun yerine açık iş emrine
+ * bağlantı görünür (BR-08).
  */
 export function VehicleCardPage() {
   const { id = "" } = useParams();
@@ -90,17 +55,7 @@ function CardHeader({ card }: { card: VehicleCard }) {
         <h1 id="vehicle-card-title" className={pageStyles.title}>
           {title}
         </h1>
-        <div className={styles.headerAction}>
-          <Button
-            icon={ClipboardPlus}
-            label="Kabul başlat"
-            disabled
-            aria-describedby="intake-pending"
-          />
-          <p id="intake-pending" className={styles.note}>
-            {INTAKE_PENDING}
-          </p>
-        </div>
+        <IntakeAction card={card} />
       </div>
       <dl className={styles.facts}>
         <Fact term="Sahibi" value={owner.full_name} />
@@ -112,8 +67,45 @@ function CardHeader({ card }: { card: VehicleCard }) {
         />
         <Fact term="Şasi numarası" value={card.vin ?? "Girilmedi"} />
         <Fact term="Renk" value={card.color ?? "Girilmedi"} />
+        <Fact
+          term="Son km"
+          value={
+            card.last_reading
+              ? `${formatKm(card.last_reading.km)} (${formatDate(card.last_reading.read_at)})`
+              : "Kayıt yok"
+          }
+        />
       </dl>
     </section>
+  );
+}
+
+/** Kabul başlatma; açık iş emri varken ikinci kabul açılmaz (BR-08). */
+function IntakeAction({ card }: { card: VehicleCard }) {
+  const open = card.open_work_order;
+  if (open) {
+    return (
+      <div className={styles.headerAction}>
+        <Link to={`/is-emirleri/${open.id}`} className={pageStyles.linkButton}>
+          <FileText className={pageStyles.linkIcon} aria-hidden />
+          Açık iş emrini aç
+        </Link>
+        <p className={styles.note}>
+          {`Açık iş emri ${open.number} varken yeni kabul başlatılamaz.`}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.headerAction}>
+      <Link
+        to={`/araclar/${card.id}/kabul`}
+        className={`${pageStyles.linkButton} ${pageStyles.linkButtonPrimary}`}
+      >
+        <ClipboardPlus className={pageStyles.linkIcon} aria-hidden />
+        Kabul başlat
+      </Link>
+    </div>
   );
 }
 
@@ -150,8 +142,15 @@ function WorkOrderHistory({ card }: { card: VehicleCard }) {
               {card.work_orders.map((row) => (
                 <tr key={row.id}>
                   <td>{formatDate(row.opened_at)}</td>
-                  <td>{row.number}</td>
-                  <td>{NUMBER.format(row.km_in)} km</td>
+                  <td>
+                    <Link
+                      to={`/is-emirleri/${row.id}`}
+                      className={pageStyles.link}
+                    >
+                      {row.number}
+                    </Link>
+                  </td>
+                  <td>{formatKm(row.km_in)}</td>
                   <td>{row.complaint}</td>
                   <td>
                     <StatusBadge status={row.status} />
