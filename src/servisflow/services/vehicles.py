@@ -222,14 +222,26 @@ def _vin_condition(text: str) -> _Match | None:
     return _Match(suffix, suffix)
 
 
+def _partial_phone(digits: str) -> ColumnElement[bool]:
+    """Numaranın bir parçası. Baştaki 0 numaranın başını gösterir: "0532" 532 ile
+    başlayan numarayı bulur; "0001" ise numaranın içinde aranır."""
+    inside = Customer.phone.contains(digits, autoescape=True)
+    if not digits.startswith("0"):
+        return inside
+    return or_(inside, Customer.phone.startswith(digits[1:], autoescape=True))
+
+
 def _phone_condition(text: str) -> _Match | None:
     if not _PHONE_QUERY.fullmatch(text):
         return None
-    digits = _PHONE_SEPARATORS.sub("", text).removeprefix("0")
+    digits = _PHONE_SEPARATORS.sub("", text)
     if len(digits) < PHONE_SEARCH_MIN:
         return None
-    exact = Customer.phone == digits if _MOBILE.fullmatch(digits) else None
-    return _Match(Customer.phone.contains(digits, autoescape=True), exact)
+    try:
+        equal = Customer.phone == normalize_phone(digits)
+    except ValidationError:
+        return _Match(_partial_phone(digits))
+    return _Match(equal, equal)
 
 
 def _name_condition(text: str) -> _Match | None:
