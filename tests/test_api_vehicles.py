@@ -183,6 +183,16 @@ def test_olmayan_arac_karti_404(client):
     assert client.get("/api/vehicles/999").status_code == 404
 
 
+@pytest.mark.req("FR-15")
+@pytest.mark.parametrize("record_id", [2**63, 10**20])
+def test_veritabani_araligi_disindaki_kimlik_400(client, record_id):
+    headers = login(client)
+    card = client.get(f"/api/vehicles/{record_id}")
+    created = create(client, headers, owner={"customer_id": record_id})
+    assert [card.status_code, created.status_code] == [400, 400]
+    assert card.json().keys() == created.json().keys() == {"message"}
+
+
 @pytest.mark.req("NFR-04")
 @pytest.mark.parametrize(
     "method, path",
