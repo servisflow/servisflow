@@ -36,6 +36,7 @@ from servisflow.services.errors import (
     PermissionDeniedError,
     ValidationError,
 )
+from servisflow.services.text import clean_text
 
 Guard = Callable[[Session, WorkOrder, str | None], None]
 
@@ -44,6 +45,7 @@ NOT_FOUND = "İş emri bulunamadı."
 NOT_ALLOWED = "Bu durum geçişine izin verilmiyor."
 NOT_YOUR_TRIGGER = "Bu durum geçişini yapma yetkiniz yok."
 STALE = "İş emrinin durumu başka bir işlemle değişti. Sayfayı yenileyin."
+REASON_INVALID = f"İptal için 1–{REASON_MAX} karakter arası bir gerekçe yazın."
 
 _DESK = frozenset({Role.MANAGER, Role.ADVISOR})
 _DESK_AND_TECH = frozenset({Role.MANAGER, Role.ADVISOR, Role.TECHNICIAN})
@@ -78,12 +80,18 @@ def _has_line(session: Session, work_order: WorkOrder, status: ApprovalStatus) -
     )
 
 
+def _clean_reason(reason: str | None) -> str | None:
+    """Verilen gerekçe her geçişte ortak metin denetiminden geçer: en fazla
+    200 karakter, denetim karakteri yok (YN-06). Boş gerekçe yok sayılır."""
+    if reason is None or not reason.strip():
+        return None
+    return clean_text(reason, 1, REASON_MAX, REASON_INVALID)
+
+
 def _reason_required(session: Session, work_order: WorkOrder, reason: str | None):
-    """İptalde gerekçe zorunlu, en fazla 200 karakter (BR-12, YN-06)."""
-    if not reason or not reason.strip() or len(reason.strip()) > REASON_MAX:
-        raise ValidationError(
-            f"İptal için 1–{REASON_MAX} karakter arası bir gerekçe yazın."
-        )
+    """İptalde gerekçe zorunludur (BR-12)."""
+    if reason is None:
+        raise ValidationError(REASON_INVALID)
 
 
 def _no_proposed_line(session: Session, work_order: WorkOrder, reason: str | None):
@@ -164,7 +172,7 @@ def _check_repeat(actor: Actor | System, to_status: Status) -> None:
 def _closing_values(to_status: Status, reason: str | None, now: datetime) -> dict:
     values = {"closed_at": now if to_status in CLOSED_STATUSES else None}
     if to_status == Status.CANCELLED:
-        values["cancel_reason"] = reason.strip()
+        values["cancel_reason"] = reason
     return values
 
 
@@ -190,6 +198,7 @@ def transition(
         return work_order
     from_status = Status(work_order.status)
     _check_trigger(actor, (from_status, to_status))
+    reason = _clean_reason(reason)
     for guard in GUARDS.get((from_status, to_status), ()):
         guard(session, work_order, reason)
     now = clock.now()
@@ -210,7 +219,7 @@ def transition(
             from_status=from_status,
             to_status=to_status,
             staff_id=actor.staff_id if isinstance(actor, Actor) else None,
-            reason=reason.strip() if reason else None,
+            reason=reason,
             changed_at=now,
         )
     )

@@ -254,7 +254,6 @@ def test_iptal_gerekcesiz_ya_da_uzun_gerekceyle_yapilamaz(
         )
 
 
-@pytest.mark.xfail(strict=True, reason="gerekçe ortak metin denetiminden geçmiyor")
 @pytest.mark.req("BR-12")
 @pytest.mark.parametrize("reason", ["\x00", "\x01", "Müşteri\x1bvazgeçti"])
 def test_iptal_gerekcesi_denetim_karakteri_iceremez(

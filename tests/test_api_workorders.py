@@ -207,7 +207,6 @@ def test_iptal_gerekcesiz_reddedilir_gerekceyle_gecmise_yazilir(advisor, work_or
     assert detail["transitions"] == []
 
 
-@pytest.mark.xfail(strict=True, reason="NUL gerekçe 500 veriyor")
 @pytest.mark.req("BR-12")
 def test_nul_iceren_iptal_gerekcesi_400_alir(advisor, work_order_id):
     path = f"/api/work-orders/{work_order_id}/transitions"
