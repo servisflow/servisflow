@@ -41,10 +41,11 @@ const OPTIONS = {
   sql: { type: "string" },
   timeout: { type: "string" },
   key: { type: "string" },
+  file: { type: "string", multiple: true },
 } as const;
 
-type Option = keyof typeof OPTIONS;
-type Values = Partial<Record<Option, string>>;
+type Option = Exclude<keyof typeof OPTIONS, "file">;
+type Values = Partial<Record<Option, string>> & { file?: string[] };
 type Result = { ok?: boolean } & Record<string, unknown>;
 type Command = (values: Values, args: string[]) => Promise<Result>;
 
@@ -133,6 +134,15 @@ const COMMANDS: Record<string, Command> = {
     onPage(values, (page) =>
       browser.fill(page, need(values, "label"), need(values, "value")),
     ),
+  upload: (values) => {
+    const files = (values.file ?? []).map((file) => resolve(file));
+    if (files.length === 0) {
+      throw new DriverError("--file gerekli (birden çok dosya için tekrarla).");
+    }
+    return onPage(values, (page) =>
+      browser.upload(page, need(values, "label"), files),
+    );
+  },
   select: (values) =>
     onPage(values, (page) =>
       browser.select(page, need(values, "label"), need(values, "value")),

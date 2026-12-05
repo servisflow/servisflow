@@ -4,7 +4,7 @@ import io
 
 import pytest
 from factories import make_staff, make_work_order
-from PIL import ExifTags, Image
+from PIL import ExifTags, Image, PngImagePlugin
 from sqlalchemy import delete, update
 
 from servisflow.repository.models import ApprovalLink, Finding, Photo, WorkOrder
@@ -55,6 +55,62 @@ def test_konum_bilgisi_silinir():
     assert not opened(clean).getexif().get_ifd(ExifTags.IFD.GPSInfo)
     assert not opened(clean).getexif()
     assert b"Exif" not in clean
+
+
+def segments(jpeg):
+    """JPEG'in görüntü verisinden önceki bölümleri: (işaret, içerik) çiftleri."""
+    found, i = [], 2
+    while jpeg[i] == 0xFF and jpeg[i + 1] != 0xDA:
+        length = int.from_bytes(jpeg[i + 2 : i + 4], "big")
+        found.append((jpeg[i + 1], jpeg[i + 4 : i + 2 + length]))
+        i += 2 + length
+    return found
+
+
+def segment(marker, body):
+    return bytes([0xFF, marker]) + (len(body) + 2).to_bytes(2, "big") + body
+
+
+def jpeg_with_every_metadata():
+    """Yorum, EXIF (konum), ICC, XMP ve Photoshop (IPTC) bölümleri taşıyan JPEG."""
+    data = encode(
+        Image.new("RGB", (32, 24), "red"),
+        "JPEG",
+        exif=opened(jpeg_with_gps()).getexif(),
+        icc_profile=b"ICC sahte profil" * 4,
+        comment=b"Konum 41N 29E sahibi 0555",
+    )
+    extra = segment(0xE1, b"http://ns.adobe.com/xap/1.0/\0<x:xmpmeta/>")
+    extra += segment(0xED, b"Photoshop 3.0\08BIM gizli")
+    return data[:2] + extra + data[2:]
+
+
+def png_with_text():
+    info = PngImagePlugin.PngInfo()
+    info.add_text("Author", "Elif Örnek")
+    info.add_itxt("GPS", "41N 29E")
+    return encode(Image.new("RGB", (8, 8), "blue"), "PNG", pnginfo=info)
+
+
+@pytest.mark.req("NFR-12")
+@pytest.mark.parametrize(
+    "data", [jpeg_with_every_metadata(), png_with_text()], ids=["jpeg", "png"]
+)
+def test_ciktida_hicbir_meta_veri_bolumu_kalmaz(data):
+    """ADR-012: saklanan fotoğrafta yalnız JFIF başlığı ve görüntü verisi kalır."""
+    clean = sanitize_image(data)
+
+    markers = [marker for marker, _ in segments(clean)]
+    assert not [m for m in markers if m == 0xFE or (0xE1 <= m <= 0xEF)]
+    app0 = [body for marker, body in segments(clean) if marker == 0xE0]
+    assert len(app0) == 1 and app0[0].startswith(b"JFIF\0") and len(app0[0]) == 14
+    assert not opened(clean).info.keys() - {
+        "jfif",
+        "jfif_version",
+        "jfif_unit",
+        "jfif_density",
+        "dpi",
+    }
 
 
 @pytest.mark.req("FR-05")

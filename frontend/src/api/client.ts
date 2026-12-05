@@ -53,6 +53,8 @@ export function buildUrl(path: keyof paths, options: RequestOptions = {}) {
 /**
  * API'ye istek atar. Oturum çerezi tarayıcıda kalır (credentials: same-origin);
  * durumu değiştiren isteklere sf_csrf çerezindeki değer X-CSRF-Token başlığıyla eklenir (ADR-016).
+ * `FormData` gövdesi (fotoğraf yükleme) olduğu gibi gider; içerik türünü ve
+ * sınırı tarayıcı yazar. Diğer gövdeler JSON'dur.
  */
 export async function request<T>(
   method: Method,
@@ -61,7 +63,8 @@ export async function request<T>(
   options?: RequestOptions,
 ): Promise<T> {
   const headers = new Headers();
-  if (body !== undefined) {
+  const form = body instanceof FormData;
+  if (body !== undefined && !form) {
     headers.set("Content-Type", "application/json");
   }
   const csrfToken = method === "GET" ? undefined : readCookie("sf_csrf");
@@ -74,7 +77,7 @@ export async function request<T>(
       method,
       headers,
       credentials: "same-origin",
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: form || body === undefined ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, UNREACHABLE_ERROR);

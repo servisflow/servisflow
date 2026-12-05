@@ -25,12 +25,14 @@ from servisflow.repository.models import (
     Customer,
     Intake,
     LineItem,
+    OdometerReading,
     Vehicle,
     WorkOrder,
 )
 from servisflow.services.access import Action, Actor, require
 from servisflow.services.clock import ISTANBUL, Clock
 from servisflow.services.errors import DuplicateError, NotFoundError, ValidationError
+from servisflow.services.intake import last_reading, open_work_order
 from servisflow.services.text import clean_text
 
 SEARCH_LIMIT = 50
@@ -133,12 +135,18 @@ class DeferredLine:
 
 @dataclass(frozen=True)
 class VehicleCard:
-    """Araç kartı (FR-15): iş emirleri yeniden eskiye, ertelenen kalemler ayrı."""
+    """Araç kartı (FR-15): iş emirleri yeniden eskiye, ertelenen kalemler ayrı.
+
+    `last_reading` kabul formunun km denetimi, `open_work_order` kabul başlatma
+    içindir: açık iş emri varken yeni kabul başlatılmaz (BR-08).
+    """
 
     vehicle: Vehicle
     owner: Customer
     work_orders: list[WorkOrderSummary]
     deferred_lines: list[DeferredLine]
+    last_reading: OdometerReading | None
+    open_work_order: WorkOrder | None
 
 
 # --- Normalizasyon (BR-04, BR-05, BR-06) -------------------------------------
@@ -557,4 +565,6 @@ def vehicle_card(session: Session, actor: Actor, vehicle_id: int) -> VehicleCard
         owner=session.get(Customer, vehicle.customer_id),
         work_orders=_work_orders(session, vehicle_id),
         deferred_lines=_deferred_lines(session, vehicle_id),
+        last_reading=last_reading(session, vehicle_id),
+        open_work_order=open_work_order(session, vehicle_id),
     )

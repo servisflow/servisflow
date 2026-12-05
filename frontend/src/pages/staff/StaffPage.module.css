@@ -99,6 +99,18 @@
   background-color: var(--sf-color-bg-surface-hover);
 }
 
+/* `linkButton` ile birlikte: sayfanın ana eylemi bir bağlantıysa (Button primary). */
+.linkButtonPrimary {
+  border-color: var(--sf-color-bg-brand-default);
+  background-color: var(--sf-color-bg-brand-default);
+  color: var(--sf-color-text-on-color);
+}
+
+.linkButtonPrimary:hover {
+  border-color: var(--sf-color-bg-brand-hover);
+  background-color: var(--sf-color-bg-brand-hover);
+}
+
 .link {
   display: inline-flex;
   align-items: center;

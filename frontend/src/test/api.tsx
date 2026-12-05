@@ -48,6 +48,8 @@ export const SYNTHETIC_CARD: VehicleCard = {
   },
   work_orders: [],
   deferred_lines: [],
+  last_reading: null,
+  open_work_order: null,
 };
 export const json = async (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {

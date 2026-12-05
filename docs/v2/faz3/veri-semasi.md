@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.6 taslak · 05.12.2026 · UC-02: araç kısıtları genişledi, şema sürümü 3 · ekip incelemesi bekliyor
+> **Durum:** v0.7 taslak · 05.12.2026 · UC-03: iş emrinde araç, araç başına tek açık iş emri veritabanında, kabul kısıtları; şema sürümü 4 · ekip incelemesi bekliyor
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -20,6 +20,7 @@ erDiagram
     vehicle ||--o{ odometer_reading : "km geçmişi"
     vehicle ||--o{ intake : "servise gelir"
     intake ||--|| work_order : "açar"
+    vehicle ||--o{ work_order : "en fazla bir açık"
     intake ||--o{ photo : "fotoğraf"
     finding ||--o{ photo : "fotoğraf"
     work_order ||--o{ status_change : "geçmiş"
@@ -103,6 +104,7 @@ erDiagram
         int id PK
         string number UK
         int intake_id FK
+        int vehicle_id FK "kabulün aracı"
         int advisor_id FK
         int technician_id FK
         string status
@@ -174,7 +176,7 @@ erDiagram
     }
 ```
 
-Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'deki gibi), `captcha_challenge` (girişteki robot doğrulaması sorusu; tek kullanımlık, 10 dakika geçerli, ADR-006), `shop_settings` (tek satır: servis adı, telefon, adres, varsayılan saat ücreti, varsayılan KDV oranı) ve `schema_version` (ADR-014). Şema sürümü 2'dir: UC-01 `captcha_challenge` tablosunu ve `shop_settings` kısıtlarını ekledi. Sürüm 1 dosyasıyla uygulama açılmaz; yeni bir veritabanı dosyası kullanılır (ADR-014).
+Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'deki gibi), `captcha_challenge` (girişteki robot doğrulaması sorusu; tek kullanımlık, 10 dakika geçerli, ADR-006), `shop_settings` (tek satır: servis adı, telefon, adres, varsayılan saat ücreti, varsayılan KDV oranı) ve `schema_version` (ADR-014). Şema sürümü 4'tür (UC-01: 2, UC-02: 3, UC-03: 4). Başka sürümdeki dosyayla uygulama açılmaz; yeni bir veritabanı dosyası kullanılır (ADR-014).
 
 ## Kısıtlar ve dayanakları
 
@@ -185,9 +187,9 @@ Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'de
 | `customer` | Telefon biçimi; müşteri türü; ad uzunluğu | BR-06, BR-07 |
 | `vehicle` | Normalize plakanın tekilliği, uzunluğu ve karakterleri (Latin büyük harf ve rakam); şasi numarasının uzunluğu, karakterleri (I, O ve Q yok) ve tekilliği; marka, model ve renk uzunluğu; model yılı aralığı | BR-04, BR-05, FR-04 |
 | `odometer_reading`, `intake` | Km aralığı | BR-08 |
-| `intake` | Beyan; şikâyet uzunluğu; araç başına tek açık iş emri (servis katmanında) | BR-08 |
+| `intake` | Beyan; şikâyet, teslim edenin adı ve km gerekçesi uzunluğu | BR-08, FR-05 |
 | `photo` | Fotoğrafın kabule ya da bulguya bağlı olması (yalnız biri); boyut sınırı | ADR-012 |
-| `work_order` | Durum değeri; kapanış zamanı ve iptal gerekçesi; kabul başına tek iş emri | BR-12 |
+| `work_order` | Durum değeri; kapanış zamanı ve iptal gerekçesi; kabul başına tek iş emri; aracın kabulün aracı olması (bileşik yabancı anahtar); araç başına en fazla bir açık iş emri (teslim edilmemiş ve iptal edilmemiş durumlarda kısmi tekil dizin, servis katmanında da) | BR-08, BR-12 |
 | `finding` | Renk değeri; sarı ve kırmızıda not (fotoğraf şartı servis katmanında) | BR-13 |
 | `line_item` | Kalem türü; miktar ve birim fiyat aralığı; KDV oranı; onay durumu ve kanalı | BR-02, BR-03, BR-09 |
 | `approval_link` | Anahtarın ve iş emrinin tekilliği | BR-11 |
@@ -208,3 +210,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.4 | 05.12.2026 | Metin uzunluğunun üst sınırı boşluklarla birlikte denetlenir; `service_slip` için çıkış km'si ve tutar kısıtları eklendi (iskelet incelemesi) |
 | v0.5 | 05.12.2026 | UC-01: `captcha_challenge` tablosu; `shop_settings` için ad, adres ve telefon kısıtları; kısıt tablosuna iki satır; şema sürümü 2 |
 | v0.6 | 05.12.2026 | `vehicle` kısıtları genişledi (UC-02): plaka yalnız Latin büyük harf ve rakam, şasi numarasında I, O ve Q yok, marka, model ve renk uzunluğu, model yılı 1900–2100. Servis katmanı model yılının üst sınırını saatten alır (gelecek yıl); şema sürümü 3 |
+| v0.7 | 05.12.2026 | UC-03: `work_order.vehicle_id` (kabulün aracıyla bileşik yabancı anahtar) ve araç başına tek açık iş emri için kısmi tekil dizin; eş zamanlı iki kabul de durur. `intake` için teslim edenin adı (1–100) ve km gerekçesi (1–200) kısıtları. Şema sürümü 4 |
