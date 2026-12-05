@@ -162,8 +162,13 @@ function IntakeForm({ card }: { card: VehicleCard }) {
   const lowKm = last !== null && km.trim() !== "" && Number(km) < last.km;
   const errorFor = (field: string) =>
     error?.field === field ? error.message : undefined;
-  const choose = (angle: IntakeAngle) => (files: File[]) =>
+  // Yeni fotoğraf seçilince fotoğraf hatası kalkar; denetim kayıtta yeniden yapılır.
+  const choose = (angle: IntakeAngle) => (files: File[]) => {
     setPhotos((current) => ({ ...current, [angle]: files }));
+    setError((current) =>
+      current?.field?.startsWith("photos") ? undefined : current,
+    );
+  };
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
