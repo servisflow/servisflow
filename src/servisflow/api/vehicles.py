@@ -5,7 +5,7 @@ from datetime import datetime
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
-from servisflow.api.deps import ClockDep, CurrentActor, DbSession
+from servisflow.api.deps import ClockDep, CurrentActor, DbSession, RecordId
 from servisflow.services import vehicles
 from servisflow.services.vehicles import (
     CustomerKind,
@@ -55,7 +55,7 @@ class CustomerOut(BaseModel):
 
 
 class ExistingOwnerIn(BaseModel):
-    customer_id: int
+    customer_id: RecordId
 
 
 class NewOwnerIn(BaseModel):
@@ -193,7 +193,7 @@ def register(
 
 @router.get("/vehicles/{vehicle_id}")
 def vehicle_card(
-    vehicle_id: int, session: DbSession, actor: CurrentActor
+    vehicle_id: RecordId, session: DbSession, actor: CurrentActor
 ) -> VehicleCardOut:
     card = vehicles.vehicle_card(session, actor, vehicle_id)
     vehicle, owner = card.vehicle, card.owner
