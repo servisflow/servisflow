@@ -11,6 +11,7 @@ eş zamanlı iki kabulü de durdurur.
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
+from typing import BinaryIO
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -71,10 +72,14 @@ UNKNOWN_ANGLE = "Kabulde yalnız ön, arka, sol, sağ ve hasar fotoğrafı yükl
 
 @dataclass(frozen=True)
 class PhotoUpload:
-    """Yüklenen ham dosya ve açısı; içerik kayıttan önce temizlenir (ADR-012)."""
+    """Yüklenen ham dosya ve açısı; içerik kayıttan önce temizlenir (ADR-012).
+
+    Akış, yetki ve açı sayısı denetiminden sonra okunur; reddedilen istekte
+    dosyalar okunmaz.
+    """
 
     angle: PhotoAngle
-    data: bytes
+    data: bytes | BinaryIO
 
 
 @dataclass(frozen=True)

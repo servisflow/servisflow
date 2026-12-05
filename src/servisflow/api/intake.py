@@ -2,8 +2,9 @@
 
 Kabul `multipart/form-data` ile gelir: metin alanları ve açı başına bir dosya
 (`photo_front`, `photo_rear`, `photo_left`, `photo_right`), isteğe bağlı
-birden çok `photo_damage`. Dosyalar burada yalnız okunur; tür, boyut ve
-zorunlu açı kuralları servis katmanındadır ve alan hatası olarak döner.
+birden çok `photo_damage`. Dosyalar burada okunmaz; servis yetki ve açı
+sayısı denetiminden sonra okur. Tür, boyut ve zorunlu açı kuralları servis
+katmanındadır ve alan hatası olarak döner.
 Kabulü değiştiren yol yoktur (BR-08).
 """
 
@@ -61,11 +62,6 @@ class IntakeOut(BaseModel):
     photos: list[PhotoOut]
 
 
-def _read(angle: PhotoAngle, upload: UploadFile) -> PhotoUpload:
-    """Sınırın 1 bayt fazlası okunur; fazlası varsa servis dosyayı reddeder."""
-    return PhotoUpload(angle, upload.file.read(photos.MAX_UPLOAD_BYTES + 1))
-
-
 @router.post("/vehicles/{vehicle_id}/intakes", status_code=201)
 def create_intake(
     vehicle_id: RecordId,
@@ -89,8 +85,8 @@ def create_intake(
         PhotoAngle.LEFT: photo_left,
         PhotoAngle.RIGHT: photo_right,
     }
-    uploads = [_read(a, f) for a, f in by_angle.items() if f is not None]
-    uploads += [_read(PhotoAngle.DAMAGE, f) for f in photo_damage or []]
+    uploads = [PhotoUpload(a, f.file) for a, f in by_angle.items() if f is not None]
+    uploads += [PhotoUpload(PhotoAngle.DAMAGE, f.file) for f in photo_damage or []]
     work_order = intake.create_intake(
         session,
         clock,
