@@ -351,6 +351,10 @@ def test_ayni_sasi_ikinci_kez_var_olan_aracla_reddedilir(session, clock):
         ({"owner_": owner(phone="4550000001")}, "owner.phone"),
         ({"owner_": owner(full_name=" ")}, "owner.full_name"),
         ({"owner_": owner(full_name="x" * 101)}, "owner.full_name"),
+        ({"brand": "Fi\x00at"}, "brand"),
+        ({"model": "Eg\x1bea"}, "model"),
+        ({"color": "Kırmızı\x07"}, "color"),
+        ({"owner_": owner(full_name="Elif\x00 Örnek")}, "owner.full_name"),
     ],
 )
 def test_gecersiz_alan_alan_adiyla_reddedilir_ve_hicbir_sey_yazilmaz(
