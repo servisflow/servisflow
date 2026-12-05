@@ -73,7 +73,8 @@ TOKENS = "Ön yüz renk ve boşluğu token'dan alır (tasarım sistemi)"
 CONTRAST = "Kontrast ≥ 4,5:1 ve 3:1 (NFR-10)"
 WIDTH = "Teknisyen ve müşteri ekranları 360 px'te yatay kaydırmasız (NFR-10)"
 ERROR_BODY = "Hata yanıtında yığın izi ve iç bilgi yok (NFR-06)"
-EXIF = "Fotoğrafta konum bilgisi yok (NFR-12)"
+EXIF = "Fotoğrafta konum bilgisi ve başka meta veri yok (NFR-12 · ADR-012)"
+OPEN_ORDER = "Bir aracın en fazla 1 açık iş emri olur (BR-08 · FR-05)"
 CSRF = "Durumu değiştiren her API yolu CSRF denetiminden geçer (NFR-14)"
 LINK = "Geçersiz, kapanmış ve hiç var olmamış link anahtarı aynı yanıtı alır (NFR-05)"
 PHOTO = "Fotoğraf türü içerikten denetlenir; boyut sınırı vardır (ADR-012)"
@@ -484,6 +485,26 @@ CASES = (
         ),
         "pytest -q tests/test_photos.py -k konum",
         "FAILED tests/test_photos.py::test_konum_bilgisi_silinir",
+    ),
+    Case(
+        "meta-veri-yorum",
+        EXIF,
+        (replace(PHOTOS_PY, "    upright.info = {}\n", ""),),
+        "pytest -q tests/test_photos.py -k meta_veri",
+        "FAILED tests/test_photos.py::test_ciktida_hicbir_meta_veri_bolumu_kalmaz",
+    ),
+    Case(
+        "tek-acik-is-emri",
+        OPEN_ORDER,
+        (
+            replace(
+                "src/servisflow/repository/models.py",
+                '            "vehicle_id",\n            unique=True,\n',
+                '            "vehicle_id",\n',
+            ),
+        ),
+        "pytest -q tests/test_models.py -k ikinci_acik_is_emri",
+        "FAILED tests/test_models.py::test_aracin_ikinci_acik_is_emri_reddedilir",
     ),
     Case(
         "csrf",
