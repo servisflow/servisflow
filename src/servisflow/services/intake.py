@@ -207,11 +207,15 @@ def _write(
     intake: Intake,
     photos: list[PhotoUpload],
     actor: Actor,
+    km_reason: str | None,
 ) -> WorkOrder:
     """Kabul, iş emri, fotoğraflar, km okuması ve geçmişin ilk satırı."""
     now = intake.handed_over_at
     session.add(intake)
     session.flush()
+    # İlk yazmayla SQLite yazma kilidi bu işleme geçti. Km denetimi, fotoğraflar
+    # temizlenirken araya giren kabulün okumasını da görerek yinelenir (BR-08).
+    intake.km_reason = _km_reason(session, intake.vehicle_id, intake.km_in, km_reason)
     work_order = WorkOrder(
         number=_next_number(session, now),
         intake_id=intake.id,
@@ -301,7 +305,7 @@ def create_intake(
     clean = _clean_photos(photos)
     try:
         with session.begin_nested():
-            return _write(session, intake, clean, actor)
+            return _write(session, intake, clean, actor, km_reason)
     except IntegrityError:
         _reject_open(session, vehicle_id)
         raise
