@@ -49,5 +49,35 @@ export const formatDateTime = (iso: string) => DATE_TIME.format(new Date(iso));
 export const toInputValue = (iso: string) =>
   INPUT_VALUE.format(new Date(iso)).replace(" ", "T");
 
-/** Formdaki ondalık virgülü API'nin beklediği noktaya çevirir: "0,33" -> "0.33". */
-export const toDecimal = (text: string) => text.trim().replace(",", ".");
+export const NUMBER_INVALID =
+  "Binlik için nokta (1.000), ondalık için virgül (1,5) kullanın.";
+
+// Türkçe yazım: nokta yalnız 3 haneli grupları ayırır, virgül ondalıktır.
+const TURKISH_NUMBER = /^(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/;
+
+export type ParsedNumber =
+  { ok: true; value: string } | { ok: false; error: string };
+
+/**
+ * Formdaki Türkçe sayıyı API'nin ondalık biçimine çevirir: "1.000" -> "1000",
+ * "1.250,5" -> "1250.5", "0,33" -> "0.33". Nokta 3 haneli grupları ayırmıyorsa
+ * ("1.5", "10.00") yazım belirsizdir ve hata döner. Boş metin boş gider;
+ * zorunluluğu ve aralığı sunucu denetler (BR-02).
+ */
+export function parseNumber(text: string): ParsedNumber {
+  const trimmed = text.trim();
+  if (trimmed === "") {
+    return { ok: true, value: "" };
+  }
+  if (!TURKISH_NUMBER.test(trimmed)) {
+    return { ok: false, error: NUMBER_INVALID };
+  }
+  return { ok: true, value: trimmed.replace(/\./g, "").replace(",", ".") };
+}
+
+/** API biçimindeki sayının Türkçe yazımı: "1000.5" -> "1.000,5". */
+export function formatDecimal(value: string) {
+  const [whole = "0", fraction] = value.split(".");
+  const grouped = NUMBER.format(BigInt(whole));
+  return fraction === undefined ? grouped : `${grouped},${fraction}`;
+}

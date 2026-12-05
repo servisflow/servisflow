@@ -18,7 +18,12 @@ import { TextField } from "../../components/TextField/TextField";
 import { LINE_KIND_LABELS } from "../../labels";
 import styles from "./LineItems.module.css";
 import pageStyles from "./StaffPage.module.css";
-import { formatKurus, formatQuantity, toDecimal } from "./workOrderFormat";
+import {
+  formatDecimal,
+  formatKurus,
+  formatQuantity,
+  parseNumber,
+} from "./workOrderFormat";
 
 type Kind = LineIn["kind"];
 type Apply = (detail: WorkOrderOut) => void;
@@ -38,6 +43,7 @@ const LINE_FIELDS = [
   "unit_price_try",
 ] as const;
 type LineField = (typeof LINE_FIELDS)[number];
+type FieldErrors = Partial<Record<LineField, string>>;
 
 /**
  * Kalemler, tutarlar ve kalem formu (FR-06). Açık iş emrine eklenen kalem
@@ -229,7 +235,7 @@ function initialState(detail: WorkOrderOut, line?: LineOut): FormState {
     return {
       kind: line.kind,
       description: line.description,
-      quantity: formatQuantity(line.quantity_x100).replace(/\./g, ""),
+      quantity: formatQuantity(line.quantity_x100),
       unit: line.kind === "part" ? line.unit : "",
       price:
         line.unit_price_kurus === null
@@ -250,15 +256,38 @@ function initialState(detail: WorkOrderOut, line?: LineOut): FormState {
   };
 }
 
-function toBody(state: FormState): LineIn {
+type Parsed =
+  | { body: LineIn; errors?: undefined }
+  | { body?: undefined; errors: FieldErrors };
+
+/** Formu istek gövdesine çevirir; belirsiz sayı yazımı alan hatası olur. */
+function toBody(state: FormState): Parsed {
+  const quantity = parseNumber(state.quantity);
+  const price = parseNumber(state.price);
+  if (!quantity.ok || !price.ok) {
+    const errors: FieldErrors = {};
+    if (!quantity.ok) errors.quantity = quantity.error;
+    if (!price.ok) errors.unit_price_try = price.error;
+    return { errors };
+  }
   return {
-    kind: state.kind,
-    description: state.description,
-    quantity: toDecimal(state.quantity),
-    unit: state.kind === "part" ? state.unit : null,
-    unit_price_try: toDecimal(state.price),
-    vat_rate: Number(state.vat),
+    body: {
+      kind: state.kind,
+      description: state.description,
+      quantity: quantity.value,
+      unit: state.kind === "part" ? state.unit : null,
+      unit_price_try: price.value,
+      vat_rate: Number(state.vat),
+    },
   };
+}
+
+/** Okunan tutar kaydetmeden önce alanın altında görünür: "1.000" -> 1.000 TL. */
+function readBack(price: string) {
+  const parsed = parseNumber(price);
+  return parsed.ok && parsed.value !== ""
+    ? `Okunan tutar: ${formatDecimal(parsed.value)} TL`
+    : undefined;
 }
 
 /** Kalem ekleme ya da önerilen kalemi düzenleme formu. */
@@ -274,7 +303,7 @@ function LineForm({
   onCancel?: () => void;
 }) {
   const [state, setState] = useState(() => initialState(detail, line));
-  const [errors, setErrors] = useState<Partial<Record<LineField, string>>>({});
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const set = (patch: Partial<FormState>) =>
@@ -282,11 +311,14 @@ function LineForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setSaving(true);
-    setErrors({});
     setFormError(undefined);
+    const { body, errors: invalid } = toBody(state);
+    setErrors(invalid ?? {});
+    if (!body) {
+      return;
+    }
+    setSaving(true);
     try {
-      const body = toBody(state);
       const next = line
         ? await updateLine(line.id, body)
         : await addLine(detail.id, body);
@@ -357,7 +389,7 @@ function LineFields({
   name: string;
   hourlyRate: number | null;
   state: FormState;
-  errors: Partial<Record<LineField, string>>;
+  errors: FieldErrors;
   set: (patch: Partial<FormState>) => void;
 }) {
   const labor = state.kind === "labor";
@@ -408,6 +440,7 @@ function LineFields({
           label={labor ? "Saat ücreti (TL)" : "Birim fiyat (TL)"}
           inputMode="numeric"
           value={state.price}
+          helper={readBack(state.price)}
           errorText={errors.unit_price_try}
           onChange={(event) => set({ price: event.target.value })}
         />
