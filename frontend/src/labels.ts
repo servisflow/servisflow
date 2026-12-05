@@ -23,12 +23,20 @@ export const APPROVAL_LABELS = {
 } as const;
 export type ApprovalStatus = keyof typeof APPROVAL_LABELS;
 
-export const FINDING_LABELS = {
-  ok: "Sorun yok",
-  soon: "Yakında",
-  urgent: "Hemen",
+// Bulgu rengi ve anlamı (BR-13); renk her yerde anlamıyla birlikte yazılır.
+export const FINDING_COLOR_LABELS = {
+  ok: "Yeşil",
+  soon: "Sarı",
+  urgent: "Kırmızı",
 } as const;
-export type FindingColor = keyof typeof FINDING_LABELS;
+export type FindingColor = keyof typeof FINDING_COLOR_LABELS;
+export const FINDING_LABELS: Record<FindingColor, string> = {
+  ok: "sorun yok",
+  soon: "yakında",
+  urgent: "hemen",
+};
+export const findingLabel = (color: FindingColor) =>
+  `${FINDING_COLOR_LABELS[color]} · ${FINDING_LABELS[color]}`;
 
 // Rol API'de var; tür OpenAPI'den gelir, arka uçta değişen bir rol burada tür hatası olur (ADR-018).
 export type Role = components["schemas"]["MeOut"]["role"];

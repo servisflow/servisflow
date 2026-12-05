@@ -1,4 +1,4 @@
-import { Clock, Plus, Search, Wrench } from "lucide-react";
+import { Plus, Search, Wrench } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { errorMessage } from "../../api/client";
@@ -8,11 +8,10 @@ import {
   type BoardOut,
 } from "../../api/workorders";
 import { Button } from "../../components/Button/Button";
-import { LicensePlate } from "../../components/LicensePlate/LicensePlate";
 import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
 import styles from "./BoardPage.module.css";
 import pageStyles from "./StaffPage.module.css";
-import { formatDateTime } from "./workOrderFormat";
+import { WorkOrderCard } from "./WorkOrderCard";
 
 type Loaded =
   | { kind: "loading" }
@@ -106,46 +105,13 @@ export function BoardPage({ openSearch }: { openSearch: () => void }) {
   );
 }
 
-/**
- * Kartın tamamı tıklanır, ama bağlantının adı yalnız iş emri numarasıdır
- * (görünen metinle aynı ad, WCAG 2.5.3). Plaka, araç, teknisyen ve zaman
- * bağlantının açıklamasıdır; "gecikti" de orada okunur.
- */
 function BoardCard({ card }: { card: BoardCardOut }) {
-  const vehicle = [card.brand, card.model, card.model_year]
-    .filter(Boolean)
-    .join(" ");
-  const details = `card-${card.work_order_id}-details`;
   return (
-    <div className={styles.card} data-late={card.late || undefined}>
-      <LicensePlate
-        plate={card.plate}
-        region={card.plate_foreign ? "foreign" : "tr"}
-      />
-      <span className={styles.vehicle}>{vehicle}</span>
-      <Link
-        to={`/is-emirleri/${card.work_order_id}`}
-        className={styles.cardLink}
-        aria-describedby={details}
-      >
-        {`İş emri ${card.number}`}
-      </Link>
-      <span id={details} className={styles.details}>
-        <span className={styles.visuallyHidden}>
-          {`${card.plate}, ${vehicle}.`}
-        </span>
-        <span className={styles.meta}>
-          <Wrench className={styles.icon} aria-hidden />
-          {card.technician_name ?? "Teknisyen atanmadı"}
-        </span>
-        <span className={card.late ? styles.late : styles.meta}>
-          <Clock className={styles.icon} aria-hidden />
-          {card.promised_at
-            ? `Söz: ${formatDateTime(card.promised_at)}`
-            : "Söz verilen zaman yok"}
-          {card.late && " · gecikti"}
-        </span>
+    <WorkOrderCard card={card} to={`/is-emirleri/${card.work_order_id}`}>
+      <span className={styles.meta}>
+        <Wrench className={styles.icon} aria-hidden />
+        {card.technician_name ?? "Teknisyen atanmadı"}
       </span>
-    </div>
+    </WorkOrderCard>
   );
 }

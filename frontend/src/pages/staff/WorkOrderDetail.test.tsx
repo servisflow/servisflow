@@ -11,6 +11,7 @@ import {
   SYNTHETIC_ME,
   SYNTHETIC_TECHNICIAN,
 } from "../../test/api";
+import { URGENT } from "../../test/jobs";
 import { ASSIGNED, DETAIL, LABOR_LINE, PART_LINE } from "../../test/workOrders";
 
 const ADVISOR = {
@@ -522,27 +523,29 @@ describe("WorkOrderPage durum [FR-07, BR-12]", () => {
       screen.queryByRole("region", { name: "Durumu değiştir" }),
     ).not.toBeInTheDocument();
   });
+});
 
-  it("teknisyen plan ve kalem formunu görmez; kendi geçişlerini görür [NFR-04]", async () => {
-    page(
-      {
-        ...ASSIGNED,
-        status: "in_progress",
-        transitions: ["awaiting_parts", "ready"],
-        lines_open: false,
-      },
-      {},
-      SYNTHETIC_TECHNICIAN,
+describe("WorkOrderPage bulgular [FR-10, BR-13]", () => {
+  it("teknisyenin bulgusu ve fiyatsız önerisi danışmanın iş emrinde görünür", async () => {
+    const proposal = {
+      ...LABOR_LINE,
+      finding_id: URGENT.id,
+      description: "Fren diski değişimi",
+      unit_price_kurus: null,
+      amounts: null,
+    };
+    page({ ...ASSIGNED, findings: [URGENT], lines: [proposal] });
+
+    const finding = within(
+      await screen.findByRole("listitem", { name: "Bulgu 1" }),
     );
-
+    expect(finding.getByText("Kırmızı · hemen")).toBeVisible();
+    expect(finding.getByText("Ön balatalar 2 mm kaldı.")).toBeVisible();
+    expect(finding.getByText("Fren diski değişimi")).toBeVisible();
+    const lines = within(screen.getByRole("list", { name: "Kalem listesi" }));
+    expect(lines.getByText(/× fiyatsız/)).toBeVisible();
     expect(
-      await screen.findByRole("button", { name: "İşler bitti" }),
+      screen.getByRole("button", { name: "Düzenle: Fren diski değişimi" }),
     ).toBeVisible();
-    expect(
-      screen.queryByRole("button", { name: "Planı değiştir" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Kalemi ekle" }),
-    ).not.toBeInTheDocument();
   });
 });

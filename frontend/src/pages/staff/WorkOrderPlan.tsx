@@ -3,7 +3,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, errorMessage } from "../../api/client";
 import {
   assignWorkOrder,
-  changeStatus,
   fetchTechnicians,
   saveSchedule,
   type TechnicianOut,
@@ -248,27 +247,30 @@ function transitionLabel(from: Status, to: Status) {
 
 /**
  * Personelin bu durumdan yapabildiği geçişler (FR-07, BR-12). İptal gerekçe
- * ister; gerekçe geçmişte görünür.
+ * ister; gerekçe geçmişte görünür. `onMove` geçişi sunucuya gönderir; danışman
+ * ve teknisyen ekranı kendi yolunu verir.
  */
 export function StatusActions({
-  detail,
-  onChange,
+  status,
+  transitions,
+  onMove,
 }: {
-  detail: WorkOrderOut;
-  onChange: Apply;
+  status: Status;
+  transitions: Status[];
+  onMove: (to: Status, reason?: string) => Promise<void>;
 }) {
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState<Status>();
-  const moves = detail.transitions.filter((to) => to !== "cancelled");
-  const canCancel = detail.transitions.includes("cancelled");
+  const moves = transitions.filter((to) => to !== "cancelled");
+  const canCancel = transitions.includes("cancelled");
 
   async function move(to: Status, why?: string) {
     setBusy(to);
     setError(undefined);
     try {
-      onChange(await changeStatus(detail.id, { to_status: to, reason: why }));
+      await onMove(to, why);
       setCancelling(false);
     } catch (failure) {
       setError(errorMessage(failure));
@@ -292,7 +294,7 @@ export function StatusActions({
           <Button
             key={to}
             variant="secondary"
-            label={transitionLabel(detail.status, to)}
+            label={transitionLabel(status, to)}
             loading={busy === to}
             onClick={() => void move(to)}
           />

@@ -1,9 +1,13 @@
 import { ArrowLeft, LayoutGrid, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useOutletContext, useParams } from "react-router";
+import { Link, Navigate, useOutletContext, useParams } from "react-router";
 import { errorMessage } from "../../api/client";
 import { fetchIntake, photoUrl, type IntakeOut } from "../../api/intake";
-import { fetchWorkOrder, type WorkOrderOut } from "../../api/workorders";
+import {
+  changeStatus,
+  fetchWorkOrder,
+  type WorkOrderOut,
+} from "../../api/workorders";
 import { LicensePlate } from "../../components/LicensePlate/LicensePlate";
 import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
 import {
@@ -11,6 +15,7 @@ import {
   STATUS_LABELS,
   type IntakeAngle,
 } from "../../labels";
+import { Findings } from "./Findings";
 import { LineItems } from "./LineItems";
 import type { StaffContext } from "./StaffLayout";
 import pageStyles from "./StaffPage.module.css";
@@ -67,11 +72,20 @@ function useWorkOrder(id: string) {
 /**
  * İş emri detayı (S5; UC-04). Danışman teknisyen atar, söz verilen zamanı
  * girer, kalem ekler ve durumu değiştirir (FR-06, FR-07). Her geçiş zamanı ve
- * yapanıyla geçmişte görünür. Kabul belgesi salt okunurdur (BR-08).
+ * yapanıyla geçmişte görünür. Kabul belgesi salt okunurdur (BR-08). Fiyatlı
+ * detayı yalnız yönetici ve danışman görür; teknisyen aynı bağlantıyla
+ * fiyatsız iş ekranına gider (FR-09, FR-10).
  */
 export function WorkOrderPage() {
   const { id = "" } = useParams();
   const { me } = useOutletContext<StaffContext>();
+  if (!me.permissions.includes("manage_work_order")) {
+    return <Navigate to={`/islerim/${id}`} replace />;
+  }
+  return <DeskWorkOrder id={id} />;
+}
+
+function DeskWorkOrder({ id }: { id: string }) {
   const { loaded, apply } = useWorkOrder(id);
   if (loaded.kind === "failed") {
     return (
@@ -84,17 +98,24 @@ export function WorkOrderPage() {
     return <p className={pageStyles.muted}>İş emri yükleniyor…</p>;
   }
   const { detail, record } = loaded;
-  const manages =
-    me.permissions.includes("manage_work_order") && !CLOSED.has(detail.status);
   return (
     <>
       <WorkOrderHeader detail={detail} />
-      {manages && <WorkOrderPlan detail={detail} onChange={apply} />}
-      {detail.transitions.length > 0 && (
-        <StatusActions detail={detail} onChange={apply} />
+      {!CLOSED.has(detail.status) && (
+        <WorkOrderPlan detail={detail} onChange={apply} />
       )}
+      {detail.transitions.length > 0 && (
+        <StatusActions
+          status={detail.status}
+          transitions={detail.transitions}
+          onMove={async (to, reason) =>
+            apply(await changeStatus(detail.id, { to_status: to, reason }))
+          }
+        />
+      )}
+      <Findings findings={detail.findings} lines={detail.lines} />
       <LineItems detail={detail} onChange={apply} />
-      <StatusHistory detail={detail} />
+      <StatusHistory history={detail.history} />
       <IntakeDocument record={record} />
     </>
   );
@@ -153,14 +174,18 @@ function WorkOrderHeader({ detail }: { detail: WorkOrderOut }) {
 }
 
 /** Geçiş geçmişi, zaman sırasıyla; zamanı ve yapanı yazar (FR-07). */
-function StatusHistory({ detail }: { detail: WorkOrderOut }) {
+export function StatusHistory({
+  history,
+}: {
+  history: WorkOrderOut["history"];
+}) {
   return (
     <section className={pageStyles.panel} aria-labelledby="history-title">
       <h2 id="history-title" className={pageStyles.sectionTitle}>
         Durum geçmişi
       </h2>
       <ol className={styles.history}>
-        {detail.history.map((entry, index) => (
+        {history.map((entry, index) => (
           <li key={index} className={styles.historyItem}>
             <span className={styles.historyTime}>
               {formatDateTime(entry.changed_at)}
@@ -181,7 +206,7 @@ function StatusHistory({ detail }: { detail: WorkOrderOut }) {
   );
 }
 
-function IntakeDocument({ record }: { record: IntakeOut }) {
+export function IntakeDocument({ record }: { record: IntakeOut }) {
   const labels = photoLabels(record.photos);
   return (
     <section className={pageStyles.panel} aria-labelledby="intake-title">
