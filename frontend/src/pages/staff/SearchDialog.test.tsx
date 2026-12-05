@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { SearchHit } from "../../api/vehicles";
 import {
+  EMPTY_BOARD,
   json,
   mockApi,
   renderAt,
@@ -22,7 +23,10 @@ const HIT: SearchHit = {
   owner_phone_masked: "0555 *** ** 01",
   reasons: ["plate", "name"],
 };
-const ME = { "GET /api/auth/me": () => json(200, SYNTHETIC_ME) };
+const ME = {
+  "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+  ...EMPTY_BOARD,
+};
 
 async function openSearch() {
   await userEvent.click(
@@ -186,7 +190,10 @@ describe("SearchDialog [FR-03]", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "En az 2 karakter yazın.",
     );
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const searched = fetchMock.mock.calls.some(([input]) =>
+      String(input).startsWith("/api/search"),
+    );
+    expect(searched).toBe(false);
   });
 
   it("geç dönen eski yanıt yeni aramanın sonucunun yerine geçmez", async () => {

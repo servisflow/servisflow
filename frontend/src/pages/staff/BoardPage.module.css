@@ -1,0 +1,118 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sf-space-2) var(--sf-space-4);
+}
+
+/* Geniş ekranda 6 kolon yan yana; dar ekranda kolonlar alt alta gelir. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--sf-space-3);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  min-width: 0;
+}
+
+.columnTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-2);
+  margin: 0;
+  font: var(--sf-font-body-md);
+}
+
+.count {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sf-space-3);
+  border: var(--sf-border-width-default) dashed var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+  text-align: center;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sf-space-1);
+  padding: var(--sf-space-3);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  text-decoration: none;
+}
+
+.card:hover {
+  background-color: var(--sf-color-bg-surface-hover);
+}
+
+.card:focus-visible {
+  outline: var(--sf-border-width-focus-ring) solid
+    var(--sf-color-border-focus-ring);
+  outline-offset: var(--sf-space-1);
+}
+
+.card[data-late] {
+  border-color: var(--sf-color-border-danger);
+  border-width: var(--sf-border-width-strong);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 0;
+}
+
+.vehicle {
+  overflow-wrap: anywhere;
+  font: var(--sf-font-body-md-strong);
+}
+
+.meta,
+.late {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  font: var(--sf-font-body-sm);
+}
+
+.meta {
+  color: var(--sf-color-text-secondary);
+}
+
+.late {
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-label-sm);
+}
+
+.icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
