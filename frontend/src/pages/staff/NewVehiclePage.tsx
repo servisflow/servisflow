@@ -57,6 +57,9 @@ function toFormError(error: unknown): FormError {
 export function NewVehiclePage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  // Form açıkken aramadan yeni plaka gelirse plaka alanları yeniden kurulur;
+  // `defaultValue` yalnız ilk kurulumda okunduğu için adres değeri kazanır.
+  const prefill = params.toString();
   const [ownerMode, setOwnerMode] = useState<OwnerMode>("new");
   const [kind, setKind] = useState<CustomerKind>("person");
   const [customerId, setCustomerId] = useState<number>();
@@ -116,6 +119,7 @@ export function NewVehiclePage() {
         </h2>
         <div className={styles.grid}>
           <TextField
+            key={prefill}
             label="Plaka"
             name="plate"
             defaultValue={params.get("plaka") ?? ""}
@@ -125,6 +129,7 @@ export function NewVehiclePage() {
           />
           <div className={styles.checkboxCell}>
             <Checkbox
+              key={prefill}
               label="Yabancı plaka"
               name="plate_foreign"
               defaultChecked={params.get("yabanci") === "1"}
