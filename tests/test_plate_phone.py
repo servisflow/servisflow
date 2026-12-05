@@ -85,7 +85,8 @@ def test_turkce_harf_donusumu(raw, expected):
         ("ABCDEF123456", "ABCDEF123456"),  # 12 karakter
         ("ABCDEF1234567", None),  # 13 karakter
         ("Z", None),
-        ("B-AB-1234", None),  # tire harf ya da rakam değildir
+        ("B-AB-1234", "BAB1234"),  # tire, boşluk gibi ayraçtır
+        ("B.AB.1234", None),  # nokta ayraç değildir
         ("", None),
     ],
 )
@@ -95,6 +96,39 @@ def test_yabanci_plaka_bicim_yerine_2_12_harf_ve_rakam(raw, expected):
     else:
         with pytest.raises(ValidationError):
             normalize_plate(raw, foreign=True)
+
+
+@pytest.mark.req("BR-04")
+@pytest.mark.parametrize(
+    "raw, foreign, expected",
+    [
+        ("35-XYZ-99", False, "35XYZ99"),
+        ("35 - xyz - 99", False, "35XYZ99"),
+        ("B-AB-1234", True, "BAB1234"),
+    ],
+)
+def test_aramanin_kabul_ettigi_tireli_yazim_kayitta_da_gecer(raw, foreign, expected):
+    assert normalize_plate(raw, foreign=foreign) == expected
+
+
+@pytest.mark.req("BR-04")
+@pytest.mark.parametrize(
+    "raw, names, not_names",
+    [
+        ("34.ABC.123", "tire", "Türkçe"),  # sorun noktadır, Türkçe harf değil
+        ("34/ABC/123", "tire", "Türkçe"),
+        ("34 ABÇ 12", "Türkçe harf", None),
+        ("34 abı 12", "Türkçe harf", None),
+    ],
+)
+def test_reddedilen_plakanin_mesaji_gercek_sorunu_soyler(raw, names, not_names):
+    with pytest.raises(ValidationError) as caught:
+        normalize_plate(raw)
+    message = str(caught.value)
+    assert names in message
+    if not_names:
+        assert not_names not in message
+        assert "Ç" not in message
 
 
 @pytest.mark.req("BR-04")
@@ -112,11 +146,11 @@ turkish_plates = st.builds(
 
 
 def _scatter(draw, text):
-    """Metnin harflerini rastgele küçültür ve araya boşluk koyar."""
+    """Metnin harflerini rastgele küçültür ve araya boşluk ya da tire koyar."""
     out = []
     for char in text:
         out.append(char.lower() if draw(st.booleans()) else char)
-        out.append(draw(st.sampled_from(["", "", " ", "  "])))
+        out.append(draw(st.sampled_from(["", "", " ", "  ", "-", " - "])))
     return draw(st.sampled_from(["", " "])) + "".join(out)
 
 
