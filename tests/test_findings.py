@@ -5,13 +5,21 @@ gereksinimlerdeki karar tablosundan elle yazıldı. Fotoğraflar sentetiktir.
 """
 
 import io
+from decimal import Decimal
 
 import pytest
 from factories import make_staff, make_work_order
 from PIL import ExifTags, Image
 from sqlalchemy import func, select, update
 
-from servisflow.repository.models import Finding, Photo, WorkOrder
+from servisflow.repository.codes import LineKind
+from servisflow.repository.models import (
+    Finding,
+    LineItem,
+    Photo,
+    ShopSettings,
+    WorkOrder,
+)
 from servisflow.services.access import Actor, Role
 from servisflow.services.errors import (
     ConflictError,
@@ -21,6 +29,14 @@ from servisflow.services.errors import (
 )
 from servisflow.services.findings import add_finding, finding_views
 from servisflow.services.workflow import Status
+from servisflow.services.workorders import (
+    LineInput,
+    ProposalInput,
+    change_status,
+    propose_line,
+    update_line,
+    work_order_view,
+)
 
 NOTE = "Ön balatalar 2 mm kaldı."
 
@@ -61,6 +77,11 @@ def people(session):
 @pytest.fixture
 def tech(people):
     return Actor(people["technician"].id, Role.TECHNICIAN)
+
+
+@pytest.fixture
+def advisor(people):
+    return Actor(people["advisor"].id, Role.ADVISOR)
 
 
 @pytest.fixture
@@ -268,3 +289,144 @@ def test_bulgular_kayit_sirasiyla_fotograflariyla_okunur(
     assert views[1].color == "urgent"
     assert views[1].staff_name == people["technician"].full_name
     assert views[1].created_at == clock.now()
+
+
+# --- Bulguya bağlı fiyatsız kalem önerisi (FR-10, BR-09) ------------------------
+
+
+def labor(hours="1.5", description="Fren diski değişimi"):
+    return ProposalInput(LineKind.LABOR, description, Decimal(hours))
+
+
+def part(quantity="2", unit="adet", name="Ön fren diski"):
+    return ProposalInput(LineKind.PART, name, Decimal(quantity), unit)
+
+
+@pytest.fixture
+def finding(session, clock, tech, work_order):
+    return add_finding(session, clock, tech, work_order.id, "urgent", NOTE, [jpeg()])
+
+
+@pytest.mark.req("FR-10")
+@pytest.mark.req("BR-09")
+@pytest.mark.parametrize(
+    "proposal, stored",
+    [
+        (labor(), ("labor", "Fren diski değişimi", 150, "saat")),
+        (part(), ("part", "Ön fren diski", 200, "adet")),
+    ],
+)
+def test_oneri_fiyatsiz_ve_onerildi_baslar(
+    session, clock, tech, finding, proposal, stored
+):
+    line = propose_line(session, clock, tech, finding.id, proposal)
+    assert (line.kind, line.description, line.quantity_x100, line.unit) == stored
+    assert line.finding_id == finding.id
+    assert line.work_order_id == finding.work_order_id
+    assert line.unit_price_kurus is None
+    assert (line.approval_status, line.approval_channel) == ("proposed", None)
+
+
+@pytest.mark.req("BR-03")
+def test_onerinin_kdv_orani_servis_varsayilanidir(session, clock, tech, finding):
+    assert propose_line(session, clock, tech, finding.id, labor()).vat_rate == 20
+    session.add(
+        ShopSettings(
+            name="Deneme Oto",
+            phone="2125550000",
+            address="Deneme Mah. 1",
+            hourly_rate_kurus=150_000,
+            default_vat_rate=10,
+        )
+    )
+    assert propose_line(session, clock, tech, finding.id, labor()).vat_rate == 10
+
+
+@pytest.mark.req("FR-10")
+@pytest.mark.parametrize(
+    "proposal, field",
+    [
+        (labor(description="  "), "description"),
+        (labor(description="Disk\0tornalama"), "description"),
+        (labor(description="a" * 201), "description"),
+        (ProposalInput(LineKind.LABOR, "Disk tornalama", None), "quantity"),
+        (labor(hours="100.01"), "quantity"),
+        (labor(hours="0"), "quantity"),
+        (part(quantity="1000.01"), "quantity"),
+        (part(quantity="0.001"), "quantity"),
+        (part(unit=" "), "unit"),
+        (part(unit="adet\x1b"), "unit"),
+    ],
+)
+def test_oneri_alan_hatasi(session, clock, tech, finding, proposal, field):
+    with pytest.raises(ValidationError) as info:
+        propose_line(session, clock, tech, finding.id, proposal)
+    assert info.value.field == field
+    assert count(session, LineItem) == 0
+
+
+@pytest.mark.req("BR-02")
+def test_oneri_sinirdaki_degerleri_kabul_eder(session, clock, tech, finding):
+    assert propose_line(session, clock, tech, finding.id, labor("100")).quantity_x100
+    line = propose_line(session, clock, tech, finding.id, part("1000"))
+    assert line.quantity_x100 == 100_000
+
+
+@pytest.mark.req("NFR-04")
+def test_baska_teknisyen_oneri_yapamaz(session, clock, people, finding):
+    other = Actor(people["other"].id, Role.TECHNICIAN)
+    with pytest.raises(PermissionDeniedError):
+        propose_line(session, clock, other, finding.id, labor())
+
+
+@pytest.mark.req("FR-10")
+@pytest.mark.parametrize(
+    "status",
+    [Status.OPEN, Status.AWAITING_APPROVAL, Status.AWAITING_PARTS, Status.READY],
+)
+def test_oneri_teshis_ve_islemde_yapilir(
+    session, clock, tech, work_order, finding, status
+):
+    put_in(session, work_order, status)
+    with pytest.raises(ConflictError):
+        propose_line(session, clock, tech, finding.id, labor())
+
+
+def test_olmayan_bulguya_oneri(session, clock, tech):
+    with pytest.raises(NotFoundError):
+        propose_line(session, clock, tech, 999, labor())
+
+
+@pytest.mark.req("FR-10")
+def test_oneri_danismanin_is_emrinde_fiyatsiz_gorunur_ve_fiyatlanir(
+    session, clock, tech, advisor, finding
+):
+    line = propose_line(session, clock, tech, finding.id, part())
+    view = work_order_view(session, clock, advisor, finding.work_order_id)
+    (shown,) = view.lines
+    assert (shown.line.id, shown.amounts) == (line.id, None)
+    assert view.totals.unpriced == 1
+    priced = LineInput(
+        LineKind.PART, "Ön fren diski", Decimal("2"), Decimal("1800"), 20, "adet"
+    )
+    update_line(session, advisor, line.id, priced)
+    assert (line.unit_price_kurus, line.finding_id) == (180_000, finding.id)
+    assert line.approval_status == "proposed"
+
+
+@pytest.mark.req("BR-12")
+@pytest.mark.parametrize(
+    "source, target",
+    [
+        (Status.DIAGNOSIS, Status.IN_PROGRESS),  # "Ek iş yok" (YN-02)
+        (Status.IN_PROGRESS, Status.READY),  # "İşler bitti" (UC-05 5b)
+    ],
+)
+def test_onerilen_kalem_varken_teknisyen_ilerletemez(
+    session, clock, tech, work_order, finding, source, target
+):
+    put_in(session, work_order, source)
+    propose_line(session, clock, tech, finding.id, labor())
+    with pytest.raises(ConflictError):
+        change_status(session, clock, tech, work_order.id, target)
+    assert work_order.status == source

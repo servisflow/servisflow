@@ -27,6 +27,7 @@ from servisflow.repository.codes import (
 from servisflow.repository.models import (
     CLOSED_STATUSES,
     Customer,
+    Finding,
     LineItem,
     ShopSettings,
     Staff,
@@ -43,6 +44,7 @@ from servisflow.services.access import (
 )
 from servisflow.services.clock import ISTANBUL, Clock
 from servisflow.services.errors import ConflictError, NotFoundError, ValidationError
+from servisflow.services.findings import FINDING_STATUSES
 from servisflow.services.text import clean_text
 from servisflow.services.workflow import (
     TRANSITIONS,
@@ -69,11 +71,15 @@ ASSIGN_TRANSITIONS = frozenset(
     {(Status.OPEN, Status.DIAGNOSIS), (Status.OPEN, Status.IN_PROGRESS)}
 )
 LABOR_UNIT = "saat"
+# Servis ayarı kaydedilmemişse önerinin KDV oranı; danışman fiyatlarken değiştirir.
+DEFAULT_VAT_RATE = 20
 DESCRIPTION_MAX = 200
 UNIT_MAX = 20
 
 NOT_FOUND = "İş emri bulunamadı."
 LINE_NOT_FOUND = "Kalem bulunamadı."
+FINDING_NOT_FOUND = "Bulgu bulunamadı."
+PROPOSALS_CLOSED = "Kalem yalnız Teşhis ve İşlemde durumundaki iş emrine önerilir."
 TECHNICIAN_INVALID = "Aktif bir teknisyen seçin."
 PROMISED_INVALID = "Söz verilen teslim zamanı şu andan sonra olmalıdır."
 PROMISED_RANGE = "Söz verilen teslim zamanı geçerli bir tarih olmalıdır."
@@ -105,6 +111,17 @@ class LineInput:
     quantity: Decimal
     unit_price_try: Decimal
     vat_rate: int
+    unit: str | None = None
+
+
+@dataclass(frozen=True)
+class ProposalInput:
+    """Bulguya bağlı fiyatsız kalem önerisi (FR-10). Fiyat ve KDV alanı yoktur;
+    işçilikte `quantity` tahmini süredir (saat) ve `unit` yok sayılır."""
+
+    kind: LineKind
+    description: str
+    quantity: Decimal | None
     unit: str | None = None
 
 
@@ -439,16 +456,6 @@ def change_status(
 # --- Kalemler (FR-06, BR-09, BR-10, BR-16) ------------------------------------
 
 
-@dataclass(frozen=True)
-class _LineFields:
-    kind: LineKind
-    description: str
-    quantity_x100: int
-    unit: str
-    unit_price_kurus: int
-    vat_rate: int
-
-
 def _field(field: str, parse, *args):
     """Hatayı isteğin alanına bağlar; ön yüz mesajı o alanın altında gösterir."""
     try:
@@ -457,34 +464,39 @@ def _field(field: str, parse, *args):
         raise ValidationError(str(exc), field=field) from exc
 
 
-def _parse_line(line: LineInput) -> _LineFields:
-    """Alanlar formdaki sırayla denetlenir; ilk hatalı alan `field` ile döner."""
-    labor = line.kind == LineKind.LABOR
+def _work_values(
+    kind: LineKind, description: str, quantity: Decimal | None, unit: str | None
+) -> dict:
+    """Kalemin fiyat dışı alanları; formdaki sırayla denetlenir, ilk hatalı alan
+    `field` ile döner. İşçilikte birim her zaman "saat"tir."""
+    labor = kind == LineKind.LABOR
+    text = " ".join((description or "").split())
     description = _field(
-        "description",
-        clean_text,
-        " ".join((line.description or "").split()),
-        1,
-        DESCRIPTION_MAX,
-        DESCRIPTION_INVALID,
+        "description", clean_text, text, 1, DESCRIPTION_MAX, DESCRIPTION_INVALID
     )
     to_x100 = money.hours_to_x100 if labor else money.to_x100
-    quantity_x100 = _field("quantity", to_x100, line.quantity)
-    unit = LABOR_UNIT
+    quantity_x100 = _field("quantity", to_x100, quantity)
     if not labor:
-        text = " ".join((line.unit or "").split())
+        text = " ".join((unit or "").split())
         unit = _field("unit", clean_text, text, 1, UNIT_MAX, UNIT_INVALID)
-    unit_price_kurus = _field("unit_price_try", money.to_kurus, line.unit_price_try)
+    return {
+        "kind": LineKind(kind),
+        "description": description,
+        "quantity_x100": quantity_x100,
+        "unit": LABOR_UNIT if labor else unit,
+    }
+
+
+def _line_values(line: LineInput) -> dict:
+    """Danışmanın kalemi: fiyat dışı alanlar, birim fiyat ve KDV oranı."""
+    values = _work_values(line.kind, line.description, line.quantity, line.unit)
+    values["unit_price_kurus"] = _field(
+        "unit_price_try", money.to_kurus, line.unit_price_try
+    )
     if line.vat_rate not in VAT_RATES:
         raise ValidationError(VAT_INVALID, field="vat_rate")
-    return _LineFields(
-        kind=LineKind(line.kind),
-        description=description,
-        quantity_x100=quantity_x100,
-        unit=unit,
-        unit_price_kurus=unit_price_kurus,
-        vat_rate=line.vat_rate,
-    )
+    values["vat_rate"] = line.vat_rate
+    return values
 
 
 def add_line(
@@ -499,20 +511,55 @@ def add_line(
     work_order = _load(session, work_order_id)
     if work_order.status not in LINE_STATUSES:
         raise ConflictError(LINES_CLOSED)
-    fields = _parse_line(line)
+    values = _line_values(line)
     approved = work_order.status == Status.OPEN
     item = LineItem(
         work_order_id=work_order_id,
-        kind=fields.kind,
-        description=fields.description,
-        quantity_x100=fields.quantity_x100,
-        unit=fields.unit,
-        unit_price_kurus=fields.unit_price_kurus,
-        vat_rate=fields.vat_rate,
+        **values,
         approval_status=(
             ApprovalStatus.APPROVED if approved else ApprovalStatus.PROPOSED
         ),
         approval_channel=ApprovalChannel.IN_PERSON if approved else None,
+        created_by_id=actor.staff_id,
+        created_at=clock.now(),
+    )
+    session.add(item)
+    session.flush()
+    return item
+
+
+def propose_line(
+    session: Session,
+    clock: Clock,
+    actor: Actor,
+    finding_id: int,
+    proposal: ProposalInput,
+) -> LineItem:
+    """Bulguya bağlı fiyatsız kalem önerir; kalem önerildi durumunda başlar.
+
+    Fiyatı ve KDV oranını danışman sonra kalemi düzenleyerek girer (FR-10,
+    BR-09). KDV oranı başlangıçta servis ayarının varsayılanıdır. Teknisyen
+    yalnız atandığı iş emrindeki bulguya öneri yapar (NFR-04).
+    """
+    require(actor, Action.ADD_FINDING)
+    finding = session.get(Finding, finding_id)
+    if finding is None:
+        raise NotFoundError(FINDING_NOT_FOUND)
+    work_order = _load(session, finding.work_order_id)
+    require_assigned(actor, work_order.technician_id)
+    if work_order.status not in FINDING_STATUSES:
+        raise ConflictError(PROPOSALS_CLOSED)
+    values = _work_values(
+        proposal.kind, proposal.description, proposal.quantity, proposal.unit
+    )
+    settings = session.get(ShopSettings, 1)
+    item = LineItem(
+        work_order_id=work_order.id,
+        finding_id=finding.id,
+        **values,
+        unit_price_kurus=None,
+        vat_rate=settings.default_vat_rate if settings else DEFAULT_VAT_RATE,
+        approval_status=ApprovalStatus.PROPOSED,
         created_by_id=actor.staff_id,
         created_at=clock.now(),
     )
@@ -558,17 +605,17 @@ def update_line(
     item = _load_line(session, line_id)
     if item.approval_status != ApprovalStatus.PROPOSED:
         raise ConflictError(LINE_LOCKED)
-    fields = _parse_line(line)
+    values = _line_values(line)
     result = session.execute(
         update(LineItem)
         .where(*_changeable(line_id))
         .values(
-            kind=fields.kind,
-            description=fields.description,
-            quantity_x100=fields.quantity_x100,
-            unit=fields.unit,
-            unit_price_kurus=fields.unit_price_kurus,
-            vat_rate=fields.vat_rate,
+            kind=values["kind"],
+            description=values["description"],
+            quantity_x100=values["quantity_x100"],
+            unit=values["unit"],
+            unit_price_kurus=values["unit_price_kurus"],
+            vat_rate=values["vat_rate"],
         )
         .execution_options(synchronize_session=False)
     )
