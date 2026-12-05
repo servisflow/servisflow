@@ -403,12 +403,17 @@ export interface components {
             /** Reasons */
             reasons: components["schemas"]["MatchReason"][];
         };
-        /** SearchOut */
+        /**
+         * SearchOut
+         * @description `truncated`: sınırdan fazla araç eşleşti; ön yüz aramayı daraltmayı önerir.
+         */
         SearchOut: {
             /** Hits */
             hits: components["schemas"]["SearchHitOut"][];
             /** Plate Candidate */
             plate_candidate: string | null;
+            /** Truncated */
+            truncated: boolean;
         };
         /** SettingsIn */
         SettingsIn: {

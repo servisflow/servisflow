@@ -143,11 +143,11 @@ def test_plaka_eslesmesi_ad_eslesmesinden_once_gelir(session, clock):
 
 
 @pytest.mark.req("FR-03")
-def test_plaka_eslesmesi_sasi_eslesmesinden_once_gelir(session, clock):
+def test_sasinin_sonu_kismi_plaka_eslesmesinden_once_gelir(session, clock):
     by_vin = register(session, clock, plate="06DEF456", vin="VF1RFB00X56123456")
     by_plate = register(session, clock, plate="AB123456", plate_foreign=True)
     result = search(session, ADVISOR, "123456")
-    assert [hit.vehicle.id for hit in result.hits] == [by_plate.id, by_vin.id]
+    assert [hit.vehicle.id for hit in result.hits] == [by_vin.id, by_plate.id]
 
 
 @pytest.mark.req("FR-03")

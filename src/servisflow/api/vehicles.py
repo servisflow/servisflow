@@ -39,8 +39,11 @@ class SearchHitOut(BaseModel):
 
 
 class SearchOut(BaseModel):
+    """`truncated`: sınırdan fazla araç eşleşti; ön yüz aramayı daraltmayı önerir."""
+
     hits: list[SearchHitOut]
     plate_candidate: str | None
+    truncated: bool
 
 
 class CustomerOut(BaseModel):
@@ -140,6 +143,7 @@ def search(
     return SearchOut(
         hits=[_hit(hit) for hit in result.hits],
         plate_candidate=result.plate_candidate,
+        truncated=result.truncated,
     )
 
 

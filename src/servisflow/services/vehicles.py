@@ -1,9 +1,10 @@
 """Araç bulma, hızlı araç kaydı ve araç kartı (UC-02; FR-03, FR-04, FR-15).
 
 Plaka, şasi numarası ve telefon burada normalize edilir (BR-04, BR-05, BR-06).
-Arama, `_CRITERIA` tablosundaki her ölçütü ayrı sorguyla çalıştırır ve bir aracı
-eşleştiği bütün ölçütlerin adıyla döndürür. Müşteriden yalnız ad, telefon, tür
-ve iletişim izni alınır (BR-07). Araç ve müşteri silinmez (BR-16).
+Arama, `_CRITERIA` tablosundaki ölçütleri tek sorguda sıralar (önce tam
+eşleşmeler) ve bir aracı eşleştiği bütün ölçütlerin adıyla döndürür. Müşteriden
+yalnız ad, telefon, tür ve iletişim izni alınır (BR-07). Araç ve müşteri
+silinmez (BR-16).
 """
 
 import re
@@ -12,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import ColumnElement, String, func, or_, select
+from sqlalchemy import ColumnElement, String, case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -93,11 +94,13 @@ class SearchResult:
     """Eşleşen araçlar ve girdi geçerli bir Türk plakasıysa normalize hâli.
 
     `plate_candidate`, sonuç yokken "Yeni araç kaydı" formunun plaka alanını
-    doldurmak içindir (FR-03).
+    doldurmak içindir (FR-03). `truncated`, sınırdan fazla araç eşleştiğini
+    gösterir; ön yüz aramayı daraltmayı önerir.
     """
 
     hits: list[SearchHit]
     plate_candidate: str | None
+    truncated: bool = False
 
 
 @dataclass(frozen=True)
@@ -191,41 +194,54 @@ def mask_phone(phone: str) -> str:
 # --- Arama (FR-03, NFR-11) ---------------------------------------------------
 
 
-def _plate_condition(text: str) -> ColumnElement[bool] | None:
+@dataclass(frozen=True)
+class _Match:
+    """Bir ölçütün koşulu. `exact`, aranan kimliğin tam eşleşmesidir: tam plaka,
+    şasinin sonu ya da tam telefon. Tam eşleşmeler listede önce gelir."""
+
+    condition: ColumnElement[bool]
+    exact: ColumnElement[bool] | None = None
+
+
+def _plate_condition(text: str) -> _Match | None:
     key = _SEARCH_SEPARATORS.sub("", text)
     if len(key) < SEARCH_MIN or not _ASCII_ALNUM.fullmatch(key):
         return None
-    return Vehicle.plate_normalized.contains(key.upper(), autoescape=True)
+    plate = key.upper()
+    return _Match(
+        Vehicle.plate_normalized.contains(plate, autoescape=True),
+        Vehicle.plate_normalized == plate,
+    )
 
 
-def _vin_condition(text: str) -> ColumnElement[bool] | None:
+def _vin_condition(text: str) -> _Match | None:
     key = "".join(text.split())
     if len(key) < VIN_SEARCH_MIN or not _ASCII_ALNUM.fullmatch(key):
         return None
-    return Vehicle.vin.endswith(key.upper(), autoescape=True)
+    suffix = Vehicle.vin.endswith(key.upper(), autoescape=True)
+    return _Match(suffix, suffix)
 
 
-def _phone_condition(text: str) -> ColumnElement[bool] | None:
+def _phone_condition(text: str) -> _Match | None:
     if not _PHONE_QUERY.fullmatch(text):
         return None
     digits = _PHONE_SEPARATORS.sub("", text).removeprefix("0")
     if len(digits) < PHONE_SEARCH_MIN:
         return None
-    return Customer.phone.contains(digits, autoescape=True)
+    exact = Customer.phone == digits if _MOBILE.fullmatch(digits) else None
+    return _Match(Customer.phone.contains(digits, autoescape=True), exact)
 
 
-def _name_condition(text: str) -> ColumnElement[bool] | None:
+def _name_condition(text: str) -> _Match | None:
     key = search_fold(" ".join(text.split()))
     if len(key) < SEARCH_MIN or not any(c.isalpha() for c in key):
         return None
     folded = func.search_fold(Customer.full_name, type_=String)
-    return folded.contains(key, autoescape=True)
+    return _Match(folded.contains(key, autoescape=True))
 
 
-# Sıra, sonuç listesindeki önceliktir: önce plaka eşleşmeleri gelir.
-_CRITERIA: tuple[
-    tuple[MatchReason, Callable[[str], ColumnElement[bool] | None]], ...
-] = (
+# Sıra, tam eşleşmelerden sonraki önceliktir: önce plaka eşleşmeleri gelir.
+_CRITERIA: tuple[tuple[MatchReason, Callable[[str], _Match | None]], ...] = (
     (MatchReason.PLATE, _plate_condition),
     (MatchReason.VIN, _vin_condition),
     (MatchReason.PHONE, _phone_condition),
@@ -240,44 +256,66 @@ def _plate_candidate(text: str) -> str | None:
         return None
 
 
-def _matching_ids(session: Session, text: str) -> dict[int, list[MatchReason]]:
-    """Araç kimliği → eşleştiği ölçütler; ilk eşleşme sırası korunur."""
-    reasons: dict[int, list[MatchReason]] = {}
-    for reason, condition_for in _CRITERIA:
-        condition = condition_for(text)
-        if condition is None:
-            continue
-        ids = session.scalars(
-            select(Vehicle.id)
-            .join(Customer, Vehicle.customer_id == Customer.id)
-            .where(condition)
-            .order_by(Vehicle.plate_normalized)
-            .limit(SEARCH_LIMIT)
-        )
-        for vehicle_id in ids:
-            reasons.setdefault(vehicle_id, []).append(reason)
-    return reasons
+def _vehicles_with_owner():
+    return select(Vehicle.id).join(Customer, Vehicle.customer_id == Customer.id)
+
+
+def _ranked_ids(session: Session, matches: list[tuple[MatchReason, _Match]]):
+    """Eşleşen araçlar: önce tam eşleşmeler, sonra ölçüt sırası, sonra plaka.
+
+    Sınırın bir fazlası okunur; fazlası varsa sonuç kesilmiş demektir.
+    """
+    exact = [match.exact for _, match in matches if match.exact is not None]
+    ranks = [(or_(*exact), 0)] if exact else []
+    ranks += [(match.condition, i) for i, (_, match) in enumerate(matches, 1)]
+    query = (
+        _vehicles_with_owner()
+        .where(or_(*(match.condition for _, match in matches)))
+        .order_by(case(*ranks), Vehicle.plate_normalized)
+        .limit(SEARCH_LIMIT + 1)
+    )
+    return list(session.scalars(query))
+
+
+def _reasons(
+    session: Session, matches: list[tuple[MatchReason, _Match]], ids: list[int]
+) -> dict[int, tuple[MatchReason, ...]]:
+    """Listelenen her aracın eşleştiği bütün ölçütler, ölçüt sırasıyla."""
+    found: dict[int, list[MatchReason]] = {vehicle_id: [] for vehicle_id in ids}
+    for reason, match in matches:
+        query = _vehicles_with_owner().where(match.condition, Vehicle.id.in_(ids))
+        for vehicle_id in session.scalars(query):
+            found[vehicle_id].append(reason)
+    return {vehicle_id: tuple(reasons) for vehicle_id, reasons in found.items()}
 
 
 def search(session: Session, actor: Actor, text: str) -> SearchResult:
     """Plaka, şasinin son 6 hanesi, telefon ya da müşteri adıyla arar (FR-03).
 
-    En fazla `SEARCH_LIMIT` araç döner. Girdi 2 karakterden kısaysa sonuç yoktur.
+    En fazla `SEARCH_LIMIT` araç döner; daha fazlası varsa `truncated` doğrudur.
+    Girdi 2 karakterden kısaysa sonuç yoktur.
     """
     require(actor, Action.MANAGE_VEHICLES)
     text = " ".join((text or "").split())
     if len(text) < SEARCH_MIN:
         return SearchResult(hits=[], plate_candidate=None)
-    reasons = _matching_ids(session, text)
-    ids = list(reasons)[:SEARCH_LIMIT]
+    matches = [
+        (reason, match)
+        for reason, match_for in _CRITERIA
+        if (match := match_for(text)) is not None
+    ]
+    ids = _ranked_ids(session, matches) if matches else []
+    truncated = len(ids) > SEARCH_LIMIT
+    ids = ids[:SEARCH_LIMIT]
+    reasons = _reasons(session, matches, ids)
     rows = session.execute(
         select(Vehicle, Customer)
         .join(Customer, Vehicle.customer_id == Customer.id)
         .where(Vehicle.id.in_(ids))
     )
     by_id = {vehicle.id: (vehicle, owner) for vehicle, owner in rows}
-    hits = [SearchHit(*by_id[i], reasons=tuple(reasons[i])) for i in ids]
-    return SearchResult(hits=hits, plate_candidate=_plate_candidate(text))
+    hits = [SearchHit(*by_id[i], reasons=reasons[i]) for i in ids]
+    return SearchResult(hits, _plate_candidate(text), truncated)
 
 
 def search_customers(session: Session, actor: Actor, text: str) -> list[Customer]:
@@ -285,9 +323,9 @@ def search_customers(session: Session, actor: Actor, text: str) -> list[Customer
     require(actor, Action.MANAGE_VEHICLES)
     text = " ".join((text or "").split())
     conditions = [
-        condition
-        for condition in (_phone_condition(text), _name_condition(text))
-        if condition is not None
+        match.condition
+        for match in (_phone_condition(text), _name_condition(text))
+        if match is not None
     ]
     if len(text) < SEARCH_MIN or not conditions:
         return []

@@ -147,10 +147,18 @@ function StatusText({ results }: { results: Results }) {
     case "failed":
       return results.message;
     case "done":
-      return results.result.hits.length > 0
-        ? `${results.result.hits.length} araç bulundu.`
-        : `“${results.text}” için kayıtlı araç yok. Yeni araç olarak kaydedebilirsiniz.`;
+      return doneText(results.result, results.text);
   }
+}
+
+/** Sonuç sınırda kesildiyse bunu söyler ve aramayı daraltmayı önerir. */
+function doneText({ hits, truncated }: SearchOut, text: string) {
+  if (truncated) {
+    return `İlk ${hits.length} araç gösteriliyor; daha fazla sonuç var. Aramayı daraltın: tam plaka, şasinin son 6 hanesi ya da telefon.`;
+  }
+  return hits.length > 0
+    ? `${hits.length} araç bulundu.`
+    : `“${text}” için kayıtlı araç yok. Yeni araç olarak kaydedebilirsiniz.`;
 }
 
 function HitLink({ hit, onOpen }: { hit: SearchHit; onOpen: () => void }) {
