@@ -177,6 +177,13 @@ describe("IntakePage [FR-05]", () => {
     expect(screen.getByLabelText("Ön fotoğrafı")).toHaveAccessibleDescription(
       "Seçildi",
     );
+
+    await upload("Sol fotoğrafı", "sol-yeni");
+
+    expect(screen.getByLabelText("Sol fotoğrafı")).toHaveAccessibleDescription(
+      "Seçildi",
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("araya giren açık iş emri 409 alır; o iş emrine bağlantı görünür [BR-08]", async () => {
