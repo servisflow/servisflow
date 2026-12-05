@@ -359,6 +359,12 @@ INVALID = [
     _case("BR-09", line_row, kind="service"),
     _case("BR-02", line_row, quantity_x100=0),
     _case("BR-02", line_row, quantity_x100=100_001),
+    _case("BR-02", line_row, kind="labor", quantity_x100=10_001),
+    _case("FR-06", line_row, description=" "),
+    _case("FR-06", line_row, description="x" * 201),
+    _case("FR-06", line_row, unit=" "),
+    _case("FR-06", line_row, unit="x" * 21),
+    _case("BR-10", line_row, unit_price_kurus=None),
     _case("BR-02", line_row, quantity_x100=1.5),
     _case("BR-02", line_row, unit_price_kurus=99),
     _case("BR-02", line_row, unit_price_kurus=100_000_100),
@@ -421,6 +427,25 @@ def test_kisiti_bozan_kayit_reddedilir(session, clock, builder, overrides):
     session.add(builder(session, clock, **overrides))
     with pytest.raises(IntegrityError):
         session.flush()
+
+
+@pytest.mark.req("BR-02")
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"kind": "part", "quantity_x100": 100_000, "unit": "x" * 20},
+        {"kind": "labor", "quantity_x100": 10_000, "description": "x" * 200},
+        {
+            "approval_status": "proposed",
+            "approval_channel": None,
+            "unit_price_kurus": None,
+        },
+    ],
+)
+def test_sinirdaki_kalem_kabul_edilir(session, clock, overrides):
+    """1.000 birim parça, 100 saat işçilik ve fiyatsız öneri geçerlidir."""
+    session.add(line_row(session, clock, **overrides))
+    session.flush()
 
 
 def test_fotograf_hem_kabule_hem_bulguya_baglanamaz(session, clock):

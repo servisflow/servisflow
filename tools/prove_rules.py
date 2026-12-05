@@ -83,6 +83,7 @@ HISTORY = "Durum geçişinin zamanı ve yapanı kaydedilir (FR-07)"
 LINT_MESSAGE = "Lint mesajı doğru yolu söyler"
 DOCS = "Belgelerde bağlantılar, bölüm çapaları, sürümler ve kodlar tutarlıdır (KK-1)"
 ENTRY = "Komut satırı betiği Türkçe çıktıyı Windows borusuna da okunur yazar (NFR-13)"
+WRITE_LOCK = "Durumu değiştiren her istek yazma kilidini işlemin başında alır (NFR-07)"
 
 FORBIDDEN_API = "python tools/check_forbidden_api.py src"
 BANDIT = "bandit -r src -t B311,B608"
@@ -512,6 +513,20 @@ CASES = (
         (replace(APP_PY, "        dependencies=[Depends(csrf_protect)],\n", ""),),
         "pytest -q tests/test_api.py -k csrf",
         "FAILED tests/test_api.py::test_durumu_degistiren_her_yol_csrf_denetler",
+    ),
+    Case(
+        "yazma-kilidi",
+        WRITE_LOCK,
+        (
+            replace(
+                "src/servisflow/api/deps.py",
+                "        if request.method in UNSAFE_METHODS:\n"
+                '            session.connection().exec_driver_sql("BEGIN IMMEDIATE")\n',
+                "",
+            ),
+        ),
+        "pytest -q tests/test_api.py -k yazma_kilidi",
+        "FAILED tests/test_api.py::test_durumu_degistiren_her_istek_yazma_kilidi",
     ),
     Case(
         "link-ayni-yanit",

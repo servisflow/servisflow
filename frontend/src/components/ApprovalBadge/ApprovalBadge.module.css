@@ -1,0 +1,23 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sf-space-1) var(--sf-space-2);
+  border-radius: var(--sf-radius-full);
+  font: var(--sf-font-label-sm);
+  white-space: nowrap;
+}
+
+.badge[data-status="proposed"] {
+  background-color: var(--sf-color-approval-proposed-bg);
+  color: var(--sf-color-approval-proposed-fg);
+}
+
+.badge[data-status="approved"] {
+  background-color: var(--sf-color-approval-approved-bg);
+  color: var(--sf-color-approval-approved-fg);
+}
+
+.badge[data-status="deferred"] {
+  background-color: var(--sf-color-approval-deferred-bg);
+  color: var(--sf-color-approval-deferred-fg);
+}

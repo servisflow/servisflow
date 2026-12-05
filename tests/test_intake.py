@@ -350,6 +350,7 @@ def test_acik_is_emri_varken_ikinci_kabul_acilamaz(session, clock, advisor, vehi
 @pytest.mark.parametrize("status", [Status.DIAGNOSIS, Status.IN_PROGRESS])
 def test_islemdeki_is_emri_de_acik_sayilir(session, clock, advisor, vehicle, status):
     first = intake(session, clock, advisor, vehicle.id)
+    first.technician_id = make_staff(session, Role.TECHNICIAN).id  # test hazırlığı
     transition(session, clock, advisor, first.id, status)
     with pytest.raises(DuplicateError):
         intake(session, clock, advisor, vehicle.id)

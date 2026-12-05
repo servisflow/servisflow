@@ -1,36 +1,23 @@
-import { KeyRound, Plus, Search, Settings } from "lucide-react";
+import { KeyRound, Settings } from "lucide-react";
 import { Link, useOutletContext } from "react-router";
-import { Button } from "../../components/Button/Button";
-import { canManageVehicles, type StaffContext } from "./StaffLayout";
+import { BoardPage } from "./BoardPage";
+import type { StaffContext } from "./StaffLayout";
 import styles from "./StaffPage.module.css";
 
 /**
- * Personelin ilk ekranı. Danışman ve yönetici buradan araç arar ya da yeni araç
- * kaydeder (UC-02). Ayar yetkisi olan ayarlara, herkes parola ekranına gider
- * (FR-02). Role göre ilk ekranlar (atölye panosu, işlerim) UC-04 ve UC-05
- * dallarında gelir.
+ * Personelin ilk ekranı (FR-01). Yönetici ve danışman atölye panosunu görür
+ * (FR-08). Panoyu göremeyen personel (teknisyen) karşılama ekranını görür;
+ * teknisyenin "İşlerim" ekranı UC-05 ile gelir. Ayar yetkisi olan ayarlara,
+ * herkes parola ekranına gider (FR-02).
  */
 export function HomePage() {
   const { me, openSearch } = useOutletContext<StaffContext>();
   return (
-    <section className={styles.panel} aria-labelledby="home-title">
-      <h1 id="home-title" className={styles.title}>
-        Hoş geldiniz, {me.full_name}
-      </h1>
-      {canManageVehicles(me) && (
-        <>
-          <p className={styles.muted}>
-            Aracı plaka, şasi numarasının son 6 hanesi, telefon ya da müşteri
-            adıyla bulun. Kısayol: Ctrl K.
-          </p>
-          <div className={styles.actions}>
-            <Button icon={Search} label="Araç ara" onClick={openSearch} />
-            <Link to="/araclar/yeni" className={styles.linkButton}>
-              <Plus className={styles.linkIcon} aria-hidden />
-              Yeni araç kaydı
-            </Link>
-          </div>
-        </>
+    <>
+      {me.permissions.includes("view_board") ? (
+        <BoardPage openSearch={openSearch} />
+      ) : (
+        <Welcome name={me.full_name} />
       )}
       <nav aria-label="Hesap" className={styles.links}>
         {me.permissions.includes("manage_settings") && (
@@ -44,6 +31,16 @@ export function HomePage() {
           Parolayı değiştir
         </Link>
       </nav>
+    </>
+  );
+}
+
+function Welcome({ name }: { name: string }) {
+  return (
+    <section className={styles.panel} aria-labelledby="home-title">
+      <h1 id="home-title" className={styles.title}>
+        Hoş geldiniz, {name}
+      </h1>
     </section>
   );
 }
