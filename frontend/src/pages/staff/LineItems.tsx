@@ -230,6 +230,20 @@ type FormState = {
   vat: string;
 };
 
+/**
+ * Türün fiyat varsayılanı: düzenlenen kalemin kendi türünde kalemin fiyatı,
+ * işçilikte servis ayarındaki saat ücreti, parçada boş (BR-03).
+ */
+function defaultPrice(detail: WorkOrderOut, kind: Kind, line?: LineOut) {
+  if (line?.kind === kind) {
+    const kurus = line.unit_price_kurus;
+    return kurus === null ? "" : String((kurus - (kurus % 100)) / 100);
+  }
+  return kind === "labor"
+    ? (detail.defaults.hourly_rate_try?.toString() ?? "")
+    : "";
+}
+
 function initialState(detail: WorkOrderOut, line?: LineOut): FormState {
   if (line) {
     return {
@@ -237,12 +251,7 @@ function initialState(detail: WorkOrderOut, line?: LineOut): FormState {
       description: line.description,
       quantity: formatQuantity(line.quantity_x100),
       unit: line.kind === "part" ? line.unit : "",
-      price:
-        line.unit_price_kurus === null
-          ? ""
-          : String(
-              (line.unit_price_kurus - (line.unit_price_kurus % 100)) / 100,
-            ),
+      price: defaultPrice(detail, line.kind, line),
       vat: String(line.vat_rate),
     };
   }
@@ -251,7 +260,7 @@ function initialState(detail: WorkOrderOut, line?: LineOut): FormState {
     description: "",
     quantity: "",
     unit: "",
-    price: detail.defaults.hourly_rate_try?.toString() ?? "",
+    price: defaultPrice(detail, "labor"),
     vat: String(detail.defaults.vat_rate ?? 20),
   };
 }
@@ -354,7 +363,7 @@ function LineForm({
       {!line && <p className={pageStyles.muted}>{note}</p>}
       <LineFields
         name={line ? `kind-${line.id}` : "kind-new"}
-        hourlyRate={detail.defaults.hourly_rate_try}
+        priceFor={(kind) => defaultPrice(detail, kind, line)}
         state={state}
         errors={errors}
         set={set}
@@ -381,27 +390,20 @@ function LineForm({
 
 function LineFields({
   name,
-  hourlyRate,
+  priceFor,
   state,
   errors,
   set,
 }: {
   name: string;
-  hourlyRate: number | null;
+  priceFor: (kind: Kind) => string;
   state: FormState;
   errors: FieldErrors;
   set: (patch: Partial<FormState>) => void;
 }) {
   const labor = state.kind === "labor";
-  // İşçilikte saat ücreti boşsa servis ayarındaki varsayılan gelir (BR-03).
-  const changeKind = (kind: Kind) =>
-    set({
-      kind,
-      price:
-        kind === "labor" && state.price === ""
-          ? (hourlyRate?.toString() ?? "")
-          : state.price,
-    });
+  // Bir türün fiyatı öbür türe taşınmaz; parça fiyatı saat ücreti olmaz.
+  const changeKind = (kind: Kind) => set({ kind, price: priceFor(kind) });
   return (
     <>
       <SegmentedControl
