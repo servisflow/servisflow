@@ -14,9 +14,13 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     LargeBinary,
     String,
     TypeDecorator,
+    UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -204,6 +208,15 @@ class Intake(Base):
         ),
         CheckConstraint("declaration_accepted = 1", name="ck_intake_declaration"),
         CheckConstraint(_length("complaint", 1, 1000), name="ck_intake_complaint"),
+        CheckConstraint(
+            _length("handed_over_by", 1, 100), name="ck_intake_handed_over_by"
+        ),
+        CheckConstraint(
+            f"km_reason IS NULL OR ({_length('km_reason', 1, 200)})",
+            name="ck_intake_km_reason",
+        ),
+        # İş emrinin aracı, kabulün aracıyla aynı olsun diye (work_order FK).
+        UniqueConstraint("id", "vehicle_id", name="uq_intake_vehicle"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -245,10 +258,25 @@ class WorkOrder(Base):
     """İş emri. `status` yalnız `services.workflow.transition()` ile değişir (ADR-010).
 
     Varsayılan durum Açık'tır; böylece iş emrini açan kod da durumu yazmaz.
+    `vehicle_id` kabulün aracıdır (bileşik yabancı anahtar ikisini eşit tutar).
+    Kısmi tekil dizin, bir aracın aynı anda en fazla bir açık iş emri olmasını
+    veritabanında da zorlar (BR-08); aynı araca eş zamanlı iki kabul de buna
+    takılır.
     """
 
     __tablename__ = "work_order"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["intake_id", "vehicle_id"],
+            ["intake.id", "intake.vehicle_id"],
+            name="fk_work_order_intake_vehicle",
+        ),
+        Index(
+            "uq_work_order_open_vehicle",
+            "vehicle_id",
+            unique=True,
+            sqlite_where=text(f"NOT ({_in('status', CLOSED_STATUSES)})"),
+        ),
         CheckConstraint(_in("status", Status), name="ck_work_order_status"),
         CheckConstraint(
             f"(closed_at IS NOT NULL) = ({_in('status', CLOSED_STATUSES)})",
@@ -264,6 +292,7 @@ class WorkOrder(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     number: Mapped[str] = mapped_column(String(20), unique=True)
     intake_id: Mapped[int] = mapped_column(ForeignKey("intake.id"), unique=True)
+    vehicle_id: Mapped[int] = mapped_column(ForeignKey("vehicle.id"))
     advisor_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
     technician_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
     status: Mapped[str] = mapped_column(String(20), default=Status.OPEN)

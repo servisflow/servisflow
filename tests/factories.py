@@ -77,6 +77,7 @@ def make_work_order(session, clock, advisor=None, technician=None):
     work_order = WorkOrder(
         number=f"IE-{next(_serial)}",
         intake_id=intake.id,
+        vehicle_id=vehicle.id,
         advisor_id=advisor.id,
         technician_id=technician.id if technician else None,
         opened_at=clock.now(),
