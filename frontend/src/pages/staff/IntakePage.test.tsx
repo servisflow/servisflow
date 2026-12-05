@@ -153,7 +153,7 @@ describe("IntakePage [FR-05]", () => {
       ([input, init]) => String(input) === POST && init?.method === "POST",
     );
     expect(posts).toHaveLength(2);
-    const form = posts[1][1]?.body as FormData;
+    const form = posts.at(-1)?.[1]?.body as FormData;
     expect(form.get("km_reason")).toBe("Gösterge değişti");
     expect(
       ["front", "rear", "left", "right"].map(
