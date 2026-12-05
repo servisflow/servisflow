@@ -1,12 +1,12 @@
 # Giriş ve personel
 
-> **Durum:** v0.2 taslak · 05.12.2026 · UC-01 PR'ı: CAPTCHA, parola değişikliği, servis ayarları ve personel yönetimi sürülür; rolün ilk ekranı UC-04 ve UC-05 ile gelir
+> **Durum:** v0.3 taslak · 05.12.2026 · UC-02 ana sayfayı değiştirdi: ad ve rol üst çubukta, bağlantılar role göre; adımlar çalışan uygulamadan yeniden yazıldı; rolün ilk ekranı UC-04 ve UC-05 ile gelir
 >
 > Personel kullanıcı adı ve parolayla girer (UC-01, FR-01). Hatalı girişte ekran tek bir genel mesaj gösterir. Bu mesaj, kullanıcı adının var olup olmadığını söylemez. Bir kullanıcı adıyla 3 hatalı denemeden sonra giriş ekranı bir toplama sorusu ister (CAPTCHA). Geçici parolayla giren personel önce parolasını değiştirir (FR-02). Yönetici Ayarlar ekranında servis bilgilerini düzenler, personel ekler, rolü değiştirir ve personeli pasifleştirir. Sistemde en az 1 aktif yönetici kalır (BR-16). Pasif personel giremez.
 
 ## Alt özellikler
 
-- `giris-basarili`: doğru kullanıcı adı ve parola ana sayfayı açar. Ana sayfa ad, rol, bağlantılar ve "Çıkış yap" düğmesini gösterir.
+- `giris-basarili`: doğru kullanıcı adı ve parola ana sayfayı açar. Üst çubuk ad, rol ve "Çıkış yap" düğmesini gösterir. Ana sayfa role göre bağlantıları gösterir.
 - `giris-hatali-parola`: yanlış parola "Kullanıcı adı veya parola hatalı." mesajını gösterir.
 - `giris-bilinmeyen-kullanici`: olmayan kullanıcı adı aynı mesajı gösterir.
 - `captcha-esigi`: bir kullanıcı adıyla 3. hatalı denemeden sonra "Robot doğrulaması" alanı ve toplama sorusu görünür. 2. denemeden sonra görünmez.
@@ -62,8 +62,8 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - **CAPTCHA kanıtı.** Komutlar: `snapshot --out giris-captcha.aria.yml`, `screenshot --out giris-captcha.png`, `audit --width 1280 --out giris-captcha-audit-1280.json`, `audit --width 360 --out giris-captcha-audit-360.json`. Audit ihlal ve taşma vermez. `db --sql "SELECT count(*) AS sorular FROM captcha_challenge"` 1 verir.
 - **Yanlış yanıt.** Sorunun doğru yanıtından farklı bir sayı yaz. Komutlar: `fill --label Parola --value deneme-parola-2026`, `fill --label "Robot doğrulaması" --value <yanlış sayı>`, `click --role button --name "Giriş yap"`, `text --role alert`, `text --role paragraph`. Mesaj "Robot doğrulaması gerekli." olur. Soru yenisiyle değişir.
 - **Doğru yanıt.** Yeni sorunun toplamını yaz. Komutlar: `fill --label Parola --value deneme-parola-2026`, `fill --label "Robot doğrulaması" --value <toplam>`, `click --role button --name "Giriş yap"`, `wait-for --role button --name "Çıkış yap"`. `url` alanı `/` ile biter.
-- **Ana sayfa kanıtı.** Komutlar: `text --role paragraph`, `text --role link`, `snapshot --out ana-sayfa.aria.yml`, `screenshot --out ana-sayfa.png`, `audit --width 1280 --out ana-sayfa-audit-1280.json`, `audit --width 360 --out ana-sayfa-audit-360.json`. Paragraflar `["Deneme Yönetici", "Yönetici"]`, bağlantılar `["Ayarlar", "Parolayı değiştir"]` verir.
-- **Deneme ve soru kaydı.** Komutlar: `db --sql "SELECT username, success FROM login_attempt ORDER BY id"` ve `db --sql "SELECT count(*) AS sorular FROM captcha_challenge"`. Son satırda `success` 1'dir; önceki 4 satırda 0'dır. Kullanılan sorular silinmiştir: `sorular` 0'dır.
+- **Ana sayfa kanıtı.** Komutlar: `text --role link`, `snapshot --out ana-sayfa.aria.yml`, `screenshot --out ana-sayfa.png`, `audit --width 1280 --out ana-sayfa-audit-1280.json`, `audit --width 360 --out ana-sayfa-audit-360.json`. Bağlantılar `["ServisFlow", "Yeni araç kaydı", "Ayarlar", "Parolayı değiştir"]` verir. ARIA çıktısında `banner` altında `text: Deneme Yönetici Yönetici` satırı ve `heading "Hoş geldiniz, Deneme Yönetici"` vardır. Audit ihlal ve taşma vermez.
+- **Deneme ve soru kaydı.** Komutlar: `db --sql "SELECT username, success FROM login_attempt ORDER BY id"` ve `db --sql "SELECT count(*) AS sorular FROM captcha_challenge"`. 6 satır gelir. Son satırda `success` 1'dir; önceki 5 satırda 0'dır: 2 hatalı parola, bilinmeyen kullanıcı, 3. deneme ve yanlış CAPTCHA yanıtı. Kullanılan sorular silinmiştir: `sorular` 0'dır.
 
 **Ayarlar**
 
@@ -89,9 +89,12 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - **Başka ekran açılmaz.** Komutlar: `open /ayarlar`, `wait-for --role heading --name "Parola değiştir"`. `url` alanı `/parola` ile biter.
 - **Yeni parolalar uyuşmuyor.** Komutlar: `fill --label "Mevcut parola" --value gecici-parola-2026`, `fill --label "Yeni parola" --value kalici-parola-2026`, `fill --label "Yeni parola (tekrar)" --value kalici-parola-2027`, `click --role button --name "Parolayı değiştir"`, `snapshot --out parola-uyusmuyor.aria.yml`. ARIA çıktısında `textbox "Yeni parola (tekrar)" [invalid]` ve "Yeni parolalar aynı değil." vardır.
 - **Yanlış mevcut parola.** Komutlar: `fill --label "Mevcut parola" --value yanlis-parola-9`, `fill --label "Yeni parola (tekrar)" --value kalici-parola-2026`, `click --role button --name "Parolayı değiştir"`, `text --role alert`. Mesaj "Mevcut parola hatalı." olur.
-- **Parola değişimi.** Komutlar: `fill --label "Mevcut parola" --value gecici-parola-2026`, `click --role button --name "Parolayı değiştir"`, `wait-for --role button --name "Çıkış yap"`, `text --role paragraph`. Paragraflar `["Deneme Danışman", "Teknisyen"]` verir.
+- **Parola değişimi.** Komutlar: `fill --label "Mevcut parola" --value gecici-parola-2026`, `click --role button --name "Parolayı değiştir"`, `wait-for --role button --name "Çıkış yap"`, `text --role banner`. `texts` alanı `["ServisFlow
+Deneme Danışman
+Teknisyen
+Çıkış yap"]` verir. Teknisyenin üst çubuğunda arama düğmesi yoktur.
 - **Değişimin kaydı.** Komutlar: `db --sql "SELECT must_change_password FROM staff WHERE username = 'danisman'"` ve `db --sql "SELECT s.ended_at IS NOT NULL AS bitti FROM staff_session s JOIN staff p ON p.id = s.staff_id WHERE p.username = 'danisman' ORDER BY s.id"`. `must_change_password` 0'dır. Geçici parolayla açılan oturum bitti (1); değişimden sonra açılan oturum sürer (0).
-- **Yetkisiz ayarlar.** Komutlar: `text --role link`, `open /ayarlar`, `text --role alert`, `snapshot --out ayarlar-teknisyen.aria.yml`. Bağlantılar `["Parolayı değiştir"]` verir. Mesaj "Bu sayfayı yalnız yönetici açabilir." olur.
+- **Yetkisiz ayarlar.** Komutlar: `text --role link`, `open /ayarlar`, `text --role alert`, `snapshot --out ayarlar-teknisyen.aria.yml`. Ana sayfanın bağlantıları `["ServisFlow", "Parolayı değiştir"]` verir. Mesaj "Bu sayfayı yalnız yönetici açabilir." olur.
 - **Teknisyenin çıkışı.** Komutlar: `click --role link --name "Ana sayfa"`, `click --role button --name "Çıkış yap"`, `wait-for --role button --name "Giriş yap"`.
 
 **Pasifleştirme ve yöneticinin parolası**
@@ -108,6 +111,7 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 ## Tuzaklar
 
 - `click` sunucunun yanıtını beklemez. Sonucu `wait-for` ya da `text` ile oku.
+- Ad ve rol paragraf değildir; üst çubukta düz metindir. `text --role banner` ile oku. Çıktı satır sonlarıyla ayrılmış tek bir metindir.
 - `text` alanın değerini okumaz; metin kutusu için boş döner. Alanın değerini `snapshot` ile oku.
 - Hatalı denemelerin mesajı aynıdır. Önceki denemenin mesajını okumamak için denemeden önce `open /giris` çalıştır. CAPTCHA adımlarında `open /giris` çalıştırma: sayfa yenilenirse soru alanı kaybolur ve sonraki deneme yanlış sayılır.
 - CAPTCHA sorusu her denemede değişir. Yanıtı her denemeden hemen önce `text --role paragraph` ile oku.
@@ -118,7 +122,7 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - `manager` yalnız personeli olmayan veritabanında çalışır. İkinci çağrı "Sistemde personel var; ilk yönetici zaten açılmış." mesajıyla kalır.
 - Parola 8 – 128 karakterdir. Kısa parolayla `manager` kalır.
 - Erişilemedi: pasif personelin başka bir tarayıcıdaki açık oturumunun bir sonraki işlemde bitmesi. Neden: sürücü tek tarayıcı profili açar; aynı anda iki personel oturumu tutamaz. En yakın yol: "Pasifleştirmenin kaydı" adımında oturum satırının bittiği okunur. API testi (`tests/test_api_uc01.py`) iki istemciyle bu yolu denetler.
-- Erişilemedi: rolün ilk ekranı (atölye panosu, işlerim). Neden: UC-04 ve UC-05 PR'ları ekler. Bu PR'da her rol aynı ana sayfayı görür.
+- Erişilemedi: rolün ilk ekranı (atölye panosu, işlerim). Neden: UC-04 ve UC-05 PR'ları ekler. Şimdilik her rol aynı ana sayfayı görür; araç arama ve kayıt yalnız danışman ve yöneticide görünür (UC-02).
 
 ## Değişiklik geçmişi
 
@@ -126,3 +130,4 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 |---|---|---|
 | v0.1 | 04.12.2026 | İlk sürüm: 5 alt özellik, sürücü komutları ve boş veritabanından baştan sona sürme adımları; erişilemeyen 5 yol |
 | v0.2 | 05.12.2026 | UC-01 PR'ı: 21 alt özellik; CAPTCHA, parola değişikliği, servis ayarları, personel ekleme, rol, son yönetici, pasifleştirme ve yetkisiz erişim sürme adımları çalışan uygulamadan yazıldı; 4 "erişilemedi" satırı kaldırıldı, pasif oturum satırı eklendi |
+| v0.3 | 05.12.2026 | UC-02'den sonra çalışan uygulamada yeniden sürüldü: ad ve rol üst çubukta düz metin (`text --role banner`); yöneticinin ana sayfasında 4 bağlantı, teknisyeninkinde 2; dosyanın adım sırası 5 başarısız `login_attempt` satırı verir; "rolün ilk ekranı" satırı güncellendi |

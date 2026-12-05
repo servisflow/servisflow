@@ -1,8 +1,8 @@
 # Araç bulma ve kayıt
 
-> **Durum:** v0.2 taslak · 05.12.2026 · UC-02 PR'ı: arama, boş sonuç, sınırda kesilen sonuç, hızlı kayıt, alan hataları, aynı plaka ve araç kartı sürülür; iş emri ve ertelenen kalem satırları UC-03 ve UC-04'ü bekler
+> **Durum:** v0.3 taslak · 05.12.2026 · UC-02 PR'ı: arama, boş sonuç, sınırda kesilen sonuç, hızlı kayıt, tireli plaka, alan hataları, aynı plaka, araç kartı, danışman ve teknisyen hesabı sürülür; iş emri ve ertelenen kalem satırları UC-03 ve UC-04'ü bekler
 >
-> Danışman ve yönetici aracı plaka, şasi numarasının son 6 hanesi, telefon ya da müşteri adıyla arar (UC-02, FR-03). Her sonuç eşleşme nedenini yazar. Sonuç yoksa pencere yeni araç kaydını önerir; girdi plaka biçimindeyse plaka alanı dolu gelir. 50'den fazla araç eşleşirse pencere bunu yazar ve aramayı daraltmayı önerir. Hızlı kayıt aracı ve sahibini kaydeder (FR-04). Geçersiz alan kendi altında hata gösterir. Aynı plaka var olan araç kartına bağlantıyla reddedilir. Kayıttan sonra araç kartı açılır (FR-15).
+> Danışman ve yönetici aracı plaka, şasi numarasının son 6 hanesi, telefon ya da müşteri adıyla arar (UC-02, FR-03). Her sonuç eşleşme nedenini yazar. Sonuç yoksa pencere yeni araç kaydını önerir; girdi plaka biçimindeyse plaka alanı dolu gelir. 50'den fazla araç eşleşirse pencere bunu yazar ve aramayı daraltmayı önerir. Hızlı kayıt aracı ve sahibini kaydeder (FR-04). Geçersiz alan kendi altında hata gösterir. Aynı plaka var olan araç kartına bağlantıyla reddedilir. Kayıttan sonra araç kartı açılır (FR-15). Teknisyen aramayı, kayıt formunu ve araç kartını açamaz (ADR-009).
 
 ## Alt özellikler
 
@@ -16,9 +16,12 @@
 - `kayit-yeni-musteri`: plaka, marka, model ve yeni sahip (ad, telefon, tür, iletişim izni) ile kayıt. Araç kartı açılır.
 - `kayit-kayitli-musteri`: sahip, ad ya da telefonla bulunan kayıtlı müşteriden seçilir.
 - `kayit-yabanci-plaka`: "Yabancı plaka" işaretlenince Türk plakası biçimi denetlenmez.
-- `kayit-alan-hatasi`: geçersiz plaka, şasi ya da telefon alanın altında ve uyarıda hata gösterir. Kayıt yazılmaz.
+- `kayit-tireli-plaka`: aramanın kabul ettiği yazım kayıtta da geçer. "35-XYZ-99" `35XYZ99` olarak kaydedilir; kart "35 XYZ 99" gösterir (BR-04).
+- `kayit-alan-hatasi`: geçersiz plaka, şasi ya da telefon alanın altında ve uyarıda hata gösterir. Kayıt yazılmaz. Plakada harf, rakam, boşluk ve tire dışında bir işaret varsa mesaj bunu söyler.
 - `kayit-ayni-plaka`: aynı plaka reddedilir. Uyarı "Mevcut araç kartını aç" bağlantısını gösterir.
 - `arac-karti`: plaka, araç, sahip, telefon, tür, iletişim izni, şasi ve renk. "Servis geçmişi" ve "Ertelenen işler" ayrı bölümdür. "Kabul başlat" kapalıdır; nedeni düğmenin altında yazar.
+- `danisman-erisimi`: danışman yönetici gibi arar, kayıt formunu ve araç kartını açar. "Ayarlar" bağlantısını görmez.
+- `teknisyen-yetkisiz`: teknisyen arama düğmesini ve "Yeni araç kaydı" bağlantısını görmez; Ctrl K pencere açmaz. `/araclar/yeni` formu göstermez; "Araç kaydını yalnız danışman ve yönetici açabilir." yazar. `/araclar/<kimlik>` "Bu işlem için yetkiniz yok." yazar.
 
 ## Kullanıcı nasıl ulaşır
 
@@ -57,6 +60,13 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - **Telefonla bütün araçlar.** Komutlar: `open /`, `click --role button --name "Araç ara"`, `fill --label "Araç ara" --value 5550000001`, `text --role status`, `text --role list --name "Arama sonuçları"`. Durum "2 araç bulundu." yazar. Liste `34 ABC 123` ve `BAB1234` araçlarını "eşleşen: telefon" ile verir.
 - **Esc.** Komutlar: `press --key Control+K`, `wait-for --role dialog --name "Genel arama"`, `press --key Escape`, `text --role dialog --timeout 2000`. Son komut zaman aşımıyla kalır: pencere kapanmıştır.
 - **Plaka ve telefon hatası.** Komutlar: `open /araclar/yeni`, `fill --label Plaka --value "82 ABC 123"`, marka ve model, `fill --label "Ad soyad" --value "Ali Deneme"`, `fill --label Telefon --value 4550000002`, `click --role button --name Kaydet`, `text --role alert`. Mesaj "Plaka biçimi geçersiz: il kodu (01–81), 1–3 harf, 2–4 rakam olmalıdır." olur ve `textbox "Plaka" [invalid]` görünür. Plakayı `06 DEF 456` yap ve yeniden kaydet. Mesaj "Telefon 5 ile başlayan 10 haneli bir numara olmalıdır." olur ve `textbox "Telefon" [invalid]` görünür. `db --sql "SELECT count(*) AS vehicles FROM vehicle"` 2 verir: hatalı kayıt yazılmadı.
+- **Ayraç hatası ve tireli plaka.** Önceki adımın formu açıkken komutlar: `fill --label Plaka --value "34.DEF.456"`, `fill --label Telefon --value "0555 000 00 02"`, `click --role button --name Kaydet`, `text --role alert`, `snapshot --out kayit-ayrac-hatasi.aria.yml`. Mesaj "Plaka yalnız Latin harf (A–Z), rakam, boşluk ve tire içerir." olur ve `textbox "Plaka" [invalid]` görünür. Sonra `fill --label Plaka --value "35-XYZ-99"`, `click --role button --name Kaydet`, `wait-for --role heading --name "Renault Clio"`. `url` alanı `/araclar/3` ile biter. `snapshot` çıktısında `TR 35 XYZ 99` vardır. `db --sql "SELECT id, plate_normalized, plate_foreign FROM vehicle ORDER BY id"` 3 satır verir; üçüncüsü `35XYZ99`, `plate_foreign` 0.
+- **Danışman ve teknisyen hesabı.** Komutlar: `open /ayarlar`, `wait-for --role rowheader --name "Deneme Yönetici"`. Her hesap için: `fill --label "Ad soyad" --value <ad>`, `fill --label "Kullanıcı adı" --value <kullanıcı adı>`, `select --label Rol --value <rol>`, `fill --label "Geçici parola" --value gecici-parola-2026`, `click --role button --name "Personel ekle"`, `wait-for --role rowheader --name <ad>`. Hesaplar: "Deneme Danışman", `danisman`, Danışman; "Deneme Teknisyen", `teknisyen`, Teknisyen. `db --sql "SELECT username, role FROM staff ORDER BY id"` `manager`, `advisor` ve `technician` satırlarını verir. Sonra `click --role link --name "Ana sayfa"`, `click --role button --name "Çıkış yap"`, `wait-for --role button --name "Giriş yap"`.
+- **İlk giriş ve parola.** Her hesap için: `fill --label "Kullanıcı adı" --value <kullanıcı adı>`, `fill --label Parola --value gecici-parola-2026`, `click --role button --name "Giriş yap"`, `wait-for --role heading --name "Parola değiştir"`, `fill --label "Mevcut parola" --value gecici-parola-2026`, `fill --label "Yeni parola" --value kalici-parola-2026`, `fill --label "Yeni parola (tekrar)" --value kalici-parola-2026`, `click --role button --name "Parolayı değiştir"`, `wait-for --role button --name "Çıkış yap"`. Önce `danisman` ile gir.
+- **Danışman.** Komutlar: `text --role banner`, `text --role link`. Üst çubuk `["ServisFlow\nPlaka, şasi, telefon veya müşteri ara\nCtrl K\nDeneme Danışman\nDanışman\nÇıkış yap"]`, bağlantılar `["ServisFlow", "Yeni araç kaydı", "Parolayı değiştir"]` verir. Sonra `press --key Control+K`, `wait-for --role dialog --name "Genel arama"`, `fill --label "Araç ara" --value "35-xyz-99"`, `text --role list --name "Arama sonuçları"`, `press --key Enter`, `wait-for --role heading --name "Renault Clio"`. Liste `35 XYZ 99`, `Renault Clio` ve `Ali Deneme · 0555 *** ** 02 · eşleşen: plaka` verir. Kanıt: `snapshot --out arac-karti-danisman.aria.yml`, `screenshot --out arac-karti-danisman.png`, `audit` 1280 ve 360 px'te ihlal ve taşma vermez. Sonra `click --role link --name ServisFlow`, `click --role link --name "Yeni araç kaydı"`, `wait-for --role heading --name "Yeni araç kaydı"`, `text --role button`; düğmeler arasında `Kaydet` vardır. `click --role button --name "Çıkış yap"`, `wait-for --role button --name "Giriş yap"`.
+- **Teknisyen.** `teknisyen` ile "İlk giriş ve parola" adımını sür. Komutlar: `text --role banner`, `text --role link`, `text --role button`. Üst çubuk `["ServisFlow\nDeneme Teknisyen\nTeknisyen\nÇıkış yap"]`, bağlantılar `["ServisFlow", "Parolayı değiştir"]`, düğmeler `["Çıkış yap"]` verir. `press --key Control+K`, `text --role dialog --timeout 2000`: son komut zaman aşımıyla kalır; pencere açılmaz.
+- **Teknisyen formu açamaz.** Komutlar: `open /araclar/yeni`, `text --role alert`, `snapshot --out yeni-arac-teknisyen.aria.yml`, `screenshot --out yeni-arac-teknisyen.png`, `audit --width 1280 --out yeni-arac-teknisyen-audit-1280.json`, `audit --width 360 --out yeni-arac-teknisyen-audit-360.json`. Mesaj "Araç kaydını yalnız danışman ve yönetici açabilir." olur. ARIA çıktısında `heading "Yeni araç kaydı"` ve uyarı vardır; `textbox "Plaka"` ve `button "Kaydet"` yoktur. Audit ihlal ve taşma vermez.
+- **Teknisyen kartı açamaz.** Komutlar: `open /araclar/1`, `text --role alert`. Mesaj "Bu işlem için yetkiniz yok." olur. Sonra `click --role button --name "Çıkış yap"`.
 - **Temizlik.** Komut: `stop`. `files` alanı kanıt dosyalarını listeler.
 
 ## Tuzaklar
@@ -69,7 +79,8 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - Sunucu bir seferde yalnız ilk hatalı alanı bildirir. Birden çok alan hatalıysa her düzeltmeden sonra yeniden kaydet.
 - Erişilemedi: araç kartında iş emri ve ertelenen kalem satırları. Neden: kabul ve iş emri ekranları UC-03 ve UC-04 PR'larıyla gelir; boş veritabanında iş emri açılamaz. Bu satırlar servis ve bileşen testlerinde gerçek tablolarla denetlenir.
 - Erişilemedi: "Kabul başlat" ve kayıttan sonra kabul formunun açılması (FR-04). Neden: UC-03 PR'ı ekler. Kayıttan sonra araç kartı açılır.
-- Erişilemedi: danışman ve teknisyen hesabıyla sürme. Neden: personel ekleme ekranı UC-01 PR'ıyla gelir; boş veritabanında yalnız yönetici vardır. Teknisyenin aramayı, kaydı ve kartı açamadığı API testinde (403) ve ön yüz testinde (arama düğmesi yok) denetlenir.
+- Ad ve rol üst çubukta düz metindir. `text --role banner` ile oku.
+- Ayarlar ekranında "Çıkış yap" düğmesi yoktur. Önce "Ana sayfa" bağlantısını seç.
 - Erişilemedi: 10.000 araçlık veride arama süresi (NFR-11). Neden: sürücü veri yükleyemez. Zamanlı test `tests/test_search_performance.py` bunu ölçer.
 
 ## Değişiklik geçmişi
@@ -78,3 +89,4 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 |---|---|---|
 | v0.1 | 05.12.2026 | İlk sürüm: 12 alt özellik, giriş yolları ve boş veritabanından baştan sona sürme adımları; erişilemeyen 4 yol |
 | v0.2 | 05.12.2026 | Doğrulama bulguları: ad araması Türkçe harfsiz yazımı da bulur; kısmi telefonda baştaki 0 numaranın başıdır; tireli ve yabancı plaka önerisi; `arama-sinir` alt özelliği (tam eşleşmeler önce, kesilen sonuç bildirilir) |
+| v0.3 | 05.12.2026 | Doğrulama bulguları: kayıt tireli plakayı kabul eder (`kayit-tireli-plaka`), plaka mesajı gerçek sorunu söyler; teknisyen kayıt formunu açamaz. Danışman ve teknisyen hesabı UC-01'in personel ekranıyla açılıp sürüldü (`danisman-erisimi`, `teknisyen-yetkisiz`); bu "erişilemedi" satırı kaldırıldı |
