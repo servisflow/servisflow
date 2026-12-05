@@ -275,6 +275,66 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
     );
   });
 
+  // Türkçede nokta binlik, virgül ondalık ayırıcıdır. "1.000" bin TL'dir;
+  // API'ye "1.000" giderse sunucu onu 1 TL okur [BR-02].
+  async function partLine(price: string) {
+    await userEvent.click(await screen.findByLabelText("Parça"));
+    await userEvent.type(screen.getByLabelText("Parça adı"), "Ön balata");
+    await userEvent.type(screen.getByLabelText("Miktar"), "2");
+    await userEvent.type(screen.getByLabelText("Birim"), "takım");
+    const field = screen.getByLabelText("Birim fiyat (TL)");
+    await userEvent.clear(field);
+    await userEvent.type(field, price);
+  }
+
+  it.fails("noktalı tutar binlik okunur: 1.000 bin TL gider", async () => {
+    const fetchMock = page(DETAIL, {
+      "POST /api/work-orders/7/lines": () => json(201, DETAIL),
+    });
+
+    await partLine("1.000");
+    await userEvent.click(screen.getByRole("button", { name: "Kalemi ekle" }));
+
+    expect(sentJson(fetchMock, "POST", "/api/work-orders/7/lines")).toEqual(
+      expect.objectContaining({ quantity: "2", unit_price_try: "1000" }),
+    );
+  });
+
+  it.fails("okunan tutar kaydetmeden önce alanın altında görünür", async () => {
+    page(DETAIL);
+
+    await partLine("1.000");
+
+    expect(
+      screen.getByLabelText("Birim fiyat (TL)"),
+    ).toHaveAccessibleDescription("Okunan tutar: 1.000 TL");
+  });
+
+  it.fails(
+    "belirsiz sayı gönderilmez; alanın altında Türkçe yazımı söyler",
+    async () => {
+      const fetchMock = page(DETAIL, {
+        "POST /api/work-orders/7/lines": () => json(201, DETAIL),
+      });
+
+      await userEvent.type(
+        await screen.findByLabelText("Açıklama"),
+        "Fren bakımı işçiliği",
+      );
+      await userEvent.type(screen.getByLabelText("Süre (saat)"), "1.5");
+      await userEvent.click(
+        screen.getByRole("button", { name: "Kalemi ekle" }),
+      );
+
+      expect(
+        sentRequest(fetchMock, "POST", "/api/work-orders/7/lines"),
+      ).toBeUndefined();
+      expect(screen.getByLabelText("Süre (saat)")).toHaveAccessibleDescription(
+        "Binlik için nokta (1.000), ondalık için virgül (1,5) kullanın.",
+      );
+    },
+  );
+
   it("onaylı kalem kilitli; önerilen kalem düzenlenir ve silinir", async () => {
     const detail = {
       ...ASSIGNED,
