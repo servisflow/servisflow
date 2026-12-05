@@ -7,14 +7,17 @@ FR-05, BR-08, BR-15. Fotoğraflar ve kişiler sentetiktir (NFR-12).
 import io
 
 import pytest
-from factories import make_staff
+from factories import make_staff, make_vehicle
+from fastapi import UploadFile
 from fastapi.testclient import TestClient
 from PIL import ExifTags, Image
 
+from servisflow.api import intake as api_intake
 from servisflow.api.app import build_app
 from servisflow.repository.db import make_engine, make_session_factory, prepare_database
-from servisflow.services.access import Role
+from servisflow.services.access import Actor, Role
 from servisflow.services.auth import hash_password
+from servisflow.services.errors import PermissionDeniedError, ValidationError
 
 PAROLA = "dogru-parola-123"
 PAROLA_OZETI = hash_password(PAROLA)  # Argon2id yavaştır; bir kez hesaplanır
@@ -233,3 +236,85 @@ def test_teknisyen_kabul_acamaz_atanmadigi_kabulu_ve_fotografi_goremez(
 def test_olmayan_arac_ve_fotograf_404(client, headers):
     assert take_in(client, headers, 999).status_code == 404
     assert client.get("/api/photos/999").status_code == 404
+
+
+# --- Yüklenen dosyaların okunması (ADR-012, YN-05) ----------------------------
+
+
+class CountingStream(io.BytesIO):
+    """Yüklenen dosya gibi davranır; sunucunun kaç bayt okuduğunu sayar."""
+
+    def __init__(self, data=JPEG):
+        super().__init__(data)
+        self.bytes_read = 0
+
+    def read(self, size=-1):
+        chunk = super().read(size)
+        self.bytes_read += len(chunk)
+        return chunk
+
+
+class EndlessStream:
+    """Bitmeyen dosya; sınırsız okuma testi asar diye hata verir."""
+
+    def __init__(self):
+        self.bytes_read = 0
+
+    def read(self, size=-1):
+        assert size >= 0, "dosya sınırsız okundu"
+        self.bytes_read += size
+        return b"\0" * size
+
+
+def post_streams(session, clock, actor, vehicle_id, streams, damage):
+    """Kabul yolunu, çatının verdiği yükleme nesneleriyle doğrudan çağırır."""
+
+    def upload(stream):
+        return UploadFile(file=stream, filename="foto.jpg")
+
+    angles = ("photo_front", "photo_rear", "photo_left", "photo_right")
+    return api_intake.create_intake(
+        vehicle_id=vehicle_id,
+        session=session,
+        clock=clock,
+        actor=actor,
+        km_in=84_260,
+        complaint="Frenlerden ses geliyor.",
+        handed_over_by="Elif Örnek",
+        declaration_accepted=True,
+        **{name: upload(s) for name, s in zip(angles, streams, strict=True)},
+        photo_damage=[upload(s) for s in damage],
+    )
+
+
+@pytest.mark.req("NFR-04")
+def test_yetkisiz_istekte_fotograflar_okunmaz(session, clock):
+    vehicle = make_vehicle(session, clock)
+    tech = Actor(make_staff(session, Role.TECHNICIAN).id, Role.TECHNICIAN)
+    streams = [CountingStream() for _ in range(6)]
+    with pytest.raises(PermissionDeniedError):
+        post_streams(session, clock, tech, vehicle.id, streams[:4], streams[4:])
+    assert sum(s.bytes_read for s in streams) == 0
+
+
+@pytest.mark.req("BR-08")
+def test_hasar_fotografi_fazlaysa_fotograflar_okunmaz(session, clock):
+    vehicle = make_vehicle(session, clock)
+    advisor = Actor(make_staff(session).id, Role.ADVISOR)
+    streams = [CountingStream() for _ in range(9)]
+    with pytest.raises(ValidationError) as info:
+        post_streams(session, clock, advisor, vehicle.id, streams[:4], streams[4:])
+    assert info.value.field == "photos.damage"
+    assert sum(s.bytes_read for s in streams) == 0
+
+
+@pytest.mark.req("FR-05")
+def test_buyuk_dosya_siniri_1_bayt_gecince_okunmaz(session, clock):
+    vehicle = make_vehicle(session, clock)
+    advisor = Actor(make_staff(session).id, Role.ADVISOR)
+    endless = EndlessStream()
+    streams = [endless, *(CountingStream() for _ in range(3))]
+    with pytest.raises(ValidationError) as info:
+        post_streams(session, clock, advisor, vehicle.id, streams, [])
+    assert info.value.field == "photos.front"
+    assert endless.bytes_read == TEN_MB + 1
