@@ -330,6 +330,47 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
     );
   });
 
+  // Parça fiyatı saat ücreti olarak kalırsa işçilik yanlış ücretle kaydedilir.
+  it.fails(
+    "tür değişince fiyat o türün varsayılanını alır; KDV seçimi kalır",
+    async () => {
+      page(DETAIL);
+
+      await userEvent.click(await screen.findByLabelText("Parça"));
+      const price = screen.getByLabelText("Birim fiyat (TL)");
+      await userEvent.clear(price);
+      await userEvent.type(price, "100");
+      await userEvent.selectOptions(screen.getByLabelText("KDV oranı"), "10");
+      await userEvent.click(screen.getByLabelText("İşçilik"));
+
+      expect(screen.getByLabelText("Saat ücreti (TL)")).toHaveValue("1500");
+      expect(screen.getByLabelText("KDV oranı")).toHaveValue("10");
+
+      await userEvent.click(screen.getByLabelText("Parça"));
+      expect(screen.getByLabelText("Birim fiyat (TL)")).toHaveValue("");
+    },
+  );
+
+  it.fails(
+    "düzenlemede tür değişince fiyat varsayılana, geri dönünce kalemin fiyatına gelir",
+    async () => {
+      const line = { ...LABOR_LINE, unit_price_kurus: 180_000 };
+      page({ ...ASSIGNED, lines: [line] });
+
+      await userEvent.click(
+        await screen.findByRole("button", {
+          name: "Düzenle: Fren bakımı işçiliği",
+        }),
+      );
+      const form = within(screen.getByRole("form", { name: "Kalemi düzenle" }));
+      await userEvent.click(form.getByLabelText("Parça"));
+      expect(form.getByLabelText("Birim fiyat (TL)")).toHaveValue("");
+
+      await userEvent.click(form.getByLabelText("İşçilik"));
+      expect(form.getByLabelText("Saat ücreti (TL)")).toHaveValue("1800");
+    },
+  );
+
   it("onaylı kalem kilitli; önerilen kalem düzenlenir ve silinir", async () => {
     const detail = {
       ...ASSIGNED,
