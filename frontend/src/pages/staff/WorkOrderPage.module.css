@@ -95,3 +95,61 @@
 .caption {
   font: var(--sf-font-body-sm);
 }
+
+/* Gecikme metinle yazılır; renk tek bilgi kaynağı değildir (BR-15, NFR-10). */
+.late {
+  padding: var(--sf-space-1) var(--sf-space-2);
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-feedback-danger-bg);
+  color: var(--sf-color-feedback-danger-fg);
+  font: var(--sf-font-label-sm);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sf-space-1) var(--sf-space-3);
+  padding-bottom: var(--sf-space-2);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
+
+.historyTime {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+  white-space: nowrap;
+}
+
+.planForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.planFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--sf-space-3) var(--sf-space-4);
+}
+
+.fieldWithError {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-body-sm);
+}
