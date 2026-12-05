@@ -21,6 +21,8 @@ type FormError = { message: string; field?: string; existingId?: number };
 type Photos = Record<IntakeAngle, File[]>;
 
 const REQUIRED: IntakeAngle[] = ["front", "rear", "left", "right"];
+/** Sunucunun gerekçe sınırıyla aynı (BR-08). */
+const KM_REASON_MAX = 200;
 const NO_PHOTOS: Photos = {
   front: [],
   rear: [],
@@ -218,6 +220,7 @@ function IntakeForm({ card }: { card: VehicleCard }) {
               <TextField
                 label="Düşük km gerekçesi"
                 name="km_reason"
+                maxLength={KM_REASON_MAX}
                 helper="Km son okumadan düşük. Örnek: gösterge değişimi."
                 errorText={errorFor("km_reason")}
               />

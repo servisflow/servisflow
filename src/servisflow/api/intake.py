@@ -22,7 +22,9 @@ from servisflow.services.vehicles import format_plate
 router = APIRouter(prefix="/api", tags=["intake"])
 
 # Asıl uzunluk kuralları servis katmanındadır; bu sınırlar aşırı büyük alanı keser.
-TEXT_LIMIT = 200
+# Servis sınırının en az iki katıdır; sınırı biraz aşan alan servisin alan
+# hatasını alır (ör. 201 karakterlik km gerekçesi).
+TEXT_LIMIT = 400
 COMPLAINT_LIMIT = 2000
 PHOTO_HEADERS = {"Cache-Control": "private, no-store"}
 
