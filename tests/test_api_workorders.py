@@ -195,6 +195,27 @@ def test_plan_guncellenir(factory, clock, advisor, work_order_id):
     assert response.json()["promised_at"].startswith("2026-10-23T07:00:00")
 
 
+@pytest.mark.xfail(strict=True, reason="UTC'ye çevrilemeyen zaman 500 veriyor")
+@pytest.mark.req("FR-06")
+def test_utcye_cevrilemeyen_soz_zamani_alan_hatasi_alir(
+    factory, clock, advisor, work_order_id
+):
+    """9999-12-31 23:59 (UTC-5) UTC'de 10000 yılına düşer; saklanamaz."""
+    far = "9999-12-31T23:59:59-05:00"
+    path = f"/api/work-orders/{work_order_id}"
+    response = advisor.post(
+        f"{path}/assign", json={**assign_body(factory, clock), "promised_at": far}
+    )
+    assert response.status_code == 400
+    assert response.json()["field"] == "promised_at"
+
+    advisor.post(f"{path}/assign", json=assign_body(factory, clock))
+    plan = {"technician_id": staff_id(factory, "usta"), "promised_at": far}
+    response = advisor.put(f"{path}/schedule", json=plan)
+    assert response.status_code == 400
+    assert response.json()["field"] == "promised_at"
+
+
 @pytest.mark.req("BR-12")
 def test_iptal_gerekcesiz_reddedilir_gerekceyle_gecmise_yazilir(advisor, work_order_id):
     path = f"/api/work-orders/{work_order_id}/transitions"
