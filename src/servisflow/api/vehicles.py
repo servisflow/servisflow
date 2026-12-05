@@ -105,7 +105,20 @@ class DeferredLineOut(BaseModel):
     deferred_at: datetime | None
 
 
+class LastReadingOut(BaseModel):
+    km: int
+    read_at: datetime
+
+
+class OpenWorkOrderOut(BaseModel):
+    id: int
+    number: str
+
+
 class VehicleCardOut(BaseModel):
+    """`last_reading` kabul formunun km denetimi içindir; `open_work_order` varsa
+    yeni kabul başlatılamaz (BR-08)."""
+
     id: int
     plate: str
     plate_foreign: bool
@@ -117,6 +130,8 @@ class VehicleCardOut(BaseModel):
     owner: OwnerOut
     work_orders: list[WorkOrderRowOut]
     deferred_lines: list[DeferredLineOut]
+    last_reading: LastReadingOut | None
+    open_work_order: OpenWorkOrderOut | None
 
 
 def _hit(hit: vehicles.SearchHit) -> SearchHitOut:
@@ -197,6 +212,7 @@ def vehicle_card(
 ) -> VehicleCardOut:
     card = vehicles.vehicle_card(session, actor, vehicle_id)
     vehicle, owner = card.vehicle, card.owner
+    reading, current = card.last_reading, card.open_work_order
     return VehicleCardOut(
         id=vehicle.id,
         plate=format_plate(vehicle.plate_normalized, vehicle.plate_foreign),
@@ -215,4 +231,7 @@ def vehicle_card(
         ),
         work_orders=[WorkOrderRowOut(**vars(row)) for row in card.work_orders],
         deferred_lines=[DeferredLineOut(**vars(row)) for row in card.deferred_lines],
+        last_reading=reading and LastReadingOut(km=reading.km, read_at=reading.read_at),
+        open_work_order=current
+        and OpenWorkOrderOut(id=current.id, number=current.number),
     )
