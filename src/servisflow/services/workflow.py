@@ -87,7 +87,10 @@ def _reason_required(session: Session, work_order: WorkOrder, reason: str | None
 
 
 def _no_proposed_line(session: Session, work_order: WorkOrder, reason: str | None):
-    """Önerildi kalem varken "ek iş yok" denemez (YN-02)."""
+    """Önerildi kalem varken "ek iş yok" ve "işler bitti" denemez (YN-02).
+
+    Teslime hazır'dan Onay bekliyor'a geçiş yoktur; önerilen kalem orada
+    karara bağlanamaz ve iş emri kapanamazdı (KT-3)."""
     if _has_line(session, work_order, ApprovalStatus.PROPOSED):
         raise ConflictError(
             "Önerilen kalem var. Önce onay isteyin ya da öneriyi geri çekin."
@@ -106,7 +109,17 @@ def _has_approved_line(session: Session, work_order: WorkOrder, reason: str | No
         raise ConflictError("Onaylı kalem olmadan işe başlanamaz.")
 
 
+def _technician_assigned(
+    session: Session, work_order: WorkOrder, reason: str | None
+) -> None:
+    """Açık'tan çıkışı teknisyen ataması tetikler (BR-12); atama aynı işlemdedir."""
+    if work_order.technician_id is None:
+        raise ConflictError("Önce teknisyen atayın.")
+
+
 GUARDS: dict[tuple[Status, Status], tuple[Guard, ...]] = {
+    (Status.OPEN, Status.DIAGNOSIS): (_technician_assigned,),
+    (Status.OPEN, Status.IN_PROGRESS): (_technician_assigned,),
     (Status.OPEN, Status.CANCELLED): (_reason_required,),
     (Status.DIAGNOSIS, Status.CANCELLED): (_reason_required,),
     (Status.AWAITING_APPROVAL, Status.CANCELLED): (
@@ -114,6 +127,7 @@ GUARDS: dict[tuple[Status, Status], tuple[Guard, ...]] = {
         _no_approved_line,
     ),
     (Status.DIAGNOSIS, Status.IN_PROGRESS): (_no_proposed_line,),
+    (Status.IN_PROGRESS, Status.READY): (_no_proposed_line,),
     (Status.AWAITING_APPROVAL, Status.IN_PROGRESS): (_has_approved_line,),
 }
 

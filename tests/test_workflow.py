@@ -283,7 +283,6 @@ def test_onerilen_kalem_varken_ek_is_yok_denemez(session, clock, staff, work_ord
 
 
 @pytest.mark.req("BR-12")
-@pytest.mark.xfail(strict=True, reason="koruma henüz yok")
 def test_onerilen_kalem_varken_isler_bitti_denemez(session, clock, staff, work_order):
     """Biçimsel modeldeki `WorkDone`: önerilen kalem varken Teslime hazır olmaz.
 
@@ -298,7 +297,6 @@ def test_onerilen_kalem_varken_isler_bitti_denemez(session, clock, staff, work_o
 
 
 @pytest.mark.req("BR-12")
-@pytest.mark.xfail(strict=True, reason="koruma henüz yok")
 @pytest.mark.parametrize("target", ["diagnosis", "in_progress"])
 def test_teknisyen_atanmadan_acik_is_emri_ilerlemez(session, clock, staff, target):
     """BR-12: Açık'tan çıkışı danışman "teknisyen atayınca" tetikler."""
@@ -377,7 +375,8 @@ def test_iki_sekmeden_ayni_anda_gecis(
     """İkinci sekme eski durumu görür; tek koşullu güncelleme yarışı çözer (R-10)."""
     first, second = two_sessions
     advisor_row = make_staff(first, Role.ADVISOR)
-    work_order = make_work_order(first, clock, advisor_row)
+    technician = make_staff(first, Role.TECHNICIAN)
+    work_order = make_work_order(first, clock, advisor_row, technician)
     first.commit()
     advisor = Actor(advisor_row.id, Role.ADVISOR)
     stale = first.get(WorkOrder, work_order.id)
