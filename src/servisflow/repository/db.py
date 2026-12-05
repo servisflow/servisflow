@@ -1,6 +1,7 @@
 """Veritabanı bağlantısı, oturum fabrikası ve şema sürümü (ADR-002, ADR-014)."""
 
 import os
+import unicodedata
 from pathlib import Path
 
 from sqlalchemy import Engine, create_engine, event, inspect, insert, select
@@ -22,16 +23,19 @@ class Base(DeclarativeBase):
     pass
 
 
-def turkish_lower(text: str | None) -> str | None:
-    """Türkçe küçük harf: `I → ı`, `İ → i`, diğer harfler `str.lower()`.
+def search_fold(text: str | None) -> str | None:
+    """Aramada karşılaştırılan biçim: küçük harf, Türkçe harfler Latin karşılığı.
 
-    SQLite'ın `lower()` fonksiyonu yalnız ASCII harfleri çevirir; Python'un
-    `lower()` fonksiyonu da `I`'yı `i`, `İ`'yi noktalı iki karakter yapar.
-    Bağlantıya `tr_lower` adıyla SQL fonksiyonu olarak da kaydedilir.
+    `İ`, `I`, `ı` ve `i` aynı harf olur; `ş → s`, `ğ → g`, `ü → u`, `ö → o`,
+    `ç → c` (aksan işareti atılır). Kullanıcı adı Türkçe harfle ya da harfsiz
+    yazabilir: "ISMAIL" "İsmail"i, "kilic" "Kılıç"ı bulur. SQLite'ın `lower()`
+    fonksiyonu yalnız ASCII harfleri çevirdiği için bağlantıya `search_fold`
+    adıyla SQL fonksiyonu olarak da kaydedilir.
     """
     if text is None:
         return None
-    return text.replace("I", "ı").replace("İ", "i").lower()
+    decomposed = unicodedata.normalize("NFKD", text.replace("ı", "i"))
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).lower()
 
 
 class SchemaMismatchError(Exception):
@@ -56,7 +60,7 @@ def make_engine(url: str | None = None) -> Engine:
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
         dbapi_connection.create_function(
-            "tr_lower", 1, turkish_lower, deterministic=True
+            "search_fold", 1, search_fold, deterministic=True
         )
 
     return engine

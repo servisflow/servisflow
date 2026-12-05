@@ -17,7 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from servisflow.repository.codes import ApprovalStatus, CustomerKind, LineKind, Status
-from servisflow.repository.db import turkish_lower
+from servisflow.repository.db import search_fold
 from servisflow.repository.models import (
     MIN_MODEL_YEAR,
     Approval,
@@ -215,10 +215,10 @@ def _phone_condition(text: str) -> ColumnElement[bool] | None:
 
 
 def _name_condition(text: str) -> ColumnElement[bool] | None:
-    key = turkish_lower(" ".join(text.split()))
+    key = search_fold(" ".join(text.split()))
     if len(key) < SEARCH_MIN or not any(c.isalpha() for c in key):
         return None
-    folded = func.tr_lower(Customer.full_name, type_=String)
+    folded = func.search_fold(Customer.full_name, type_=String)
     return folded.contains(key, autoescape=True)
 
 
