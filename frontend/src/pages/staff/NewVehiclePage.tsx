@@ -1,6 +1,11 @@
 import { Save } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import {
+  Link,
+  useNavigate,
+  useOutletContext,
+  useSearchParams,
+} from "react-router";
 import { ApiError, errorMessage } from "../../api/client";
 import {
   registerVehicle,
@@ -14,6 +19,7 @@ import { SegmentedControl } from "../../components/SegmentedControl/SegmentedCon
 import { TextField } from "../../components/TextField/TextField";
 import { CUSTOMER_KIND_LABELS } from "../../labels";
 import styles from "./NewVehiclePage.module.css";
+import { canManageVehicles, type StaffContext } from "./StaffLayout";
 import pageStyles from "./StaffPage.module.css";
 import { useDebouncedSearch } from "./useDebouncedSearch";
 
@@ -52,9 +58,25 @@ function toFormError(error: unknown): FormError {
  * yılı ve renk isteğe bağlıdır. Sahip kayıtlı müşterilerden seçilir ya da yeni
  * müşteri girilir; TCKN ve VKN sorulmaz (BR-07). Kurallar sunucudadır; hata
  * ait olduğu alanın altında, aynı plaka var olan araç kartına bağlantıyla
- * gösterilir. Kayıttan sonra araç kartı açılır.
+ * gösterilir. Kayıttan sonra araç kartı açılır. Araç yönetme yetkisi olmayan
+ * personel (teknisyen) formu görmez (ADR-009).
  */
 export function NewVehiclePage() {
+  const { me } = useOutletContext<StaffContext>();
+  if (!canManageVehicles(me)) {
+    return (
+      <>
+        <h1 className={pageStyles.title}>Yeni araç kaydı</h1>
+        <p role="alert" className={pageStyles.alert}>
+          Araç kaydını yalnız danışman ve yönetici açabilir.
+        </p>
+      </>
+    );
+  }
+  return <NewVehicleForm />;
+}
+
+function NewVehicleForm() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   // Form açıkken aramadan yeni plaka gelirse plaka alanları yeniden kurulur;
