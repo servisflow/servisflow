@@ -160,8 +160,12 @@ function IntakeForm({ card }: { card: VehicleCard }) {
   const [photos, setPhotos] = useState<Photos>(NO_PHOTOS);
   const [error, setError] = useState<FormError>();
   const [submitting, setSubmitting] = useState(false);
+  // Kart açıldıktan sonra başka bir kabul daha yüksek km kaydetmiş olabilir;
+  // sunucu gerekçe isterse alan açık kalır (BR-08).
+  const [reasonAsked, setReasonAsked] = useState(false);
   const last = card.last_reading;
-  const lowKm = last !== null && km.trim() !== "" && Number(km) < last.km;
+  const lowKm =
+    reasonAsked || (last !== null && km.trim() !== "" && Number(km) < last.km);
   const errorFor = (field: string) =>
     error?.field === field ? error.message : undefined;
   // Yeni fotoğraf seçilince fotoğraf hatası kalkar; denetim kayıtta yeniden yapılır.
@@ -186,7 +190,9 @@ function IntakeForm({ card }: { card: VehicleCard }) {
       const created = await createIntake(card.id, data);
       await navigate(`/is-emirleri/${created.work_order_id}`);
     } catch (caught) {
-      setError(toFormError(caught));
+      const failed = toFormError(caught);
+      setReasonAsked((asked) => asked || failed.field === "km_reason");
+      setError(failed);
       setSubmitting(false);
     }
   }
