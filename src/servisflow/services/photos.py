@@ -53,8 +53,10 @@ def sanitize_image(data: bytes) -> bytes:
     except _DECODE_ERRORS as exc:
         raise ValidationError(NOT_AN_IMAGE) from exc
     upright.thumbnail((MAX_EDGE, MAX_EDGE))
+    # Pillow kaynaktan okuduğu bilgiyi (ör. JPEG yorumu) kayıtta yeniden yazar;
+    # yalnız pikseller kalsın diye bu bilgi atılır.
+    upright.info = {}
     out = io.BytesIO()
-    # Pillow, `exif=` ya da `icc_profile=` verilmedikçe meta veri yazmaz.
     upright.save(out, format="JPEG", quality=JPEG_QUALITY)
     return out.getvalue()
 
