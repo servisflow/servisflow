@@ -9,6 +9,7 @@ import {
   sentRequest,
   SYNTHETIC_CARD,
   SYNTHETIC_ME,
+  SYNTHETIC_TECHNICIAN,
 } from "../../test/api";
 
 const ME = { "GET /api/auth/me": () => json(200, SYNTHETIC_ME) };
@@ -281,5 +282,16 @@ describe("NewVehiclePage [FR-04]", () => {
       .map((box) => box.getAttribute("name"));
     expect(names.join(" ")).not.toMatch(/tc|kimlik|vergi|vkn|tax/i);
     expect(screen.queryByText(/TC Kimlik|Vergi/i)).not.toBeInTheDocument();
+  });
+
+  it("teknisyen formu görmez; yetki yok durumu görünür [ADR-009]", async () => {
+    mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_TECHNICIAN) });
+    renderAt("/araclar/yeni");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Araç kaydını yalnız danışman ve yönetici açabilir.",
+    );
+    expect(screen.queryByRole("textbox", { name: "Plaka" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Kaydet" })).toBeNull();
   });
 });
