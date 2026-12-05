@@ -270,6 +270,35 @@ def test_gecersiz_ayar_400(manager, field, value):
     assert response.json().keys() == {"message"}
 
 
+CONTROL_CHARS = ["\x00", "\x1b", "\n"]
+
+
+@pytest.mark.req("FR-02")
+@pytest.mark.parametrize("char", CONTROL_CHARS)
+@pytest.mark.parametrize("field", ["full_name", "username"])
+def test_denetim_karakterli_personel_bilgisi_400(manager, field, char):
+    body = {
+        "full_name": "Deneme Danışman",
+        "username": "danisman",
+        "role": "advisor",
+        "temp_password": GECICI,
+    }
+    body[field] = body[field][:3] + char + body[field][3:]
+    response = post(manager, "/api/staff", body)
+    assert response.status_code == 400
+    assert response.json().keys() == {"message"}
+
+
+@pytest.mark.req("FR-02")
+@pytest.mark.parametrize("char", CONTROL_CHARS)
+@pytest.mark.parametrize("field", ["name", "address"])
+def test_denetim_karakterli_servis_bilgisi_400(manager, field, char):
+    body = {**AYARLAR, field: f"Deneme{char}Servis"}
+    response = manager.put("/api/settings", json=body, headers=csrf(manager))
+    assert response.status_code == 400
+    assert response.json().keys() == {"message"}
+
+
 @pytest.mark.req("NFR-04")
 @pytest.mark.parametrize("role", ["advisor", "technician"])
 @pytest.mark.parametrize(

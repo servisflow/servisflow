@@ -76,6 +76,10 @@ def test_personel_varken_ilk_yonetici_acilmaz(session, manager):
         ("Ad", "x" * 51, PAROLA),
         ("Ad", "yonetici", "kisa123"),
         ("Ad", "yonetici", "x" * 129),
+        ("A\x00d", "yonetici", PAROLA),
+        ("Ad", "yone\x00tici", PAROLA),
+        ("Ad", "ab\x00cd", PAROLA),
+        ("Ad", "yone\x1btici", PAROLA),
     ],
 )
 def test_gecersiz_ilk_yonetici_bilgisi(session, full_name, username, password):
