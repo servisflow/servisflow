@@ -614,6 +614,19 @@ CASES = (
         "Tanımsız kod: B98",
     ),
     Case(
+        "belge-readme-eksik",
+        DOCS,
+        (
+            replace(
+                "docs/v2/README.md",
+                "| [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) |",
+                "| kod-inceleme-kayitlari.md |",
+            ),
+        ),
+        CHECK_DOCS,
+        "README'de yok:",
+    ),
+    Case(
         "giris-noktasi",
         ENTRY,
         (
