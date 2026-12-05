@@ -31,6 +31,7 @@ from servisflow.repository.models import (
 from servisflow.services.access import Action, Actor, require
 from servisflow.services.clock import ISTANBUL, Clock
 from servisflow.services.errors import DuplicateError, NotFoundError, ValidationError
+from servisflow.services.text import clean_text
 
 SEARCH_LIMIT = 50
 CUSTOMER_LIMIT = 20
@@ -385,10 +386,11 @@ def _for_field(field: str, parse: Callable, *args):
 
 
 def _text(field: str, value: str | None, label: str, maximum: int) -> str:
-    cleaned = " ".join((value or "").split())
-    if not 1 <= len(cleaned) <= maximum:
-        raise ValidationError(f"{label} 1–{maximum} karakter olmalıdır.", field=field)
-    return cleaned
+    """Boşlukları teke indirir; uzunluk ve denetim karakteri ortak `clean_text`'te
+    denetlenir, hata isteğin alanına bağlanır."""
+    message = f"{label} 1–{maximum} karakter olmalıdır."
+    collapsed = " ".join((value or "").split())
+    return _for_field(field, clean_text, collapsed, 1, maximum, message)
 
 
 def _optional_text(
