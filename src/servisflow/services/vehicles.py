@@ -43,7 +43,10 @@ COLOR_MAX = 30
 NAME_MAX = 100
 
 PLATE_REQUIRED = "Plaka zorunludur."
-PLATE_CHARS = "Plaka yalnız Latin harf ve rakam içerir (Ç, Ğ, İ, Ö, Ş, Ü olamaz)."
+PLATE_TURKISH_LETTER = (
+    "Plakada Türkçe harf olamaz: Ç, Ğ, ı, İ, Ö, Ş, Ü yerine C, G, I, O, S, U yazın."
+)
+PLATE_CHARS = "Plaka yalnız Latin harf (A–Z), rakam, boşluk ve tire içerir."
 TURKISH_PLATE_INVALID = (
     "Plaka biçimi geçersiz: il kodu (01–81), 1–3 harf, 2–4 rakam olmalıdır."
 )
@@ -61,7 +64,9 @@ _PHONE_SEPARATORS = re.compile(r"[\s\-()]")
 # `\d` Unicode rakamlarını da kabul eder; veritabanı yalnız ASCII rakam saklar.
 _MOBILE = re.compile(r"5[0-9]{9}")
 _PHONE_QUERY = re.compile(r"[0-9\s\-()]+")
-_SEARCH_SEPARATORS = re.compile(r"[\s\-]")
+# Plakada ayraç: aramada da kayıtta da boşluk ve tire atılır (BR-04).
+_PLATE_SEPARATORS = re.compile(r"[\s\-]")
+_TURKISH_LETTERS = frozenset("çğıöşüÇĞİÖŞÜ")
 _TURKISH_PLATE_START = re.compile(r"(0[1-9]|[1-7][0-9]|8[01])[A-Z]")
 
 
@@ -140,16 +145,18 @@ class VehicleCard:
 
 
 def normalize_plate(raw: str, foreign: bool = False) -> str:
-    """Boşlukları atar ve Latin büyük harfe çevirir; biçimi denetler (BR-04).
+    """Boşluk ve tireleri atar, Latin büyük harfe çevirir; biçimi denetler (BR-04).
 
-    Türkçe harf büyütülmeden reddedilir: Python'da `"ı".upper()` `"I"` verir,
-    önce büyütmek `34 abı 12` girişini sessizce geçirirdi.
+    Aramanın kabul ettiği yazım (`35-XYZ-99`) kayıtta da geçer. Türkçe harf
+    büyütülmeden reddedilir: Python'da `"ı".upper()` `"I"` verir, önce büyütmek
+    `34 abı 12` girişini sessizce geçirirdi.
     """
-    text = "".join((raw or "").split())
+    text = _PLATE_SEPARATORS.sub("", raw or "")
     if not text:
         raise ValidationError(PLATE_REQUIRED)
     if not _ASCII_ALNUM.fullmatch(text):
-        raise ValidationError(PLATE_CHARS)
+        turkish = any(char in _TURKISH_LETTERS for char in text)
+        raise ValidationError(PLATE_TURKISH_LETTER if turkish else PLATE_CHARS)
     plate = text.upper()
     if foreign and not _FOREIGN_PLATE.fullmatch(plate):
         raise ValidationError(FOREIGN_PLATE_INVALID)
@@ -208,7 +215,7 @@ class _Match:
 
 
 def _plate_condition(text: str) -> _Match | None:
-    key = _SEARCH_SEPARATORS.sub("", text)
+    key = _PLATE_SEPARATORS.sub("", text)
     if len(key) < SEARCH_MIN or not _ASCII_ALNUM.fullmatch(key):
         return None
     plate = key.upper()
@@ -282,7 +289,7 @@ def _plate_candidate(text: str, found: bool) -> tuple[str | None, bool]:
     Türk plakası biçimindeki girdi (tireli de) her zaman önerilir; yabancı
     plaka yalnız sonuç yoksa önerilir.
     """
-    key = _SEARCH_SEPARATORS.sub("", text)
+    key = _PLATE_SEPARATORS.sub("", text)
     try:
         return format_plate(normalize_plate(key)), False
     except ValidationError:
