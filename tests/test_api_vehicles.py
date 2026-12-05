@@ -151,7 +151,20 @@ def test_arama_esleseni_neden_ve_maskeli_telefonla_doner(client, q):
 def test_sonuc_yoksa_plaka_onerisi_doner(client):
     login(client)
     body = client.get("/api/search", params={"q": "35xyz99"}).json()
-    assert body == {"hits": [], "plate_candidate": "35 XYZ 99", "truncated": False}
+    assert body == {
+        "hits": [],
+        "plate_candidate": "35 XYZ 99",
+        "plate_candidate_foreign": False,
+        "truncated": False,
+    }
+
+
+@pytest.mark.req("FR-03")
+def test_sonuc_yoksa_yabanci_plaka_onerisi_isaretli_doner(client):
+    login(client)
+    body = client.get("/api/search", params={"q": "AB 123"}).json()
+    assert body["plate_candidate"] == "AB123"
+    assert body["plate_candidate_foreign"] is True
 
 
 @pytest.mark.req("FR-04")

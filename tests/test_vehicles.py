@@ -174,8 +174,31 @@ def test_sonuc_yoksa_plaka_bicimindeki_girdi_yeni_kayit_icin_doner(session, cloc
 
 
 @pytest.mark.req("FR-03")
-@pytest.mark.parametrize("text", ["Zeynep", "VF1RFB", "3"])
-def test_plaka_bicimi_olmayan_girdide_plaka_onerisi_yok(session, clock, text):
+@pytest.mark.parametrize(
+    "text, candidate, foreign",
+    [
+        ("35-XYZ-99", "35 XYZ 99", False),
+        ("35 xyz-99", "35 XYZ 99", False),
+        ("AB 123", "AB123", True),
+        ("b-ab-1234", "BAB1234", True),
+    ],
+)
+def test_sonuc_yoksa_tireli_ve_yabanci_plaka_yeni_kayit_icin_doner(
+    session, clock, text, candidate, foreign
+):
+    register(session, clock)
+    result = search(session, ADVISOR, text)
+    assert result.hits == []
+    assert result.plate_candidate == candidate
+    assert result.plate_candidate_foreign is foreign
+
+
+@pytest.mark.req("FR-03")
+@pytest.mark.parametrize("text", ["Zeynep", "3", "34AA", "AB123"])
+def test_plaka_bicimi_olmayan_ya_da_sonuc_veren_girdide_plaka_onerisi_yok(
+    session, clock, text
+):
+    register(session, clock, plate="AB1234", plate_foreign=True)
     assert search(session, ADVISOR, text).plate_candidate is None
 
 

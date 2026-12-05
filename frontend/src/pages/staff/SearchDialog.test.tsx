@@ -140,6 +140,28 @@ describe("SearchDialog [FR-03]", () => {
     );
   });
 
+  it("yabancı plaka önerisi yeni kayıt formunda yabancı plaka işaretini de taşır", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/search?q=ab+123": () =>
+        json(200, {
+          hits: [],
+          plate_candidate: "AB123",
+          plate_candidate_foreign: true,
+          truncated: false,
+        }),
+    });
+    renderAt("/");
+
+    await userEvent.type(await openSearch(), "ab 123");
+
+    await screen.findByText(/için kayıtlı araç yok/);
+    expect(newVehicleLink()).toHaveAttribute(
+      "href",
+      "/araclar/yeni?plaka=AB123&yabanci=1",
+    );
+  });
+
   it("plaka biçiminde olmayan girdide yeni kayıt formu boş açılır", async () => {
     mockApi({
       ...ME,

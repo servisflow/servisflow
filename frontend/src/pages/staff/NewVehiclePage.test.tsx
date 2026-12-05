@@ -48,6 +48,18 @@ describe("NewVehiclePage [FR-04]", () => {
     );
   });
 
+  it("aramadan gelen yabancı plaka işaretli açılır", async () => {
+    mockApi(ME);
+    renderAt("/araclar/yeni?plaka=AB123&yabanci=1");
+
+    expect(await screen.findByRole("textbox", { name: "Plaka" })).toHaveValue(
+      "AB123",
+    );
+    expect(
+      screen.getByRole("checkbox", { name: "Yabancı plaka" }),
+    ).toBeChecked();
+  });
+
   it("yeni müşteriyle kayıt istek gövdesini gönderir ve araç kartını açar", async () => {
     const fetchMock = mockApi({
       ...ME,
