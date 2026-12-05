@@ -127,6 +127,18 @@ describe("IntakePage [FR-05]", () => {
     ).toHaveAccessibleDescription("Gerekçe yazın.");
   });
 
+  it("gerekçe en fazla 200 karakter yazılabilir [BR-08]", async () => {
+    mockApi({ ...ME, ...CARD_5({ last_reading: LAST }) });
+    renderAt("/araclar/5/kabul");
+    await fillForm({ km: "84259" });
+    const reason = screen.getByRole("textbox", { name: "Düşük km gerekçesi" });
+
+    await userEvent.click(reason);
+    await userEvent.paste("a".repeat(201));
+
+    expect(reason).toHaveValue("a".repeat(200));
+  });
+
   it("km son okumaya eşitse gerekçe alanı yoktur [BR-08]", async () => {
     mockApi({ ...ME, ...CARD_5({ last_reading: LAST }) });
     renderAt("/araclar/5/kabul");

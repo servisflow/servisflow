@@ -10,14 +10,17 @@ import pytest
 from factories import make_staff, make_vehicle
 from fastapi import UploadFile
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from PIL import ExifTags, Image
 
 from servisflow.api import intake as api_intake
 from servisflow.api.app import build_app
 from servisflow.repository.db import make_engine, make_session_factory, prepare_database
+from servisflow.repository.models import Staff
 from servisflow.services.access import Actor, Role
 from servisflow.services.auth import hash_password
 from servisflow.services.errors import PermissionDeniedError, ValidationError
+from servisflow.services.workflow import Status, transition
 
 PAROLA = "dogru-parola-123"
 PAROLA_OZETI = hash_password(PAROLA)  # Argon2id yavaştır; bir kez hesaplanır
@@ -199,6 +202,34 @@ def test_gecersiz_alan_400_ve_alan_adiyla_doner(
     assert response.status_code == 400
     assert response.json()["field"] == field
     assert client.get(f"/api/vehicles/{vehicle_id}").json()["work_orders"] == []
+
+
+def cancel_after_visit(client, headers, vehicle_id, factory, clock):
+    """84.260 km'lik geçmiş ziyaret; iptal edilir, son okuma kalır."""
+    created = take_in(client, headers, vehicle_id).json()
+    with factory.begin() as session:
+        staff = session.scalar(select(Staff).where(Staff.username == "danisman"))
+        actor = Actor(staff.id, Role.ADVISOR)
+        transition(
+            session, clock, actor, created["work_order_id"], Status.CANCELLED, "İptal"
+        )
+
+
+@pytest.mark.req("BR-08")
+@pytest.mark.parametrize(
+    "reason, status",
+    [(" " + "a" * 200 + " ", 201), ("a" * 201, 400)],
+    ids=["200-bosluklu", "201"],
+)
+def test_dusuk_km_gerekcesi_200_karakter_siniri_alan_hatasiyla(
+    client, headers, vehicle_id, factory, clock, reason, status
+):
+    cancel_after_visit(client, headers, vehicle_id, factory, clock)
+    form = {**FORM, "km_in": "84000", "km_reason": reason}
+    response = take_in(client, headers, vehicle_id, form=form)
+    assert response.status_code == status
+    if status == 400:
+        assert response.json()["field"] == "km_reason"
 
 
 @pytest.mark.req("FR-05")
