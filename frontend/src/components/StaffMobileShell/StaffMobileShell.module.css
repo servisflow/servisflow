@@ -1,0 +1,115 @@
+/* Figma Template/StaffMobileShell (home): MobileHeader 64 px, gövde 16 px, BottomNav 81 px. */
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--sf-color-bg-canvas);
+}
+
+/* Figma MobileHeader (leading=none): 64 px, 16 px yan boşluk, alt kenar. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--sf-z-index-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  min-height: 64px;
+  padding: 0 var(--sf-space-4);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  width: 100%;
+  max-width: var(--sf-breakpoint-desktop);
+  margin: 0 auto;
+  padding: var(--sf-space-4) var(--sf-space-4) var(--sf-space-6);
+}
+
+/* Alt menü (81 px) içeriğin sonunu örtmesin: 12 aralık + 64 + 24 alt boşluk. */
+.main::after {
+  flex: none;
+  height: 64px;
+  content: "";
+}
+
+/* Figma BottomNav: 4/8/20/8 iç boşluk (altta güvenli alan), üst kenar. */
+.bottomNav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--sf-z-index-sticky);
+  display: flex;
+  padding: var(--sf-space-1) var(--sf-space-2) var(--sf-space-5);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+/* Figma _BottomNavItem: 56 px, ikon 24 px, seçili label/sm marka, diğeri body/sm ikincil. */
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sf-space-1);
+  height: 56px;
+  padding: 0;
+  border: none;
+  border-radius: var(--sf-radius-md);
+  background: none;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+  text-decoration: none;
+  cursor: pointer;
+
+  --sf-color-icon-current: var(--sf-color-icon-subtle);
+}
+
+.tab[aria-current="page"] {
+  color: var(--sf-color-text-brand);
+  font: var(--sf-font-label-sm);
+
+  --sf-color-icon-current: var(--sf-color-icon-brand);
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.tabIcon {
+  width: var(--sf-size-icon-lg);
+  height: var(--sf-size-icon-lg);
+  color: var(--sf-color-icon-current);
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+}
+
+.account > button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 var(--sf-space-3);
+}

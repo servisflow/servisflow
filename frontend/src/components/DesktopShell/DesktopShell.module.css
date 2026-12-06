@@ -1,0 +1,336 @@
+/*
+ * Figma Template/DesktopShell: SideNav (248 px) + TopBar (64 px) + içerik (24/32 px).
+ * 1280 px altında kenar çubuğu ikon şeridine (72 px) daralır; 600 px altında alt
+ * menü olur (Figma BottomNav ölçüleri). @media içinde var() okunamaz; değerler
+ * tokens.css'teki --sf-breakpoint-tablet (600) ve --sf-breakpoint-wide (1280).
+ */
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--sf-color-bg-canvas);
+}
+
+.sideNav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  width: 248px;
+  height: 100vh;
+  padding: var(--sf-space-5) var(--sf-space-4);
+  border-right: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  padding-left: var(--sf-space-2);
+  border-radius: var(--sf-radius-sm);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+  text-decoration: none;
+}
+
+.logo:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+/* Figma logo "mark": 28 px kare, radius sm, marka dolgusu, 16 px anahtar ikonu. */
+.mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--sf-color-bg-brand-default);
+}
+
+.markIcon {
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-on-color);
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+}
+
+/* Figma _NavItem: 40 px, 12 px iç boşluk, ikon 20 px. */
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  height: var(--sf-size-control-md);
+  padding: 0 var(--sf-space-3);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  text-decoration: none;
+
+  --sf-color-icon-current: var(--sf-color-icon-default);
+}
+
+.navItem:hover {
+  background-color: var(--sf-color-bg-subtle);
+}
+
+.navItem:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.navItem[aria-current="page"] {
+  background-color: var(--sf-color-bg-selected);
+  color: var(--sf-color-text-brand);
+  font: var(--sf-font-body-md-strong);
+
+  --sf-color-icon-current: var(--sf-color-icon-brand);
+}
+
+.navIcon {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  color: var(--sf-color-icon-current);
+}
+
+.navLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  margin: 0;
+  padding-left: var(--sf-space-2);
+}
+
+.shopName {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.user {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Figma TopBar: 64 px, 24 px yan boşluk, 16 px aralık. */
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: var(--sf-z-index-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-4);
+  height: 64px;
+  padding: 0 var(--sf-space-6);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Figma TopBar "search": TextField md görünümünde düğme; 200–420 px. */
+.search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sf-space-2);
+  min-width: 200px;
+  max-width: 420px;
+  height: var(--sf-size-control-md);
+  padding: 0 var(--sf-space-3);
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+  cursor: pointer;
+}
+
+.search:hover {
+  border-color: var(--sf-color-border-input-hover);
+}
+
+.search:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.searchIcon {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  color: var(--sf-color-icon-subtle);
+}
+
+.searchHint {
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kbd {
+  flex: none;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  width: 100%;
+  max-width: 1440px;
+  padding: var(--sf-space-6) var(--sf-space-8);
+}
+
+/* İkon şeridi: logo ve menü adları görünmez ama ekran okuyucu okur. */
+@media (width < 1280px) {
+  .sideNav {
+    width: 72px;
+  }
+
+  .logo {
+    padding-left: 0;
+  }
+
+  .logoText,
+  .navLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .navItem {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .footer {
+    display: none;
+  }
+}
+
+/* Telefon: kenar çubuğu Figma BottomNav ölçüsünde alt menü olur. */
+@media (width < 600px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .sideNav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--sf-z-index-sticky);
+    width: auto;
+    height: auto;
+    padding: var(--sf-space-1) var(--sf-space-2) var(--sf-space-5);
+    border-top: var(--sf-border-width-default) solid
+      var(--sf-color-border-default);
+    border-right: none;
+  }
+
+  .logo {
+    display: none;
+  }
+
+  .nav {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .navItem,
+  .navItem[aria-current="page"] {
+    flex: 1;
+    flex-direction: column;
+    gap: var(--sf-space-1);
+    height: 56px;
+    background: none;
+    font: var(--sf-font-body-sm);
+  }
+
+  .navItem[aria-current="page"] {
+    font: var(--sf-font-label-sm);
+  }
+
+  .navIcon {
+    width: var(--sf-size-icon-lg);
+    height: var(--sf-size-icon-lg);
+  }
+
+  .navLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .topBar {
+    gap: var(--sf-space-2);
+    padding: 0 var(--sf-space-4);
+  }
+
+  /* Sayfa adı sayfanın kendi başlığında yazar; dar ekranda arama ve eylemlere yer kalır. */
+  .title {
+    display: none;
+  }
+
+  .search {
+    min-width: var(--sf-size-control-md);
+  }
+
+  .kbd {
+    display: none;
+  }
+
+  .main {
+    padding: var(--sf-space-4) var(--sf-space-4) var(--sf-space-6);
+  }
+
+  /* Alt menü (81 px) içeriğin sonunu örtmesin: 24 aralık + 56 + 24 alt boşluk. */
+  .main::after {
+    flex: none;
+    height: 56px;
+    content: "";
+  }
+}
