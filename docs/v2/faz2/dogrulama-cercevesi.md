@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.12 taslak · 06.12.2026 · biçimsel model depodan çıktı; değişmezleri testler zorlar (Bölüm 3.7) · ekip incelemesi bekliyor
+> **Durum:** v0.13 taslak · 06.12.2026 · özellik haritası planına UC-08 – UC-14 satırları eklendi (Bölüm 3.6) · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -255,7 +255,16 @@ Harita `docs/v2/ozellik-haritasi/` klasöründedir (A1). Klasörü iskelet PR'ı
 | `teknisyen-islerim` | UC-05 | İşlerim, bulgu (renk, not, fotoğraf), kalem önerisi | Bulgu ve önerilen kalem danışman ekranında görünür; 360 px'te çalışır |
 | `ek-is-onayi` | UC-06 | Onay isteme, müşteri sayfası, kalem kararı, telefonla karar, geçersiz link | Müşteri kararı danışman ekranında görünür; geçersiz link genel mesaj verir |
 | `teslim-ve-kapanis` | UC-07 | Kontrol listesi, kapanış, servis fişi | Fiş toplamı onaylı kalemlerin toplamıdır; ertelenen kalem araç kartında görünür |
+| `randevu-takvimi` | UC-08 | Gün ve hafta görünümü, yeni randevu, Gecikti ve Gelmedi, "Geldi · Kabul başlat" | Randevudan açılan kabul randevuya bağlıdır; :15 başlangıç reddedilir |
+| `tahsilat-ve-fatura` | UC-09 | Tahsilat al, kısmi tahsilat, ters kayıt, fatura oluştur, test modunda gönder, Hata ve yeniden gönderim | Bakiye ve ödeme durumu KT-4'e uyar; fatura toplamı fiş toplamına eşittir; ekranda "test" yazar |
+| `raporlar` | UC-10 | Tarih aralığı, ciro, açık ve geciken işler, onay oranı, teknisyen yükü, açık bakiye; telefon görünümü | Senaryo verisiyle ciro 4.680,00 TL; danışman raporu açamaz |
+| `listeler-ve-musteri-karti` | UC-11 | İş emri, araç ve müşteri listeleri, süzgeç ve sayfalama, müşteri kartı, izinler | Müşteri bakiyesi iş emri bakiyelerinin toplamıdır; TCKN ve VKN maskelidir |
+| `paketler-ve-kontrol-maddeleri` | UC-12 | Paket ve kontrol maddesi ekleme ve pasifleştirme, paketi iş emrine ekleme | Paket Açık'ta onaylı, sonra önerildi kalemlere açılır |
+| `musteri-durum-ve-teslim-ozeti` | UC-13 | Durum sayfası, teslim özeti, fatura PDF'i, süresi geçmiş ve iptal edilmiş link | Teslimden sonra onay düğmesi yoktur; 30 gün sonra genel mesaj görünür |
+| `cevrimdisi-calisma` | UC-14 | Çevrimdışı göstergesi, kuyruğa alma, gönderim, red ve üç eylem, yeniden açılışta kuyruk | Ağ kesikken eklenen bulgu bağlantı gelince 1 kez kaydedilir; başka teknisyene geçen işin öğesi nedeniyle reddedilir ve telefonda kalır |
 | `ortak-akislar` | Tümü | [Ana akış](../03-yapi/ana-akis.md): kabulden teslime | Örnek senaryonun her adımı; fiş toplamı 4.680,00 TL |
+
+UC-08 – UC-14 satırları plandır. Her özellik dosyası, use case kodlandıktan sonra çalışan uygulamadan yazılır; henüz olmayan bir özellik için dosya yazılmaz.
 
 Haritadaki her kayıt davranış düzeyindedir. Kayıt, kodu okumadan sürülebilecek kadar kısadır.
 
@@ -357,3 +366,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.10 | 06.12.2026 | Bölüm 3.2: istek gövdesinin üst sınırı eklendi. Gövde, yetki ve alan denetiminden önce bütünüyle okunuyordu (UC-03, UC-05). Zorlayanı bir ara katman ve bütün yolları gezen bir API testidir; `tools/prove_rules.py` kuralı bozuk örnekte çalıştırır |
 | v0.11 | 06.12.2026 | Bölüm 3.2: metin alanında denetim karakteri kuralı eklendi. Sekme ve satır sonu gibi boşluk sayılan karakterler, denetimden önce kırpılıyor ya da boşluğa dönüyordu (UC-01 – UC-05). Zorlayanları bir birim testi ve bir mimari testtir; `tools/prove_rules.py` iki zorlayanı da bozuk örnekte çalıştırır |
 | v0.12 | 06.12.2026 | Bölüm 3.7: proje sorumlusunun kuralıyla TLA+ modeli ve statechart depodan çıktı; teslim klasöründe durur. Depoya yalnız kod ve testler girer. D3 ve D4 hata yollarını yeniden üreten planlı testler ve D1, D2, D5'in zorlayanları yazıldı. Faz sonu adımı modelin depo dışında olduğunu söyler |
+| v0.13 | 06.12.2026 | Bölüm 3.6: kapsam genişlemesiyle gelen UC-08 – UC-14 için özellik dosyası planı satırları eklendi ([gereksinimler](../faz1/gereksinimler.md), K9). Dosyalar use case kodlanınca çalışan uygulamadan yazılır |
