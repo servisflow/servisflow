@@ -183,7 +183,7 @@ describe("Başka iş emrine geçiş [FR-07]", () => {
 });
 
 describe("Geçiş sürerken [FR-07]", () => {
-  it.fails("diğer geçiş ve iptal düğmeleri kapalıdır", async () => {
+  it("diğer geçiş ve iptal düğmeleri kapalıdır", async () => {
     const move = held();
     mockApi({
       ...ME,

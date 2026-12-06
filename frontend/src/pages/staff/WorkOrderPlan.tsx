@@ -263,6 +263,8 @@ export function StatusActions({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState<Status>();
+  // Bir geçiş sürerken hiçbir geçiş düğmesi ikinci istek göndermez.
+  const moving = busy !== undefined;
   const moves = transitions.filter((to) => to !== "cancelled");
   const canCancel = transitions.includes("cancelled");
 
@@ -296,6 +298,7 @@ export function StatusActions({
             variant="secondary"
             label={transitionLabel(status, to)}
             loading={busy === to}
+            disabled={moving}
             onClick={() => void move(to)}
           />
         ))}
@@ -304,6 +307,7 @@ export function StatusActions({
             variant="danger"
             icon={XCircle}
             label="İptal et"
+            disabled={moving}
             onClick={() => setCancelling(true)}
           />
         )}
@@ -323,6 +327,7 @@ export function StatusActions({
               variant="danger"
               label="İptali onayla"
               loading={busy === "cancelled"}
+              disabled={moving}
             />
             <Button
               variant="secondary"

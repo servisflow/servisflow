@@ -347,7 +347,7 @@ describe("Başka işe geçiş [FR-09]", () => {
 });
 
 describe("Geçiş sürerken [BR-12]", () => {
-  it.fails("diğer geçiş düğmeleri kapalıdır; ikinci istek gitmez", async () => {
+  it("diğer geçiş düğmeleri kapalıdır; ikinci istek gitmez", async () => {
     const move = held();
     const { fetchMock } = page(
       {
