@@ -204,6 +204,7 @@ function StaffShell({
         me.permissions.includes(item.permission),
       )}
       account={account}
+      shopName={me.shop_name ?? undefined}
       onSearch={onSearch}
     >
       {children}

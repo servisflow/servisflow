@@ -45,15 +45,12 @@ describe("StaffLayout oturum [FR-01]", () => {
     expect(await screen.findByText("Murat Kaya · Danışman")).toBeVisible();
   });
 
-  it.fails(
-    "kenar çubuğu servis adını personelin üstünde yazar [FR-02]",
-    async () => {
-      mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
-      renderAt("/");
+  it("kenar çubuğu servis adını personelin üstünde yazar [FR-02]", async () => {
+    mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
+    renderAt("/");
 
-      expect(await screen.findByText("Örnek Oto Servis")).toBeVisible();
-    },
-  );
+    expect(await screen.findByText("Örnek Oto Servis")).toBeVisible();
+  });
 
   it("geçici parolası olan personeli parola ekranına yönlendirir [FR-02]", async () => {
     const me = { ...SYNTHETIC_ME, must_change_password: true };
