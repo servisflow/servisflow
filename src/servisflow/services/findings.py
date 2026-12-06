@@ -68,12 +68,14 @@ def _color(value: str | None) -> FindingColor:
 
 
 def _note(color: FindingColor, note: str | None) -> str | None:
-    """Sarı ve kırmızıda zorunlu, yeşilde isteğe bağlı not (KT-2)."""
-    required = color in NEEDS_EVIDENCE
-    if not required and not (note or "").strip():
-        return None
-    message = NOTE_REQUIRED if required else NOTE_INVALID
-    return _for_field("note", clean_text, note, 1, NOTE_MAX, message, True)
+    """Sarı ve kırmızıda zorunlu, yeşilde isteğe bağlı not (KT-2).
+
+    Uzun not her renkte uzunluk mesajını alır; boş not saklanmaz.
+    """
+    text = _for_field("note", clean_text, note, 0, NOTE_MAX, NOTE_INVALID, True)
+    if not text and color in NEEDS_EVIDENCE:
+        raise ValidationError(NOTE_REQUIRED, field="note")
+    return text or None
 
 
 def _check_photo_count(color: FindingColor, photos: list) -> None:

@@ -182,7 +182,6 @@ def test_not_500_karakter_cok_satirli_olabilir(session, clock, tech, work_order)
 
 
 @pytest.mark.req("FR-10")
-@pytest.mark.xfail(strict=True, reason="uzun not zorunluluk mesajını alıyor")
 @pytest.mark.parametrize("color", ["soon", "urgent"])
 def test_uzun_not_uzunluk_mesajini_alir(session, clock, tech, work_order, color):
     """Sarı ve kırmızıda not yazılmış ama uzun; "zorunludur" mesajı yanıltır."""
