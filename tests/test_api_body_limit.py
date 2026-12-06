@@ -3,11 +3,14 @@
 Fotoğraf yüklemeyen her yolun sınırı 1 MiB'dir. Fotoğraf yollarının sınırı
 en çok fotoğraf sayısı ile fotoğraf başına sınırın çarpımı ve 1 MiB paydır
 (ADR-012, YN-05). Sınır `Content-Length` yoksa ya da yanlışsa da tutar:
-uygulama gövdeden en çok sınır ve bir parça kadar okur. İstek, ASGI
-düzeyinde parça parça verilir ve okunan bayt sayılır. Veriler sentetiktir.
+uygulama gövdeden en çok sınır ve bir parça kadar okur. Fotoğraf yolunun
+mesajı fotoğrafları azaltmayı söyler; diğer yolların mesajı fotoğraftan söz
+etmez. İstek, ASGI düzeyinde parça parça verilir ve okunan bayt sayılır.
+Veriler sentetiktir.
 """
 
 import asyncio
+import json
 import re
 
 import pytest
@@ -23,7 +26,10 @@ from servisflow.services import findings, intake, photos
 MiB = 1024 * 1024
 CHUNK = 64 * 1024
 BODY_MAX = MiB
-TOO_LARGE = "Gönderilen veri çok büyük. Fotoğrafların sayısını ya da boyutunu azaltın."
+TOO_LARGE = "Gönderilen veri çok büyük."
+PHOTOS_TOO_LARGE = (
+    "Gönderilen veri çok büyük. Fotoğrafların sayısını ya da boyutunu azaltın."
+)
 INTAKE_PHOTOS = len(intake.REQUIRED_ANGLES) + intake.MAX_DAMAGE_PHOTOS
 INTAKES = "/api/vehicles/{vehicle_id}/intakes"
 FINDINGS = "/api/work-orders/{work_order_id}/findings"
@@ -108,10 +114,9 @@ def app(factory, clock):  # noqa: F811
     return build_app(factory, clock, None)
 
 
-@pytest.mark.req("NFR-06")
-@pytest.mark.parametrize("framing", FRAMINGS)
-def test_her_yolun_govdesi_sinirlidir(app, advisor, framing):
-    """Fotoğraf yolları dışındaki her POST, PUT, PATCH ve DELETE yolu gezilir."""
+def oversized_calls(app, client, framing):
+    """Fotoğraf yolları dışındaki her POST, PUT, PATCH ve DELETE yoluna 2 MiB
+    JSON gövde gönderir; (yöntem, yol, durum, mesaj, okunan bayt) döner."""
     body = b"x" * (2 * BODY_MAX)
     routes = [
         (method, route.path_format)
@@ -119,17 +124,41 @@ def test_her_yolun_govdesi_sinirlidir(app, advisor, framing):
         for method in sorted((route.methods or set()) & UNSAFE_METHODS)
         if route.path not in UPLOAD_PHOTOS
     ]
-    wrong = []
+    calls = []
     for method, path_format in routes:
         path = re.sub(r"{[^}]+}", "1", path_format)
         status, text, consumed = call(
-            app, advisor, method, path, body, "application/json", framing
+            app, client, method, path, body, "application/json", framing
         )
-        refused = status == 413 and TOO_LARGE in text
-        if consumed > BODY_MAX + CHUNK or not (refused or consumed == 0):
-            wrong.append((method, path_format, status, consumed))
+        message = json.loads(text)["message"] if status == 413 else None
+        calls.append((method, path_format, status, message, consumed))
+    return calls
+
+
+@pytest.mark.req("NFR-06")
+@pytest.mark.parametrize("framing", FRAMINGS)
+def test_her_yolun_govdesi_sinirlidir(app, advisor, framing):
+    calls = oversized_calls(app, advisor, framing)
+    wrong = [
+        (method, path, status, consumed)
+        for method, path, status, _, consumed in calls
+        if consumed > BODY_MAX + CHUNK or not (status == 413 or consumed == 0)
+    ]
     assert wrong == []
-    assert len(routes) > 10
+    assert len(calls) > 10
+
+
+@pytest.mark.req("NFR-06")
+@pytest.mark.xfail(strict=True, reason="413 mesajı her yolda fotoğraftan söz ediyor")
+def test_fotografsiz_yolun_mesaji_fotograftan_soz_etmez(app, advisor):
+    calls = oversized_calls(app, advisor, "gercek")
+    wrong = [
+        (method, path, message)
+        for method, path, status, message, _ in calls
+        if status == 413 and message != TOO_LARGE
+    ]
+    assert wrong == []
+    assert sum(status == 413 for _, _, status, _, _ in calls) > 10
 
 
 @pytest.mark.req("NFR-06")
@@ -149,7 +178,7 @@ def test_fotograf_yolunun_siniri_fotograf_sayisi_ve_boyutundan_gelir(
         app, advisor, "POST", path, body, content_type, framing
     )
     assert (status, consumed <= limit + CHUNK) == (413, True)
-    assert TOO_LARGE in text
+    assert json.loads(text)["message"] == PHOTOS_TOO_LARGE
 
     body, content_type = multipart(field, count, size)
     status, text, consumed = call(
