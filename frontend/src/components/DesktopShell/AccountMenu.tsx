@@ -83,19 +83,21 @@ export function AccountMenu({ account }: { account: ShellAccount }) {
     };
   }, [open]);
 
+  const letters = initials(account.name);
   return (
     <div ref={root} className={styles.root}>
+      {/* Ad görünen baş harfleri de içerir; sesle kumanda eden kullanıcı "MK" diyebilir (WCAG 2.5.3). */}
       <button
         ref={trigger}
         type="button"
         className={styles.trigger}
-        aria-label={`Hesap: ${account.name}`}
+        aria-label={`Hesap: ${account.name}, ${letters}`}
         title={account.name}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
-        <span aria-hidden>{initials(account.name)}</span>
+        <span aria-hidden>{letters}</span>
       </button>
       <div id={panelId} className={styles.panel} hidden={!open}>
         <AccountActions account={account} />

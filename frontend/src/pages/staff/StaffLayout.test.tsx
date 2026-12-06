@@ -17,7 +17,7 @@ const CSRF_COOKIE = "sf_csrf=sentetik-csrf-degeri";
 /** Üst çubuktaki hesap menüsünü açar; parola ve çıkış bu menüdedir. */
 async function openAccountMenu() {
   await userEvent.click(
-    await screen.findByRole("button", { name: "Hesap: Murat Kaya" }),
+    await screen.findByRole("button", { name: "Hesap: Murat Kaya, MK" }),
   );
 }
 
@@ -245,7 +245,9 @@ describe("StaffLayout kabuk [FR-01, FR-08, FR-09, NFR-10]", () => {
     });
     renderAt("/");
     await openAccountMenu();
-    const trigger = screen.getByRole("button", { name: "Hesap: Murat Kaya" });
+    const trigger = screen.getByRole("button", {
+      name: "Hesap: Murat Kaya, MK",
+    });
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     await userEvent.tab();
     expect(

@@ -89,7 +89,9 @@ describe("DesktopShell [NFR-10]", () => {
 
   it("hesap menüsü dışarı tıklanınca kapanır", async () => {
     renderShell({});
-    const trigger = screen.getByRole("button", { name: "Hesap: Murat Kaya" });
+    const trigger = screen.getByRole("button", {
+      name: "Hesap: Murat Kaya, MK",
+    });
 
     await userEvent.click(trigger);
     expect(
