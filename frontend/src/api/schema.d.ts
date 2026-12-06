@@ -937,7 +937,10 @@ export interface components {
      * @enum {string}
      */
     MatchReason: "plate" | "vin" | "phone" | "name";
-    /** MeOut */
+    /**
+     * MeOut
+     * @description Oturumdaki personel; `shop_name` ayarlar kaydedilmediyse boştur.
+     */
     MeOut: {
       /** Id */
       id: number;
@@ -950,6 +953,8 @@ export interface components {
       must_change_password: boolean;
       /** Permissions */
       permissions: string[];
+      /** Shop Name */
+      shop_name: string | null;
     };
     /** NewOwnerIn */
     NewOwnerIn: {

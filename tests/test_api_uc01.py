@@ -271,7 +271,6 @@ def test_ayarlar_once_bos_sonra_kaydedilen_deger(manager):
 
 
 @pytest.mark.req("FR-02")
-@pytest.mark.xfail(strict=True, reason="/api/auth/me servis adını vermiyor")
 def test_oturumdaki_personel_servis_adini_da_alir(manager):
     """Kabuğun kenar çubuğu servis adını personelin üstünde yazar."""
     assert manager.get("/api/auth/me").json()["shop_name"] is None
