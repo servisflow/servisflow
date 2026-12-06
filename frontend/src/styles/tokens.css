@@ -1,6 +1,6 @@
 /*
- * ServisFlow DS v0.1 token'ları. Kaynak: Figma kütüphanesi BdpNT5gP7u1E4O9a1sg0qn,
- * yerel değişkenler ve stiller (okunma tarihi 04.12.2026).
+ * ServisFlow DS v0.2 token'ları. Kaynak: Figma kütüphanesi BdpNT5gP7u1E4O9a1sg0qn,
+ * yerel değişkenler ve stiller (okunma tarihi 06.12.2026).
  * Ad kuralı: Figma "color/bg/brand/default" -> --sf-color-bg-brand-default.
  * Anlamsal token'lar temel token'a var() ile bağlanır; bağ zinciri Figma'daki gibi görünür.
  * Renk ve boşluk değeri yalnız bu dosyada yazılır (stylelint bu dosyayı muaf tutar).
@@ -104,6 +104,13 @@
   --sf-color-icon-danger: var(--sf-color-red-600);
   --sf-color-icon-success: var(--sf-color-green-700);
 
+  /*
+   * Icon context (v0.2): Lucide ikonunun çizgi rengi. Figma'da kip üst öğede seçilir
+   * (default, on-color, brand, danger, disabled); kodda üst öğe bu değişkeni ilgili
+   * ikon token'ına bağlar. Örnek: birincil buton --sf-color-icon-on-color verir.
+   */
+  --sf-color-icon-current: var(--sf-color-icon-default);
+
   /* Color (Light): iş emri durumu */
   --sf-color-status-open-bg: var(--sf-color-gray-100);
   --sf-color-status-open-fg: var(--sf-color-gray-700);
@@ -156,6 +163,13 @@
 
   /* Color (Light): plaka */
   --sf-color-plate-strip: var(--sf-color-blue-800);
+
+  /*
+   * Chart tone (v0.2): grafik çubuğunun dolgusu. Kipler: default (bu değer), hover
+   * (--sf-color-bg-brand-hover), warning (--sf-color-text-warning) ve danger
+   * (--sf-color-bg-danger-default); grafik bileşeni kipi kendi öğesinde seçer.
+   */
+  --sf-color-chart-bar: var(--sf-color-bg-brand-default);
 
   /* Dimension */
   --sf-space-0: 0;
