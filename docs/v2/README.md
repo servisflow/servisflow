@@ -17,7 +17,7 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 
 | Faz | Belge | İçerik | Durum |
 |---|---|---|---|
-| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları, roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-3), FR, NFR, MVP veri kapsamı, terimler | v0.4 taslak |
+| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları, roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-3), FR, NFR, MVP veri kapsamı, terimler | v0.5 taslak |
 | Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 7 use case ve diyagram | v0.2 taslak |
 | Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → özellik dosyası, karar tablosu ve değişmez | v0.4 |
 | Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.1 taslak |
