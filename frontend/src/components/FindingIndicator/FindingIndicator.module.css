@@ -1,0 +1,45 @@
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+  white-space: nowrap;
+}
+
+.indicator[data-appearance="subtle"] {
+  padding: var(--sf-space-2) var(--sf-space-3);
+  border-radius: var(--sf-radius-md);
+}
+
+/* Nokta Figma ölçüsüdür (12 px); token karşılığı yok. */
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--sf-radius-full);
+}
+
+.indicator[data-level="ok"] .dot {
+  background-color: var(--sf-color-finding-ok-default);
+}
+
+.indicator[data-level="soon"] .dot {
+  background-color: var(--sf-color-finding-soon-default);
+}
+
+.indicator[data-level="urgent"] .dot {
+  background-color: var(--sf-color-finding-urgent-default);
+}
+
+.indicator[data-appearance="subtle"][data-level="ok"] {
+  background-color: var(--sf-color-finding-ok-subtle);
+}
+
+.indicator[data-appearance="subtle"][data-level="soon"] {
+  background-color: var(--sf-color-finding-soon-subtle);
+}
+
+.indicator[data-appearance="subtle"][data-level="urgent"] {
+  background-color: var(--sf-color-finding-urgent-subtle);
+}
