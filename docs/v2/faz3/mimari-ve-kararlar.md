@@ -1,6 +1,6 @@
 # Faz 3 · Mimari seçenekler ve teknik kararlar
 
-> **Durum:** v0.5 taslak · 05.12.2026 · ADR-010'a durumu değiştiren isteğin yazma kilidi eklendi · ekip incelemesi bekliyor
+> **Durum:** v0.6 taslak · 06.12.2026 · kapsam genişlemesi: ADR-019 – ADR-022 (öneri) eklendi, ADR-014'e güncelleme yazıldı · ekip incelemesi bekliyor
 >
 > Karar kayıtları v1'deki gibi Nygard'ın ADR biçiminin sadeleştirilmiş hâlidir: bağlam, karar, reddedilen seçenek, sonuç. v1'in ADR-001 – ADR-008'i ([v1 Faz 3 Raporu](../../Faz3_Raporu.md), Bölüm 2.2) iş kuralları için geçerlidir; v2'de değişenler aşağıda "güncelleme" olarak yazıldı, yeni kararlar ADR-009'dan devam eder. Fonksiyon imzaları ve API yolları [servis-arayuzleri.md](servis-arayuzleri.md)'de, tablolar [veri-semasi.md](veri-semasi.md)'de.
 
@@ -55,7 +55,7 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
 *Bağlam:* Çift tıklama ve geri tuşu (R-10); sayfa açıkken yeni kalem eklenmesi (YN-04). *Karar:* `submit_customer_decision` tek veritabanı işlemidir: anahtar ve iş emri durumu doğrulanır; sayfanın gösterdiği kalem kimlikleri (`shown_ids`) istekle gelir ve yalnız bunlar güncellenir: `UPDATE line_item SET approval_status = :karar, approval_id = :onay WHERE id = :id AND approval_status = 'proposed'`. Hiçbir satır etkilenmezse ve kalemler zaten aynı kararlara sahipse sonuç "kararınız alındı" olur (idempotent). Onay kaydı onaylanan toplamın anlık kopyasını tutar; ardından ADR-010 ile durum geçişi yapılır. *Sonuç:* BR-12'nin karar tablosu testleri; çift gönderim testi; TLA+ modeli (değişmez D3 ve D4).
 
 **ADR-014 · Şema ve sürüm.**
-*Bağlam:* v2 şeması v1'inkinden farklıdır; demo verisi sentetiktir. *Karar:* v2 tabloları `v2` dalında v1 tablolarının yerini alır; göç aracı (Alembic) kullanılmaz, tablolar `create_all` ile kurulur. Veritabanında tek satırlık `schema_version` tablosu bulunur; uygulama açılışta sürümü denetler ve v1 veritabanı dosyasıyla başlatılırsa anlaşılır bir hata verir. Plaka ve sahiplik geçmişi tabloları MVP'de yoktur (Faz 1'deki açık karar): plaka ve güncel sahip araç kaydındadır. İşçilik ve parça kalemleri tek `line_item` tablosunda, `kind` alanıyla ayrılır. Sentetik demo verisi `python -m servisflow.demo_data` ile yüklenir. *Reddedilen:* v1 verisini taşımak (gerçek veri yok); kavramsal modeldeki iki ayrı kalem tablosu (onay ve toplam sorguları iki kez yazılırdı).
+*Bağlam:* v2 şeması v1'inkinden farklıdır; demo verisi sentetiktir. *Karar:* v2 tabloları `v2` dalında v1 tablolarının yerini alır; göç aracı (Alembic) kullanılmaz, tablolar `create_all` ile kurulur. Veritabanında tek satırlık `schema_version` tablosu bulunur; uygulama açılışta sürümü denetler ve v1 veritabanı dosyasıyla başlatılırsa anlaşılır bir hata verir. Plaka ve sahiplik geçmişi tabloları MVP'de yoktur (Faz 1'deki açık karar): plaka ve güncel sahip araç kaydındadır. *Güncelleme (06.12.2026, öneri):* kapsam genişleyince araç kartında plaka ve sahiplik geçmişi sekmeleri geldi (FR-26). `plate_record` ve `ownership` tabloları eklenir; güncel plaka ve sahip araç kaydında da kalır, böylece arama ve tekillik değişmez. İşçilik ve parça kalemleri tek `line_item` tablosunda, `kind` alanıyla ayrılır. Sentetik demo verisi `python -m servisflow.demo_data` ile yüklenir. *Reddedilen:* v1 verisini taşımak (gerçek veri yok); kavramsal modeldeki iki ayrı kalem tablosu (onay ve toplam sorguları iki kez yazılırdı).
 
 **ADR-015 · Ön yüz yapısı ve tasarım sistemi.**
 *Bağlam:* Tasarım sistemi Figma'da token, bileşen, desen ve şablon olarak duruyor (KK-2). *Karar:* React, TypeScript (katı mod) ve Vite. Tasarım sistemi token'ları Figma değişkenlerinden `frontend/src/styles/tokens.css` dosyasına CSS değişkeni olarak aktarılır; adlar tasarım sistemindeki kuralı izler (`--sf-color-bg-brand-default`). Bileşenler `frontend/src/components/` altında tasarım sistemindeki adlarla (`Button`, `StatusBadge`, `LicensePlate`, `Pattern/WorkOrderCard` → `WorkOrderCard` …) ve her biri kendi CSS Module dosyasıyla yazılır; sabit renk ya da boşluk değeri yazılmaz. Etkileşimli bileşenler yerel HTML öğeleri üzerine kurulur (`button`, `input`, `select`, `dialog`), böylece klavye ve ekran okuyucu desteği tarayıcıdan gelir. İkonlar tasarım sistemiyle aynı kaynaktan, Lucide'dan. Yönlendirme React Router ile; sayfa listesi role göre kurulur. Durum, onay ve bulgu adları tek bir modülden (`labels.ts`) gelir ve gereksinimlerdeki adlarla aynıdır; kod değerleri tasarım sistemindeki değerlerin alt çizgili hâlidir (`awaiting_approval` ↔ `awaiting-approval`). *Reddedilen:* Hazır bileşen kütüphaneleri (MUI vb.; kendi görsel dilleri tasarım sistemiyle çakışır), Tailwind (token'lar zaten CSS değişkeni olarak var). *Sonuç:* Tasarım kapısı (KK-2) kod üzerinde de uygulanabilir.
@@ -69,7 +69,56 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
 **ADR-018 · API sözleşmesi.**
 *Karar:* REST ve JSON; istek ve yanıt gövdeleri Pydantic şemalarıyla tanımlanır ve FastAPI bunlardan OpenAPI belgesi üretir. Ön yüzün API türleri bu belgeden `openapi-typescript` ile üretilir (yalnız geliştirme bağımlılığı); böylece arka uçta değişen bir alan ön yüzde tür hatası olarak görünür. Hata gövdesi ADR-007'deki biçimdedir. *Reddedilen:* Türleri ön yüzde elle yazmak (iki taraf zamanla ayrışır); GraphQL (bu boyutta gereksiz).
 
-## 4. Kodlama planı
+## 4. Kapsam genişlemesi kararları (öneri)
+
+Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksinimler](../faz1/gereksinimler.md), K9). Aşağıdaki kararlar öneridir; ekip incelemesinde ve ilgili use case'in PR'ında kesinleşir. Her biri reddedilen seçenekleri de yazar.
+
+**ADR-019 · Teknisyen telefonunda çevrimdışı çalışma.** *Durum:* Öneri.
+*Bağlam:* Atölyede bağlantı kopuyor (S21 – S21e). Teknisyen bulgu ve fotoğraf eklemeyi, sayacı ve "yapıldı" işaretini bağlantı beklemeden yapmalı (BR-23). Aynı iş emrini danışman da değiştirir: teknisyeni değiştirir, durumu ilerletir, iptal eder. Kuyruktaki öğe sunucuya geldiğinde dünya değişmiş olabilir. *Karar:*
+- **İstemci kuyruğu:** öğeler tarayıcının IndexedDB deposunda, fotoğraflar `Blob` olarak durur. Uygulama açılışta `navigator.storage.persist()` ister. Her öğe teknisyenin kimliğini, iş emrini, türünü (bulgu, sayaç başlat, sayaç duraklat, yapıldı), telefondaki zamanını ve sıra numarasını taşır.
+- **Tekrar güvenliği (idempotency):** her öğenin telefonda üretilen bir UUID anahtarı vardır. Sunucu `sync_item` tablosunda anahtarı tekil tutar ve öğenin etkisini aynı veritabanı işleminde yazar. Aynı anahtar yeniden gelirse sunucu ilk sonucu döner; yeni etki oluşmaz (KT-5, sütun 1).
+- **Sunucu otoritesi:** sunucu her öğede atamayı, iş emrinin durumunu ve iş kuralını yeniden denetler (KT-5). Telefondaki durum yalnız görünümdür. Durum geçişi çevrimdışı yapılamaz; düğmeler kapalıdır.
+- **Gönderim:** bağlantı gelince telefon öğeleri sırayla, birer birer gönderir. Ağ hatasında öğe kuyrukta kalır ve artan beklemeyle yeniden denenir. Oturum bitmişse kuyruk durur; aynı teknisyen yeniden girince sürer. Başka bir personel girerse öğeler gönderilmez.
+- **Red:** sunucu red nedenini kodla döner (`reassigned`, `status`, `rule`). Telefon öğeyi nedeniyle saklar ve üç eylemi sunar. Uygulama hiçbir öğeyi kendiliğinden silmez. Silme yalnız onaylı "Telefondan sil" ile olur.
+- **Zaman:** telefonun zamanı `client_time` olarak saklanır. Kayıt zamanı sunucunun alış zamanıdır (BR-15). Sayaç aralıkları telefon zamanından hesaplanır; sunucu geleceğe ya da iş emrinin açılışından öncesine düşen zamanı reddeder.
+
+*Reddedilen seçenekler:* (1) Çevrimdışı çalışmamak: proje sorumlusunun kararıyla çelişir. (2) İki yönlü eşitleme ya da CRDT: iş emri durumunun ikinci bir kopyası telefonda yaşar ve sunucunun yetkisi bölünür; bu boyutta gereksiz. (3) Durum geçişlerini de kuyruğa almak: BR-12'nin koşulları sunucuda okunur ve sonra yazılır (ADR-010); çevrimdışı geçiş ancak geç reddedilir ve teknisyen yanlış durumu görür. (4) Yalnız Service Worker "Background Sync": Safari'de yok; kuyruk uygulama açıkken de çalışmalı. (5) Sonradan geleni yazmak ("son yazan kazanır"): danışmanın atama ve iptal kararını ezer.
+*Sonuç:* Kodlamadan önce biçimsel model denetimi gerekir. Model, kuyruktaki öğe ile danışmanın atama, durum geçişi ve iptal adımları arasındaki her sırayı dener; aynı öğenin iki kez gelmesini de dener. Bu, iş emri modelindeki iki kanal yarışıyla aynı sınıftır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md), Bölüm 3.7). Model depoya girmez; değişmezlerini testler zorlar. Kalan risk: telefon tarayıcısı uzun süre açılmayan sitenin verisini silebilir; uygulama bunu engelleyemez.
+
+**ADR-020 · Fatura bağdaştırıcısı.** *Durum:* Öneri.
+*Bağlam:* Fatura kapsamda (BR-21). Gerçek gönderim bir özel entegratör sözleşmesi ister; ekibin sözleşmesi yok (K3). *Karar:*
+- **Biçim:** `services/invoices.py` faturayı servis fişinin anlık kopyasından üretir: UBL-TR 2.1 tabanlı XML (GİB'in UBL-TR 1.2 özelleştirmesi) ve aynı veriden bir PDF. Tutarlar ADR-003'teki fonksiyonlarla hesaplanır; fatura toplamı fiş toplamına eşittir.
+- **Tür seçimi:** bağdaştırıcının `is_registered_user(tax_id)` sorgusu evet derse e-Fatura, değilse e-Arşiv.
+- **Arayüz:** `InvoiceProvider` protokolü: `is_registered_user(tax_id) -> bool` ve `send(document) -> SendResult` (gönderildi ya da hata ve mesaj). Depoda tek uygulama vardır: `TestModeProvider`. Bu uygulama ağa çıkmaz; kayıtlı kullanıcı listesi sentetik bir dosyadır.
+- **Test modu:** ayar `INVOICE_MODE` yalnız `test` değerini alır; başka değerde uygulama açılmaz. Gönderilen faturanın durumu "Gönderildi (test)" olur ve ekranda "test" yazar.
+- **Numara:** GİB biçimi, 16 karakter: 3 karakterli seri öneki, yıl, 9 haneli sıra (örnek: `ABC2026000000001`). e-Fatura ve e-Arşiv için ayrı seri öneki servis ayarındadır. Numara taslak oluşurken, sayaç satırıyla aynı işlemde atanır ve yeniden kullanılmaz. ETTN `uuid4`'tür.
+- **Durum:** Taslak → Gönderildi (test) ya da Hata. Hata'daki fatura düzeltilir ve aynı numarayla yeniden gönderilir. Gönderilen fatura salt okunurdur.
+
+*Reddedilen seçenekler:* (1) Yalnız PDF üretmek: UBL-TR olmadan fatura e-Fatura ya da e-Arşiv sayılmaz. (2) Bir entegratörün test ortamına bağlanmak: hesap ve sözleşme ister, testler dış ağa bağımlı olur. (3) GİB portalına doğrudan bağlanmak: özel entegrasyon izni ister. (4) Numarayı gönderimde atamak: Hata'dan sonra numara değişir ve taslak ile PDF numarasız kalır.
+*Sonuç:* UBL-TR belgesini GİB şemasıyla doğrulayan test (NFR-16); `TestModeProvider`'ın ağa çıkmadığını denetleyen test; gerçek bir entegratör sonradan yalnız yeni bir `InvoiceProvider` uygulamasıdır. Varsayımlar gereksinimler Bölüm 8'dedir.
+
+**ADR-021 · İmzanın alınması ve saklanması.** *Durum:* Öneri.
+*Bağlam:* Kabulde, link onayında ve teslimde çizilen imza zorunlu (BR-22). İmza kanıttır; değişmemeli ve gizli bilgi taşımamalı. *Karar:*
+- **Alma:** `SignaturePad` bileşeni `canvas` üzerinde parmak, kalem ve fareyle çizer; "Temizle" vardır. Boş alanla gönderim kapalıdır. Klavye kullanıcısı için alanın yanında ad ve beyan metni vardır (NFR-10).
+- **Biçim ve sınır:** istemci PNG gönderir. Sunucu Pillow ile açar, gerçek biçimi içerikten PNG değilse reddeder. En büyük boyut 1200 × 400 piksel ve 200 KB'tır. Sunucu görüntüyü bütün meta veriyi atarak yeniden kodlar (ADR-012 ile aynı yol).
+- **Saklama:** `signature` tablosunda `BLOB`; imzalayanın adı, rolü (teslim eden, araç sahibi, teslim alan), zamanı ve görüntünün SHA-256 özeti ile. Kabul belgesi, onay kaydı ve servis fişi imzaya yabancı anahtarla bağlanır. İmza, bağlı olduğu kayıtla aynı işlemde yazılır.
+- **Değişmezlik:** imzanın güncelleme ya da silme yolu yoktur. SQLite tetikleyicisi `signature` tablosundaki `UPDATE` ve `DELETE` deyimini reddeder. İmza yalnız yetkili personele ve ilgili link anahtarına açılır.
+
+*Reddedilen seçenekler:* (1) SVG: içinde betik taşıyabilir; temizlemesi PNG'den zor. (2) Çizgi noktalarını JSON saklamak: gösterim için ayrı çizici ister; kanıt değeri PNG'den yüksek değil. (3) Nitelikli elektronik imza: imza cihazı ve sertifika sağlayıcısı ister; kapsam dışı. (4) Dosya sisteminde saklamak: ADR-012'deki gerekçelerle.
+*Sonuç:* Meta verinin silindiğini, boyut sınırını ve tetikleyiciyi denetleyen testler. Kalan risk: çizilen imzanın hukuki kanıt değeri ıslak ya da elektronik imzayla aynı değildir.
+
+**ADR-022 · Teslimden sonra müşteri linki.** *Durum:* Öneri.
+*Bağlam:* Araç sahibi teslimden sonra özeti ve faturayı linkten görmeli (S22). Onay eylemleri teslimde kapanmalı. ADR-011'de link teslimde geçersizleşiyordu (BR-11 değişti). *Karar:*
+- `approval_link` tablosuna `expires_at`, `first_opened_at` ve `last_opened_at` eklenir. Kapanış işlemi `expires_at` değerini teslim zamanı + 30 gün yapar. İptal işlemi `expires_at` değerini iptal zamanı yapar.
+- `customer_view` iş emrinin durumuna göre üç görünümden birini döner: durum (S10), onay (S9) ya da teslim özeti (S22). Karar gönderimi yalnız Onay bekliyor durumunda kabul edilir; teslimden sonra reddedilir.
+- Fatura PDF'i `GET /api/public/links/{token}/invoice` yolundadır. PDF'te alıcının TCKN'si ya da VKN'si maskesizdir, çünkü fatura bunu ister (BR-20). Sayfadaki değer maskelidir.
+- Süresi geçmiş anahtar, geçersiz ve hiç var olmamış anahtarla aynı genel yanıtı alır (NFR-05).
+- Her okuma `last_opened_at` değerini, ilk okuma `first_opened_at` değerini yazar. Personel ekranı aynı yolu çağırmaz; böylece açılma zamanı yalnız müşteriyi gösterir.
+
+*Reddedilen seçenekler:* (1) Teslimde yeni bir özet linki üretmek: iki link araç sahibini karıştırır, BR-11'in tek link kuralıyla çelişir. (2) Linki süresiz açık tutmak: fatura ve kişisel veri süresiz açıkta kalır. (3) Linki teslimde kapatmak: S22 ekranı kullanılamaz.
+*Sonuç:* Süre sınırını (29 gün 23 saat, 30 gün 1 saniye) ve iptalde hemen kapanmayı denetleyen API testleri. Kalan risk: link anahtarına sahip kişi 30 gün boyunca maskesiz numaralı PDF'i açar. Güvenlik risk değerlendirmesine bu risk eklenmeli.
+
+## 5. Kodlama planı
 
 1. **İskelet PR'ı:**
    - Depo düzeni (`src/servisflow/api/`, `frontend/`); Streamlit kodunun kaldırılması.
@@ -80,6 +129,7 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
    - Örnek olarak giriş ekranı ve uç noktaları; sentetik veri betiği.
    - README'nin depo düzeni ve kurulum bölümleri.
 2. **Use case dalları:** [Süreç belgesindeki](../faz1/surec-ve-araclar.md#5-plan) sırayla, her use case kendi dalında (`uc-0X-kisa-ad`) ve kendi PR'ında. Servis ve API imzaları [servis-arayuzleri.md](servis-arayuzleri.md)'deki sözleşmeye uyar. Her use case kendi ekranlarını ve ihtiyaç duyduğu tasarım sistemi bileşenlerini de içerir.
+3. **Kapsam genişlemesi:** UC-08 – UC-14 aynı kuralla kodlanır. UC-14, ADR-019'un biçimsel model denetimi bitmeden başlamaz. UC-03'ün kodu altı açı, imza ve taslak için genişler; bu değişiklik kendi PR'ında yapılır.
 
 ## Değişiklik geçmişi
 
@@ -90,3 +140,4 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
 | v0.3 | 04.12.2026 | Kararların "Sonuç" satırlarındaki test senaryosu (TC) atıfları [doğrulama çerçevesine](../faz2/dogrulama-cercevesi.md) göre test, model ve özellik dosyası atıflarıyla değiştirildi; kodlama planından `CLAUDE.md` atfı kaldırıldı (dosya artık depoda değil) |
 | v0.4 | 05.12.2026 | ADR-007 güncellemesi: alan hatasında gövdeye `field`, tekillik çakışmasında `existing_id` eklendi. Gerekçe: UC-02'de geçersiz plaka, şasi ve telefon alan bazında gösterilir; aynı plaka var olan araç kartına bağlantıyla reddedilir (FR-04). Kurallar ön yüzde ikinci kez yazılmaz |
 | v0.5 | 05.12.2026 | ADR-010: durumu değiştiren her API isteği işlemini `BEGIN IMMEDIATE` ile açar. Gerekçe: `GUARDS` ve servislerdeki denetimler önce okur, sonra yazar; eş zamanlı iki istekte bu, reddedilen seçenekteki yarış durumunu yeniden açıyordu (UC-04) |
+| v0.6 | 06.12.2026 | Kapsam genişlemesi ([gereksinimler](../faz1/gereksinimler.md), K9): Bölüm 4'te ADR-019 (çevrimdışı çalışma), ADR-020 (fatura bağdaştırıcısı), ADR-021 (imza), ADR-022 (teslimden sonra müşteri linki) öneri olarak eklendi; her biri reddedilen seçenekleri yazar. ADR-014'e plaka ve sahiplik geçmişi tabloları için güncelleme yazıldı. Kodlama planı Bölüm 5 oldu ve 3. adımı aldı |
