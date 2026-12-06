@@ -209,6 +209,28 @@ describe("Kalem öner [FR-10]", () => {
     });
   });
 
+  it.fails(
+    "okunan süre ve miktar kaydetmeden önce görünür [BR-02]",
+    async () => {
+      page({ ...JOB, findings: [URGENT] });
+
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Kalem öner: Bulgu 1" }),
+      );
+      const form = within(
+        screen.getByRole("form", { name: "Kalem öner: Bulgu 1" }),
+      );
+      const hours = form.getByRole("textbox", { name: "Tahmini süre (saat)" });
+      await userEvent.type(hours, "0,5");
+      expect(hours).toHaveAccessibleDescription("Okunan süre: 0,5 saat");
+      await userEvent.click(form.getByRole("radio", { name: "Parça" }));
+      const quantity = form.getByRole("textbox", { name: "Miktar" });
+      await userEvent.clear(quantity);
+      await userEvent.type(quantity, "1.500");
+      expect(quantity).toHaveAccessibleDescription("Okunan miktar: 1.500");
+    },
+  );
+
   it("belirsiz sayı gönderilmez; boş süre null gider", async () => {
     const job = { ...JOB, findings: [URGENT] };
     const { fetchMock } = page(job, {

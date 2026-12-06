@@ -311,6 +311,23 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
     ).toHaveAccessibleDescription("Okunan tutar: 1.000 TL");
   });
 
+  it.fails(
+    "okunan süre ve miktar kaydetmeden önce alanın altında görünür",
+    async () => {
+      page(DETAIL);
+
+      await userEvent.type(await screen.findByLabelText("Süre (saat)"), "1,5");
+      expect(screen.getByLabelText("Süre (saat)")).toHaveAccessibleDescription(
+        "Okunan süre: 1,5 saat",
+      );
+      await userEvent.click(screen.getByLabelText("Parça"));
+      const quantity = screen.getByLabelText("Miktar");
+      await userEvent.clear(quantity);
+      await userEvent.type(quantity, "1.500");
+      expect(quantity).toHaveAccessibleDescription("Okunan miktar: 1.500");
+    },
+  );
+
   it("belirsiz sayı gönderilmez; alanın altında Türkçe yazımı söyler", async () => {
     const fetchMock = page(DETAIL, {
       "POST /api/work-orders/7/lines": () => json(201, DETAIL),
