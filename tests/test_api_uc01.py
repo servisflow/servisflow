@@ -302,6 +302,24 @@ def test_denetim_karakterli_personel_bilgisi_400(manager, field, char):
 
 
 @pytest.mark.req("FR-02")
+@pytest.mark.xfail(strict=True, reason="kenardaki denetim karakteri boşlukla atılıyor")
+@pytest.mark.parametrize("char", ["\t", "\x1f", "\x85"])
+@pytest.mark.parametrize("form", ["{}{}", "{1}{0}"])
+@pytest.mark.parametrize("field", ["full_name", "username"])
+def test_kenarda_denetim_karakterli_personel_bilgisi_400(manager, field, form, char):
+    body = {
+        "full_name": "Deneme Danışman",
+        "username": "danisman",
+        "role": "advisor",
+        "temp_password": GECICI,
+    }
+    body[field] = form.format(char, body[field])
+    response = post(manager, "/api/staff", body)
+    assert response.status_code == 400
+    assert response.json().keys() == {"message"}
+
+
+@pytest.mark.req("FR-02")
 @pytest.mark.parametrize("char", CONTROL_CHARS)
 @pytest.mark.parametrize("field", ["name", "address"])
 def test_denetim_karakterli_servis_bilgisi_400(manager, field, char):

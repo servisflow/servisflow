@@ -253,6 +253,24 @@ def test_sinir_disi_kalem_reddedilir(session, clock, advisor, work_order, line, 
     assert work_order_view(session, clock, advisor, work_order.id).lines == []
 
 
+@pytest.mark.req("FR-06")
+@pytest.mark.xfail(strict=True, reason="boşluk teke indirilip sonra denetleniyor")
+@pytest.mark.parametrize("char", ["\n", "\t", "\x1f", "\x85"])
+@pytest.mark.parametrize(
+    "make, field",
+    [
+        (lambda c: part(name=f"Ön{c}balata"), "description"),
+        (lambda c: part(unit=f"{c}takım"), "unit"),
+    ],
+)
+def test_kalem_metni_bosluk_turu_denetim_karakteri_tasimaz(
+    session, clock, advisor, work_order, make, field, char
+):
+    with pytest.raises(ValidationError) as error:
+        add_line(session, clock, advisor, work_order.id, make(char))
+    assert error.value.field == field
+
+
 @pytest.mark.req("BR-02")
 @pytest.mark.parametrize(
     "line, quantity_x100, unit_price_kurus",

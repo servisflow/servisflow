@@ -374,6 +374,46 @@ def test_oneri_alan_hatasi(session, clock, tech, finding, proposal, field):
     assert count(session, LineItem) == 0
 
 
+# Python'da boşluk sayılan denetim karakterleri; boşluk teke indirilmeden önce
+# denetlenmezse boşluğa döner ya da kaybolur.
+SPACE_CONTROLS = ["\n", "\t", "\r", "\x0b", "\x1f", "\x85"]
+
+
+@pytest.mark.req("FR-10")
+@pytest.mark.xfail(strict=True, reason="boşluk teke indirilip sonra denetleniyor")
+@pytest.mark.parametrize("char", SPACE_CONTROLS)
+@pytest.mark.parametrize(
+    "make, field",
+    [
+        (lambda c: labor(description=f"Disk{c}tornalama"), "description"),
+        (lambda c: part(name=f"{c}Ön fren diski"), "description"),
+        (lambda c: part(unit=f"adet{c}"), "unit"),
+    ],
+)
+def test_oneri_metni_bosluk_turu_denetim_karakteri_tasimaz(
+    session, clock, tech, finding, make, field, char
+):
+    with pytest.raises(ValidationError) as info:
+        propose_line(session, clock, tech, finding.id, make(char))
+    assert info.value.field == field
+    assert count(session, LineItem) == 0
+
+
+@pytest.mark.req("BR-13")
+@pytest.mark.xfail(strict=True, reason="not boşluğu atılıp sonra denetleniyor")
+@pytest.mark.parametrize(
+    "color, note",
+    [("ok", "\r"), ("ok", "\x1f"), ("urgent", "\x1fbalata"), ("soon", "balata\t")],
+)
+def test_notun_kenarindaki_denetim_karakteri_reddedilir(
+    session, clock, tech, work_order, color, note
+):
+    with pytest.raises(ValidationError) as info:
+        add_finding(session, clock, tech, work_order.id, color, note, [jpeg()])
+    assert info.value.field == "note"
+    assert count(session, Finding) == 0
+
+
 @pytest.mark.req("BR-02")
 def test_oneri_sinirdaki_degerleri_kabul_eder(session, clock, tech, finding):
     assert propose_line(session, clock, tech, finding.id, labor("100")).quantity_x100

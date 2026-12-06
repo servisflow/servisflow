@@ -383,6 +383,26 @@ def test_gecersiz_alan_alan_adiyla_reddedilir_ve_hicbir_sey_yazilmaz(
 
 
 @pytest.mark.req("FR-04")
+@pytest.mark.xfail(strict=True, reason="boşluk teke indirilip sonra denetleniyor")
+@pytest.mark.parametrize(
+    "overrides, field",
+    [
+        ({"brand": "Fi\tat"}, "brand"),
+        ({"model": "\x1fEgea"}, "model"),
+        ({"color": "Kırmızı\n"}, "color"),
+        ({"owner_": owner(full_name="Elif\x85Örnek")}, "owner.full_name"),
+    ],
+)
+def test_metin_alani_bosluk_turu_denetim_karakteri_tasimaz(
+    session, clock, overrides, field
+):
+    with pytest.raises(ValidationError) as error:
+        register(session, clock, **overrides)
+    assert error.value.field == field
+    assert count_rows(session, Vehicle) == 0 and count_rows(session, Customer) == 0
+
+
+@pytest.mark.req("FR-04")
 @pytest.mark.parametrize("year", [1900, 2027, None])
 def test_model_yili_sinirlari(session, clock, year):
     assert register(session, clock, model_year=year).model_year == year
