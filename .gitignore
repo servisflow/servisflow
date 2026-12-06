@@ -35,3 +35,6 @@ CLAUDE.local.md
 # pstack'in yerel çıktıları (karar günlükleri, inceleme kayıtları) — repoya girmez
 decisions.tsv
 .audit/
+
+# Sürücünün çalıştırma klasörleri ve kanıtları (frontend/driver) — repoya girmez
+.verify/

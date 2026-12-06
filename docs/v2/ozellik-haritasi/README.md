@@ -1,0 +1,85 @@
+# Özellik haritası
+
+> **Durum:** v0.1 taslak · 04.12.2026 · iskelet PR'ı: dizin, kurallar ve `giris-ve-personel` yazıldı; diğer özellik dosyalarını use case PR'ları yazar
+>
+> Bu klasör, ServisFlow'un kullanıcıya görünen davranışını doğrulamanın kaynağıdır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#36-özellik-haritası), Bölüm 3.6). Uygulamayı sürmeden önce bu dizini oku. Sonra ilgili özellik dosyasını tarif olarak kullan.
+
+## Özellikler
+
+| Özellik dosyası | UC | Durum |
+|---|---|---|
+| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.1: giriş, hatalı giriş, çıkış ve oturumsuz yönlendirme sürülür. CAPTCHA, parola değişikliği, personel ve ayarlar erişilemedi. |
+| `arac-bulma-ve-kayit` | UC-02 | Yazılmadı. UC-02 PR'ı yazar. |
+| `arac-kabulu` | UC-03 | Yazılmadı. UC-03 PR'ı yazar. |
+| `is-emri-ve-pano` | UC-04 | Yazılmadı. UC-04 PR'ı yazar. |
+| `teknisyen-islerim` | UC-05 | Yazılmadı. UC-05 PR'ı yazar. |
+| `ek-is-onayi` | UC-06 | Yazılmadı. UC-06 PR'ı yazar. |
+| `teslim-ve-kapanis` | UC-07 | Yazılmadı. UC-07 PR'ı yazar. |
+| `ortak-akislar` | Tümü | Yazılmadı. Ana akışın bütün adımları kodlanınca yazılır. |
+
+## Temel ön koşullar
+
+> **Uyarı:** Bu çalıştırmanın başlatmadığı bir uygulamayı sürme. Başka birinin oturumunu ve verisini bozarsın.
+
+- Python sanal ortamı `.venv` depo kökünde kurulu olsun. Sürücü Python'u oradan alır; `.venv` yoksa `PATH`'teki `python`'u kullanır.
+- Ön yüzü derle: `frontend/` içinde `npm run build`. Sürücü `frontend/dist/index.html` dosyasını ister.
+- Uygulamayı yalnız sürücüyle başlat: `frontend/` içinde `npm run driver -- launch`.
+- `launch` her çalıştırmada `.verify/<çalıştırma>/` altında yeni ve boş bir SQLite dosyası açar. Uygulama tabloları ilk açılışta kurar (ADR-014).
+- `npm run driver -- doctor` çalıştır. 6 denetimin hepsi `"ok": true` vermeli.
+- Boş veritabanında personel yoktur. İlk yöneticiyi `manager` komutuyla aç.
+- Yalnız sentetik veri kullan (NFR-12). Bu haritadaki örnek hesap: kullanıcı adı `yonetici`, ad `Deneme Yönetici`, parola `deneme-parola-2026`.
+
+## Sürme kuralları
+
+- Komutları `frontend/` klasöründe çalıştır: `npm run driver -- <komut> [seçenekler]`.
+- Her komut 1 satır JSON yazar. `"ok": false` ise çıkış kodu 1'dir ve `error` alanı nedeni söyler.
+- Öğeyi rolü ve erişilebilir adıyla bul: `--role button --name "Giriş yap"`. Alanı etiketiyle bul: `--label "Parola"`. CSS seçici kullanma.
+- Komutları olduğu gibi yaz. Tırnak içindeki adları ve seçenekleri değiştirme.
+- `click` sonucu beklemez. Tıklamadan sonra sonraki ekranın öğesini `wait-for` ya da `text` ile bekle.
+- Komut, çalıştırmayı `--run <ad>` ile seçer. `--run` yoksa son `launch` çalıştırması kullanılır.
+- Git Bash'te önce `export MSYS_NO_PATHCONV=1` çalıştır. Bu değişken yoksa Git Bash `/giris` yolunu Windows yoluna çevirir ve `open` reddeder.
+
+| Komut | Ne yapar |
+|---|---|
+| `launch [--run <ad>] [--port <n>] [--dist <klasör>]` | Boş veritabanıyla sunucuyu ve başsız Chromium'u başlatır. |
+| `doctor` | Salt okunur denetim: sunucu ve tarayıcı süreci bu çalıştırmanın mı, port yanıt veriyor mu, CSP ve nosniff başlıkları, `schema_version` satırı, CDP. |
+| `manager --username <ad> --full-name <ad> --password <parola>` | İlk yönetici hesabını açar (`python -m servisflow.create_manager`). |
+| `open <yol>` | Sayfayı açar ve ağ trafiği durana kadar bekler. |
+| `fill --label <etiket> --value <değer>` | Etiketi verilen alanı doldurur. |
+| `click --role <rol> --name <ad>` | Öğeyi tıklar. |
+| `wait-for --role <rol> --name <ad>` | Öğe görünene kadar bekler (en çok 10 sn; `--timeout <ms>`). |
+| `text --role <rol> [--name <ad>]` | Eşleşen öğelerin metnini `texts` alanına yazar. |
+| `snapshot --out <dosya>` | Sayfanın ARIA ağacını `.yml` dosyasına yazar. |
+| `screenshot --out <dosya>` | Sayfanın tam ekran görüntüsünü `.png` dosyasına yazar. |
+| `audit [--width <px>] [--out <dosya>]` | axe-core ile WCAG 2.2 AA (kontrast dahil) ve yatay taşmayı denetler. Varsayılan genişlik 360 px'tir. İhlal ya da taşma varsa çıkış kodu 1'dir. |
+| `db --sql "SELECT ..."` | Çalıştırmanın veritabanını salt okunur açar. Yalnız tek bir SELECT kabul eder. `stop`'tan sonra da çalışır. |
+| `stop` | Yalnız bu çalıştırmanın sunucu ve tarayıcı süreçlerini durdurur. Profili siler; veritabanını, günlükleri ve kanıtı bırakır. |
+
+## Kanıt kuralları
+
+> **Uyarı:** Kanıt dosyalarını depoya commit etme. Kanıtı PR yorumuna ekle ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#35-kanıt-kuralları), Bölüm 3.5).
+
+- Eylemi ve eylemden sonraki durumu kaydet. Yalnız son ekranı kaydetme.
+- Arayüz kanıtı 2 dosyadır: `snapshot` çıktısı ve `screenshot` çıktısı.
+- Her ekranda `audit` komutunu 1280 px ve 360 px genişlikte çalıştır (NFR-10).
+- Veri değiştiren eylemden sonra değeri `db` komutuyla ikinci bir görünümden oku.
+- Göreli `--out` yolu `.verify/<çalıştırma>/artifacts/` klasörüne yazılır. `stop` bu klasörü silmez.
+- Erişilemeyen yolu adıyla ve nedeniyle yaz. Bu yolu başka bir yoldan doğrulanmış gibi yazma.
+- "Belirsiz" sonuç geçti sayılmaz.
+
+## Özellik dosyası sözleşmesi
+
+Her özellik dosyası 1 H1 başlıkla başlar. Başlıktan sonra durum satırı ve kullanıcıya görünen davranışı anlatan 1 paragraf gelir. Sonra 4 H2 bölümü bu sırayla gelir:
+
+1. `Alt özellikler`: her davranış için kısa bir kimlik ve 1 satır.
+2. `Kullanıcı nasıl ulaşır`: kullanıcının her giriş yolu.
+3. `Sürücüyle sürme`: `Ön koşullar:` satırıyla başlar. Her adım kullanıcı eylemini, sürücü komutunu ve görünen sonucu verir.
+4. `Tuzaklar`: doğrulamayı boşa harcayan ya da geçersiz kılan durumlar. Erişilemeyen alt özellik burada "erişilemedi" ile ve nedeniyle yazılır.
+
+Dosyanın sonunda `Değişiklik geçmişi` tablosu vardır. Haritaya kod ayrıntısı yazma. Yalnız kullanıcı yollarını, erişilebilir adları, gereken durumu, komutları ve görünen kanıtı yaz.
+
+## Değişiklik geçmişi
+
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| v0.1 | 04.12.2026 | İlk sürüm: 8 özellik dosyasının dizini, temel ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi |
