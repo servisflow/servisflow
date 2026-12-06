@@ -22,7 +22,7 @@ describe("parseNumber: Türkçe sayı yazımı [BR-02]", () => {
   );
 
   // "0.500" bin değil yarımdır; grup 0 ile başlarsa nokta binlik ayırıcı değildir.
-  it.fails.each(["0.500", "0.050", "0.001", "00.500", "000.100"])(
+  it.each(["0.500", "0.050", "0.001", "00.500", "000.100"])(
     "%j: grup 0 ile başlar; belirsizdir, alan hatası alır",
     (text) => {
       expect(parseNumber(text)).toEqual({ ok: false, error: NUMBER_INVALID });

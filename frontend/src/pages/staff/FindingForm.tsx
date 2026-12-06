@@ -22,7 +22,7 @@ import {
 import styles from "./FindingForm.module.css";
 import lineStyles from "./LineItems.module.css";
 import pageStyles from "./StaffPage.module.css";
-import { parseNumber } from "./workOrderFormat";
+import { parseNumber, readBack } from "./workOrderFormat";
 
 type Apply = (job: JobOut) => void;
 
@@ -332,6 +332,11 @@ function ProposalForm({
           label={labor ? "Tahmini süre (saat)" : "Miktar"}
           inputMode="decimal"
           value={quantity}
+          helper={
+            labor
+              ? readBack("süre", quantity, "saat")
+              : readBack("miktar", quantity)
+          }
           errorText={errors.quantity}
           onChange={(event) => setQuantity(event.target.value)}
         />
