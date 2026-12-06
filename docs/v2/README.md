@@ -17,19 +17,19 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 
 | Faz | Belge | İçerik | Durum |
 |---|---|---|---|
-| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları (K1 – K9), roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-5), FR, NFR, veri kapsamı, terimler | v0.6 taslak |
-| Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 14 use case ve diyagram | v0.3 taslak |
+| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları (K1 – K9), roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-5, KT-5a), FR, NFR, veri kapsamı, terimler | v0.7 taslak |
+| Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 14 use case ve diyagram | v0.4 taslak |
 | Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → özellik dosyası, karar tablosu ve değişmez | v0.5 |
 | Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.2 taslak |
 | Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, kalite araçları, mimari ön kabul, süreç, kalite kapıları, bitti tanımı, ortam, plan | v0.4 taslak |
 | Faz 2 | [faz1-incelemesi.md](faz2/faz1-incelemesi.md) | Faz 1'in gözden geçirilmesi: yöntem, otomatik denetimler, açık noktalar, bulgu kaydı | v0.1 · inceleme yapılmadı |
 | Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri (arka uç ve ön yüz), yargı maddelerinden oluşan kontrol listeleri, dal koruma | v0.4 taslak |
 | Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.4 taslak |
-| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.13 taslak |
-| Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 32 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.4 taslak |
+| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.14 taslak |
+| Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 32 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.5 taslak |
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
-| Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-022, kodlama planı | v0.6 taslak |
-| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.9 taslak |
+| Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-022, kodlama planı | v0.7 taslak |
+| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.10 taslak |
 | Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.13 taslak |
 | Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.2 · kayıt yok |
 

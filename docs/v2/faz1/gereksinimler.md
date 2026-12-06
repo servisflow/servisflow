@@ -1,6 +1,6 @@
 # Faz 1 · Kapsam ve gereksinimler
 
-> **Durum:** v0.6 taslak · 06.12.2026 · Kapsam Figma tasarımına (S1–S22) genişledi: K3, K5, K6 ve K8 kaldırıldı, K7 daraldı, K9 eklendi · ekip incelemesi bekliyor
+> **Durum:** v0.7 taslak · 06.12.2026 · çevrimdışı model bulguları: KT-5'in 1. ve 2. koşulu düzeldi, KT-5a (öneri) eklendi, BR-24'e sunucunun sayacı duraklatması eklendi · ekip incelemesi bekliyor
 >
 > **Dayandığı belgeler:** [problem ve değer](../02-tanimlama/problem-ve-deger.md) · [personalar](../02-tanimlama/personalar.md) · [kullanıcı hikâyeleri](../02-tanimlama/kullanici-hikayeleri.md) · [veri modeli](../03-yapi/veri-modeli.md) · [iş emri durumları](../03-yapi/is-emri-durumlari.md) · [ekran envanteri](../03-yapi/ekran-envanteri.md)
 >
@@ -141,7 +141,7 @@ Hiçbir rol ekranda TCKN ya da VKN'nin maskesiz hâlini görmez (BR-20). Teknisy
 | **BR-21** | Fatura yalnız **Teslim edildi** durumundaki iş emrinin onaylı kalemlerinden üretilir. Alıcının VKN'si ya da TCKN'si GİB'in kayıtlı kullanıcı listesindeyse tür e-Fatura, değilse e-Arşiv'dir. Fatura UBL-TR biçiminde ve PDF olarak üretilir. Durumlar: Taslak, Gönderildi (test), Hata. Hata durumundaki fatura düzeltilip yeniden gönderilir. Gönderilmiş fatura değiştirilemez. Bir iş emrinin en çok bir faturası vardır. |
 | **BR-22** | Kabulde (teslim eden), link onayında (araç sahibi) ve teslimde (teslim alan) ad, beyan ve çizilen imza zorunludur. Telefonla işlenen kararda imza alınmaz; kanal "telefon" olarak kalır. Kaydedilen imza değiştirilemez (ADR-021). |
 | **BR-23** | Teknisyen telefonu çevrimdışıyken yalnız şunları yapar: bulgu ve fotoğraf ekleme, iş sayacını başlatma ve duraklatma, onaylı kalemi "yapıldı" işaretleme. Durum geçişi sunucu ister. Bekleyen öğe sunucuya gönderilene kadar telefonda kalır; uygulama hiçbir öğeyi kendiliğinden silmez. Sunucu son karar vericidir; sonuç KT-5'tedir. Aynı öğe birden çok kez gelirse tek etki oluşur (ADR-019). |
-| **BR-24** | Teknisyen iş sayacını yalnız atandığı iş emrinde başlatır. Bir teknisyenin aynı anda en çok 1 çalışan sayacı olur; yeni sayaç başlarsa çalışan sayaç duraklar. Çalışma süresi, başlatma ile duraklatma arasındaki sürelerin toplamıdır. Sayaç tutarı değiştirmez; işçilik tutarı kalemdeki süreden gelir (BR-03). |
+| **BR-24** | Teknisyen iş sayacını yalnız atandığı iş emrinde başlatır. Bir teknisyenin aynı anda en çok 1 çalışan sayacı olur; yeni sayaç başlarsa çalışan sayaç duraklar. Çalışma süresi, başlatma ile duraklatma arasındaki sürelerin toplamıdır. Sayaç tutarı değiştirmez; işçilik tutarı kalemdeki süreden gelir (BR-03). İş emri başka teknisyene geçince, iptal edilince ya da Teşhis, İşlemde ve Onay bekliyor dışında bir duruma geçince sunucu çalışan sayacı kendisi duraklatır. Bu duraklatmanın zamanı sunucunun zamanıdır. |
 | **BR-25** | Hazır paket, servisin tanımladığı adlı bir kalem listesidir. Paket iş emrine eklenince her kalemi ayrı bir kalem olur ve BR-09'a uyar: Açık durumunda onaylı, sonra önerildi başlar. Paketin sonradan değişmesi eklenmiş kalemleri değiştirmez. |
 | **BR-26** | Sonraki bakım km'si ve tarihi teslimde girilir ve isteğe bağlıdır. Km, çıkış km'sinden büyüktür; tarih teslim gününden sonradır. Sonraki bakım servis fişinde, araç kartında ve durum sayfasında görünür. Sistem hatırlatma göndermez (K2). |
 | **BR-27** | Ciro, teslim edilmiş iş emirlerinin onaylı kalemlerinin KDV dahil toplamıdır ve teslim gününe yazılır. Ortalama teslim süresi, kabul zamanından teslim zamanına kadar geçen sürenin ortalamasıdır. Ek iş onay oranı, müşteri kararı verilmiş kalemlerde onaylanan kalemlerin oranıdır. Açık bakiye, teslim edilmiş iş emirlerinin 0'dan büyük bakiyelerinin toplamıdır. Raporda yalnız kayıtlı veriden hesaplanan sayılar gösterilir. |
@@ -212,13 +212,28 @@ Net tahsilat onaylı toplamı aşamaz. Tahsilat bakiyeyi aşamaz (BR-17) ve onay
 
 | Koşul | 1 | 2 | 3 | 4 | 5 |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Aynı anahtarlı öğe sunucuda kayıtlı mı? | E | H | H | H | H |
-| Teknisyen iş emrine hâlâ atanmış mı? | – | H | E | E | E |
+| Aynı anahtarlı öğe sunucuda kaydedilmiş mi? | E | H | H | H | H |
+| Öğedeki atama iş emrinin güncel ataması mı? | – | H | E | E | E |
 | İş emrinin durumu bu işleme izin veriyor mu? | – | – | H | E | E |
 | Öğe iş kurallarına uyuyor mu (ör. KT-2)? | – | – | – | H | E |
 | **Sonuç** | Başarılı; değişiklik yok | Red: iş başka teknisyende | Red: iş emrinin yeni durumu yazılır | Red: kuralın mesajı | Kaydedilir |
 
-Sunucuya ulaşılamazsa öğe kuyrukta bekler. Reddedilen öğe, red nedeniyle telefonda kalır. Teknisyen "Danışmanı ara", "Yeniden dene" ya da "Telefondan sil" seçer; silme onay ister.
+Reddedilmiş bir anahtar yeniden gelirse sunucu öğeyi yeniden değerlendirir (sütun 2 – 5). Sunucu reddedilmiş bir öğe için "Başarılı" döndürmez. Red hiçbir etki yazmadığı için yeniden değerlendirme güvenlidir.
+
+Her öğe, telefonun öğeyi eklerken gördüğü atamanın kimliğini taşır. Atama her değiştiğinde yeni kimlik alır. Bu yüzden iş başka teknisyene geçip aynı teknisyene dönerse eski öğe sütun 2'de reddedilir.
+
+Sunucuya ulaşılamazsa öğe kuyrukta bekler. Reddedilen öğe, red nedeniyle telefonda kalır. Teknisyen "Danışmanı ara", "Yeniden dene" ya da "Telefondan sil" seçer; silme onay ister. "Yeniden dene", önce iş listesini yeniler, sonra öğeye telefonun güncel atama kimliğini yazar ve öğeyi kuyruğun sonuna alır.
+
+**KT-5a · Öğe türüne göre izin veren durumlar (KT-5 sütun 3) · Öneri, ekip kararı**
+
+| Öğe | İzin veren durumlar |
+|---|---|
+| Bulgu (fotoğraflarıyla) | Teşhis, İşlemde, Onay bekliyor |
+| Sayaç başlat | Teşhis, İşlemde, Onay bekliyor |
+| Sayaç duraklat | Her durum; sayaç çalışmıyorsa değişiklik olmaz |
+| "Yapıldı" işareti | İşlemde, Onay bekliyor |
+
+Bu tablo çevrimdışı modelle denetlenen öneridir. Kodlanmış UC-05 bulguyu yalnız Teşhis ve İşlemde'de kabul eder; Onay bekliyor için Faz 1 incelemesindeki YN-03 ekip kararını bekler. Parça bekliyor modelde yoktur; ekip bu durumu da karara bağlar.
 
 ## 5. Fonksiyonel gereksinimler (FR)
 
@@ -366,3 +381,4 @@ Kalemlerdeki "ödeyen" alanı MVP'de her zaman araç sahibidir; sigorta ve garan
 | v0.4 | 05.12.2026 | BR-04: plaka normalize edilirken tireler de kaldırılır. Arama `35-XYZ-99` yazımını kabul ediyordu, kayıt reddediyordu; iki yol aynı yazımları kabul eder (UC-02 doğrulama bulgusu). |
 | v0.5 | 06.12.2026 | Tahsilat ve cari hesap K3'ten K8'e taşındı. Proje sorumlusunun kabul ettiği K3 yalnız e-Fatura ve e-Arşivi kapsıyordu; tahsilatın MVP dışı kalması K8'in önerisidir ve ekip kararını bekler. |
 | v0.6 | 06.12.2026 | Proje sorumlusunun kararı: Figma tasarımındaki her ekran (S1–S22) yapılır (K9). K3, K5, K6 ve K8 kaldırıldı; K7'de yalnız çoklu şube kaldı; K2 ve K4'e açıklama eklendi. Kapsam ve kapsam dışı listeleri, rol ve yetki matrisi yeniden yazıldı. BR-04, BR-07, BR-08, BR-11, BR-12, BR-14, BR-15 ve BR-16 değişti: kabulde altı açı ve imza, link teslimden sonra 30 gün açık, TCKN ve VKN yalnız fatura için. BR-17 – BR-27, KT-4, KT-5, FR-16 – FR-32, NFR-15 – NFR-17 eklendi. FR-02, FR-05, FR-11, FR-12, FR-14, NFR-05, NFR-07, NFR-08, NFR-10 ve NFR-12 değişti. Veri kapsamı, varsayımlar ve terimler güncellendi. Kural tablosundaki "Müşteri kaydında TCKN ve VKN alanı yoktur" satırı ve testi fatura use case'i (UC-09) kodlanınca değişir. |
+| v0.7 | 06.12.2026 | ADR-019'un depo dışındaki biçimsel modeli üç boşluk buldu. KT-5'in 1. koşulu "kaydedilmiş mi" oldu: önceki metin reddedilmiş anahtara da "Başarılı" diyordu ve öğe sessizce kayboluyordu. 2. koşul öğedeki atama kimliğini sorar: önceki metin iş aynı teknisyene dönünce bayat öğeyi kabul ediyordu. BR-24'e sunucunun çalışan sayacı duraklatması eklendi: önceki metinde sayaç başkasının işinde çalışmaya devam ediyordu. KT-5a öneri olarak eklendi. "Yeniden dene" öğeyi kuyruğun sonuna alır. |

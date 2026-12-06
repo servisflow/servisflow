@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.9 taslak · 06.12.2026 · kapsam genişlemesinin yeni tabloları ve sütunları öneri olarak eklendi · ekip incelemesi bekliyor
+> **Durum:** v0.10 taslak · 06.12.2026 · `sync_item` ve `work_order` öneri sütunları çevrimdışı modele göre düzeldi · ekip incelemesi bekliyor
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -211,13 +211,13 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 | `invoice_counter` | Seri öneki ve yıl başına son sıra numarası. | ADR-020 |
 | `signature` | PNG (`BLOB`, en çok 200 KB), SHA-256 özeti, imzalayanın adı ve rolü, zaman. Güncelleme ve silme tetikleyiciyle reddedilir. `intake`, `approval` ve `service_slip` tablolarına `signature_id` eklenir. | BR-22, ADR-021 |
 | `time_entry` | İş emri, teknisyen, başlangıç, bitiş (çalışıyorsa boş), telefondaki zaman. Teknisyen başına en çok 1 açık kayıt (kısmi tekil dizin). | BR-24 |
-| `sync_item` | Telefonun ürettiği anahtar (tekil), teknisyen, tür, sonuç (`saved` / `rejected`), red nedeni, telefondaki zaman, alış zamanı. | BR-23, KT-5, ADR-019 |
+| `sync_item` | Telefonun ürettiği anahtar (tekil), teknisyen, tür (bulgu, sayaç başlat, sayaç duraklat, yapıldı; durum geçişi yok), öğedeki atama kimliği, sonuç (`saved` / `rejected`), red nedeni, telefondaki zaman ve sıra numarası, alış zamanı. Reddedilmiş anahtar yeniden gelince satırın sonucu güncellenir; kaydedilmiş anahtarın sonucu değişmez. | BR-23, KT-5, ADR-019 |
 | `service_package`, `package_line` | Paket adı, aktiflik; paket kalemleri `line_item` ile aynı sınırlarla. | BR-25 |
 | `check_item` | Ad, hazır notlar, aktiflik. `finding.check_item_id` isteğe bağlı yabancı anahtardır. | FR-23 |
 | `notification` | Olay türü (`decision_received` / `link_opened` / `appointment_arrived`), iş emri ya da randevu, zaman; personel başına okundu kaydı. | FR-31 |
 | `plate_record`, `ownership` | Plaka ve sahiplik geçmişi: değer, başlangıç ve bitiş. Güncel değer `vehicle`'da da kalır. | FR-26, ADR-014 güncellemesi |
 
-Var olan tablolara eklenecek sütunlar: `customer.marketing_consent` ve izin zamanları (BR-07); `intake.status` (taslak ya da kilitli), `intake.handed_over_by_kind` (BR-08); `photo.angle` değerlerine `odometer` ve `interior` (BR-08); `line_item.done_at` (FR-27); `approval_link.expires_at`, `first_opened_at`, `last_opened_at` (ADR-022); `service_slip.next_service_km` ve `next_service_date` (BR-26); `shop_settings` fatura bilgileri (FR-02).
+Var olan tablolara eklenecek sütunlar: `customer.marketing_consent` ve izin zamanları (BR-07); `intake.status` (taslak ya da kilitli), `intake.handed_over_by_kind` (BR-08); `photo.angle` değerlerine `odometer` ve `interior` (BR-08); `line_item.done_at` (FR-27); `approval_link.expires_at`, `first_opened_at`, `last_opened_at` (ADR-022); `work_order.assignment_id` (teknisyen her değiştiğinde artar; KT-5 sütun 2); `service_slip.next_service_km` ve `next_service_date` (BR-26); `shop_settings` fatura bilgileri (FR-02).
 
 Çatışma: kural tablosundaki "Müşteri kaydında TCKN ve VKN alanı yoktur" kuralının testi (`tests/architecture/test_schema.py`) kurulan şemanın her sütununu tarar. `billing_party` gelince test bu tabloyu dışarıda bırakacak biçimde değişir; değişiklik UC-09'un PR'ında ve kural tablosunda yapılır.
 
@@ -236,3 +236,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.7 | 05.12.2026 | UC-03: `work_order.vehicle_id` (kabulün aracıyla bileşik yabancı anahtar) ve araç başına tek açık iş emri için kısmi tekil dizin; eş zamanlı iki kabul de durur. `intake` için teslim edenin adı (1–100) ve km gerekçesi (1–200) kısıtları. Şema sürümü 4 |
 | v0.8 | 05.12.2026 | UC-04: `line_item` için işçilik süresi en çok 100 saat, açıklama 1–200 ve birim 1–20 karakter, onaylı kalemin fiyatı zorunlu (BR-10). Şema sürümü 5 |
 | v0.9 | 06.12.2026 | Kapsam genişlemesi ([gereksinimler](../faz1/gereksinimler.md), K9): yeni tablolar ve sütunlar öneri olarak eklendi (randevu, tahsilat ve ters kayıt, fatura alıcısı, fatura, imza, zaman kaydı, çevrimdışı öğe, paket, kontrol maddesi, bildirim, plaka ve sahiplik geçmişi). TCKN ve VKN kuralının testiyle çatışma yazıldı |
+| v0.10 | 06.12.2026 | Çevrimdışı modelin bulgularına göre (ADR-019): `sync_item` atama kimliği ve sıra numarası taşır, reddedilmiş anahtarın sonucu güncellenir; `work_order.assignment_id` öneri sütunu eklendi |

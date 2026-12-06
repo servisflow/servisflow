@@ -1,6 +1,6 @@
 # Faz 1 · Use case'ler
 
-> **Durum:** v0.3 taslak · 06.12.2026 · kapsam genişlemesi (K9): UC-01 – UC-07 genişledi, UC-08 – UC-14 eklendi · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 06.12.2026 · UC-14: kaydedilmiş ve reddedilmiş anahtar ayrıldı, "Yeniden dene" kuyruğun sonuna alır · ekip incelemesi bekliyor
 >
 > Ders yönergesi kişi başına en az bir use case istiyor; 7 kişilik ekip için önce 7 use case tanımlandı. Kapsam Figma tasarımına genişleyince (K9) 7 use case daha eklendi. **Sahipler ekip tarafından atanacak;** v1 sahipliğinden devam eden öneri [ekip-ve-roller.md](ekip-ve-roller.md)'de. Gereksinim, kural ve rol tanımları için [gereksinimler.md](gereksinimler.md).
 
@@ -282,7 +282,7 @@ Test fikirleri, use case'in testlerine ve özellik haritasındaki dosyasına gir
 | **Hikâye** | M5, M6 |
 | **Ön koşul** | Teknisyen girişli; iş listesi bağlantı varken telefona alınmış. |
 | **Ana akış** | 1. Bağlantı kesilir; ekranda çevrimdışı göstergesi çıkar (S21). 2. Teknisyen bulgu ve fotoğraf ekler, iş sayacını başlatır ya da duraklatır, onaylı kalemi "yapıldı" işaretler. Telefon her işlemi benzersiz bir anahtarla kuyruğa alır. 3. Bekleyen öğe sayısı göstergede görünür. 4. Bağlantı gelince telefon kuyruğu sırayla gönderir. 5. Sunucu her öğeyi KT-5'e göre işler; kaydedilen öğe kuyruktan çıkar. |
-| **Alternatif ve hata akışları** | 2a. Durum geçişi düğmesi çevrimdışıyken kapalıdır; "Bağlantı gerekiyor" yazar. 4a. Gönderim yarıda kesilir: öğe kuyrukta kalır ve yeniden gönderilir; sunucu aynı anahtarı ikinci kez işlemez. 5a. Sunucu öğeyi reddeder (iş başka teknisyende ya da iş emri başka durumda): öğe nedeniyle telefonda kalır (S21 durumları). Teknisyen "Danışmanı ara" (servis telefonunu arar), "Yeniden dene" ya da "Telefondan sil" seçer. 5b. "Telefondan sil": onay penceresi çıkar; onaylanmazsa öğe kalır. 1a. Uygulama kapanıp açılır: kuyruk durur. |
+| **Alternatif ve hata akışları** | 2a. Durum geçişi düğmesi çevrimdışıyken kapalıdır; "Bağlantı gerekiyor" yazar. 4a. Gönderim yarıda kesilir: öğe kuyrukta kalır ve yeniden gönderilir; sunucu kaydedilmiş anahtarı ikinci kez işlemez. 5a. Sunucu öğeyi reddeder (iş başka teknisyende ya da iş emri başka durumda): öğe nedeniyle telefonda kalır (S21 durumları). Teknisyen "Danışmanı ara" (servis telefonunu arar), "Yeniden dene" ya da "Telefondan sil" seçer. "Yeniden dene" iş listesini yeniler, öğeye güncel atama kimliğini yazar ve öğeyi kuyruğun sonuna alır; sunucu öğeyi yeniden değerlendirir (KT-5). 5c. İş başka teknisyene geçer ya da iptal edilir: sunucu çalışan sayacı kendisi duraklatır (BR-24). 5b. "Telefondan sil": onay penceresi çıkar; onaylanmazsa öğe kalır. 1a. Uygulama kapanıp açılır: kuyruk durur. |
 | **Son koşul** | Her öğe ya sunucuda bir kez kayıtlı ya da nedeniyle telefonda; kendiliğinden silinen öğe yok. |
 | **Kurallar** | BR-12, BR-13, BR-15, BR-23, BR-24 · KT-5 |
 | **Ekranlar** | S21 – S21e Çevrimdışı, S7, S8, S20 |
@@ -296,3 +296,4 @@ Test fikirleri, use case'in testlerine ve özellik haritasındaki dosyasına gir
 | v0.1 | 24.11.2026 | İlk taslak: 7 use case, diyagram, özet tablo |
 | v0.2 | 04.12.2026 | Test fikirlerinin nereye dönüşeceği doğrulama çerçevesine göre güncellendi (TC listesi kaldırıldı) |
 | v0.3 | 06.12.2026 | Kapsam Figma tasarımına genişledi ([gereksinimler](gereksinimler.md), K9). UC-01 – UC-07 genişledi: fatura bilgileri, araç kartı sekmeleri ve plaka ile sahip değişikliği, kabulde altı açı, imza, taslak ve randevu bağı, paketler, pano süzgeçleri ve TV modu, bildirimler, iş sayacı, link açılma zamanı, sonraki bakım. Ekran kodları tasarım özetindeki S kodlarına geçti. UC-08 – UC-14 eklendi. |
+| v0.4 | 06.12.2026 | UC-14, çevrimdışı modelin bulgularına göre güncellendi ([gereksinimler](gereksinimler.md) v0.7): sunucu yalnız kaydedilmiş anahtarı ikinci kez işlemez; "Yeniden dene" güncel atama kimliğiyle kuyruğun sonuna alır; sunucu çalışan sayacı duraklatır |

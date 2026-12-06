@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.13 taslak · 06.12.2026 · özellik haritası planına UC-08 – UC-14 satırları eklendi (Bölüm 3.6) · ekip incelemesi bekliyor
+> **Durum:** v0.14 taslak · 06.12.2026 · ikinci biçimsel hedef: çevrimdışı kuyruk (ADR-019); kuralları Ç1 – Ç6, Y1 ve onları zorlayacak testler (Bölüm 3.7) · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -289,6 +289,28 @@ Modelin saf yöntemde bulduğu 2 hata yolu UC-06'da test olarak yeniden üretili
 
 İki test, ikinci isteği ilk isteğin okuması ile yazması arasında başlatan eş zamanlı biçimiyle de yazılır (`tests/test_api_concurrency.py`). D1'i ve D2'yi `tests/test_workflow.py`'deki geçiş tablosu ve koruma testleri zorlar. D5'i `approval_link.work_order_id` sütununun tekillik kısıtı zorlar; kısıtın testi UC-06'da yazılır. Model bir hata yolu bulursa yolu gerçek kodda test olarak yeniden üret. Her değişmezin bozuk bir kod örneğinde kaldığını göster.
 
+**İkinci hedef: çevrimdışı kuyruk (ADR-019).** Teknisyen telefonundaki kuyruk ile danışmanın atama, durum geçişi ve iptal adımları aynı iş emrini değiştirir; istek ve yanıt kaybolabilir. Bu model de depo dışında durur (06.12.2026). Model, belgelerin önceki metninde Ç3, Ç5 ve Ç6'nın kaldığını gösterdi; düzeltmeler KT-5, KT-5a, BR-24 ve ADR-019'dadır. Kurallar:
+
+| Kural | Kaynak |
+|---|---|
+| Ç1. Bir öğe sunucuda en çok 1 kez etki eder. | BR-23, NFR-15 |
+| Ç2. Öğe yalnız teknisyenin kendi iş emrine ve izin veren durumda kaydedilir. | KT-5, KT-5a |
+| Ç3. Hiçbir öğe sessizce kaybolmaz: kuyruktan yalnız kaydedilince ya da onaylı silmeyle çıkar. | BR-23 |
+| Ç4. Durum geçişi kuyruğa girmez. | BR-12, BR-23 |
+| Ç5. Kaybedilmiş bir atamanın öğesi iş emrine düşmez; iş aynı teknisyene dönse de. | KT-5, R-32 |
+| Ç6. Sayaç yalnız atanan teknisyende ve izin veren durumda çalışır. | BR-24 |
+| Y1. Bağlantı sürdükçe her bekleyen öğe sonunda kaydedilir ya da nedeniyle reddedilir (canlılık). | FR-28 |
+
+UC-14'te kuralları zorlayacak testler (öneri):
+
+- `test_apply_item_same_key_twice_one_effect` (Ç1): aynı anahtar 2 kez gelir; 1 bulgu kaydedilir.
+- `test_apply_item_rejected_key_resent_is_not_success` (Ç3): reddedilen anahtar yeniden gelir; sonuç yine reddir, "kaydedildi" değildir.
+- `test_apply_item_uses_server_state_not_client_view` (Ç2): öğe eski atamayı ve eski durumu taşır; sunucu kendi kaydına göre reddeder.
+- `test_apply_item_from_previous_assignment_rejected` (Ç5): iş başka teknisyene geçer ve geri döner; eski atama kimlikli öğe reddedilir.
+- `test_reassign_and_cancel_pause_running_timer` (Ç6): atama değişince ve iptalde çalışan sayaç durur.
+- `test_sync_item_kind_has_no_status_change` (Ç4): durum geçişi türünde öğe 422 ile reddedilir.
+- Ön yüzde `syncQueue.test.ts` (Ç3, Y1): yalnız "kaydedildi" yanıtı öğeyi kuyruktan çıkarır; "Yeniden dene" öğeyi kuyruğun sonuna alır; "Telefondan sil" onaysız silmez.
+
 ### 3.8. İnsanın görevi
 
 İnsan süreçten çıkmaz; görevi değişir.
@@ -367,3 +389,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.11 | 06.12.2026 | Bölüm 3.2: metin alanında denetim karakteri kuralı eklendi. Sekme ve satır sonu gibi boşluk sayılan karakterler, denetimden önce kırpılıyor ya da boşluğa dönüyordu (UC-01 – UC-05). Zorlayanları bir birim testi ve bir mimari testtir; `tools/prove_rules.py` iki zorlayanı da bozuk örnekte çalıştırır |
 | v0.12 | 06.12.2026 | Bölüm 3.7: proje sorumlusunun kuralıyla TLA+ modeli ve statechart depodan çıktı; teslim klasöründe durur. Depoya yalnız kod ve testler girer. D3 ve D4 hata yollarını yeniden üreten planlı testler ve D1, D2, D5'in zorlayanları yazıldı. Faz sonu adımı modelin depo dışında olduğunu söyler |
 | v0.13 | 06.12.2026 | Bölüm 3.6: kapsam genişlemesiyle gelen UC-08 – UC-14 için özellik dosyası planı satırları eklendi ([gereksinimler](../faz1/gereksinimler.md), K9). Dosyalar use case kodlanınca çalışan uygulamadan yazılır |
+| v0.14 | 06.12.2026 | Bölüm 3.7: ikinci biçimsel hedef olarak ADR-019'un çevrimdışı kuyruğu eklendi. Model depo dışındadır; kuralları Ç1 – Ç6 ve Y1, onları UC-14'te zorlayacak 6 arka uç testi ve 1 ön yüz testi yazıldı |
