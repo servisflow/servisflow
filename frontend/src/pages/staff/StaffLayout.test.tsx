@@ -162,6 +162,31 @@ describe("StaffLayout çıkış [FR-01, NFR-14]", () => {
     expect(router.state.location.pathname).toBe("/");
     expect(screen.getByRole("button", { name: "Çıkış yap" })).toBeEnabled();
   });
+
+  it.fails(
+    "teknisyende çıkış hatası açık Profil penceresinin içinde görünür",
+    async () => {
+      mockApi({
+        "GET /api/auth/me": () => json(200, SYNTHETIC_TECHNICIAN),
+        "GET /api/my-jobs": () => json(200, []),
+        "POST /api/auth/logout": () =>
+          json(403, { message: "Bu işlem için yetkiniz yok." }),
+      });
+      renderAt("/");
+
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Profil" }),
+      );
+      const sheet = screen.getByRole("dialog", { name: "Profil" });
+      await userEvent.click(
+        within(sheet).getByRole("button", { name: "Çıkış yap" }),
+      );
+
+      expect(await within(sheet).findByRole("alert")).toHaveTextContent(
+        "Bu işlem için yetkiniz yok.",
+      );
+    },
+  );
 });
 
 describe("StaffLayout genel arama [FR-03, ADR-009]", () => {
