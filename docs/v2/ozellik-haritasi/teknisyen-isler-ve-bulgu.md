@@ -1,6 +1,6 @@
 # Teknisyen: işlerim ve bulgu kaydı
 
-> **Durum:** v0.1 taslak · 06.12.2026 · UC-05 PR'ı: işlerim, iş detayı, bulgu, KT-2 hataları, fiyatsız öneri, danışmanın görünümü, teknisyenin geçişleri ve başka teknisyenin işi sürülür; gerçek telefon kamerası ve Onay bekliyor erişilemedi
+> **Durum:** v0.2 taslak · 06.12.2026 · öneri formu okunan sayıyı gösterir ve "0.500"ü reddeder · UC-05 PR'ı: işlerim, iş detayı, bulgu, KT-2 hataları, fiyatsız öneri, danışmanın görünümü, teknisyenin geçişleri ve başka teknisyenin işi sürülür; gerçek telefon kamerası ve Onay bekliyor erişilemedi
 >
 > Teknisyenin ilk ekranı "İşlerim"dir (FR-09). Ekran, teknisyene atanmış ve kapanmamış iş emirlerini söz verilen zamana göre sıralı gösterir. Başka teknisyenin işi listede yoktur ve kimlikle de açılmaz. İş ekranında teknisyen şikâyeti ve kabul fotoğraflarını görür, bulgu ekler ve bulguya kalem önerir (FR-10). Bulgu rengi zorunludur. Sarı ve kırmızı bulguda not ve en az bir fotoğraf zorunludur (BR-13, KT-2). Renk her yerde adıyla ve anlamıyla yazar. Önerilen kalemin fiyatı yoktur ve "Önerildi" başlar. Teknisyen ekranında fiyat, tutar ve KDV yoktur. Öneri danışmanın iş emrinde "fiyatsız" görünür. Teknisyen kendi geçişlerini yapar: "Ek iş yok, işleme al", "Parça bekliyor", "Parça geldi", "İşler bitti" (BR-12). Önerilen kalem varken "Ek iş yok" ve "İşler bitti" reddedilir.
 
@@ -14,7 +14,7 @@
 - `bulgu-kt2`: kırmızı ya da sarı bulguda not yoksa "Not" alanı geçersiz işaretlenir: "Sarı ve kırmızı bulguda not zorunludur (en fazla 500 karakter)." Fotoğraf yoksa fotoğraf kutusunun altında "Sarı ve kırmızı bulguda en az bir fotoğraf zorunludur." yazar. Kayıt yazılmaz.
 - `bulgu-sahte-dosya`: fotoğraf olmayan dosya "Dosya bir JPEG ya da PNG fotoğraf değil." alır.
 - `bulgu-kayit`: kaydedilen bulgu `listitem "Bulgu <n>"` olur: renk, not, kaydeden ve zaman, fotoğraflar. Form altında "Bulgu kaydedildi." yazar. Yeşil bulgu not ve fotoğraf olmadan kaydedilir.
-- `oneri`: `button "Kalem öner: Bulgu <n>"` formu açar. İşçilikte "Açıklama" ve "Tahmini süre (saat)", parçada "Parça adı", "Miktar" ve "Birim" vardır. Fiyat alanı yoktur. Belirsiz sayı ("1.5") alan hatası alır: "Binlik için nokta (1.000), ondalık için virgül (1,5) kullanın." Kaydedilen öneri bulgunun altında "Önerildi" yazar.
+- `oneri`: `button "Kalem öner: Bulgu <n>"` formu açar. İşçilikte "Açıklama" ve "Tahmini süre (saat)", parçada "Parça adı", "Miktar" ve "Birim" vardır. Fiyat alanı yoktur. Okunan sayı kaydetmeden önce alanın altında yazar: "Okunan süre: 1,5 saat", "Okunan miktar: 1.500". Belirsiz sayı ("1.5", "0.500") alan hatası alır: "Binlik için nokta (1.000), ondalık için virgül (1,5) kullanın." Kaydedilen öneri bulgunun altında "Önerildi" yazar.
 - `oneri-danisman`: danışmanın iş emrinde "Bulgular" bölümü bulguyu ve önerileri gösterir. "Kalem listesi" öneriyi "× fiyatsız" ve "—" ile yazar; "Fiyatı girilmemiş öneri" "<n> kalem" verir. Danışman öneriyi düzenler ya da siler.
 - `ek-is-yok-red`: önerilen kalem varken "Ek iş yok, işleme al" uyarı verir: "Önerilen kalem var. Önce onay isteyin ya da öneriyi geri çekin." Durum değişmez.
 - `ek-is-yok`: önerilen kalem yoksa iş emri Teşhis'ten İşlemde'ye geçer. Düğmeler "Parça bekliyor" ve "İşler bitti" olur.
@@ -79,3 +79,4 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 06.12.2026 | İlk sürüm: 15 alt özellik, giriş yolları ve sürme adımları çalışan uygulamadan yazıldı; erişilemeyen 3 yol |
+| v0.2 | 06.12.2026 | `oneri`: okunan süre ve miktar alanın altında yazar; 0 ile başlayan binlik grubu ("0.500") belirsizdir. Çalışan uygulamada sürüldü |
