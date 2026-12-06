@@ -6,6 +6,8 @@ ikisi de istemcinin gönderdiği veriden ya da kendi erişebildiği kayıttan ge
 iç bilgi taşımaz. Beklenmeyen
 hatada kullanıcı genel mesajı görür; yığın izi yalnız sunucu günlüğüne gider
 (NFR-06). Her yanıta güvenlik başlıkları eklenir; CORS ara katmanı yoktur.
+İstek gövdesinin üst sınırı vardır; sınırı aşan gövde okunmadan 413 alır
+(`BodyLimitMiddleware`).
 """
 
 import logging
@@ -17,11 +19,12 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
-from starlette.datastructures import MutableHeaders
+from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
 
 from servisflow.api import auth, intake, jobs, shop, staff, vehicles, workorders
 from servisflow.api.deps import csrf_protect
+from servisflow.services import findings, photos
 from servisflow.services.clock import Clock
 from servisflow.services.errors import (
     AuthenticationError,
@@ -32,6 +35,7 @@ from servisflow.services.errors import (
     ServisFlowError,
     ValidationError,
 )
+from servisflow.services.intake import MAX_PHOTOS as INTAKE_MAX_PHOTOS
 
 logger = logging.getLogger(__name__)
 
@@ -42,11 +46,15 @@ ERROR_STATUS = {
     NotFoundError: 404,
     ConflictError: 409,
 }
+BODY_TOO_LARGE = (
+    "Gönderilen veri çok büyük. Fotoğrafların sayısını ya da boyutunu azaltın."
+)
 HTTP_MESSAGES = {
     401: "Giriş yapmanız gerekiyor.",
     403: "Bu işlem için yetkiniz yok.",
     404: "Aradığınız sayfa ya da kayıt bulunamadı.",
     405: "Bu adres bu işlemi desteklemiyor.",
+    413: BODY_TOO_LARGE,
 }
 HTTP_DEFAULT = "İstek işlenemedi."
 INVALID_REQUEST = "İstekteki bilgiler eksik ya da hatalı."
@@ -74,7 +82,9 @@ class ErrorOut(BaseModel):
     existing_id: int | None = None
 
 
-ERROR_RESPONSES = {code: {"model": ErrorOut} for code in (400, 401, 403, 404, 409, 500)}
+ERROR_RESPONSES = {
+    code: {"model": ErrorOut} for code in (400, 401, 403, 404, 409, 413, 500)
+}
 _UNSENT_SCHEMAS = ("HTTPValidationError", "ValidationError")
 
 
@@ -164,6 +174,57 @@ class GuardMiddleware:
             await _message(500, UNEXPECTED)(scope, receive, send_secured)
 
 
+# Fotoğraf yüklemeyen her istek: JSON gövdeleri ve kısa form alanları.
+BODY_MAX = 1024 * 1024
+
+
+def _upload_max(photo_count: int) -> int:
+    """Fotoğraf yolu: en çok fotoğraf × fotoğraf sınırı; metin alanları ve
+    multipart başlıkları için BODY_MAX kadar pay (ADR-012, YN-05)."""
+    return photo_count * photos.MAX_UPLOAD_BYTES + BODY_MAX
+
+
+UPLOAD_BODY_MAX = {
+    intake.create_intake: _upload_max(INTAKE_MAX_PHOTOS),
+    jobs.add_finding: _upload_max(findings.MAX_PHOTOS),
+}
+
+
+class BodyLimitMiddleware:
+    """İstek gövdesine üst sınır: fotoğraf yolunda `UPLOAD_BODY_MAX`, diğer
+    yollarda `BODY_MAX`.
+
+    Sınır, yol bulunduktan sonra gövdenin ilk okunduğu anda belirlenir.
+    `Content-Length` sınırdan büyükse gövde hiç okunmaz. Başlık yoksa ya da
+    yanlışsa okunan bayt sayılır; sınır aşılınca okuma durur. İki durumda da
+    yanıt 413 ve Türkçe mesajdır (`_http_error`).
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        length = Headers(scope=scope).get("content-length", "")
+        declared = int(length) if length.isdigit() else 0
+        received = 0
+
+        async def limited_receive():
+            nonlocal received
+            limit = UPLOAD_BODY_MAX.get(scope.get("endpoint"), BODY_MAX)
+            if declared > limit:
+                raise HTTPException(413)
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > limit:
+                raise HTTPException(413)
+            return message
+
+        await self.app(scope, limited_receive, send)
+
+
 def _serve_frontend(app: FastAPI, dist: Path) -> None:
     """Derlenmiş ön yüz: /assets dosyaları, diğer GET yolları index.html."""
     index = dist / "index.html"
@@ -197,6 +258,7 @@ def build_app(
         app.add_exception_handler(error_type, _servisflow_handler(status_code))
     app.add_exception_handler(RequestValidationError, _invalid_request)
     app.add_exception_handler(HTTPException, _http_error)
+    app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(GuardMiddleware)
     app.include_router(auth.router)
     app.include_router(staff.router)

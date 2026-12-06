@@ -109,7 +109,6 @@ def app(factory, clock):  # noqa: F811
 
 
 @pytest.mark.req("NFR-06")
-@pytest.mark.xfail(strict=True, reason="gövde sınırı yok; düzeltme sonraki commit")
 @pytest.mark.parametrize("framing", FRAMINGS)
 def test_her_yolun_govdesi_sinirlidir(app, advisor, framing):
     """Fotoğraf yolları dışındaki her POST, PUT, PATCH ve DELETE yolu gezilir."""
@@ -134,7 +133,6 @@ def test_her_yolun_govdesi_sinirlidir(app, advisor, framing):
 
 
 @pytest.mark.req("NFR-06")
-@pytest.mark.xfail(strict=True, reason="gövde sınırı yok; düzeltme sonraki commit")
 @pytest.mark.parametrize("framing", FRAMINGS)
 @pytest.mark.parametrize(
     "path_format, field", [(INTAKES, "photo_damage"), (FINDINGS, "photos")]

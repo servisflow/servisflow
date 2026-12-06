@@ -84,6 +84,7 @@ LINT_MESSAGE = "Lint mesajı doğru yolu söyler"
 DOCS = "Belgelerde bağlantılar, bölüm çapaları, sürümler ve kodlar tutarlıdır (KK-1)"
 ENTRY = "Komut satırı betiği Türkçe çıktıyı Windows borusuna da okunur yazar (NFR-13)"
 WRITE_LOCK = "Durumu değiştiren her istek yazma kilidini işlemin başında alır (NFR-07)"
+BODY_LIMIT = "İstek gövdesinin üst sınırı vardır; aşan gövde okunmaz (ADR-012 · YN-05)"
 
 FORBIDDEN_API = "python tools/check_forbidden_api.py src"
 BANDIT = "bandit -r src -t B311,B608"
@@ -661,6 +662,13 @@ CASES = (
         ),
         CHECK_DOCS,
         "README'de yok:",
+    ),
+    Case(
+        "govde-siniri",
+        BODY_LIMIT,
+        (replace(APP_PY, "    app.add_middleware(BodyLimitMiddleware)\n", ""),),
+        "pytest -q tests/test_api_body_limit.py",
+        "FAILED tests/test_api_body_limit.py::test_her_yolun_govdesi_sinirlidir",
     ),
     Case(
         "giris-noktasi",

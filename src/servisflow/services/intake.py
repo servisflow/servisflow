@@ -46,6 +46,8 @@ ANGLE_LABELS = {
     PhotoAngle.DAMAGE: "hasar",
 }
 MAX_DAMAGE_PHOTOS = 4
+# Kabulün en çok fotoğrafı: her zorunlu açıdan 1 ve hasar fotoğrafları (YN-05).
+MAX_PHOTOS = len(REQUIRED_ANGLES) + MAX_DAMAGE_PHOTOS
 COMPLAINT_MAX = 1000
 NAME_MAX = 100
 KM_REASON_MAX = 200
