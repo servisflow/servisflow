@@ -1,0 +1,71 @@
+"""İstek bağımlılıkları: veritabanı oturumu, saat, personel ve CSRF (ADR-016).
+
+`csrf_protect` uygulamanın her yoluna bağlıdır (`build_app`). Durumu değiştiren
+her istek (POST, PUT, PATCH, DELETE) çift gönderim denetiminden geçer; tek
+muafiyet listesi `CSRF_EXEMPT`'tir ve CSRF testi bu listeyi okur.
+"""
+
+from collections.abc import Iterator
+from typing import Annotated, Any
+
+from fastapi import Depends, Request
+from sqlalchemy.orm import Session
+
+from servisflow.services.access import Actor
+from servisflow.services.clock import Clock
+from servisflow.services.sessions import resolve_actor, resolve_staff, verify_csrf
+
+SESSION_COOKIE = "sf_session"
+CSRF_COOKIE = "sf_csrf"
+CSRF_HEADER = "X-CSRF-Token"
+UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+CSRF_EXEMPT = frozenset(
+    {
+        # Girişte henüz oturum ve CSRF değeri yoktur.
+        ("POST", "/api/auth/login"),
+    }
+)
+
+
+def db_session(request: Request) -> Iterator[Session]:
+    """İstek başına tek işlem: başarıda commit; hatada kapanış işlemi geri alır.
+
+    `scope="function"` ile commit yanıt gönderilmeden önce yapılır; commit
+    hatası istemciye başarı olarak dönmez.
+    """
+    with request.app.state.session_factory() as session:
+        yield session
+        session.commit()
+
+
+DbSession = Annotated[Session, Depends(db_session, scope="function")]
+
+
+def get_clock(request: Request) -> Clock:
+    return request.app.state.clock
+
+
+ClockDep = Annotated[Clock, Depends(get_clock)]
+
+
+def current_staff(request: Request, session: DbSession, clock: ClockDep) -> Any:
+    return resolve_staff(session, clock, request.cookies.get(SESSION_COOKIE))
+
+
+def current_actor(request: Request, session: DbSession, clock: ClockDep) -> Actor:
+    return resolve_actor(session, clock, request.cookies.get(SESSION_COOKIE))
+
+
+CurrentStaff = Annotated[Any, Depends(current_staff)]
+CurrentActor = Annotated[Actor, Depends(current_actor)]
+
+
+def csrf_protect(request: Request, session: DbSession) -> None:
+    route = getattr(request.scope.get("route"), "path", None)
+    if request.method not in UNSAFE_METHODS or (request.method, route) in CSRF_EXEMPT:
+        return
+    verify_csrf(
+        session,
+        request.cookies.get(SESSION_COOKIE),
+        request.headers.get(CSRF_HEADER),
+    )

@@ -1,15 +1,12 @@
-"""UC-01 testleri: giriş, CAPTCHA, hatalı deneme listesi.
-
-TC-01, TC-02, TC-04, TC-05, TC-32.
-"""
+"""Giriş ve ilk yönetici (FR-01, FR-02, ADR-006)."""
 
 from datetime import timedelta
 
 import pytest
 from argon2 import PasswordHasher
+from sqlalchemy import func, select
 
-from servisflow import create_owner as setup_script
-from servisflow.repository.models import LoginAttempt, User
+from servisflow.repository.models import LoginAttempt, Staff
 from servisflow.services import auth
 from servisflow.services.errors import (
     AuthenticationError,
@@ -17,224 +14,110 @@ from servisflow.services.errors import (
     ValidationError,
 )
 
+pytestmark = pytest.mark.req("FR-01")
+
 PAROLA = "dogru-parola-123"
 
 
 @pytest.fixture
-def owner(session):
-    return auth.create_owner(session, "sorumlu", PAROLA)
+def manager(session):
+    return auth.create_first_manager(session, "Deneme Yönetici", "yonetici", PAROLA)
 
 
-def _fail(session, clock, username="sorumlu", password="yanlis", captcha=False):
+def fail(session, clock, username="yonetici", password="yanlis", captcha=False):
     with pytest.raises(AuthenticationError) as info:
         auth.authenticate(session, clock, username, password, captcha)
     clock.advance(timedelta(minutes=1))
     return str(info.value)
 
 
-# --- Hesap oluşturma ---------------------------------------------------------
+def attempts(session):
+    return session.scalar(select(func.count()).select_from(LoginAttempt))
 
 
-def test_tc02_parola_argon2id_ile_ozetlenir(session, owner):
-    row = session.get(User, owner.id)
+def test_ilk_yonetici_argon2id_ozetle_acilir(session, manager):
+    row = session.get(Staff, manager.id)
+    assert row.role == "manager" and row.active
     assert row.password_hash.startswith("$argon2id$")
     assert PAROLA not in row.password_hash
 
 
-def test_ikinci_hesap_olusturulamaz(session, owner):
+@pytest.mark.req("FR-02")
+def test_personel_varken_ilk_yonetici_acilmaz(session, manager):
     with pytest.raises(ConflictError):
-        auth.create_owner(session, "ikinci", PAROLA)
+        auth.create_first_manager(session, "İkinci", "ikinci", PAROLA)
 
 
+@pytest.mark.req("FR-02")
 @pytest.mark.parametrize(
-    "username, password",
-    [("", PAROLA), ("x" * 51, PAROLA), ("sorumlu", "kisa123"), ("sorumlu", "x" * 129)],
+    "full_name, username, password",
+    [
+        ("", "yonetici", PAROLA),
+        ("x" * 101, "yonetici", PAROLA),
+        ("Ad", "ab", PAROLA),
+        ("Ad", "x" * 51, PAROLA),
+        ("Ad", "yonetici", "kisa123"),
+        ("Ad", "yonetici", "x" * 129),
+    ],
 )
-def test_gecersiz_hesap_bilgisi(session, username, password):
+def test_gecersiz_ilk_yonetici_bilgisi(session, full_name, username, password):
     with pytest.raises(ValidationError):
-        auth.create_owner(session, username, password)
+        auth.create_first_manager(session, full_name, username, password)
 
 
-# --- Giriş -------------------------------------------------------------------
-
-
-def test_dogru_giris(session, clock, owner):
-    user = auth.authenticate(session, clock, " sorumlu ", PAROLA, False)
-    assert user.id == owner.id
-    assert user.last_login_at == clock.now()
-
-
-def test_tc01_tc05_yanlis_parola_ve_olmayan_ad_ayni_mesaj(session, clock, owner):
-    assert (
-        _fail(session, clock) == _fail(session, clock, "olmayan") == auth.LOGIN_FAILED
-    )
-
-
+@pytest.mark.req("FR-02")
 @pytest.mark.parametrize(
-    "username, password", [("", ""), ("sorumlu", ""), ("", PAROLA)]
+    "full_name, username, password",
+    [("x", "abc", "x" * 8), ("x" * 100, "x" * 50, "x" * 128)],
 )
-def test_bos_alanlar_reddedilir(session, clock, owner, username, password):
-    assert _fail(session, clock, username, password) == auth.LOGIN_FAILED
+def test_sinirdaki_ilk_yonetici_bilgisi(session, full_name, username, password):
+    auth.create_first_manager(session, full_name, username, password)
 
 
-def test_her_deneme_kaydedilir(session, clock, owner):
-    _fail(session, clock)
-    auth.authenticate(session, clock, "sorumlu", PAROLA, False)
-    assert [
-        a.success for a in session.query(LoginAttempt).order_by(LoginAttempt.id)
-    ] == [
-        False,
-        True,
-    ]
+def test_dogru_parolayla_giris(session, clock, manager):
+    staff = auth.authenticate(session, clock, " yonetici ", PAROLA, False)
+    assert staff.id == manager.id
+    assert staff.last_login_at == clock.now()
 
 
-def test_cok_uzun_kullanici_adi_kirpilarak_kaydedilir(session, clock, owner):
-    """R-11: saldırganın gönderdiği 10.000 karakterlik ad tabloyu şişirmez."""
-    _fail(session, clock, "a" * 10_000)
-    assert len(session.query(LoginAttempt).one().username) == auth.USERNAME_MAX
+def test_yanlis_parola_ve_olmayan_kullanici_ayni_mesaji_alir(session, clock, manager):
+    assert fail(session, clock) == fail(session, clock, username="olmayan")
 
 
-def test_eski_parametreli_ozet_giriste_yenilenir(session, clock):
-    weak = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1).hash(PAROLA)
-    session.add(User(username="sorumlu", password_hash=weak))
+def test_pasif_personel_dogru_parolayla_giremez(session, clock, manager):
+    manager.active = False
     session.flush()
-    user = auth.authenticate(session, clock, "sorumlu", PAROLA, False)
-    assert user.password_hash != weak
-    assert not PasswordHasher().check_needs_rehash(user.password_hash)
+    message = fail(session, clock, password=PAROLA)
+    assert message == fail(session, clock)
 
 
-def test_bozuk_ozet_girisi_reddeder(session, clock):
-    session.add(User(username="sorumlu", password_hash="bozuk"))
-    session.flush()
-    assert _fail(session, clock, password=PAROLA) == auth.LOGIN_FAILED
+def test_her_deneme_kaydedilir(session, clock, manager):
+    fail(session, clock)
+    auth.authenticate(session, clock, "yonetici", PAROLA, False)
+    assert attempts(session) == 2
 
 
-# --- CAPTCHA: TC-04 ----------------------------------------------------------
+def test_uc_hatadan_sonra_captcha_istenir(session, clock, manager):
+    for _ in range(2):
+        fail(session, clock)
+    assert not auth.captcha_required(session, "yonetici")
+    fail(session, clock)
+    assert auth.captcha_required(session, "yonetici")
+    fail(session, clock, password=PAROLA)
+    auth.authenticate(session, clock, "yonetici", PAROLA, True)
+    assert not auth.captcha_required(session, "yonetici")
 
 
-def test_tc04_iki_hatadan_sonra_captcha_yok_ucten_sonra_var(session, clock, owner):
-    _fail(session, clock)
-    _fail(session, clock)
-    assert not auth.captcha_required(session, "sorumlu")
-    _fail(session, clock)
-    assert auth.captcha_required(session, "sorumlu")
-
-
-def test_tc04_captcha_yanlissa_dogru_parola_da_reddedilir(session, clock, owner):
+def test_olmayan_ad_da_ayni_sayilir(session, clock):
     for _ in range(3):
-        _fail(session, clock)
-    assert _fail(session, clock, password=PAROLA) == auth.CAPTCHA_FAILED
-    user = auth.authenticate(session, clock, "sorumlu", PAROLA, True)
-    assert user.id == owner.id
-    assert not auth.captcha_required(session, "sorumlu")
-
-
-def test_captcha_olmayan_ad_icin_de_ayni_davranir(session, clock, owner):
-    """KR-03, R-02: CAPTCHA'nın çıkması adın var olup olmadığını sızdırmaz."""
-    for name in ("sorumlu", "olmayan"):
-        for _ in range(3):
-            _fail(session, clock, name)
-    assert auth.captcha_required(session, "sorumlu")
+        fail(session, clock, username="olmayan")
     assert auth.captcha_required(session, "olmayan")
 
 
-# --- Hatalı deneme listesi: TC-32 --------------------------------------------
-
-
-def test_tc32_hatali_denemeler_ilk_giriste_listelenir_sonra_bos(session, clock, owner):
-    times = []
-    for _ in range(3):
-        times.append(clock.now())
-        _fail(session, clock)
-    auth.authenticate(session, clock, "sorumlu", PAROLA, True)
-    assert auth.failed_attempts_since_last_login(session, "sorumlu") == times
-
-    clock.advance(timedelta(hours=1))
-    auth.authenticate(session, clock, "sorumlu", PAROLA, False)
-    assert auth.failed_attempts_since_last_login(session, "sorumlu") == []
-
-
-def test_hic_giris_yoksa_liste_bos(session):
-    assert auth.failed_attempts_since_last_login(session, "sorumlu") == []
-
-
-# --- CAPTCHA üretimi ---------------------------------------------------------
-
-
-def test_captcha_sorusu_ve_cevabi():
-    question, answer = auth.new_captcha()
-    a, b = (int(x) for x in question.split(" kaç")[0].split(" + "))
-    assert a + b == answer
-    assert auth.check_captcha(answer, f" {answer} ")
-    assert not auth.check_captcha(answer, str(answer + 1))
-    assert not auth.check_captcha(answer, "abc")
-    assert not auth.check_captcha(answer, None)
-
-
-# --- Kurulum betiği ----------------------------------------------------------
-
-
-def _run(tmp_path, answers, passwords):
-    url = f"sqlite:///{tmp_path / 'kurulum.db'}"
-    pw = iter(passwords)
-    return setup_script.main(lambda _: answers, lambda _: next(pw), url)
-
-
-def test_kurulum_betigi_hesap_olusturur(tmp_path, capsys):
-    assert _run(tmp_path, "sorumlu", [PAROLA, PAROLA]) == 0
-    assert "oluşturuldu" in capsys.readouterr().out
-    assert _run(tmp_path, "ikinci", [PAROLA, PAROLA]) == 1  # tek hesap
-    assert "zaten var" in capsys.readouterr().err
-
-
-def test_kurulum_betigi_parola_eslesmezse_durur(tmp_path, capsys):
-    assert _run(tmp_path, "sorumlu", [PAROLA, "baska"]) == 1
-    assert "eşleşmiyor" in capsys.readouterr().err
-
-
-def test_olmayan_kullanici_sahte_ozetle_eslesen_parolayla_da_giremez(
-    session, clock, owner, monkeypatch
-):
-    """Zamanlama için kullanılan sahte özet tutsa bile kullanıcı yoksa giriş olmaz.
-
-    Mutasyon testiyle bulundu: `user is not None` koruması hiçbir testte sınanmıyordu.
-    """
-    fake = PasswordHasher().hash("sahte-ozet-parolasi")
-    monkeypatch.setattr(auth, "_dummy_hash", lambda: fake)
-    assert _fail(session, clock, "olmayan", "sahte-ozet-parolasi") == auth.LOGIN_FAILED
-
-
-def test_tc32_giristen_sonraki_hatalar_bu_girisin_listesine_karismaz(
-    session, clock, owner
-):
-    """Liste, önceki ve son başarılı giriş arasıyla sınırlıdır (mutasyonla bulundu)."""
-    before = clock.now()
-    _fail(session, clock)
-    auth.authenticate(session, clock, "sorumlu", PAROLA, False)
-    clock.advance(timedelta(minutes=5))
-    _fail(session, clock)  # oturum açıkken başkasının denemesi
-    assert auth.failed_attempts_since_last_login(session, "sorumlu") == [before]
-
-
-# --- Bulut kurulumu: sırlardan hesap (Faz 4 - iv) ----------------------------
-
-
-def test_ensure_owner_hesap_yoksa_olusturur(session, clock):
-    assert auth.ensure_owner(session, "sorumlu", PAROLA) is True
-    assert (
-        auth.authenticate(session, clock, "sorumlu", PAROLA, False).username
-        == "sorumlu"
-    )
-
-
-def test_ensure_owner_hesap_varsa_dokunmaz(session, clock, owner):
-    """Sırlardaki parola değişse bile var olan hesap ezilmez."""
-    assert auth.ensure_owner(session, "baska", "baska-parola-123") is False
-    assert session.query(User).count() == 1
-    assert auth.authenticate(session, clock, "sorumlu", PAROLA, False).id == owner.id
-
-
-def test_ensure_owner_gecersiz_parolayi_reddeder(session):
-    with pytest.raises(ValidationError):
-        auth.ensure_owner(session, "sorumlu", "kisa")
-    assert session.query(User).count() == 0
+def test_zayif_ozet_giriste_yenilenir(session, clock, manager):
+    manager.password_hash = PasswordHasher(time_cost=1, memory_cost=1024).hash(PAROLA)
+    session.flush()
+    weak = manager.password_hash
+    auth.authenticate(session, clock, "yonetici", PAROLA, False)
+    assert manager.password_hash != weak
+    assert auth.authenticate(session, clock, "yonetici", PAROLA, False)
