@@ -9,6 +9,10 @@
   font: var(--sf-font-body-md-strong);
 }
 
+.field:has(.select:disabled) .label {
+  color: var(--sf-color-text-disabled);
+}
+
 /* Görünmeyen ama ekran okuyucunun okuduğu etiket. */
 .hiddenLabel {
   position: absolute;
@@ -19,6 +23,10 @@
   white-space: nowrap;
 }
 
+/*
+ * İkonlar select'in üstünde durur ve tıklamayı geçirir; böylece kutunun her
+ * yeri listeyi açar. Select, ikonlar kadar iç boşluk bırakır.
+ */
 .control {
   position: relative;
   display: flex;
@@ -41,6 +49,10 @@
     var(--sf-color-border-input-focus);
 }
 
+.control:has(.select[aria-invalid="true"]) {
+  border-color: var(--sf-color-border-input-error);
+}
+
 .control:has(.select:disabled) {
   border-color: var(--sf-color-border-input-disabled);
   background-color: var(--sf-color-bg-disabled);
@@ -50,7 +62,7 @@
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 var(--sf-space-8) 0 var(--sf-space-3);
+  padding: 0 var(--sf-space-10) 0 var(--sf-space-3);
   border: none;
   outline: none;
   background: none;
@@ -65,11 +77,51 @@
   cursor: default;
 }
 
-.icon {
+.control[data-leading="true"] .select {
+  padding-left: var(--sf-space-10);
+}
+
+.icon,
+.leadingIcon {
   position: absolute;
-  right: var(--sf-space-3);
-  width: var(--sf-size-icon-sm);
-  height: var(--sf-size-icon-sm);
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
   color: var(--sf-color-icon-default);
   pointer-events: none;
+}
+
+.icon {
+  right: var(--sf-space-3);
+}
+
+.leadingIcon {
+  left: var(--sf-space-3);
+  color: var(--sf-color-icon-subtle);
+}
+
+/* lg (mobil): 48 px kutu, 16 px kenar boşluğu, body/lg metin. */
+.field[data-size="lg"] .control {
+  height: var(--sf-size-control-lg);
+}
+
+.field[data-size="lg"] .select {
+  padding: 0 var(--sf-space-12) 0 var(--sf-space-4);
+  font: var(--sf-font-body-lg);
+}
+
+.field[data-size="lg"] .control[data-leading="true"] .select {
+  padding-left: var(--sf-space-12);
+}
+
+.field[data-size="lg"] .icon {
+  right: var(--sf-space-4);
+}
+
+.field[data-size="lg"] .leadingIcon {
+  left: var(--sf-space-4);
+}
+
+.control:has(.select:disabled) .icon,
+.control:has(.select:disabled) .leadingIcon {
+  color: var(--sf-color-icon-disabled);
 }

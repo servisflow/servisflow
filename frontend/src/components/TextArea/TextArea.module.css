@@ -9,9 +9,14 @@
   font: var(--sf-font-body-md-strong);
 }
 
+.field:has(.input:disabled) .label {
+  color: var(--sf-color-text-disabled);
+}
+
+/* En küçük yükseklik Figma ölçüsüdür (md 96 px, lg 120 px); token karşılığı yok. */
 .input {
-  min-height: var(--sf-size-control-lg);
-  padding: var(--sf-space-3);
+  min-height: 96px;
+  padding: var(--sf-space-2) var(--sf-space-3);
   border: var(--sf-border-width-default) solid
     var(--sf-color-border-input-default);
   border-radius: var(--sf-radius-md);
@@ -22,7 +27,11 @@
   resize: vertical;
 }
 
-.input:hover {
+.input::placeholder {
+  color: var(--sf-color-text-secondary);
+}
+
+.input:hover:not(:where([readonly])) {
   border-color: var(--sf-color-border-input-hover);
 }
 
@@ -33,30 +42,29 @@
     var(--sf-color-border-input-focus);
 }
 
+/* Salt okunur görünüm TextField ile aynı seçimdir (bkz. TextField.module.css). */
+.input[readonly] {
+  background-color: var(--sf-color-bg-subtle);
+}
+
 .input[aria-invalid="true"] {
   border-color: var(--sf-color-border-input-error);
 }
 
-.helper,
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--sf-space-1);
-  margin: 0;
-  font: var(--sf-font-body-sm);
+.input:disabled {
+  border-color: var(--sf-color-border-input-disabled);
+  background-color: var(--sf-color-bg-disabled);
+  color: var(--sf-color-text-disabled);
+  resize: none;
 }
 
-.helper {
-  color: var(--sf-color-text-secondary);
+.input:disabled::placeholder {
+  color: var(--sf-color-text-disabled);
 }
 
-.error {
-  color: var(--sf-color-text-danger);
-}
-
-.errorIcon {
-  flex: none;
-  width: var(--sf-size-icon-sm);
-  height: var(--sf-size-icon-sm);
-  color: var(--sf-color-icon-danger);
+/* lg (mobil): 120 px, 12/16 px iç boşluk, body/lg metin. */
+.field[data-size="lg"] .input {
+  min-height: 120px;
+  padding: var(--sf-space-3) var(--sf-space-4);
+  font: var(--sf-font-body-lg);
 }

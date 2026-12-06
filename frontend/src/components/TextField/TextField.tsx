@@ -1,5 +1,6 @@
-import { CircleExclamationPoint, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useId, type InputHTMLAttributes } from "react";
+import { FieldMessage } from "./FieldMessage";
 import styles from "./TextField.module.css";
 import { useFieldError } from "./useFieldError";
 
@@ -16,9 +17,11 @@ type TextFieldProps = Omit<
 };
 
 /**
- * Tek satırlık metin girişi. Etiket her zaman görünür; hata ikon ve metinle verilir
- * ve aria-describedby ile alana bağlanır. Alan değişince hata kalkar
- * (`useFieldError`). Masaüstünde md, mobilde lg.
+ * Tek satırlık metin girişi. Etiket her zaman görünür ve alanın erişilebilir
+ * adıdır. Hata ikon ve metinle verilir, yardım metninin yerini alır ve
+ * aria-describedby ile alana bağlanır; alan aria-invalid taşır. Alan değişince
+ * hata kalkar (`useFieldError`). Salt okunur alan odaklanabilir, değeri
+ * seçilebilir ama değiştirilemez. Masaüstünde md, mobilde lg.
  */
 export function TextField({
   label,
@@ -28,6 +31,7 @@ export function TextField({
   leadingIcon: LeadingIcon,
   trailingIcon: TrailingIcon,
   id,
+  disabled,
   onChange,
   ...rest
 }: TextFieldProps) {
@@ -41,11 +45,14 @@ export function TextField({
         {label}
       </label>
       <div className={styles.control}>
-        {LeadingIcon && <LeadingIcon className={styles.icon} aria-hidden />}
+        {LeadingIcon && (
+          <LeadingIcon className={styles.leadingIcon} aria-hidden />
+        )}
         <input
           {...rest}
           ref={ref}
           id={inputId}
+          disabled={disabled}
           className={styles.input}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || helper ? messageId : undefined}
@@ -56,34 +63,12 @@ export function TextField({
         />
         {TrailingIcon && <TrailingIcon className={styles.icon} aria-hidden />}
       </div>
-      <FieldMessage id={messageId} errorText={error} helper={helper} />
+      <FieldMessage
+        id={messageId}
+        errorText={error}
+        helper={helper}
+        disabled={disabled}
+      />
     </div>
   );
-}
-
-function FieldMessage({
-  id,
-  errorText,
-  helper,
-}: {
-  id: string;
-  errorText: string | undefined;
-  helper: string | undefined;
-}) {
-  if (errorText) {
-    return (
-      <p id={id} className={styles.error}>
-        <CircleExclamationPoint className={styles.errorIcon} aria-hidden />
-        {errorText}
-      </p>
-    );
-  }
-  if (helper) {
-    return (
-      <p id={id} className={styles.helper}>
-        {helper}
-      </p>
-    );
-  }
-  return null;
 }

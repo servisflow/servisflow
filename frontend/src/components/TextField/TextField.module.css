@@ -9,6 +9,10 @@
   font: var(--sf-font-body-md-strong);
 }
 
+.field:has(.input:disabled) .label {
+  color: var(--sf-color-text-disabled);
+}
+
 .control {
   display: flex;
   align-items: center;
@@ -21,7 +25,7 @@
   background-color: var(--sf-color-bg-surface-default);
 }
 
-.control:hover {
+.control:hover:not(:where(:has(.input[readonly]))) {
   border-color: var(--sf-color-border-input-hover);
 }
 
@@ -32,6 +36,15 @@
     var(--sf-color-border-input-focus);
 }
 
+/*
+ * Salt okunur görünüm Figma'da yok; seçimimiz: bg/subtle dolgu, varsayılan
+ * kenar, üzerine gelince değişmez. Değer seçilebilir ve alan odaklanabilir;
+ * odakta 2 px odak kenarı yine görünür.
+ */
+.control:has(.input[readonly]) {
+  background-color: var(--sf-color-bg-subtle);
+}
+
 .control:has(.input[aria-invalid="true"]) {
   border-color: var(--sf-color-border-input-error);
 }
@@ -39,10 +52,6 @@
 .control:has(.input:disabled) {
   border-color: var(--sf-color-border-input-disabled);
   background-color: var(--sf-color-bg-disabled);
-}
-
-.field[data-size="lg"] .control {
-  height: var(--sf-size-control-lg);
 }
 
 .input {
@@ -61,37 +70,34 @@
   color: var(--sf-color-text-secondary);
 }
 
-.input:disabled {
+.input:disabled,
+.input:disabled::placeholder {
   color: var(--sf-color-text-disabled);
 }
 
-.icon {
+.icon,
+.leadingIcon {
   flex: none;
-  width: var(--sf-size-icon-sm);
-  height: var(--sf-size-icon-sm);
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
   color: var(--sf-color-icon-default);
 }
 
-.helper,
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--sf-space-1);
-  margin: 0;
-  font: var(--sf-font-body-sm);
+.leadingIcon {
+  color: var(--sf-color-icon-subtle);
 }
 
-.helper {
-  color: var(--sf-color-text-secondary);
+.control:has(.input:disabled) .icon,
+.control:has(.input:disabled) .leadingIcon {
+  color: var(--sf-color-icon-disabled);
 }
 
-.error {
-  color: var(--sf-color-text-danger);
+/* lg (mobil): 48 px alan, 16 px iç boşluk, body/lg metin. */
+.field[data-size="lg"] .control {
+  height: var(--sf-size-control-lg);
+  padding: 0 var(--sf-space-4);
 }
 
-.errorIcon {
-  flex: none;
-  width: var(--sf-size-icon-sm);
-  height: var(--sf-size-icon-sm);
-  color: var(--sf-color-icon-danger);
+.field[data-size="lg"] .input {
+  font: var(--sf-font-body-lg);
 }

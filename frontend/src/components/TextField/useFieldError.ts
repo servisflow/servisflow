@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
  * Alanın hatası, hatayı alan değere aittir. Kullanıcı alanı değiştirince hata
  * gizlenir ve yardım metni (ör. okunan sayı) yeniden görünür. Formun sonraki
  * gönderimi gizlemeyi kaldırır; form aynı hatayı yeniden verirse hata yeniden
- * görünür. TextField ve TextArea bunu kullanır; form ayrıca bir şey yapmaz.
+ * görünür. TextField, TextArea ve Select bunu kullanır; form ayrıca bir şey
+ * yapmaz.
  */
-export function useFieldError<T extends HTMLInputElement | HTMLTextAreaElement>(
-  errorText: string | undefined,
-) {
+export function useFieldError<
+  T extends HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+>(errorText: string | undefined) {
   const ref = useRef<T>(null);
   const [dismissed, setDismissed] = useState<string>();
   useEffect(() => {

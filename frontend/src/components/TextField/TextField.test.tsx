@@ -63,6 +63,17 @@ describe("TextField [NFR-10]", () => {
     ).not.toBeNull();
   });
 
+  it("salt okunur alan klavyeyle odaklanır ama yazılanla değişmez", async () => {
+    render(<TextField label="Plaka" defaultValue="34 ABC 123" readOnly />);
+    const input = screen.getByRole("textbox", { name: "Plaka" });
+
+    await userEvent.tab();
+    expect(input).toHaveFocus();
+
+    await userEvent.type(input, "9");
+    expect(input).toHaveValue("34 ABC 123");
+  });
+
   it("açıklama yokken alan hiçbir öğeye bağlanmaz", () => {
     render(<TextField label="Parola" type="password" />);
 

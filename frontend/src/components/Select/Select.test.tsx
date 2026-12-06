@@ -19,6 +19,26 @@ describe("Select [NFR-10]", () => {
     expect(screen.getByText("Rol")).toBeVisible();
   });
 
+  it("yardım metni açıklamadır; hata onun yerini alır, kutuyu geçersiz işaretler ve seçim değişince kalkar", async () => {
+    render(
+      <Select
+        label="Teknisyen"
+        options={ROLES}
+        helper="İşi yapacak kişi."
+        errorText="Bir teknisyen seçin."
+      />,
+    );
+    const select = screen.getByRole("combobox", { name: "Teknisyen" });
+    expect(select).toHaveAttribute("aria-invalid", "true");
+    expect(select).toHaveAccessibleDescription("Bir teknisyen seçin.");
+    expect(screen.queryByText("İşi yapacak kişi.")).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(select, "Teknisyen");
+
+    expect(select).not.toHaveAttribute("aria-invalid");
+    expect(select).toHaveAccessibleDescription("İşi yapacak kişi.");
+  });
+
   it("gizli etiket yine erişilebilir addır", () => {
     render(<Select label="Rol: Deneme Kişi" options={ROLES} hideLabel />);
 

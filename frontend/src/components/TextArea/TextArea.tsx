@@ -1,5 +1,5 @@
-import { CircleExclamationPoint } from "lucide-react";
-import { useId, type TextareaHTMLAttributes } from "react";
+import { useId, useState, type TextareaHTMLAttributes } from "react";
+import { FieldMessage } from "../TextField/FieldMessage";
 import { useFieldError } from "../TextField/useFieldError";
 import styles from "./TextArea.module.css";
 
@@ -10,19 +10,25 @@ type TextAreaProps = Omit<
   label: string;
   helper?: string;
   errorText?: string;
+  size?: "md" | "lg";
 };
 
 /**
- * Çok satırlı metin girişi; TextField ile aynı etiket, yardım ve hata düzeni.
- * Hata ikon ve metinle verilir ve aria-describedby ile alana bağlanır. Alan
- * değişince hata kalkar (`useFieldError`).
+ * Çok satırlı serbest not: müşteri şikâyeti, bulgu notu, iç not. TextField ile
+ * aynı etiket, yardım ve hata düzeni: etiket erişilebilir addır; hata ikon ve
+ * metinle verilir, aria-describedby ile alana bağlanır ve alan değişince kalkar
+ * (`useFieldError`). `maxLength` verilince yardım satırının sağında "n / en
+ * fazla" sayacı görünür; sayaç açıklamaya girmez ve canlı bölge değildir
+ * (sınırı tarayıcı uygular). Masaüstünde md, mobilde lg.
  */
 export function TextArea({
   label,
   helper,
   errorText,
+  size = "md",
   id,
   rows = 4,
+  disabled,
   onChange,
   ...rest
 }: TextAreaProps) {
@@ -30,9 +36,11 @@ export function TextArea({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-message`;
-  const message = error ?? helper;
+  const { value, defaultValue, maxLength } = rest;
+  const [typed, setTyped] = useState(String(defaultValue ?? "").length);
+  const length = value === undefined ? typed : String(value).length;
   return (
-    <div className={styles.field}>
+    <div className={styles.field} data-size={size}>
       <label className={styles.label} htmlFor={inputId}>
         {label}
       </label>
@@ -41,22 +49,25 @@ export function TextArea({
         ref={ref}
         id={inputId}
         rows={rows}
+        disabled={disabled}
         className={styles.input}
         aria-invalid={error ? true : undefined}
-        aria-describedby={message ? messageId : undefined}
+        aria-describedby={error || helper ? messageId : undefined}
         onChange={(event) => {
           dismiss();
+          setTyped(event.target.value.length);
           onChange?.(event);
         }}
       />
-      {message && (
-        <p id={messageId} className={error ? styles.error : styles.helper}>
-          {error && (
-            <CircleExclamationPoint className={styles.errorIcon} aria-hidden />
-          )}
-          {message}
-        </p>
-      )}
+      <FieldMessage
+        id={messageId}
+        errorText={error}
+        helper={helper}
+        counter={
+          maxLength === undefined ? undefined : `${length} / ${maxLength}`
+        }
+        disabled={disabled}
+      />
     </div>
   );
 }

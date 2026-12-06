@@ -61,6 +61,36 @@ describe("TextArea [NFR-10]", () => {
     );
   });
 
+  it("en fazla uzunluk verilince sayaç yazılan karakter sayısını izler; sayaç açıklamaya girmez", async () => {
+    render(
+      <TextArea label="Not" helper="Bulguyu kısaca yazın." maxLength={500} />,
+    );
+    const input = screen.getByRole("textbox", { name: "Not" });
+    expect(screen.getByText("0 / 500")).toBeVisible();
+
+    await userEvent.type(input, "Balata");
+
+    expect(screen.getByText("6 / 500")).toBeVisible();
+    expect(input).toHaveAccessibleDescription("Bulguyu kısaca yazın.");
+  });
+
+  it("denetimli alanda sayaç verilen değeri sayar; sınır yoksa sayaç yoktur", () => {
+    const { rerender } = render(
+      <TextArea
+        label="Not"
+        value="Fren sesi."
+        maxLength={200}
+        onChange={() => undefined}
+      />,
+    );
+    expect(screen.getByText("10 / 200")).toBeVisible();
+
+    rerender(
+      <TextArea label="Not" value="Fren sesi." onChange={() => undefined} />,
+    );
+    expect(screen.queryByText(/\/ 200/)).not.toBeInTheDocument();
+  });
+
   it("alan değişince hata kalkar; sonraki gönderim hatayı yeniden gösterir", async () => {
     render(<ErrorOnSubmit />);
     const input = screen.getByRole("textbox", { name: "Şikâyet" });
