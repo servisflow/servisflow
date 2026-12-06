@@ -22,6 +22,7 @@ export const SYNTHETIC_ME = {
     "manage_work_order",
     "view_board",
   ],
+  shop_name: "Örnek Oto Servis",
 };
 
 /** Sentetik teknisyen; araç arama ve kayıt izni yoktur (ADR-009). */
