@@ -27,7 +27,7 @@ from servisflow.services.errors import (
     PermissionDeniedError,
     ValidationError,
 )
-from servisflow.services.findings import add_finding, finding_views
+from servisflow.services.findings import NOTE_INVALID, add_finding, finding_views
 from servisflow.services.workflow import Status
 from servisflow.services.workorders import (
     LineInput,
@@ -179,6 +179,16 @@ def test_not_500_karakter_cok_satirli_olabilir(session, clock, tech, work_order)
     with pytest.raises(ValidationError) as info:
         add_finding(session, clock, tech, work_order.id, "soon", "b" * 501, [jpeg()])
     assert info.value.field == "note"
+
+
+@pytest.mark.req("FR-10")
+@pytest.mark.xfail(strict=True, reason="uzun not zorunluluk mesajını alıyor")
+@pytest.mark.parametrize("color", ["soon", "urgent"])
+def test_uzun_not_uzunluk_mesajini_alir(session, clock, tech, work_order, color):
+    """Sarı ve kırmızıda not yazılmış ama uzun; "zorunludur" mesajı yanıltır."""
+    with pytest.raises(ValidationError) as info:
+        add_finding(session, clock, tech, work_order.id, color, "b" * 501, [jpeg()])
+    assert (info.value.field, str(info.value)) == ("note", NOTE_INVALID)
 
 
 @pytest.mark.req("FR-10")
