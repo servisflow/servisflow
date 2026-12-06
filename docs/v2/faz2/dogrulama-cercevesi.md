@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.11 taslak · 06.12.2026 · metin alanında denetim karakteri kuralı kural tablosuna yazıldı (Bölüm 3.2) · ekip incelemesi bekliyor
+> **Durum:** v0.12 taslak · 06.12.2026 · biçimsel model depodan çıktı; değişmezleri testler zorlar (Bölüm 3.7) · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -221,7 +221,7 @@ Kapsama bir ölçüdür, hedef değildir. NFR-02 eşikleri CI'da kalır. Kapsama
 2. Keşif turu yap. Her bulgu için 1 issue aç. Issue'ya önem derecesini ve "yeni" ya da "önceden var" etiketini yaz.
 3. `/pstack:maintain-verification-skill` ile haritayı uygulamayla karşılaştır.
 4. McCabe ve kapsama raporlarını al.
-5. Biçimsel modeli yeniden çalıştır. Model koda uymuyorsa önce modeli güncelle.
+5. Depo dışındaki biçimsel modeli yeniden çalıştır. Model koda uymuyorsa önce modeli güncelle.
 
 **Her düzeltmede (insan bir ajan ya da ekip hatasını düzeltince):**
 
@@ -263,7 +263,7 @@ Haritadaki her kayıt davranış düzeyindedir. Kayıt, kodu okumadan sürülebi
 
 Hedef: iş emri durumları ve ek iş onayı. Bu kısımda 2 kanal (müşteri linki ve danışmanın telefonla girdiği karar) aynı kalemi değiştirebilir. Testler bu sıralamaları seyrek yakalar.
 
-Tasarım düzeyindeki model [`docs/v2/bicimsel-dogrulama/is-emri/`](../bicimsel-dogrulama/is-emri/README.md) klasöründedir (05.12.2026). ADR-013'teki tasarımda D1 – D5 tutar. Önce okuyup sonra yazan saf yöntemde D3 ve D4 kalır. UC-04 ve UC-06 kodlanınca model koda bağlanır; modelin her adımı koddaki bir fonksiyona bağlanır. Değişmezler:
+Tasarım düzeyindeki TLA+ modeli ve statechart'ı teslim edilen ürünün parçası değildir. Model depo dışında, ekibin teslim klasöründe durur (05.12.2026). Depoya yalnız kuralların kendisi, yani kod ve testler girer. Modelin sonucu: ADR-013'teki tasarımda D1 – D5 tutar. Önce okuyup sonra yazan saf yöntemde D3 ve D4 kalır. Değişmezleri depoda testler zorlar. Değişmezler:
 
 | Değişmez | Kaynak |
 |---|---|
@@ -273,7 +273,12 @@ Tasarım düzeyindeki model [`docs/v2/bicimsel-dogrulama/is-emri/`](../bicimsel-
 | D4. Linkten ve telefondan aynı kalem için gelen 2 karardan yalnız 1'i kaydedilir. | NFR-07 |
 | D5. Bir iş emrinin en çok 1 müşteri linki vardır. | BR-11 |
 
-`/pstack:create-formal-verification-skill` modeli ve denetim komutunu üretir. Her değişmezin bozuk bir kod örneğinde kaldığını göster. `/pstack:statechart` modeli danışmanın ve müşterinin gördüğü durumlarla çizer. Model bir hata yolu bulursa yolu gerçek kodda test olarak yeniden üret.
+Modelin saf yöntemde bulduğu 2 hata yolu UC-06'da test olarak yeniden üretilir. Planlanan testler `tests/test_approvals.py` dosyasındadır:
+
+- `test_linkten_onaydan_sonra_telefon_karari_kaydedilmez` (D4): araç sahibi linkte Onayla der; sonra danışman telefondaki kararı girer. Yalnız 1 karar kaydedilir.
+- `test_telefon_kararindan_sonra_link_karari_degistirmez` (D3): danışman telefondaki Onayla kararını girer; sonra araç sahibi linkte "Şimdilik değil" der. Kalem onaylandı kalır.
+
+İki test, ikinci isteği ilk isteğin okuması ile yazması arasında başlatan eş zamanlı biçimiyle de yazılır (`tests/test_api_concurrency.py`). D1'i ve D2'yi `tests/test_workflow.py`'deki geçiş tablosu ve koruma testleri zorlar. D5'i `approval_link.work_order_id` sütununun tekillik kısıtı zorlar; kısıtın testi UC-06'da yazılır. Model bir hata yolu bulursa yolu gerçek kodda test olarak yeniden üret. Her değişmezin bozuk bir kod örneğinde kaldığını göster.
 
 ### 3.8. İnsanın görevi
 
@@ -351,3 +356,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.9 | 05.12.2026 | Bölüm 3.2: durumu değiştiren her isteğin işlemi SQLite'ın yazma kilidini başında alır. Servislerde önce okuyup sonra yazan denetimler eş zamanlı istekte iş kuralını bozuyordu (UC-01 CAPTCHA, UC-04). Zorlayanı bir API testidir; `tools/prove_rules.py` kuralı bozuk örnekte çalıştırır |
 | v0.10 | 06.12.2026 | Bölüm 3.2: istek gövdesinin üst sınırı eklendi. Gövde, yetki ve alan denetiminden önce bütünüyle okunuyordu (UC-03, UC-05). Zorlayanı bir ara katman ve bütün yolları gezen bir API testidir; `tools/prove_rules.py` kuralı bozuk örnekte çalıştırır |
 | v0.11 | 06.12.2026 | Bölüm 3.2: metin alanında denetim karakteri kuralı eklendi. Sekme ve satır sonu gibi boşluk sayılan karakterler, denetimden önce kırpılıyor ya da boşluğa dönüyordu (UC-01 – UC-05). Zorlayanları bir birim testi ve bir mimari testtir; `tools/prove_rules.py` iki zorlayanı da bozuk örnekte çalıştırır |
+| v0.12 | 06.12.2026 | Bölüm 3.7: proje sorumlusunun kuralıyla TLA+ modeli ve statechart depodan çıktı; teslim klasöründe durur. Depoya yalnız kod ve testler girer. D3 ve D4 hata yollarını yeniden üreten planlı testler ve D1, D2, D5'in zorlayanları yazıldı. Faz sonu adımı modelin depo dışında olduğunu söyler |

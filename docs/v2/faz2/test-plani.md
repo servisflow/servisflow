@@ -1,6 +1,6 @@
 # Faz 2 · Test planı
 
-> **Durum:** v0.3 taslak · 04.12.2026 · doğrulama çerçevesine göre sadeleşti · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 06.12.2026 · kapsam listesi kapsam genişlemesine göre güncellendi · ekip incelemesi bekliyor
 >
 > Plan, ISO/IEC/IEEE 29119-3'ün test planı başlıklarını sadeleştirerek izler. Katmanlar, kurallar ve kanıt standardı [dogrulama-cercevesi.md](dogrulama-cercevesi.md)'dedir. Bu plan tek tek test senaryosu listelemez. Senaryolar testlerin kendisinde ve özellik haritasında yaşar. Gereksinim kodları [gereksinimler.md](../faz1/gereksinimler.md)'den, use case'ler [use-case-ler.md](../faz1/use-case-ler.md)'den gelir. Test sonuçları henüz yok.
 
@@ -8,9 +8,11 @@
 
 | Test edilecek | Test edilmeyecek (gerekçe) |
 |---|---|
-| BR-01 – BR-16 iş kuralları | React, FastAPI ve diğer üçüncü taraf kütüphanelerin kendisi |
-| FR-01 – FR-15 ve UC-01 – UC-07 akışları | WhatsApp ve SMS gönderimi (sistem dışı, K2) |
-| NFR-01 – NFR-14 ölçümleri | Yük testi (tek servis, birkaç eşzamanlı kullanıcı) |
+| BR-01 – BR-27 iş kuralları ve KT-1 – KT-5 | React, FastAPI ve diğer üçüncü taraf kütüphanelerin kendisi |
+| FR-01 – FR-32 ve UC-01 – UC-14 akışları | WhatsApp ve SMS gönderimi (sistem dışı, K2); WhatsApp düğmesinin açtığı adres ve metin test edilir |
+| NFR-01 – NFR-17 ölçümleri | Yük testi (tek servis, birkaç eşzamanlı kullanıcı) |
+| Fatura bağdaştırıcısı test modunda: UBL-TR şema doğrulaması, tür seçimi, durumlar | Gerçek e-Fatura ve e-Arşiv gönderimi ve entegratörün kendisi (sözleşme yok, K3) |
+| Çevrimdışı kuyruk: sürücüde ağ kesilerek, tekrar gönderim ve red yolları (KT-5) | Tarayıcının uzun süre açılmayan sitenin verisini silmesi (tarayıcı davranışı, ADR-019) |
 | Güvenlik önlemleri ([risk değerlendirmesi](guvenlik-risk.md)) | Sızma testi (ders kapsamı dışında; güvenlik kuralları ve statik taramayla sınırlı) |
 | Kullanılabilirlik ve erişilebilirlik (NFR-09, NFR-10) | Geniş tarayıcı uyumluluğu (masaüstünde güncel Chrome; mobilde 360 px görünüm ve en az 1 gerçek telefon) |
 
@@ -23,7 +25,7 @@
 | **Birim** | `services` fonksiyonları: doğrulama, normalizasyon, tutar ve KDV, durum geçişleri, yetki · ön yüz bileşenleri | pytest, Hypothesis; `FixedClock` ve bellekte temiz SQLite · Vitest ve Testing Library | 2 | Faz 3, kodla aynı PR'da |
 | **Entegrasyon** | `services` ve `repository` birlikte: tekillik kısıtları, koşullu güncellemeler, onay işlemi, fotoğraf saklama · API yolları: yetki, oturum, CSRF, hata yanıtları | pytest; FastAPI `TestClient` | 2 | Faz 3, kodla aynı PR'da |
 | **Sistem** | Özellik haritasındaki akışlar; masaüstü ve 360 px; erişilebilirlik | Sürücü (Playwright tabanlı) ve axe-core. Doğrulayıcı her PR'da ilgili özellik dosyasını, faz sonunda haritanın tamamını sürer. | 3a | Faz 3 (PR'da), Faz 4 (tam tarama) |
-| **Model denetimi** | İş emri durumları ve ek iş onayı: değişmez D1 – D5 | TLA+ modeli ve `statechart` | 3b | UC-04 ve UC-06 kodundan sonra; faz sonunda yeniden |
+| **Model denetimi** | İş emri durumları ve ek iş onayı: değişmez D1 – D5. Çevrimdışı kuyruk ile sunucu arasındaki yarış (ADR-019) | TLA+ modeli ve `statechart`; modeller depo dışında durur, değişmezlerini depodaki testler zorlar | 3b | UC-06 kodundan sonra; çevrimdışı modeli UC-14 kodundan önce; faz sonunda yeniden |
 | **Kabul** | Gerçek kullanıcıya yakın kişilerin görevleri yardımsız tamamlaması | [Kullanılabilirlik testi planı](../05-dogrulama/kullanilabilirlik-testi-plani.md) (5 katılımcı, 5 görev) | 5 | Faz 4 |
 
 ## 3. Test teknikleri
@@ -34,8 +36,8 @@ Tekniklerle test girdileri seçilir. Girdileri parametre tablosu olarak yaz. Her
 |---|---|
 | **Denklik sınıfları** | Plaka, şasi, telefon, arama girdileri, KDV oranları, dosya türleri, link anahtarları |
 | **Sınır değer analizi** | Birim fiyat ve miktar, km, plaka uzunluğu, gecikme anı, çıkış km |
-| **Durum geçiş testi** | İş emri durumları (16 izinli geçiş), kalem onay durumları, kabul kilidi |
-| **Karar tablosu** | [Gereksinimlerdeki](../faz1/gereksinimler.md) KT-1 (müşteri kararı), KT-2 (bulgu kaydı), KT-3 (kapanış); rol ve yetki matrisi |
+| **Durum geçiş testi** | İş emri durumları (16 izinli geçiş), kalem onay durumları, kabul kilidi, randevu ve fatura durumları |
+| **Karar tablosu** | [Gereksinimlerdeki](../faz1/gereksinimler.md) KT-1 (müşteri kararı), KT-2 (bulgu kaydı), KT-3 (kapanış), KT-4 (ödeme durumu), KT-5 (çevrimdışı öğe); rol ve yetki matrisi |
 | **Özellik tabanlı test** | Tutar yuvarlama (BR-03), plaka normalizasyonu (BR-04), telefon (BR-06) |
 | **Hata tahmini** | Çift gönderim, iki sekmeden aynı işlem, başka kullanıcının kaydına kimlikle erişim, enjeksiyon girdileri |
 | **Keşif (fuzz)** | Faz sonunda keşif turu: doğrulayıcı uygulamayı plansız, gerçek kullanıcı gibi kullanır |
@@ -92,3 +94,4 @@ Test geçme oranı · satır ve dal kapsaması · mutasyon skoru (denenirse) · 
 | v0.1 | 25.11.2026 | İlk taslak: kapsam, seviyeler, teknikler, 3 karar tablosu, 62 test senaryosu |
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: test seviyeleri ve ortam (Vitest, FastAPI `TestClient`, Playwright), TC-05, TC-44 ve TC-54 güncellendi; oturum, CSRF ve XSS için TC-63 – TC-65 eklendi |
 | v0.3 | 04.12.2026 | [Doğrulama çerçevesine](dogrulama-cercevesi.md) göre sadeleşti: 65 senaryoluk liste kaldırıldı; karar tabloları gereksinimlere (KT-1 – KT-3) taşındı; seviyeler çerçevenin katmanlarına bağlandı; model denetimi, özellik tabanlı test ve keşif turu eklendi; hata yönetimi ve sorumluluklar TC numarasız yeniden yazıldı |
+| v0.4 | 06.12.2026 | Kapsam genişlemesine göre ([gereksinimler](../faz1/gereksinimler.md), K9): kapsam BR-01 – BR-27, FR-01 – FR-32, UC-01 – UC-14, NFR-01 – NFR-17 oldu; fatura bağdaştırıcısı ve çevrimdışı kuyruk satırları eklendi; karar tablosu tekniğine KT-4 ve KT-5 eklendi; model denetimi satırı çevrimdışı modeli ve modellerin depo dışında durduğunu yazar |

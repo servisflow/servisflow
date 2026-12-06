@@ -24,9 +24,8 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, kalite araçları, mimari ön kabul, süreç, kalite kapıları, bitti tanımı, ortam, plan | v0.4 taslak |
 | Faz 2 | [faz1-incelemesi.md](faz2/faz1-incelemesi.md) | Faz 1'in gözden geçirilmesi: yöntem, otomatik denetimler, açık noktalar, bulgu kaydı | v0.1 · inceleme yapılmadı |
 | Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri (arka uç ve ön yüz), yargı maddelerinden oluşan kontrol listeleri, dal koruma | v0.4 taslak |
-| Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.3 taslak |
-| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.11 taslak |
-| Faz 3 | [bicimsel-dogrulama/is-emri/README.md](bicimsel-dogrulama/is-emri/README.md) | İş emri ve ek iş onayının TLA+ modeli, sonuçları ve statechart'ı | v0.1 |
+| Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.4 taslak |
+| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.12 taslak |
 | Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 29 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.3 taslak |
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
 | Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-018, kodlama planı | v0.5 taslak |
@@ -75,3 +74,4 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 - Görüşme yapılamadığı için personalar proto-persona'dır; gerçek kullanıcı testi henüz yapılmadı.
 - Keşif aşamasının rakip analizi ve rakip ekran örnekleri telif nedeniyle depoya eklenmedi.
 - İsim, plaka ve tutarlar örnek veridir.
+- İş emri ve ek iş onayının TLA+ modeli ve statechart'ı teslim edilen ürünün parçası değildir; depo dışında, ekibin teslim klasöründe durur. Değişmezlerini (D1 – D5) depodaki testler zorlar ([doğrulama çerçevesi](faz2/dogrulama-cercevesi.md), Bölüm 3.7).
