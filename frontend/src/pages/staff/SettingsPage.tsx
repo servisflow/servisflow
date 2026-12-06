@@ -1,6 +1,5 @@
-import { ArrowLeft } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, Navigate } from "react-router";
+import { useOutletContext } from "react-router";
 import { errorMessage } from "../../api/client";
 import {
   fetchSettings,
@@ -12,8 +11,8 @@ import { Select } from "../../components/Select/Select";
 import { TextField } from "../../components/TextField/TextField";
 import { NoticeLine, type Notice } from "./NoticeLine";
 import styles from "./SettingsPage.module.css";
+import type { StaffContext } from "./StaffLayout";
 import { StaffSection } from "./StaffSection";
-import { useStaffSession } from "./useStaffSession";
 
 const VAT_OPTIONS = [0, 1, 10, 20].map((rate) => ({
   value: String(rate),
@@ -26,35 +25,17 @@ export const formatPhone = (phone: string) =>
 
 /**
  * Ayarlar (P11, FR-02): servis bilgileri, varsayılanlar ve personel. Yalnız
- * yönetici açar; yetkiyi sunucu da denetler (ADR-009). Figma tasarımı yok;
- * ekran tasarım sistemi bileşenleri ve token'larıyla kuruldu.
+ * yönetici açar; yetkiyi sunucu da denetler (ADR-009). Oturum ve yönlendirme
+ * personel kabuğundadır (StaffLayout). Figma tasarımı yok; ekran tasarım
+ * sistemi bileşenleri ve token'larıyla kuruldu.
  */
 export function SettingsPage() {
-  const session = useStaffSession();
-  if (session.kind === "signedOut") {
-    return <Navigate to="/giris" replace />;
-  }
-  if (session.kind === "signedIn" && session.me.must_change_password) {
-    return <Navigate to="/parola" replace />;
-  }
-  const allowed =
-    session.kind === "signedIn" &&
-    session.me.permissions.includes("manage_settings");
+  const { me } = useOutletContext<StaffContext>();
+  const allowed = me.permissions.includes("manage_settings");
   return (
-    <main className={styles.page} aria-busy={session.kind === "loading"}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Ayarlar</h1>
-        <Link to="/" className={styles.link}>
-          <ArrowLeft className={styles.linkIcon} aria-hidden />
-          Ana sayfa
-        </Link>
-      </header>
-      {session.kind === "failed" && (
-        <p role="alert" className={styles.alert}>
-          {session.message}
-        </p>
-      )}
-      {session.kind === "signedIn" && !allowed && (
+    <div className={styles.page}>
+      <h1 className={styles.title}>Ayarlar</h1>
+      {!allowed && (
         <p role="alert" className={styles.alert}>
           Bu sayfayı yalnız yönetici açabilir.
         </p>
@@ -65,7 +46,7 @@ export function SettingsPage() {
           <StaffSection />
         </>
       )}
-    </main>
+    </div>
   );
 }
 

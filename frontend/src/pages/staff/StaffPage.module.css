@@ -65,12 +65,6 @@
   color: var(--sf-color-text-secondary);
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sf-space-4);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;

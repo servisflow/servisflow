@@ -69,7 +69,7 @@ describe("PasswordPage [FR-02]", () => {
 
     await fill("eski-parola-1", "yeni-parola-1", "yeni-parola-1");
 
-    expect(await screen.findByText("Murat Kaya")).toBeVisible();
+    expect(await screen.findByText("Murat Kaya · Danışman")).toBeVisible();
     expect(router.state.location.pathname).toBe("/");
     const sent = sentRequest(fetchMock, "POST", "/api/auth/password");
     expect(JSON.parse(String(sent?.body))).toEqual({

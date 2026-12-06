@@ -28,7 +28,7 @@ describe("LoginPage [FR-01]", () => {
 
     await submitLogin("murat", "sentetik-parola-1");
 
-    expect(await screen.findByText("Murat Kaya")).toBeVisible();
+    expect(await screen.findByText("Murat Kaya · Danışman")).toBeVisible();
     expect(router.state.location.pathname).toBe("/");
     const sent = sentRequest(fetchMock, "POST", "/api/auth/login");
     expect(JSON.parse(String(sent?.body))).toEqual({
