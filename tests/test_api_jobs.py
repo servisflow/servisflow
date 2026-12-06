@@ -6,11 +6,13 @@ gövdeleri gezilerek denetlenir. Kişiler ve fotoğraflar sentetiktir.
 """
 
 import io
+import re
 from datetime import timedelta
 
 import pytest
 from factories import make_staff, make_work_order
 from fastapi import UploadFile
+from fastapi.routing import iter_route_contexts
 from PIL import Image
 from sqlalchemy import func, select, update
 from test_api_workorders import (
@@ -24,7 +26,15 @@ from test_api_workorders import factory  # noqa: F401 (fixture)
 from test_api_workorders import work_order_id  # noqa: F401 (fixture)
 
 from servisflow.api import jobs as api_jobs
-from servisflow.repository.models import Finding, LineItem, Photo, Staff, WorkOrder
+from servisflow.api import workorders as api_workorders
+from servisflow.repository.models import (
+    Finding,
+    LineItem,
+    Photo,
+    Staff,
+    StatusChange,
+    WorkOrder,
+)
 from servisflow.services.access import Actor, Role
 from servisflow.services.errors import PermissionDeniedError, ValidationError
 
@@ -185,6 +195,43 @@ def test_fiyatli_detay_ve_masa_yollari_teknisyene_kapalidir(
     assert response.status_code == 403
     with factory() as session:
         assert session.get(WorkOrder, job_id).status == "diagnosis"
+
+
+@pytest.mark.req("NFR-04")
+@pytest.mark.xfail(strict=True, reason="yetki servis çağrısından sonra denetleniyor")
+def test_teknisyen_masa_yollarinda_servisten_once_403_alir(
+    factory, technician, job_id  # noqa: F811
+):
+    """Masa yolu yetkiyi servis çağrısından önce denetler. Sonra denetlerse
+    teknisyen önerili kalemde 409, olmayan iş emrinde 404 alır; yanıt iş
+    emrinin var olup olmadığını sızdırır (c4 kanıtı)."""
+    finding = add_finding(technician, job_id).json()["findings"][0]
+    technician.post(f"/api/findings/{finding['id']}/lines", json=LABOR)
+    with factory() as session:
+        before = session.scalar(select(func.count()).select_from(StatusChange))
+    routes = [
+        (method, re.sub(r"{[^}]+}", str(record), route.path_format))
+        for route in iter_route_contexts(technician.app.routes)
+        if route.endpoint.__module__ == api_workorders.__name__
+        for method in sorted(route.methods)
+        for record in (job_id, 999_999)
+    ]
+    answers = {
+        (method, path): technician.request(method, path, json={}).status_code
+        for method, path in routes
+    }
+    transitions = f"/api/work-orders/{job_id}/transitions"
+    answers["POST", "in_progress"] = technician.post(
+        transitions, json={"to_status": "in_progress"}
+    ).status_code
+    answers["POST", "ready"] = technician.post(
+        transitions, json={"to_status": "ready"}
+    ).status_code
+    assert {key: code for key, code in answers.items() if code != 403} == {}
+    assert len(routes) > 10
+    with factory() as session:
+        after = session.scalar(select(func.count()).select_from(StatusChange))
+        assert (session.get(WorkOrder, job_id).status, after) == ("diagnosis", before)
 
 
 @pytest.mark.req("FR-10")
