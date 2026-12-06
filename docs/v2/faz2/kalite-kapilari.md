@@ -1,6 +1,6 @@
 # Faz 2 · Kalite kapıları
 
-> **Durum:** v0.3 taslak · 04.12.2026 · doğrulama çerçevesine göre sadeleşti · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 04.12.2026 · doğrulama çerçevesine göre sadeleşti · CI tabloları iskeletteki `ci.yml` ile aynı · ekip incelemesi bekliyor
 
 Kalite kapısı, bir çıktının sonraki aşamaya geçmesi için sağlaması gereken ölçülebilir koşullar kümesidir. v1'de 4 kapı vardı (gereksinim, PR, test, devreye alma). v2'de ekranlar koda geçmeden önce denetlensin diye bir **tasarım kapısı** eklendi. Zorlanabilen her kural bir araçla denetlenir ([doğrulama çerçevesi](dogrulama-cercevesi.md), Bölüm 3.2). Kontrol listelerinde yalnız yargı gerektiren maddeler kalır. Kapıyı açan kişi, çıktıyı üretenden farklıdır.
 
@@ -18,33 +18,38 @@ FAIL ya da "belirsiz" sonuçlu bir doğrulayıcı raporu varken PR birleşmez. D
 
 ## 2. KK-3'ün otomatik kontrolleri (CI)
 
-`.github/workflows/ci.yml`, `main` ve `v2` dallarına her push'ta ve hangi dala açılırsa açılsın her PR'da çalışır. 2 iş paralel koşar.
+`.github/workflows/ci.yml`, `main` ve `v2` dallarına her push'ta ve hangi dala açılırsa açılsın her PR'da çalışır. 2 iş paralel koşar: `arka-uc` (Python 3.11) ve `on-yuz` (Node.js 24, `frontend/` klasöründe). Her iş önce bağımlılıkları kurar: `arka-uc` için `pip install -r requirements.txt -r requirements-dev.txt`, `on-yuz` için `npm ci`. Sonra aşağıdaki adımları tablodaki sırayla çalıştırır.
 
-**Arka uç işi**
+`python tools/run_ci.py` aynı adımları yerelde aynı sırayla çalıştırır. Tek işi çalıştırmak için `--job arka-uc` ya da `--job on-yuz` ekle.
 
-| Sıra | Kontrol | Araç | Eşik | Bağlı gereksinim |
+**Arka uç işi (`arka-uc`)**
+
+| Sıra | Kontrol | Komut | Eşik | Bağlı gereksinim |
 |:---:|---|---|---|---|
-| 1 | Biçim | black | Fark 0 | NFR-01 |
-| 2 | Stil ve statik hata | flake8 | Uyarı 0 | NFR-01 |
-| 3 | Katman sınırları | import-linter | Sözleşme ihlali 0 | ADR |
-| 4 | Yasak API kuralları | Özel kural (`services` altında saat çağrısı, para modüllerinde `float`) | İhlal 0 | BR-01, BR-15 |
-| 5 | Kod güvenliği | bandit | Yüksek önemli bulgu 0 | NFR-03 |
-| 6 | Bağımlılık güvenliği | pip-audit | Bilinen açığı olan bağımlılık 0 | NFR-03 |
-| 7 | Karmaşıklık | radon ve xenon | Fonksiyon başına McCabe ≤ 10 | NFR-01 |
-| 8 | Testler | pytest (birim, entegrasyon, mimari testler, Hypothesis) | Başarısız test 0 | Tüm FR |
-| 9 | Kapsama | pytest-cov | `api`, `services`, `repository` satır ve dal kapsaması ≥ %80 | NFR-02 |
-| 10 | Belge tutarlılığı | `tools/check_docs.py docs/v2` | Kırık bağlantı ya da bölüm çapası, sürüm uyumsuzluğu, tanımsız kod 0 | KK-1 |
+| 1 | Biçim | `black --check src tests tools` | Fark 0 | NFR-01 |
+| 2 | Stil ve statik hata | `flake8 src tests tools` | Uyarı 0 | NFR-01 |
+| 3 | Katman sınırları | `lint-imports` (import-linter; sözleşmeler `pyproject.toml`'da) | Sözleşme ihlali 0 | ADR-001 |
+| 4 | Yasak API kuralları (saat, `float`, bölme) | `python tools/check_forbidden_api.py src` | İhlal 0 | BR-01, BR-15 |
+| 5 | Kod güvenliği | `bandit -r src --severity-level high` | Yüksek önemli bulgu 0 | NFR-03 |
+| 6 | Hedefli güvenlik kuralları | `bandit -r src -t B311,B608` | B311 (rastgelelik) ve B608 (SQL) bulgusu 0, her önem derecesinde | NFR-03, NFR-05 |
+| 7 | Bağımlılık güvenliği | `pip-audit -r requirements.txt -r requirements-dev.txt` | Bilinen açığı olan bağımlılık 0 | NFR-03 |
+| 8 | McCabe raporu | `radon cc src -s -a` | Eşik yok; rapor CI günlüğünde kalır | NFR-01 |
+| 9 | McCabe eşiği | `xenon src --max-absolute B --max-modules B --max-average A` | Blok başına McCabe ≤ 10 (B); modül ortalaması ≤ 10 (B); genel ortalama ≤ 5 (A) | NFR-01 |
+| 10 | Testler ve kapsama | `pytest --cov --cov-report=term-missing` (birim, entegrasyon, mimari testler, Hypothesis) | Başarısız test 0; `api`, `services`, `repository` satır ve dal kapsaması ≥ %80 | Tüm FR, NFR-02 |
+| 11 | Belge tutarlılığı | `python tools/check_docs.py docs/v2` | Kırık bağlantı ya da bölüm çapası, sürüm uyumsuzluğu, tanımsız kod 0 | KK-1 |
 
-**Ön yüz işi**
+6. adım ayrıdır, çünkü 5. adım yalnız yüksek önemli bulguları sayar. bandit, B608'i orta, B311'i düşük önemli sayar. Bu yüzden 5. adım ikisini de kaçırır. 6. adım bu 2 kuralı her önem derecesinde çalıştırır ([kural tablosu](dogrulama-cercevesi.md#32-kural-tablosu)).
 
-| Sıra | Kontrol | Araç | Eşik | Bağlı gereksinim |
+**Ön yüz işi (`on-yuz`)**
+
+| Sıra | Kontrol | Komut | Eşik | Bağlı gereksinim |
 |:---:|---|---|---|---|
-| 1 | Stil, karmaşıklık ve güvenli kod kuralları | ESLint (Prettier dahil) | Hata 0; `complexity` ≤ 10; `react/no-danger`; `localStorage` ve `sessionStorage` yasak | NFR-01, NFR-14 |
-| 2 | Token kullanımı | stylelint | CSS Modules'te sabit renk 0 | Tasarım sistemi |
-| 3 | Tür denetimi | TypeScript (`tsc`, katı mod) | Hata 0 | NFR-01 |
-| 4 | Testler ve kapsama | Vitest | Başarısız test 0; kapsama ≥ %70 | NFR-02 |
-| 5 | Bağımlılık güvenliği | `npm audit` | Yüksek önemli açık 0 | NFR-03 |
-| 6 | Derleme | Vite | Derleme başarılı | NFR-13 |
+| 1 | Stil, karmaşıklık ve güvenli kod kuralları | `npm run lint` (ESLint, Prettier dahil; `--max-warnings 0`) | Hata ve uyarı 0; `complexity` ≤ 10; `react/no-danger`; `localStorage` ve `sessionStorage` yasak | NFR-01, NFR-14 |
+| 2 | Token kullanımı | `npm run lint:css` (stylelint) | `src/` altındaki CSS dosyalarında sabit renk ve token dışı boşluk 0; `tokens.css` muaf | Tasarım sistemi |
+| 3 | Tür denetimi | `npm run typecheck` (`tsc`, katı mod) | Hata 0 | NFR-01 |
+| 4 | Testler ve kapsama | `npm run test:coverage` (Vitest) | Başarısız test 0; satır, dal, fonksiyon ve deyim kapsaması ≥ %70 | NFR-02 |
+| 5 | Bağımlılık güvenliği | `npm audit --audit-level=high` | Yüksek ya da kritik önemli açık 0 | NFR-03 |
+| 6 | Derleme | `npm run build` (Vite) | Derleme başarılı | NFR-13 |
 
 Kontrollerden biri başarısızsa PR birleşmez. Bir eşiği yalnız ekip kararıyla ve gerekçesini PR'a yazarak geçici olarak düşür.
 
@@ -104,3 +109,4 @@ Zorlanabilir maddeler [kural tablosundadır](dogrulama-cercevesi.md#32-kural-tab
 | v0.1 | 25.11.2026 | İlk taslak: beş kapı, CI kontrolleri, üç kontrol listesi, dal koruma |
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: CI'ya ön yüz işi eklendi; tasarım kapısı ve kod incelemesi listeleri API ve ön yüz maddeleriyle güncellendi |
 | v0.3 | 04.12.2026 | [Doğrulama çerçevesine](dogrulama-cercevesi.md) göre sadeleşti: KK-3'e doğrulayıcı raporu, KK-4 ve KK-5'e tam tarama ve keşif turu eklendi; CI'ya katman sınırları, yasak API kuralları ve stylelint eklendi; kontrol listelerinin zorlanabilir maddeleri kural tablosuna taşındı, yalnız yargı maddeleri kaldı; belge tutarlılık betiği (`tools/check_docs.py`) CI'a ve KK-1'e eklendi |
+| v0.4 | 04.12.2026 | Bölüm 2'nin iki tablosu iskelet PR'ındaki `.github/workflows/ci.yml` ile eşlendi: iş adları (`arka-uc`, `on-yuz`), adım sırası ve komutlar yazıldı; bandit B311 ve B608 için ayrı adım ve gerekçesi eklendi; radon ve xenon iki adım, pytest ve kapsama tek adım oldu; ön yüz eşikleri komutlara göre düzeltildi. `tools/run_ci.py` eklendi |

@@ -11,10 +11,12 @@ from pathlib import Path
 from sqlalchemy.orm import sessionmaker
 
 from servisflow.api.app import build_app
+from servisflow.cli import run
 from servisflow.services.clock import SystemClock
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 1:
         print("Kullanım: python -m servisflow.openapi <çıktı.json>", file=sys.stderr)
         return 2
@@ -25,4 +27,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    run(main)
