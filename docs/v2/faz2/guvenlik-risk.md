@@ -1,6 +1,6 @@
 # Faz 2 · Güvenlik risk değerlendirmesi
 
-> **Durum:** v0.3 taslak · 04.12.2026 · doğrulama sütunu çerçevenin katmanlarına bağlandı · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 06.12.2026 · kapsam genişlemesi: K5 ve K8 önlemleri güncel kararlarla değişti; R-30 – R-32 eklendi · ekip incelemesi bekliyor
 >
 > Olasılık ve etki puanları öneridir; v1'de olduğu gibi Üye 5 tarafından gözden geçirilip ekip toplantısında kesinleşecek.
 
@@ -55,8 +55,8 @@ flowchart LR
 | ID | STRIDE | Tehdit | O | E | Risk | OWASP 2021 | Tasarım önlemi | Doğrulama |
 |---|:---:|---|:---:|:---:|:---:|---|---|---|
 | **R-01** | S | Parola tahmini ya da kaba kuvvetle başkasının hesabına giriş | 2 | 3 | **6 Yüksek** | A07 | Argon2id; 3 hatalı denemeden sonra CAPTCHA; var olan ve olmayan kullanıcı adına aynı mesaj (FR-01) | 2 test (aynı mesaj, CAPTCHA eşiği) · 3a `giris-ve-personel` |
-| **R-02** | S | Müşteri link anahtarının tahmin edilmesi ya da taranması | 1 | 3 | 3 Orta | A01 | `secrets` ile 256 bit anahtar; geçersiz, kapanmış ve hiç var olmamış anahtara aynı yanıt; link teslim ya da iptalde kapanır (BR-11, NFR-05) | 2 bandit B311, API testi (aynı yanıt) · 3a `ek-is-onayi` |
-| **R-03** | I | Linkin üçüncü kişiye iletilmesi (aile grubu, ekran görüntüsü) | 2 | 2 | 4 Orta | A04 | Sayfada en az kişisel veri: müşteri telefonu yok; yalnız o iş emri; link kapanışta geçersiz; karar adla kaydedilir | 2 test (sayfa içeriği, kapanış sonrası link) · 3a `ek-is-onayi` |
+| **R-02** | S | Müşteri link anahtarının tahmin edilmesi ya da taranması | 1 | 3 | 3 Orta | A01 | `secrets` ile 256 bit anahtar; geçersiz, kapanmış ve hiç var olmamış anahtara aynı yanıt; linkte onay teslimde kapanır, link teslimden 30 gün sonra ya da iptalde geçersizleşir (BR-11, ADR-022, NFR-05) | 2 bandit B311, API testi (aynı yanıt) · 3a `ek-is-onayi` |
+| **R-03** | I | Linkin üçüncü kişiye iletilmesi (aile grubu, ekran görüntüsü) | 2 | 2 | 4 Orta | A04 | Sayfada en az kişisel veri: müşteri telefonu yok; yalnız o iş emri; link teslimden 30 gün sonra geçersiz; karar adla ve imzayla kaydedilir | 2 test (sayfa içeriği, kapanış sonrası link) · 3a `ek-is-onayi` |
 | **R-04** | E | Teknisyenin başka teknisyenin iş emrine kimlikle erişmesi | 2 | 2 | 4 Orta | A01 | Servis katmanında kaydın sahipliği denetlenir (NFR-04) | 2 test (kayıt sahipliği) · 5 kod incelemesi |
 | **R-05** | E | Rolün izin vermediği işlem (teknisyenin fiyat girmesi, danışmanın personel eklemesi) | 2 | 3 | **6 Yüksek** | A01 | Rol denetimi her servis fonksiyonunda; ön yüzde gizlemek yeterli sayılmaz (ADR-009) | 1 `PERMISSIONS` · 2 test (her hücre; tablo dışı servis fonksiyonu) |
 | **R-06** | E | Pasifleştirilen personelin açık oturumla işlem yapması | 1 | 2 | 2 Düşük | A07 | Her istekte personelin aktifliği denetlenir; pasifleştirmede açık oturumları kapatılır | 2 test (pasif personelin oturumu) |
@@ -83,20 +83,25 @@ flowchart LR
 | **R-27** | S | Oturum çerezinin çalınması ya da süresiz kalması | 1 | 3 | 3 Orta | A07 | Çerez `HttpOnly` ve `Secure`; oturum anahtarı veritabanında özetiyle saklanır; süre sınırı; çıkışta ve pasifleştirmede geçersiz (ADR-016) | 2 test (çerez özellikleri, çıkış, süre) |
 | **R-28** | I | Yanlış CORS ayarıyla başka kökenlerin API'yi okuyabilmesi | 1 | 2 | 2 Düşük | A05 | Ön yüz ve API aynı kökenden sunulur; CORS ara katmanı eklenmez (ADR-017) | 1 tek köken (ADR-017) · 2 test |
 | **R-29** | T | Zararlı ya da ele geçirilmiş bir npm veya PyPI paketinin kuruluma girmesi | 1 | 3 | 3 Orta | A08 | Az bağımlılık; kilit dosyasıyla kurulum (`npm ci`); yeni bağımlılık PR'da gerekçesiyle eklenir | 2 `npm ci`, `npm audit` · 5 kod incelemesi (gerekçe) |
+| **R-30** | I | Müşteri linkinin arkasındaki fatura PDF'inde alıcının maskesiz TCKN'si ya da VKN'si: link iletilirse ya da sızarsa numara teslimden sonra 30 gün açıktır | 2 | 3 | **6 Yüksek** | A01 | Sayfada numara maskeli (BR-20); PDF yalnız fatura varsa ve yalnız kendi link anahtarıyla açılır; link teslimden 30 gün sonra, iptalde hemen geçersiz (ADR-022); PDF yanıtı `Cache-Control: private, no-store` ve `Referrer-Policy: no-referrer` alır; anahtar erişim günlüğünde maskeli (ADR-011); numara sunucu günlüğüne yazılmaz (NFR-17) | 2 API testi (süre sınırı, iptal, başka linkin faturası, yanıt başlıkları), günlük taraması · 3a müşteri sayfası özellik dosyası |
+| **R-31** | I | Kaybolan ya da çalınan teknisyen telefonunda kalan veri: kuyruktaki fotoğraflar, bulgu notları, iş listesi | 2 | 2 | 4 Orta | A04 | Kuyrukta fiyat, tutar, müşteri telefonu ve TCKN yok (BR-23 yalnız bulgu, sayaç ve "yapıldı" taşır); kuyruk personel kimliğine bağlıdır, başka personelin oturumu gönderemez; çıkışta gönderilmemiş öğe varsa uyarı; yönetici personeli pasifleştirince oturum biter ve sunucu o personelin öğelerini reddeder (ADR-019) | 2 test (başka personelin öğesi, pasif personelin öğesi) · 3a sürücüde teknisyen yanıtında kişisel veri denetimi |
+| **R-32** | T | Bayat bir öğenin geç gönderilmesi: telefon çevrimdışıyken iş emri başka teknisyene geçer, iptal edilir ya da teslim edilir; kuyruktaki bulgu, sayaç ya da "yapıldı" sonra gelir | 2 | 3 | **6 Yüksek** | A04 | Sunucu son karar vericidir: her öğede atamayı, durumu ve kuralı yeniden denetler (KT-5); aynı anahtar tek etki (`sync_item` tekil); durum geçişi çevrimdışı yapılamaz; reddedilen öğe nedeniyle telefonda kalır, kendiliğinden uygulanmaz ya da silinmez; zamanı geleceğe ya da iş emrinin açılışından öncesine düşen öğe reddedilir (ADR-019) | 2 KT-5 testleri, tekrar gönderim testi · 3a sürücüde ağ kesilerek senaryo · 3b kodlamadan önce biçimsel model denetimi |
 
 ## 5. Risk matrisi
 
 | Olasılık ↓ / Etki → | 1 Düşük | 2 Orta | 3 Yüksek |
 |---|---|---|---|
 | **3 Yüksek** | | R-23 | |
-| **2 Orta** | | R-03, R-04, R-08, R-10, R-12, R-14, R-16, R-18, R-24 | R-01, R-05, R-11, R-20, R-25, R-26 |
+| **2 Orta** | | R-03, R-04, R-08, R-10, R-12, R-14, R-16, R-18, R-24, R-31 | R-01, R-05, R-11, R-20, R-25, R-26, R-30, R-32 |
 | **1 Düşük** | | R-06, R-13, R-15, R-17, R-21, R-28 | R-02, R-07, R-09, R-19, R-22, R-27, R-29 |
 
-Yüksek riskli yedi tehdidin (R-01, R-05, R-11, R-20, R-23, R-25, R-26) her biri için tasarım önlemi belirlendi ve her önlem bir katmana bağlandı: koda, teste, CI kontrolüne ya da yayın kapısına. Etkisi yüksek, olasılığı düşük tehditler (R-02, R-07, R-09, R-19, R-22, R-27, R-29) de testlerle, modelle ya da kod incelemesiyle doğrulanacak. v0.1'de yüksek olan R-16, FastAPI'nin varsayılan olarak yığın izi göstermemesi nedeniyle orta riske indi.
+Yüksek riskli dokuz tehdidin (R-01, R-05, R-11, R-20, R-23, R-25, R-26, R-30, R-32) her biri için tasarım önlemi belirlendi ve her önlem bir katmana bağlandı: koda, teste, CI kontrolüne ya da yayın kapısına. Etkisi yüksek, olasılığı düşük tehditler (R-02, R-07, R-09, R-19, R-22, R-27, R-29) de testlerle, modelle ya da kod incelemesiyle doğrulanacak. v0.1'de yüksek olan R-16, FastAPI'nin varsayılan olarak yığın izi göstermemesi nedeniyle orta riske indi.
 
 ## 6. Kabul edilen kalan riskler
 
-- **İmza yok, beyan var (K5):** Kabul, onay ve teslimde kişi adını yazıp beyanı onaylar; bu, ıslak ya da elektronik imza kadar güçlü bir kanıt değildir.
+- **Çizilen imza (BR-22, ADR-021):** Kabul, link onayı ve teslimde kişi adını yazar, beyanı onaylar ve imzasını çizer. İmza meta verisiz saklanır ve değişmez; ama ıslak ya da nitelikli elektronik imza kadar güçlü bir kanıt değildir. Telefonla verilen kararda imza yoktur.
+- **Fatura PDF'i 30 gün açık (R-30, ADR-022):** Fatura, alıcının numarasını maskesiz ister; linke sahip olan kişi PDF'i teslimden sonra 30 gün açabilir.
+- **Telefon tarayıcısının deposu (R-31):** Uygulama kuyruğu şifrelemez; telefonun kilidi ve tarayıcının kendi korumasıyla sınırlıdır. Tarayıcı, uzun süre açılmayan sitenin verisini silebilir.
 - **Link iletilebilir:** Link sahibinin kimliği doğrulanmaz; linke sahip olan karar verebilir. Sayfada en az kişisel veri tutularak etkisi sınırlanır.
 - **Link anahtarı düz metin saklanır (ADR-011):** Veritabanı sızarsa açık iş emirlerinin linkleri görünür.
 - **Sunucuya doğrudan erişim:** Sunucuya erişimi olan biri veritabanını değiştirebilir; ders kapsamında buna karşı kriptografik koruma uygulanmaz.
@@ -108,7 +113,7 @@ Yüksek riskli yedi tehdidin (R-01, R-05, R-11, R-20, R-23, R-25, R-26) her biri
 
 | ID | Risk | O | E | Önlem |
 |---|---|:---:|:---:|---|
-| P-01 | v2 kapsamının v1'den geniş olması (7 use case, 3 rol, müşteri sayfası, ayrı ön yüz) ve kalan sürenin yetmemesi | 3 | 3 | Must dışı her şey MVP dışı (K8); kapı bazlı plan; use case bağımlılık sırası; ortak iskelet ve tasarım sistemi bileşenlerinin önce kurulması |
+| P-01 | v2 kapsamının v1'den geniş olması (7 use case, 3 rol, müşteri sayfası, ayrı ön yüz) ve kalan sürenin yetmemesi | 3 | 3 | Kapsam Figma tasarımıdır (K9; K8 kalktı) ve 14 use case'e çıktı; use case'ler kodlanmış çekirdeği genişletir; çevrimdışı çalışma (UC-14) biçimsel model denetiminden sonra başlar; use case sırası ekip kararıdır; kapı bazlı plan; use case bağımlılık sırası; ortak iskelet ve tasarım sistemi bileşenlerinin önce kurulması |
 | P-02 | Üyelerin geç katılması (v1'de beş use case'i sahibi dışında biri geliştirdi) | 2 | 3 | Faz 3'ten önce herkesin organizasyona eklenmesi; bir hafta içinde ilk PR'ı açılmayan use case'in yeniden atanması ([ekip-ve-roller.md](../faz1/ekip-ve-roller.md)) |
 | P-03 | Ekibin React, TypeScript ve FastAPI deneyiminin az olması | 3 | 3 | İskelet PR'ında örnek bir uç nokta ve örnek bir ekran; tasarım sistemi bileşenlerinin hazır gelmesi; kod incelemesinde deneyimli üyeyle eşleştirme |
 | P-04 | Kullanılabilirlik testine gerçek kullanıcı bulunamaması | 2 | 2 | Rol kartıyla katılımcı; bu durumun raporda belirtilmesi (test planında yazılı) |
@@ -122,3 +127,4 @@ Yüksek riskli yedi tehdidin (R-01, R-05, R-11, R-20, R-23, R-25, R-26) her biri
 | v0.1 | 25.11.2026 | İlk taslak: veri akışı, 7 varlık, 24 tehdit, risk matrisi, kalan riskler, 6 proje riski |
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: veri akışı yeniden çizildi; CSRF, XSS, oturum çerezi, CORS ve paket tedarik zinciri için R-25 – R-29 eklendi; R-15 fotoğrafların veritabanında saklanmasına (ADR-012), R-16 ve R-22 yeni yığına göre güncellendi; P-03 ve P-05 yenilendi |
 | v0.3 | 04.12.2026 | Doğrulama sütunu TC numaraları yerine [doğrulama çerçevesindeki](dogrulama-cercevesi.md) katmana ve araca bağlandı; P-05 ve P-06'nın önlemleri çerçeveye göre güncellendi |
+| v0.4 | 06.12.2026 | Kapsam genişlemesi ([gereksinimler](../faz1/gereksinimler.md), K9): K5 (imza yok) ve K8 (Should dışı) kalktığı için kalan risklerdeki imza maddesi ve P-01'in önlemi güncel kararlarla değişti. R-02 ve R-03 linkin teslimden sonra 30 gün açık kalmasına göre güncellendi (ADR-022). R-30 (fatura PDF'inde maskesiz numara), R-31 (kaybolan telefondaki kuyruk) ve R-32 (bayat öğenin geç gönderilmesi; ADR-019, KT-5) eklendi; risk matrisi ve kalan riskler güncellendi |
