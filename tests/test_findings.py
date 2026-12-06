@@ -380,7 +380,6 @@ SPACE_CONTROLS = ["\n", "\t", "\r", "\x0b", "\x1f", "\x85"]
 
 
 @pytest.mark.req("FR-10")
-@pytest.mark.xfail(strict=True, reason="boşluk teke indirilip sonra denetleniyor")
 @pytest.mark.parametrize("char", SPACE_CONTROLS)
 @pytest.mark.parametrize(
     "make, field",
@@ -400,7 +399,6 @@ def test_oneri_metni_bosluk_turu_denetim_karakteri_tasimaz(
 
 
 @pytest.mark.req("BR-13")
-@pytest.mark.xfail(strict=True, reason="not boşluğu atılıp sonra denetleniyor")
 @pytest.mark.parametrize(
     "color, note",
     [("ok", "\r"), ("ok", "\x1f"), ("urgent", "\x1fbalata"), ("soon", "balata\t")],

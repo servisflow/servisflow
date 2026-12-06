@@ -315,7 +315,6 @@ def test_gecersiz_alan_adiyla_reddedilir(
 
 
 @pytest.mark.req("FR-05")
-@pytest.mark.xfail(strict=True, reason="boşluk atılıp sonra denetleniyor")
 @pytest.mark.parametrize(
     "overrides, field",
     [

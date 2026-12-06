@@ -269,7 +269,6 @@ def test_iptal_gerekcesi_denetim_karakteri_iceremez(
 
 
 @pytest.mark.req("BR-12")
-@pytest.mark.xfail(strict=True, reason="kenardaki denetim karakteri boşlukla atılıyor")
 @pytest.mark.parametrize("reason", ["\x1fMüşteri vazgeçti", "Müşteri vazgeçti\t"])
 def test_iptal_gerekcesinin_kenarindaki_denetim_karakteri_reddedilir(
     session, clock, staff, work_order, reason

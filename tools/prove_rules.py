@@ -85,6 +85,7 @@ DOCS = "Belgelerde bağlantılar, bölüm çapaları, sürümler ve kodlar tutar
 ENTRY = "Komut satırı betiği Türkçe çıktıyı Windows borusuna da okunur yazar (NFR-13)"
 WRITE_LOCK = "Durumu değiştiren her istek yazma kilidini işlemin başında alır (NFR-07)"
 BODY_LIMIT = "İstek gövdesinin üst sınırı vardır; aşan gövde okunmaz (ADR-012 · YN-05)"
+CONTROL = "Metin alanında denetim karakteri yoktur (FR-02 · FR-05 · FR-10)"
 
 FORBIDDEN_API = "python tools/check_forbidden_api.py src"
 BANDIT = "bandit -r src -t B311,B608"
@@ -669,6 +670,33 @@ CASES = (
         (replace(APP_PY, "    app.add_middleware(BodyLimitMiddleware)\n", ""),),
         "pytest -q tests/test_api_body_limit.py",
         "FAILED tests/test_api_body_limit.py::test_her_yolun_govdesi_sinirlidir",
+    ),
+    Case(
+        "denetim-karakteri",
+        CONTROL,
+        (
+            replace(
+                "src/servisflow/services/text.py",
+                '    text = value or ""',
+                '    text = (value or "").strip()',
+            ),
+        ),
+        "pytest -q tests/test_text.py",
+        "FAILED tests/test_text.py::test_tek_satirli_alan_her_denetim_karakterini",
+    ),
+    Case(
+        "metni-once-degistirme",
+        CONTROL,
+        (
+            replace(
+                "src/servisflow/services/workorders.py",
+                "    labor = kind == LineKind.LABOR",
+                "    labor = kind == LineKind.LABOR"
+                '\n    description = " ".join((description or "").split())',
+            ),
+        ),
+        "pytest -q tests/architecture/test_text_inputs.py",
+        "clean_text(..., collapse=True) kullanın",
     ),
     Case(
         "giris-noktasi",

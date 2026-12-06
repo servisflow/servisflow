@@ -514,10 +514,10 @@ def change_status(
 # --- Kalemler (FR-06, BR-09, BR-10, BR-16) ------------------------------------
 
 
-def _field(field: str, parse, *args):
+def _field(field: str, parse, *args, **kwargs):
     """Hatayı isteğin alanına bağlar; ön yüz mesajı o alanın altında gösterir."""
     try:
-        return parse(*args)
+        return parse(*args, **kwargs)
     except ValidationError as exc:
         raise ValidationError(str(exc), field=field) from exc
 
@@ -528,15 +528,21 @@ def _work_values(
     """Kalemin fiyat dışı alanları; formdaki sırayla denetlenir, ilk hatalı alan
     `field` ile döner. İşçilikte birim her zaman "saat"tir."""
     labor = kind == LineKind.LABOR
-    text = " ".join((description or "").split())
     description = _field(
-        "description", clean_text, text, 1, DESCRIPTION_MAX, DESCRIPTION_INVALID
+        "description",
+        clean_text,
+        description,
+        1,
+        DESCRIPTION_MAX,
+        DESCRIPTION_INVALID,
+        collapse=True,
     )
     to_x100 = money.hours_to_x100 if labor else money.to_x100
     quantity_x100 = _field("quantity", to_x100, quantity)
     if not labor:
-        text = " ".join((unit or "").split())
-        unit = _field("unit", clean_text, text, 1, UNIT_MAX, UNIT_INVALID)
+        unit = _field(
+            "unit", clean_text, unit, 1, UNIT_MAX, UNIT_INVALID, collapse=True
+        )
     return {
         "kind": LineKind(kind),
         "description": description,

@@ -19,10 +19,10 @@ POSITIONS = {"baş": "{}abc", "orta": "a{}bc", "son": "abc{}"}
 LENGTH = "1–50 karakter"
 
 
-def accepted(value, multiline=False):
+def accepted(value, **mode):
     """Metin denetim karakteri yüzünden reddedilmezse doğru döner."""
     try:
-        clean_text(value, 1, 50, LENGTH, multiline)
+        clean_text(value, 1, 50, LENGTH, **mode)
     except ValidationError as error:
         return str(error) == LENGTH
     return True
@@ -33,19 +33,18 @@ def test_denetim_karakteri_listesi_tamdir():
 
 
 @pytest.mark.req("FR-02")
-@pytest.mark.xfail(strict=True, reason="baştaki ve sondaki boşluk türü geçiyor")
-def test_tek_satirli_alan_her_denetim_karakterini_her_yerde_reddeder():
+@pytest.mark.parametrize("collapse", [False, True])
+def test_tek_satirli_alan_her_denetim_karakterini_her_yerde_reddeder(collapse):
     wrong = [
         (char, place)
         for char in CONTROL
         for place, form in POSITIONS.items()
-        if accepted(form.format(char))
+        if accepted(form.format(char), collapse=collapse)
     ]
     assert wrong == []
 
 
 @pytest.mark.req("FR-05")
-@pytest.mark.xfail(strict=True, reason="baştaki ve sondaki boşluk türü geçiyor")
 def test_cok_satirli_alan_yalniz_satir_sonunu_kabul_eder():
     wrong = [
         (char, place)
@@ -60,3 +59,9 @@ def test_cok_satirli_alan_yalniz_satir_sonunu_kabul_eder():
 @pytest.mark.req("FR-05")
 def test_cok_satirli_alanda_satir_sonu_kalir_kenardaki_atilir():
     assert clean_text("\r\nab\r\ncd\n", 1, 50, LENGTH, True) == "ab\ncd"
+
+
+@pytest.mark.req("FR-04")
+def test_tek_satirli_alanda_bosluklar_teke_iner():
+    assert clean_text("  Elif   Örnek ", 1, 50, LENGTH, collapse=True) == "Elif Örnek"
+    assert clean_text("  Elif   Örnek ", 1, 50, LENGTH) == "Elif   Örnek"

@@ -254,7 +254,6 @@ def test_sinir_disi_kalem_reddedilir(session, clock, advisor, work_order, line, 
 
 
 @pytest.mark.req("FR-06")
-@pytest.mark.xfail(strict=True, reason="boşluk teke indirilip sonra denetleniyor")
 @pytest.mark.parametrize("char", ["\n", "\t", "\x1f", "\x85"])
 @pytest.mark.parametrize(
     "make, field",

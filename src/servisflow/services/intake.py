@@ -128,10 +128,10 @@ def open_work_order(session: Session, vehicle_id: int) -> WorkOrder | None:
 # --- Doğrulama ---------------------------------------------------------------
 
 
-def _for_field(field: str, parse, *args):
+def _for_field(field: str, parse, *args, **kwargs):
     """Hatayı isteğin alanına bağlar; ön yüz mesajı o alanın altında gösterir."""
     try:
-        return parse(*args)
+        return parse(*args, **kwargs)
     except ValidationError as exc:
         raise ValidationError(str(exc), field=field) from exc
 
@@ -160,8 +160,9 @@ def _km_reason(
     if last is None or km_in >= last.km:
         return None
     message = KM_REASON_REQUIRED.format(last=f"{last.km:,}".replace(",", "."))
-    text = " ".join((km_reason or "").split())
-    return _for_field("km_reason", clean_text, text, 1, KM_REASON_MAX, message)
+    return _for_field(
+        "km_reason", clean_text, km_reason, 1, KM_REASON_MAX, message, collapse=True
+    )
 
 
 def _check_angles(photos: list[PhotoUpload]) -> None:
@@ -287,9 +288,14 @@ def create_intake(
         "complaint", clean_text, complaint, 1, COMPLAINT_MAX, COMPLAINT_INVALID, True
     )
     _check_angles(photos)
-    name = " ".join((handed_over_by or "").split())
     name = _for_field(
-        "handed_over_by", clean_text, name, 1, NAME_MAX, HANDED_OVER_BY_INVALID
+        "handed_over_by",
+        clean_text,
+        handed_over_by,
+        1,
+        NAME_MAX,
+        HANDED_OVER_BY_INVALID,
+        collapse=True,
     )
     if declaration_accepted is not True:
         raise ValidationError(DECLARATION_REQUIRED, field="declaration_accepted")

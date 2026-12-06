@@ -383,7 +383,6 @@ def test_gecersiz_alan_alan_adiyla_reddedilir_ve_hicbir_sey_yazilmaz(
 
 
 @pytest.mark.req("FR-04")
-@pytest.mark.xfail(strict=True, reason="boşluk teke indirilip sonra denetleniyor")
 @pytest.mark.parametrize(
     "overrides, field",
     [
