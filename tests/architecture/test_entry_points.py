@@ -64,6 +64,33 @@ def test_giris_noktalari_servisflow_cli_run_kullanir():
     assert _violations() == [], f"{MESSAGE}: {_violations()}"
 
 
+TOOLS = SRC.parents[1] / "tools"
+TOOL_MESSAGE = (
+    "Araç betiği `src/` dışında, `servisflow` paketi olmadan çalışır;"
+    ' `if __name__ == "__main__":` bloğu `sys.stdout.reconfigure(encoding="utf-8")`'
+    " ile başlar"
+)
+
+
+def _starts_with_utf8_stdout(guard: ast.If) -> bool:
+    first = guard.body[0]
+    return (
+        isinstance(first, ast.Expr)
+        and isinstance(first.value, ast.Call)
+        and ast.unparse(first.value) == "sys.stdout.reconfigure(encoding='utf-8')"
+    )
+
+
+def test_arac_betikleri_utf8_yazar():
+    found = [
+        f"tools/{path.name}:{guard.lineno}"
+        for path in sorted(TOOLS.glob("*.py"))
+        for guard in filter(_is_main_guard, ast.parse(path.read_text("utf-8")).body)
+        if not _starts_with_utf8_stdout(guard)
+    ]
+    assert found == [], f"{TOOL_MESSAGE}: {found}"
+
+
 def test_giris_noktasi_vardir():
     """Tarama boş dönerse kural hiçbir şeyi denetlemiyor demektir."""
     guards = [

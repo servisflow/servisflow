@@ -5,6 +5,9 @@ fonksiyonu ya da türü söyler ("Lint mesajı doğru yolu söyler").
 """
 
 import importlib.util
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -41,6 +44,29 @@ def test_serviste_saat_okumak_yasak(tmp_path, source):
     (finding,) = run(tmp_path, "services/ornek.py", source)
     assert ":2: KURAL-SAAT" in finding
     assert "services.clock.Clock" in finding and "clock.now()" in finding
+
+
+@pytest.mark.req("BR-15")
+def test_fonksiyon_icindeki_import_modul_adini_golgelemez(tmp_path):
+    """Yerel `import datetime` yalnız kendi fonksiyonunda geçerlidir."""
+    source = (
+        "from datetime import datetime\n"
+        "def a():\n    return datetime.now()\n"
+        "def b():\n    import datetime\n    return datetime.timezone.utc\n"
+    )
+    (finding,) = run(tmp_path, "services/ornek.py", source)
+    assert ":3: KURAL-SAAT" in finding
+
+
+@pytest.mark.req("BR-15")
+def test_yerel_import_kendi_fonksiyonunda_yakalanir(tmp_path):
+    source = (
+        "from datetime import date\n"
+        "def a():\n    from time import time as now\n    return now()\n"
+        "def b():\n    now = date.min\n    return now\n"
+    )
+    (finding,) = run(tmp_path, "services/ornek.py", source)
+    assert ":4: KURAL-SAAT" in finding
 
 
 @pytest.mark.req("BR-15")
@@ -98,6 +124,22 @@ def test_cikis_kodu_ve_satir_bicimi(tmp_path, capsys):
     assert line.startswith(
         f"{(tmp_path / 'servisflow/services/ornek.py').as_posix()}:1:"
     )
+
+
+@pytest.mark.req("NFR-13")
+def test_bulgu_ansi_kod_sayfali_boruya_okunur_yazilir(tmp_path):
+    """Windows'ta boru cp1252 ile açılır; Türkçe mesaj araç çökmeden yazılmalı."""
+    run(tmp_path, "services/ornek.py", CLOCK_BAD[0])
+    env = dict(os.environ, PYTHONIOENCODING="cp1252")
+    env.pop("PYTHONUTF8", None)
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "check_forbidden_api.py"), str(tmp_path)],
+        capture_output=True,
+        env=env,
+        timeout=60,
+    )
+    assert result.returncode == 1, result.stderr.decode("utf-8", "replace")
+    assert "Servis saati doğrudan okumaz" in result.stdout.decode("utf-8")
 
 
 def test_depodaki_kod_kurallara_uyar():

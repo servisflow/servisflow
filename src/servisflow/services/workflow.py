@@ -125,12 +125,26 @@ def _load(session: Session, work_order_id: int) -> WorkOrder:
     return work_order
 
 
-def _check_trigger(actor: Actor | System, pair: tuple[Status, Status]) -> None:
-    allowed = TRANSITIONS.get(pair)
-    if allowed is None:
+def _check_roles(actor: Actor | System, allowed: frozenset[Role | System] | None):
+    if not allowed:
         raise ConflictError(NOT_ALLOWED)
     if (actor.role if isinstance(actor, Actor) else actor) not in allowed:
         raise PermissionDeniedError(NOT_YOUR_TRIGGER)
+
+
+def _check_trigger(actor: Actor | System, pair: tuple[Status, Status]) -> None:
+    _check_roles(actor, TRANSITIONS.get(pair))
+
+
+def _check_repeat(actor: Actor | System, to_status: Status) -> None:
+    """Hedef durumdaki tekrar, o duruma herhangi bir geçişi tetikleyebilen
+    içindir (iki sekme aynı geçişi yapar). Başkası için yetki hatasıdır."""
+    _check_roles(
+        actor,
+        frozenset().union(
+            *(roles for (_, to), roles in TRANSITIONS.items() if to == to_status)
+        ),
+    )
 
 
 def _closing_values(to_status: Status, reason: str | None, now: datetime) -> dict:
@@ -150,13 +164,15 @@ def transition(
 ) -> WorkOrder:
     """Durumu tek koşullu güncellemeyle değiştirir ve geçmişe yazar (ADR-010).
 
-    Zaten hedef durumdaysa hiçbir şey yazılmaz (idempotent). Başka bir işlem
-    durumu araya girip değiştirdiyse ConflictError. Yetkiyi TRANSITIONS denetler.
+    Zaten hedef durumdaysa ve yapan o duruma geçirebiliyorsa hiçbir şey
+    yazılmaz (idempotent). Başka bir işlem durumu araya girip değiştirdiyse
+    ConflictError. Yetkiyi TRANSITIONS denetler.
     """
     work_order = _load(session, work_order_id)
     if isinstance(actor, Actor):
         require_assigned(actor, work_order.technician_id)
     if work_order.status == to_status:
+        _check_repeat(actor, to_status)
         return work_order
     from_status = Status(work_order.status)
     _check_trigger(actor, (from_status, to_status))

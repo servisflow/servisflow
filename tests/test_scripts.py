@@ -165,6 +165,17 @@ def test_betik_turkce_ciktiyi_ansi_kod_sayfali_boruya_yazar(
     assert expected in getattr(result, stream).decode("utf-8")
 
 
+@pytest.mark.req("NFR-13")
+def test_ansi_kod_sayfali_borudan_turkce_parola_okunur(tmp_path, clock):
+    """PowerShell boruya BOM'lu UTF-8 yazar; girdi cp1252 ile çözülmemeli."""
+    path = tmp_path / "boru.db"
+    parola = "güvenli-parola-2026"
+    stdin = f"﻿{parola}\r\n{parola}\r\n"
+    result = _run_piped("servisflow.create_manager", path, stdin, "cp1252")
+    assert result.returncode == 0, result.stderr.decode("utf-8", "replace")
+    assert can_login(path, "yonetici", parola, clock) == "manager"
+
+
 @pytest.mark.req("NFR-12")
 def test_demo_verisi_yuklenir_ve_demo_parolasiyla_girilir(db_path, clock, capsys):
     assert demo_data.main() == 0

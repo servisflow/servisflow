@@ -11,6 +11,11 @@ const storageMessage =
   "Tarayıcı deposu yasak (NFR-14, ADR-016). Oturum sunucunun koyduğu çerezde kalır; ekran durumunu React state'te (useState) tut.";
 const storageObjects = ["window", "globalThis", "self"];
 const storageNames = ["localStorage", "sessionStorage"];
+const htmlMessage =
+  "Kullanıcı metni HTML olarak basılmaz (NFR-14). Metni JSX içinde {değer} olarak yaz; React kaçışlar.";
+// ADR-015: renk ve boşluk bileşenin CSS Module dosyasında token'dan gelir.
+const styleMessage =
+  "Satır içi stil yok (ADR-015). Stili bileşenin CSS Module dosyasına yaz ve değeri token'dan al: var(--sf-...).";
 
 export default defineConfig([
   globalIgnores(["dist", "coverage", "src/api/schema.d.ts"]),
@@ -30,8 +35,26 @@ export default defineConfig([
         "error",
         {
           selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-          message:
-            "Kullanıcı metni HTML olarak basılmaz (NFR-14). Metni JSX içinde {değer} olarak yaz; React kaçışlar.",
+          message: htmlMessage,
+        },
+        {
+          // createElement ve props nesnesiyle geçen dangerouslySetInnerHTML.
+          selector:
+            "Property:matches([key.name='dangerouslySetInnerHTML'], [key.value='dangerouslySetInnerHTML'])",
+          message: htmlMessage,
+        },
+        {
+          selector:
+            "AssignmentExpression > MemberExpression.left[property.name=/^(innerHTML|outerHTML)$/]",
+          message: htmlMessage,
+        },
+        {
+          selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
+          message: htmlMessage,
+        },
+        {
+          selector: "JSXAttribute[name.name='style']",
+          message: styleMessage,
         },
       ],
       "no-restricted-globals": [
