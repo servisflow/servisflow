@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { JobOut } from "../../api/jobs";
@@ -301,5 +301,47 @@ describe("Teknisyenin geçişleri [BR-12]", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  });
+});
+
+/** Yanıtı testin elinde tutan istek: `answer` çağrılana kadar bekler. */
+function held() {
+  let answer: (response: Response) => void = () => undefined;
+  const handler = () =>
+    new Promise<Response>((resolve) => {
+      answer = resolve;
+    });
+  return { handler, answer: (response: Response) => answer(response) };
+}
+
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+describe("Başka işe geçiş [FR-09]", () => {
+  it.fails("eski işin geç gelen yanıtı açık işin yerine geçmez", async () => {
+    const move = held();
+    const other: JobOut = { ...JOB, id: 8, number: "2026-0008" };
+    const { router } = page(JOB, {
+      "POST /api/my-jobs/7/transitions": move.handler,
+      "GET /api/my-jobs/8": () => json(200, other),
+      "GET /api/work-orders/8/intake": () =>
+        json(200, { ...JOB_RECORD, work_order_id: 8, number: "2026-0008" }),
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Ek iş yok, işleme al" }),
+    );
+    await act(() => router.navigate("/islerim/8"));
+    expect(
+      await screen.findByRole("heading", { name: "İş emri 2026-0008" }),
+    ).toBeVisible();
+    move.answer(await json(200, { ...JOB, status: "in_progress" }));
+    await settle();
+
+    expect(
+      screen.getByRole("heading", { name: "İş emri 2026-0008" }),
+    ).toBeVisible();
   });
 });
