@@ -320,7 +320,7 @@ const settle = () =>
   });
 
 describe("Başka işe geçiş [FR-09]", () => {
-  it.fails("eski işin geç gelen yanıtı açık işin yerine geçmez", async () => {
+  it("eski işin geç gelen yanıtı açık işin yerine geçmez", async () => {
     const move = held();
     const other: JobOut = { ...JOB, id: 8, number: "2026-0008" };
     const { router } = page(JOB, {

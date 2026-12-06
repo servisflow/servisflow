@@ -27,7 +27,11 @@ type Loaded =
   | { kind: "loaded"; id: string; job: JobOut; record: IntakeOut }
   | { kind: "failed"; id: string; message: string };
 
-/** İş ve kabul belgesi; değişiklikten sonra iş yanıtla yenilenir. */
+/**
+ * İş ve kabul belgesi; değişiklikten sonra iş yanıtla yenilenir. Yanıt yalnız
+ * aynı işe uygulanır: kullanıcı beklerken başka işe geçtiyse geç gelen yanıt
+ * açık işin yerine geçmez.
+ */
 function useJob(id: string) {
   const [loaded, setLoaded] = useState<Loaded>({ kind: "loading", id });
   useEffect(() => {
@@ -45,7 +49,9 @@ function useJob(id: string) {
   }, [id]);
   const apply = (job: JobOut) =>
     setLoaded((current) =>
-      current.kind === "loaded" ? { ...current, job } : current,
+      current.kind === "loaded" && current.job.id === job.id
+        ? { ...current, job }
+        : current,
     );
   const current: Loaded = loaded.id === id ? loaded : { kind: "loading", id };
   return { loaded: current, apply };

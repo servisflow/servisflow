@@ -45,7 +45,11 @@ function photoLabels(photos: IntakeOut["photos"]) {
   });
 }
 
-/** İş emri detayı ve kabul belgesi; değişiklikten sonra detay yanıtla yenilenir. */
+/**
+ * İş emri detayı ve kabul belgesi; değişiklikten sonra detay yanıtla
+ * yenilenir. Yanıt yalnız aynı iş emrine uygulanır: kullanıcı beklerken başka
+ * iş emrine geçtiyse geç gelen yanıt açık olanın yerine geçmez.
+ */
 function useWorkOrder(id: string) {
   const [loaded, setLoaded] = useState<Loaded>({ kind: "loading", id });
   useEffect(() => {
@@ -63,7 +67,9 @@ function useWorkOrder(id: string) {
   }, [id]);
   const apply = (detail: WorkOrderOut) =>
     setLoaded((current) =>
-      current.kind === "loaded" ? { ...current, detail } : current,
+      current.kind === "loaded" && current.detail.id === detail.id
+        ? { ...current, detail }
+        : current,
     );
   const current: Loaded = loaded.id === id ? loaded : { kind: "loading", id };
   return { loaded: current, apply };

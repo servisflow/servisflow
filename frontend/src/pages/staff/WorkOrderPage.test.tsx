@@ -146,43 +146,38 @@ function held() {
 }
 
 describe("Başka iş emrine geçiş [FR-07]", () => {
-  it.fails(
-    "eski iş emrinin geç gelen yanıtı açık olanın yerine geçmez",
-    async () => {
-      const move = held();
-      const other: WorkOrderOut = {
-        ...IN_PROGRESS,
-        id: 8,
-        number: "2026-0008",
-      };
-      mockApi({
-        ...ME,
-        "GET /api/work-orders/7": () => json(200, IN_PROGRESS),
-        "GET /api/work-orders/7/intake": () => json(200, RECORD),
-        "POST /api/work-orders/7/transitions": move.handler,
-        "GET /api/work-orders/8": () => json(200, other),
-        "GET /api/work-orders/8/intake": () =>
-          json(200, { ...RECORD, work_order_id: 8, number: "2026-0008" }),
-      });
-      const router = renderAt("/is-emirleri/7");
+  it("eski iş emrinin geç gelen yanıtı açık olanın yerine geçmez", async () => {
+    const move = held();
+    const other: WorkOrderOut = {
+      ...IN_PROGRESS,
+      id: 8,
+      number: "2026-0008",
+    };
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7": () => json(200, IN_PROGRESS),
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+      "POST /api/work-orders/7/transitions": move.handler,
+      "GET /api/work-orders/8": () => json(200, other),
+      "GET /api/work-orders/8/intake": () =>
+        json(200, { ...RECORD, work_order_id: 8, number: "2026-0008" }),
+    });
+    const router = renderAt("/is-emirleri/7");
 
-      await userEvent.click(
-        await screen.findByRole("button", { name: "Parça bekliyor" }),
-      );
-      await act(() => router.navigate("/is-emirleri/8"));
-      expect(
-        await screen.findByRole("heading", { name: "İş emri 2026-0008" }),
-      ).toBeVisible();
-      move.answer(
-        await json(200, { ...IN_PROGRESS, status: "awaiting_parts" }),
-      );
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      });
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Parça bekliyor" }),
+    );
+    await act(() => router.navigate("/is-emirleri/8"));
+    expect(
+      await screen.findByRole("heading", { name: "İş emri 2026-0008" }),
+    ).toBeVisible();
+    move.answer(await json(200, { ...IN_PROGRESS, status: "awaiting_parts" }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
 
-      expect(
-        screen.getByRole("heading", { name: "İş emri 2026-0008" }),
-      ).toBeVisible();
-    },
-  );
+    expect(
+      screen.getByRole("heading", { name: "İş emri 2026-0008" }),
+    ).toBeVisible();
+  });
 });
