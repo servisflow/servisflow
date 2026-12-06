@@ -13,4 +13,14 @@ describe("Checkbox [NFR-10]", () => {
 
     expect(box).toBeChecked();
   });
+
+  it("kısmi seçim karışık olarak bildirilir; kalkınca kutu yeniden ikili olur", () => {
+    const { rerender } = render(<Checkbox label="Tümünü seç" indeterminate />);
+    const box = screen.getByRole("checkbox", { name: "Tümünü seç" });
+    expect(box).toBePartiallyChecked();
+
+    rerender(<Checkbox label="Tümünü seç" indeterminate={false} />);
+
+    expect(box).not.toBePartiallyChecked();
+  });
 });
