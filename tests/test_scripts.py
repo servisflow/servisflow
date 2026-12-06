@@ -130,6 +130,41 @@ def test_betik_gercek_boruyla_calisir(tmp_path, clock):
     assert can_login(path, "yonetici", PAROLA, clock) == "manager"
 
 
+def _run_piped(module, path, stdin, encoding):
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PYTHONIOENCODING=encoding)
+    env[DB_URL_ENV] = f"sqlite:///{path}"
+    return subprocess.run(
+        [sys.executable, "-m", module, *([] if module.endswith("demo_data") else ARGS)],
+        input=stdin.encode("utf-8"),
+        capture_output=True,
+        env=env,
+        timeout=60,
+    )
+
+
+@pytest.mark.req("NFR-13")
+@pytest.mark.parametrize(
+    "module, v1_file, code, stream, expected",
+    [
+        ("servisflow.create_manager", False, 0, "stdout", "yonetici"),
+        ("servisflow.create_manager", True, 1, "stderr", DB_URL_ENV),
+        ("servisflow.demo_data", False, 0, "stdout", demo_data.DEMO_PASSWORD),
+        ("servisflow.demo_data", True, 1, "stderr", DB_URL_ENV),
+    ],
+    ids=["yonetici", "yonetici-v1", "demo", "demo-v1"],
+)
+def test_betik_turkce_ciktiyi_ansi_kod_sayfali_boruya_yazar(
+    tmp_path, module, v1_file, code, stream, expected
+):
+    """Windows'ta boru ve dosya yönlendirmesi ANSI kod sayfasıyla açılır (cp1252)."""
+    path = tmp_path / "boru.db"
+    if v1_file:
+        _v1_file(path)
+    result = _run_piped(module, path, f"{PAROLA}\n{PAROLA}\n", "cp1252")
+    assert result.returncode == code, result.stderr.decode("utf-8", "replace")
+    assert expected in getattr(result, stream).decode("utf-8")
+
+
 @pytest.mark.req("NFR-12")
 def test_demo_verisi_yuklenir_ve_demo_parolasiyla_girilir(db_path, clock, capsys):
     assert demo_data.main() == 0

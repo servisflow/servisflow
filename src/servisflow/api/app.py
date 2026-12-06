@@ -12,6 +12,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
@@ -55,6 +56,37 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
+
+
+class ErrorOut(BaseModel):
+    """Her hata yanıtının gövdesi (ADR-007)."""
+
+    message: str
+
+
+ERROR_RESPONSES = {code: {"model": ErrorOut} for code in (400, 401, 403, 404, 409, 500)}
+_UNSENT_SCHEMAS = ("HTTPValidationError", "ValidationError")
+
+
+def _document_errors_as_sent(app: FastAPI) -> None:
+    """OpenAPI belgesinden FastAPI'nin 422 kaydını çıkarır (ADR-018).
+
+    Uygulama doğrulama hatasında 422 değil 400 ve ErrorOut döndürür; ön yüz
+    türleri belgeden üretildiği için belge döndürülmeyen yanıtı anlatmamalı.
+    """
+    generate = app.openapi
+
+    def openapi() -> dict:
+        if app.openapi_schema is None:
+            schema = generate()
+            for path in schema["paths"].values():
+                for operation in path.values():
+                    operation["responses"].pop("422", None)
+            for name in _UNSENT_SCHEMAS:
+                schema["components"]["schemas"].pop(name, None)
+        return app.openapi_schema
+
+    app.openapi = openapi
 
 
 def _message(status_code: int, message: str, headers=None) -> JSONResponse:
@@ -137,7 +169,9 @@ def build_app(
         redoc_url=None,
         openapi_url=None,
         dependencies=[Depends(csrf_protect)],
+        responses=ERROR_RESPONSES,
     )
+    _document_errors_as_sent(app)
     app.state.session_factory = session_factory
     app.state.clock = clock
     for error_type, status_code in ERROR_STATUS.items():

@@ -342,3 +342,29 @@ def test_derleme_yoksa_on_yuz_sunulmaz(factory, clock, tmp_path):
         build_app(factory, clock, tmp_path), base_url="https://testserver"
     )
     assert client.get("/").status_code == 404
+
+
+def _error_schema(schema, response):
+    ref = response["content"]["application/json"]["schema"]["$ref"]
+    return schema["components"]["schemas"][ref.rsplit("/", 1)[-1]]
+
+
+@pytest.mark.req("NFR-06")
+def test_openapi_belgesi_hata_govdesini_uygulamanin_dondurdugu_gibi_yazar(app):
+    """Ön yüz türleri bu belgeden üretilir (ADR-018); belge 422 ya da
+    `detail` gövdesi vaat ederse türler uygulamanın döndürmediği yanıtı anlatır."""
+    schema = app.openapi()
+    operations = [op for path in schema["paths"].values() for op in path.values()]
+    assert operations
+    for operation in operations:
+        errors = {
+            code: response
+            for code, response in operation["responses"].items()
+            if not code.startswith("2")
+        }
+        assert "422" not in errors, operation["operationId"]
+        assert {"400", "401", "403", "500"} <= errors.keys(), operation["operationId"]
+        for response in errors.values():
+            body = _error_schema(schema, response)
+            assert body["properties"].keys() == {"message"}
+            assert body["required"] == ["message"]

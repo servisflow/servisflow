@@ -1,0 +1,97 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.label {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  height: var(--sf-size-control-md);
+  padding: 0 var(--sf-space-3);
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.control:hover {
+  border-color: var(--sf-color-border-input-hover);
+}
+
+/* 2 px odak kenarı: 1 px kenar + 1 px iç gölge; alanın boyutu değişmez. */
+.control:focus-within {
+  border-color: var(--sf-color-border-input-focus);
+  box-shadow: inset 0 0 0 var(--sf-border-width-default)
+    var(--sf-color-border-input-focus);
+}
+
+.control:has(.input[aria-invalid="true"]) {
+  border-color: var(--sf-color-border-input-error);
+}
+
+.control:has(.input:disabled) {
+  border-color: var(--sf-color-border-input-disabled);
+  background-color: var(--sf-color-bg-disabled);
+}
+
+.field[data-size="lg"] .control {
+  height: var(--sf-size-control-lg);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}
+
+.input::placeholder {
+  color: var(--sf-color-text-secondary);
+}
+
+.input:disabled {
+  color: var(--sf-color-text-disabled);
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-default);
+}
+
+.helper,
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  margin: 0;
+  font: var(--sf-font-body-sm);
+}
+
+.helper {
+  color: var(--sf-color-text-secondary);
+}
+
+.error {
+  color: var(--sf-color-text-danger);
+}
+
+.errorIcon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-danger);
+}
