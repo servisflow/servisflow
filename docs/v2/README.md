@@ -17,11 +17,11 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 
 | Faz | Belge | İçerik | Durum |
 |---|---|---|---|
-| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları, roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-3), FR, NFR, MVP veri kapsamı, terimler | v0.5 taslak |
-| Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 7 use case ve diyagram | v0.2 taslak |
-| Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → özellik dosyası, karar tablosu ve değişmez | v0.4 |
-| Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.1 taslak |
-| Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, kalite araçları, mimari ön kabul, süreç, kalite kapıları, bitti tanımı, ortam, plan | v0.3 taslak |
+| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları (K1 – K9), roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-5), FR, NFR, veri kapsamı, terimler | v0.6 taslak |
+| Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 14 use case ve diyagram | v0.3 taslak |
+| Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → özellik dosyası, karar tablosu ve değişmez | v0.5 |
+| Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.2 taslak |
+| Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, kalite araçları, mimari ön kabul, süreç, kalite kapıları, bitti tanımı, ortam, plan | v0.4 taslak |
 | Faz 2 | [faz1-incelemesi.md](faz2/faz1-incelemesi.md) | Faz 1'in gözden geçirilmesi: yöntem, otomatik denetimler, açık noktalar, bulgu kaydı | v0.1 · inceleme yapılmadı |
 | Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri (arka uç ve ön yüz), yargı maddelerinden oluşan kontrol listeleri, dal koruma | v0.4 taslak |
 | Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.3 taslak |
