@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, within, type ByRoleMatcher } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { IntakeOut } from "../../api/intake";
@@ -70,9 +70,20 @@ function fact(term: string) {
   return screen.getByText(term, { selector: "dt" }).nextElementSibling;
 }
 
+/**
+ * Öğe gelene kadar ucuz bir metin sorgusuyla bekler, sonra rolü ve adı bir kez,
+ * süre sınırı olmadan denetler. findByRole her denemede erişilebilirlik ağacını
+ * baştan kurar; yük altında tek deneme 1 sn'yi aştı ve bekleme bir kez bile
+ * bitmeden doldu (16 paralel koşuda 3 kez). Metin sorgusu milisaniyeler sürer.
+ */
+async function findOnce(role: ByRoleMatcher, name: string, anchor = name) {
+  await screen.findAllByText(anchor);
+  return screen.getByRole(role, { name });
+}
+
 /** Teknisyen listesi yüklenince "Hasan Usta" seçilir. */
 async function chooseTechnician() {
-  await screen.findByRole("option", { name: "Hasan Usta" });
+  await screen.findAllByText("Hasan Usta", { selector: "option" });
   await userEvent.selectOptions(
     screen.getByLabelText("Teknisyen"),
     "Hasan Usta",
@@ -127,7 +138,7 @@ describe("WorkOrderPage atama ve plan [FR-06, BR-12]", () => {
       screen.getByRole("button", { name: "Teknisyen ata" }),
     );
 
-    await screen.findByRole("button", { name: "Planı değiştir" });
+    await findOnce("button", "Planı değiştir");
     expect(sentJson(fetchMock, "POST", "/api/work-orders/7/assign")).toEqual(
       expect.objectContaining({ needs_diagnosis: false }),
     );
@@ -136,9 +147,7 @@ describe("WorkOrderPage atama ve plan [FR-06, BR-12]", () => {
   it("teknisyen ve zaman seçilmeden istek atılmaz", async () => {
     const fetchMock = page(DETAIL);
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Teknisyen ata" }),
-    );
+    await userEvent.click(await findOnce("button", "Teknisyen ata"));
 
     expect(await screen.findByText("Teknisyen seçin.")).toBeVisible();
     expect(screen.getByText("Söz verilen zamanı girin.")).toBeVisible();
@@ -182,9 +191,7 @@ describe("WorkOrderPage atama ve plan [FR-06, BR-12]", () => {
         json(200, { ...ASSIGNED, promised_at: "2026-10-23T06:00:00Z" }),
     });
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Planı değiştir" }),
-    );
+    await userEvent.click(await findOnce("button", "Planı değiştir"));
     const when = screen.getByLabelText("Söz verilen teslim zamanı");
     expect(when).toHaveValue("2026-10-22T17:30");
     expect(screen.getByLabelText("Teknisyen")).toHaveValue("9");
@@ -232,7 +239,7 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
     await userEvent.click(screen.getByRole("button", { name: "Kalemi ekle" }));
 
     const list = within(
-      await screen.findByRole("list", { name: "Kalem listesi" }),
+      await findOnce("list", "Kalem listesi", "Fren bakımı işçiliği"),
     );
     expect(list.getByText("Fren bakımı işçiliği")).toBeVisible();
     expect(list.getByText(/1,5 saat × 1\.500,00 ₺/)).toBeVisible();
@@ -368,9 +375,11 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
     page({ ...ASSIGNED, lines: [line] });
 
     await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Düzenle: Fren bakımı işçiliği",
-      }),
+      await findOnce(
+        "button",
+        "Düzenle: Fren bakımı işçiliği",
+        "Fren bakımı işçiliği",
+      ),
     );
     const form = within(screen.getByRole("form", { name: "Kalemi düzenle" }));
     await userEvent.click(form.getByLabelText("Parça"));
@@ -400,7 +409,7 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
         json(200, { ...detail, lines: [PART_LINE] }),
     });
 
-    await screen.findByRole("list", { name: "Kalem listesi" });
+    await findOnce("list", "Kalem listesi", "Fren bakımı işçiliği");
     expect(
       screen.queryByRole("button", { name: "Düzenle: Ön balata takımı" }),
     ).not.toBeInTheDocument();
@@ -428,7 +437,7 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Sil: Disk tornalama" }),
     );
-    await screen.findByRole("button", { name: "Kalemi ekle" });
+    await findOnce("button", "Kalemi ekle");
     expect(screen.queryByText("Disk tornalama")).not.toBeInTheDocument();
   });
 
@@ -441,7 +450,7 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
       transitions: ["cancelled"],
     });
 
-    await screen.findByRole("list", { name: "Kalem listesi" });
+    await findOnce("list", "Kalem listesi", "Fren bakımı işçiliği");
     expect(
       screen.queryByRole("button", { name: "Kalemi ekle" }),
     ).not.toBeInTheDocument();
@@ -477,13 +486,9 @@ describe("WorkOrderPage durum [FR-07, BR-12]", () => {
         }),
     });
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Parça bekliyor" }),
-    );
+    await userEvent.click(await findOnce("button", "Parça bekliyor"));
 
-    expect(
-      await screen.findByRole("button", { name: "Parça geldi" }),
-    ).toBeVisible();
+    expect(await findOnce("button", "Parça geldi")).toBeVisible();
     expect(
       sentJson(fetchMock, "POST", "/api/work-orders/7/transitions"),
     ).toEqual({ to_status: "awaiting_parts" });
@@ -500,9 +505,7 @@ describe("WorkOrderPage durum [FR-07, BR-12]", () => {
         }),
     });
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "İptal et" }),
-    );
+    await userEvent.click(await findOnce("button", "İptal et"));
     await userEvent.type(
       screen.getByLabelText("İptal gerekçesi"),
       "Müşteri vazgeçti.",
@@ -511,7 +514,10 @@ describe("WorkOrderPage durum [FR-07, BR-12]", () => {
       screen.getByRole("button", { name: "İptali onayla" }),
     );
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    await screen.findAllByText(
+      "İptal için 1–200 karakter arası bir gerekçe yazın.",
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
       "İptal için 1–200 karakter arası bir gerekçe yazın.",
     );
     expect(
@@ -551,7 +557,7 @@ describe("WorkOrderPage bulgular [FR-10, BR-13]", () => {
     page({ ...ASSIGNED, findings: [URGENT], lines: [proposal] });
 
     const finding = within(
-      await screen.findByRole("listitem", { name: "Bulgu 1" }),
+      await findOnce("listitem", "Bulgu 1", "Kırmızı · hemen"),
     );
     expect(finding.getByText("Kırmızı · hemen")).toBeVisible();
     expect(finding.getByText("Ön balatalar 2 mm kaldı.")).toBeVisible();
