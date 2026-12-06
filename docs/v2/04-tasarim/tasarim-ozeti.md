@@ -1,8 +1,10 @@
 # Tasarım özeti
 
-> Kaynak: FigJam süreç board'u · 4. Tasarım (node 37:2835)
+> **Durum:** v0.2 · 06.12.2026 · S11–S22 ekranları eklendi; tasarımı olmayanlar listesi güncellendi
+>
+> Kaynak: FigJam süreç board'u · 4. Tasarım (node 37:2835) · Figma tasarım dosyası, "Prototip ve ekranlar" sayfası
 
-Tasarım sistemi, 12 kaba taslak, 10 detaylı ekran ve tıklanabilir prototip ayrı bir Figma Design dosyasında: https://www.figma.com/design/kZ6F2vbq4dkTqJMqDK90CM
+Tasarım sistemi, 12 kaba taslak, 22 detaylı ekran ve tıklanabilir prototip ayrı bir Figma Design dosyasında: https://www.figma.com/design/kZ6F2vbq4dkTqJMqDK90CM
 
 Ekran görselleri, Aşama 4'te ServisFlow DS kütüphanesiyle yeniden kurulan v0.1 ekranlarıdır; ilk sürüm tasarım dosyasında "_Arşiv · v0 ekranlar" sayfasında duruyor.
 
@@ -19,8 +21,8 @@ ServisFlow DS kütüphanesi (ayrı dosya), v0.1: https://www.figma.com/design/Bd
 ## Prototip akışları
 
 - **Danışman:** Atölye panosu → Genel arama → Araç kartı / Kabul formu → İş emri (Bulgular ↔ Kalemler sekmeleri; Onay iste → bildirim) → Teslim ve kapanış (İmza al → imza penceresi)
-- **Teknisyen:** İşlerim → Bulgu ekle → Kaydet
-- **Müşteri:** WhatsApp linki → Onay sayfası → İmza (alt sayfa) → Durum sayfası
+- **Teknisyen:** İşlerim → İş detayı (sayaç) → Bulgu ekle → Kaydet; çevrimdışı durumları (S21 – S21e)
+- **Müşteri:** WhatsApp linki → Onay sayfası → İmza (alt sayfa) → Durum sayfası → Teslim özeti ve fatura
 
 Figma'da "Prototip ve ekranlar" sayfası, Sunum (Present) modunda üç akış başlangıcı.
 
@@ -30,7 +32,8 @@ Figma'da "Prototip ve ekranlar" sayfası, Sunum (Present) modunda üç akış ba
 - Müşteri tarafında uygulama yok: giriş gerektirmeyen, WhatsApp'tan açılan mobil sayfa
 - Kapanış, kontrol listesi tamamlanmadan yapılamaz
 - Fotoğraflar yer tutucu; isim, plaka ve tutarlar örnek veri
-- Detaylı tasarımı olmayanlar: yönetici panosu, kurulum sihirbazı, randevu takvimi (yalnız taslak)
+- Detaylı tasarımı olmayanlar: kurulum sihirbazı (kapsam dışı), bildirim listesi (üst çubukta yalnız zil ikonu var). Yönetici panosu (S12) ve randevu takvimi (S11) artık tasarlandı.
+- Kapsam: tasarımdaki her ekran yapılır ([gereksinimler](../faz1/gereksinimler.md), K9)
 
 ## Detaylı ekranlar
 
@@ -46,8 +49,20 @@ Figma'da "Prototip ve ekranlar" sayfası, Sunum (Present) modunda üç akış ba
 | S8 | Teknisyen: Bulgu ekle | Atölye uygulaması |
 | S9 | Müşteri: Onay sayfası | Müşteri sayfası |
 | S10 | Müşteri: Durum sayfası | Müşteri sayfası |
+| S11 | Randevular (Gün, Hafta, Yeni randevu, Durumlar) | Servis paneli |
+| S12 | Raporlar; telefonda S12m | Servis paneli |
+| S13 | Fatura ve tahsilat (Fatura detayı, Tahsilat al) | Servis paneli |
+| S14 | İş emirleri | Servis paneli |
+| S15 | Araçlar | Servis paneli |
+| S16 | Müşteriler; S16b Müşteri kartı | Servis paneli |
+| S17 | Ayarlar (Servis ve fatura, Personel, Paketler ve kontrol maddeleri) | Servis paneli |
+| S18 | Giriş; S18b CAPTCHA, S18c Parola değiştir | Servis paneli |
+| S19 | Hızlı araç kaydı | Servis paneli |
+| S20 | İş detayı (A2) | Atölye uygulaması |
+| S21 | Çevrimdışı; durumları S21 – S21e | Atölye uygulaması |
+| S22 | Teslim özeti ve fatura; S22b, S22c | Müşteri sayfası |
 
-Tasarım dosyasında bunlara ek olarak ara durumlar da var: S1b ilk gün (boş pano), S5b kalemler sekmesi, S5c onay istendi, S6 imza penceresi, S9b imza alt sayfası.
+Tasarım dosyasında bunlara ek olarak ara durumlar da var: S1b ilk gün (boş pano), S5b kalemler sekmesi, S5c onay istendi, S6 imza penceresi, S9b imza alt sayfası. S11–S22'nin ekran görüntüleri depoya henüz eklenmedi; ekranlar Figma dosyasındadır.
 
 ### S1 · Atölye panosu
 ![S1 · Atölye panosu](ekranlar/S1.png)
@@ -78,3 +93,10 @@ Tasarım dosyasında bunlara ek olarak ara durumlar da var: S1b ilk gün (boş p
 
 ### S10 · Müşteri: Durum sayfası
 ![S10 · Müşteri: Durum sayfası](ekranlar/S10.png)
+
+## Değişiklik geçmişi
+
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| v0.1 | 24.11.2026 | Board'daki tasarım aşamasının metne aktarılması; S1–S10 ekran görüntüleri |
+| v0.2 | 06.12.2026 | Figma'daki yeni ekranlar S11–S22 listelendi; prototip akışları ve tasarımı olmayanlar listesi güncellendi ([gereksinimler](../faz1/gereksinimler.md), K9) |

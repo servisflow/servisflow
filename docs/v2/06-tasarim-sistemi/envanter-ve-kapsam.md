@@ -1,5 +1,7 @@
 # Tasarım sistemi · Aşama 0: Envanter ve kapsam
 
+> **Durum:** v0.2 · 06.12.2026 · S11–S22 ekranları için envanter satırları ve v0.2'de kapanacak kütüphane boşlukları eklendi
+>
 > Kaynak: FigJam süreç board'u · Tasarım sistemi · Aşama 0 (node 40:3275)
 
 10 detaylı ekran ve 12 taslaktaki her öğe listelendi; kaç ekranda geçtiği ve sisteme girip girmeyeceği karara bağlandı. Kanıtlar en altta. Kütüphane ayrı bir Figma dosyası; adlar İngilizce, belgeler Türkçe.
@@ -45,7 +47,7 @@ Kütüphane (v0.1): https://www.figma.com/design/BdpNT5gP7u1E4O9a1sg0qn
 | Alt sayfa (bottom sheet) | Bileşen | — | 0 | Yok | Sisteme al | Açık bulgu 13: imza adımı |
 | Adımlar (stepper) | Bileşen | S5, S10, W8 | 3 | Elle, 2 yönde | Sisteme al | Durum diyagramının görsel karşılığı |
 | Avatar | Bileşen | S1 | 1 | Elle | Bekle | Yalnız üst çubukta |
-| Süre sayacı | Bileşen | S7 | 1 | Elle | Bekle | Teknisyen testinden sonra |
+| Süre sayacı | Desen | S7, S20 | 2 | Var (`Pattern/WorkTimer`) | Desen | Kütüphanede var; başlat, duraklat, toplam süre (BR-24) |
 | İş kartı | Desen | S1, S2, S7 | 3 | Var | Desen | Danışman ve teknisyen içeriği ayrı |
 | Kalem satırı | Desen | S5 | 1 | Var | Desen | |
 | Onay kalemi | Desen | S9 | 1 | Var | Desen | Testten sonra değişebilir |
@@ -58,8 +60,18 @@ Kütüphane (v0.1): https://www.figma.com/design/BdpNT5gP7u1E4O9a1sg0qn
 | Personel mobil | Şablon | S7, S8 | 2 | Elle (alt menü) | Şablon | Tablette iki kolon |
 | Müşteri sayfası | Şablon | S9, S10 | 2 | Elle | Şablon | Geniş ekranda ortada, en fazla 480 px |
 | Atölye panosu (bütünü) | Ekran | S1 | 1 | — | Dışarıda | Ekrana özgü |
-| Yönetici panosu öğeleri | Ekran | W7 | taslak | — | Bekle | Detaylı tasarım yok |
-| Kurulum listesi | Desen | W8 | taslak | — | Bekle | Detaylı tasarım yok |
+| Yönetici panosu öğeleri | Ekran | S12, S12m | 2 | Elle | Sisteme al | KPI kutusu ve grafik v0.2'de (aşağıda) |
+| Kurulum listesi | Desen | W8 | taslak | — | Dışarıda | Kurulum sihirbazı kapsam dışı (K9) |
+| Takvim ızgarası | Bileşen | S11 | 1 | Yok | Ekle (v0.2) | Gün ve hafta; 30 dakikalık dilim |
+| KPI kutusu | Bileşen | S12, S12m | 2 | Yok | Ekle (v0.2) | Değer, etiket, karşılaştırma |
+| Grafik | Bileşen | S12, S12m | 2 | Yok | Ekle (v0.2) | Değerler metin olarak da verilir (NFR-10) |
+| Sayfalama | Bileşen | S14, S15, S16 | 3 | Yok | Ekle (v0.2) | |
+| Açma-kapama düğmesi | Bileşen | S17, S16b | 2 | Yok | Ekle (v0.2) | İzinler ve ayarlar |
+| CAPTCHA | Bileşen | S18b | 1 | Yok | Ekle (v0.2) | Kodda var; kütüphanede yok |
+| Senkron göstergesi | Bileşen | S21 – S21e | 6 | Yok | Ekle (v0.2) | Çevrimdışı, gönderiliyor, bekleyen, reddedildi |
+| İmza alanı | Bileşen | S4, S6, S9b | 3 | Elle | Sisteme al | Çizim, temizle, boş durum |
+| Ödeme durumu ve e-Arşiv rozetleri | Bileşen | S1, S5, S13, S22 | 4 | Yok | Ekle (v0.2) | Ödenmedi, Kısmi ödendi, Ödendi; e-Fatura, e-Arşiv; Taslak, Gönderildi (test), Hata |
+| Bildirim listesi | Desen | Üst çubuk | — | Yalnız zil ikonu | Bekle | Tasarım bekliyor |
 | Koyu tema | Temel | — | — | — | Dışarıda | |
 
 ## v0.1 kapsamı
@@ -67,9 +79,28 @@ Kütüphane (v0.1): https://www.figma.com/design/BdpNT5gP7u1E4O9a1sg0qn
 - Temeller: 10 grup (5'i var, 5'i eklenecek)
 - Bileşenler: 24 (7'si var, 14'ü elle ya da taklitle yapılmış, 3'ü hiç yok)
 - Desenler: 8 · Şablonlar: 3
-- Bekleyen: avatar, süre sayacı, yönetici panosu öğeleri, kurulum listesi
-- Dışarıda: atölye panosunun bütünü, koyu tema, animasyon kütüphanesi
+- Bekleyen: avatar, bildirim listesi
+- Dışarıda: atölye panosunun bütünü, koyu tema, animasyon kütüphanesi, kurulum listesi
 - Kararlar: görsel kimlik testten sonra (renk ve font değerleri geçici) · ikonlar Lucide · ekranlar responsive · kütüphane ayrı dosya · adlar İngilizce, belgeler Türkçe
+
+## v0.2'de kapanacak kütüphane boşlukları
+
+S11–S22 ekranları kurulurken kütüphanede olmayan ya da eksik kalan öğeler. Ekranlar bu öğeleri şimdilik elle kuruyor. Kapsam kararı: [gereksinimler](../faz1/gereksinimler.md), K9.
+
+| Boşluk | Ekranlar | Kütüphanede yapılacak |
+|---|---|---|
+| Takvim ızgarası | S11 | Yeni bileşen `CalendarGrid`: gün ve hafta görünümü, 30 dakikalık dilim |
+| KPI kutusu | S12, S12m | Yeni bileşen `KpiTile` |
+| Grafik | S12, S12m | Yeni bileşen `Chart`; değerler metin olarak da gösterilir |
+| Sayfalama | S14, S15, S16 | Yeni bileşen `Pagination` |
+| Açma-kapama düğmesi | S16b, S17 | Yeni bileşen `Toggle` |
+| CAPTCHA | S18b | Yeni bileşen `Captcha` |
+| Senkron göstergesi | S21 – S21e | Yeni bileşen `SyncIndicator` |
+| Tehlike tonu | S21 – S21e, S13 | `Chip` bileşenine `danger` tonu |
+| Ödeme ve e-Arşiv rozetleri | S1, S5, S13, S22 | `PaymentBadge` ve `InvoiceBadge`; değerler aşağıdaki durum tablosunda |
+| İçerik yuvaları | Tümü | `Card`, `Dialog`, `BottomSheet` ve `Template/CustomerPageShell` için içerik yuvası (slot) |
+| Buton ikon rengi | Tümü | `Button` ikonunun rengi varyanta bağlanır |
+| Tablo hücresi | S13, S14, S15, S16 | `TableCell` için iki satırlı gövde (başlık ve alt metin) |
 
 ## İsimlendirme kuralları
 
@@ -115,6 +146,15 @@ Kütüphane (v0.1): https://www.figma.com/design/BdpNT5gP7u1E4O9a1sg0qn
 | Kalem satırı | Pattern/LineItemRow |
 | Onay kalemi | Pattern/ApprovalItem |
 | Masaüstü panel | Template/DesktopShell |
+| Müşteri sayfası | Template/CustomerPageShell |
+| Süre sayacı | Pattern/WorkTimer |
+| Takvim ızgarası | CalendarGrid (v0.2) |
+| KPI kutusu | KpiTile (v0.2) |
+| Grafik | Chart (v0.2) |
+| Sayfalama | Pagination (v0.2) |
+| Açma-kapama düğmesi | Toggle (v0.2) |
+| Senkron göstergesi | SyncIndicator (v0.2) |
+| Ödeme durumu, fatura rozeti | PaymentBadge, InvoiceBadge (v0.2) |
 
 ## Durum değerleri (token ve kodda)
 
@@ -124,6 +164,10 @@ Kütüphane (v0.1): https://www.figma.com/design/BdpNT5gP7u1E4O9a1sg0qn
 | İş emri | Parça bekliyor / Teslime hazır / Teslim edildi / İptal | `awaiting-parts` / `ready` / `delivered` / `cancelled` |
 | Kalem onayı | Önerildi / Onaylandı / Ertelendi / Reddedildi | `proposed` / `approved` / `deferred` / `declined` |
 | Bulgu | Sorun yok / Yakında / Hemen | `ok` / `soon` / `urgent` |
+| Ödeme | Tutar yok / Ödenmedi / Kısmi ödendi / Ödendi | `none` / `unpaid` / `partial` / `paid` (öneri) |
+| Fatura türü | e-Fatura / e-Arşiv | `e-invoice` / `e-archive` (öneri) |
+| Fatura durumu | Taslak / Gönderildi (test) / Hata | `draft` / `sent-test` / `error` (öneri) |
+| Randevu | Bekleniyor / Geldi / Gelmedi / Gecikti | `expected` / `arrived` / `no-show` / `late` (öneri; `late` saklanmaz) |
 | Örnek token | Onay bekliyor rozetinin zemini | `color/status/awaiting-approval/bg` |
 
 ## Kanıt: elle yapılmış ve tutarsız öğeler
@@ -145,3 +189,10 @@ Tasarım dosyasından kesitler (v0 ekranları).
 **Elle yapılmış diğer öğeler**
 
 ![Elle yapılmış diğer öğeler](kanit/elle-yapilan-ogeler.png)
+
+## Değişiklik geçmişi
+
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| v0.1 | 24.11.2026 | Board'daki Aşama 0 envanterinin ve kapsamının metne aktarılması |
+| v0.2 | 06.12.2026 | Kapsam Figma tasarımına genişledi ([gereksinimler](../faz1/gereksinimler.md), K9). Süre sayacı kütüphanede `Pattern/WorkTimer` olarak var. S11–S22 için envanter satırları, v0.2'de kapanacak boşluklar tablosu, ad eşlemesi ve yeni durum değerleri (öneri) eklendi. Kurulum listesi dışarıda. |

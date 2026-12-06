@@ -1,6 +1,6 @@
 # Faz 1 · Süreç, araçlar ve plan
 
-> **Durum:** v0.3 taslak · 04.12.2026 · kalite araçları, kapılar ve bitti tanımı doğrulama çerçevesine bağlandı · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 06.12.2026 · kodlama sırasına UC-08 – UC-14 eklendi · ekip incelemesi bekliyor
 
 ## 1. Teknoloji yığını
 
@@ -135,9 +135,19 @@ flowchart LR
     U5 --> U6
     U4 --> U7["UC-07 Teslim ve kapanış"]
     U6 --> U7
+    U2 --> U8["UC-08 Randevu"]
+    U8 --> U3
+    U7 --> U9["UC-09 Tahsilat ve fatura"]
+    U9 --> U10["UC-10 Raporlar"]
+    U9 --> U11["UC-11 Listeler ve müşteri kartı"]
+    U1 --> U12["UC-12 Paketler ve kontrol maddeleri"]
+    U12 --> U4
+    U6 --> U13["UC-13 Durum sayfası ve teslim özeti"]
+    U9 --> U13
+    U5 --> U14["UC-14 Çevrimdışı çalışma"]
 ```
 
-UC-01 ile UC-02 aynı anda başlayabilir. UC-05 ve UC-06'nın veri ve servis arayüzleri UC-04'le birlikte erken sabitlenirse bu iki use case paralel ilerler. Her use case hem arka uç (servis ve API) hem ön yüz (ekran) işini kapsar; tasarım sistemi bileşenleri iskelet PR'ında başlar ve use case'lerle büyür.
+UC-01 ile UC-02 aynı anda başlayabilir. UC-08 ile UC-12, ilk 7 use case'in kodlanmış kısmını yalnız genişletir; okları kabul ve iş emri ekranlarına yapılacak eki gösterir. UC-14, ADR-019'un biçimsel model denetiminden sonra başlar. UC-05 ve UC-06'nın veri ve servis arayüzleri UC-04'le birlikte erken sabitlenirse bu iki use case paralel ilerler. Her use case hem arka uç (servis ve API) hem ön yüz (ekran) işini kapsar; tasarım sistemi bileşenleri iskelet PR'ında başlar ve use case'lerle büyür.
 
 ## Değişiklik geçmişi
 
@@ -146,3 +156,4 @@ UC-01 ile UC-02 aynı anda başlayabilir. UC-05 ve UC-06'nın veri ve servis ara
 | v0.1 | 25.11.2026 | İlk taslak: yığın, mimari ön kabul, süreç, kapılar, ortam, plan |
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: yığın, araçlar, mimari ön kabul, ortam ve CI güncellendi; fotoğraf ön kabulü ADR-012'ye bağlandı |
 | v0.3 | 04.12.2026 | [Doğrulama çerçevesine](../faz2/dogrulama-cercevesi.md) göre: kalite araçlarına import-linter, Hypothesis, stylelint, sürücü, axe-core ve TLA+ eklendi; kapı özeti, bitti tanımı ve izlenebilirlik zinciri güncellendi |
+| v0.4 | 06.12.2026 | Kapsam genişlemesi ([gereksinimler](gereksinimler.md), K9): Faz 3 kodlama sırasına UC-08 – UC-14 ve bağımlılıkları eklendi |
