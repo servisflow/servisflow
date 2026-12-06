@@ -315,6 +315,24 @@ def test_gecersiz_alan_adiyla_reddedilir(
 
 
 @pytest.mark.req("FR-05")
+@pytest.mark.parametrize(
+    "overrides, field",
+    [
+        ({"complaint": "\x1fFren sesi"}, "complaint"),
+        ({"complaint": "Fren sesi\t"}, "complaint"),
+        ({"handed_over_by": "Elif\nÖrnek"}, "handed_over_by"),
+        ({"handed_over_by": "Elif Örnek\x1f"}, "handed_over_by"),
+    ],
+)
+def test_metnin_denetim_karakteri_kenarda_da_reddedilir(
+    session, clock, advisor, vehicle, overrides, field
+):
+    with pytest.raises(ValidationError) as info:
+        intake(session, clock, advisor, vehicle.id, **overrides)
+    assert info.value.field == field
+
+
+@pytest.mark.req("FR-05")
 def test_sinirdaki_metinler_kabul_edilir(session, clock, advisor, vehicle):
     work_order = intake(
         session,

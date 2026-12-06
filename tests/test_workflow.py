@@ -269,6 +269,18 @@ def test_iptal_gerekcesi_denetim_karakteri_iceremez(
 
 
 @pytest.mark.req("BR-12")
+@pytest.mark.parametrize("reason", ["\x1fMüşteri vazgeçti", "Müşteri vazgeçti\t"])
+def test_iptal_gerekcesinin_kenarindaki_denetim_karakteri_reddedilir(
+    session, clock, staff, work_order, reason
+):
+    with pytest.raises(ValidationError, match="denetim karakteri"):
+        transition(
+            session, clock, actor_of(staff, A), work_order.id, Status.CANCELLED, reason
+        )
+    assert session.get(WorkOrder, work_order.id).status == "open"
+
+
+@pytest.mark.req("BR-12")
 def test_iptal_gerekceyi_ve_kapanis_zamanini_yazar(session, clock, staff, work_order):
     reason = "x" * 200
     result = transition(

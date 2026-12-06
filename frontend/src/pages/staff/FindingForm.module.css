@@ -1,0 +1,101 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.colors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+/* Telefonda seçenekler alt alta, geniş ekranda yan yana; dokunma alanı 48 px. */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--sf-space-2);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  min-height: var(--sf-size-control-lg);
+  padding: 0 var(--sf-space-3);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+  cursor: pointer;
+}
+
+/* Radyo düğmesi görünmez ama odaklanabilir ve ekran okuyucuda okunur kalır. */
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--sf-radius-full);
+}
+
+.option[data-color="ok"] .dot {
+  background-color: var(--sf-color-finding-ok-default);
+}
+
+.option[data-color="soon"] .dot {
+  background-color: var(--sf-color-finding-soon-default);
+}
+
+.option[data-color="urgent"] .dot {
+  background-color: var(--sf-color-finding-urgent-default);
+}
+
+.option[data-color="ok"]:has(.radio:checked) {
+  border-color: var(--sf-color-finding-ok-default);
+  background-color: var(--sf-color-finding-ok-subtle);
+}
+
+.option[data-color="soon"]:has(.radio:checked) {
+  border-color: var(--sf-color-finding-soon-default);
+  background-color: var(--sf-color-finding-soon-subtle);
+}
+
+.option[data-color="urgent"]:has(.radio:checked) {
+  border-color: var(--sf-color-finding-urgent-default);
+  background-color: var(--sf-color-finding-urgent-subtle);
+}
+
+.option:has(.radio:checked) {
+  border-width: var(--sf-border-width-strong);
+}
+
+.option:has(.radio:focus-visible) {
+  box-shadow: var(--sf-focus-ring);
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+}

@@ -392,26 +392,30 @@ def search_customers(session: Session, actor: Actor, text: str) -> list[Customer
 # --- Hızlı kayıt (FR-04) -----------------------------------------------------
 
 
-def _for_field(field: str, parse: Callable, *args):
+def _for_field(field: str, parse: Callable, *args, **kwargs):
     """Normalizasyon hatasını isteğin alanına bağlar; ön yüz alanın altında gösterir."""
     try:
-        return parse(*args)
+        return parse(*args, **kwargs)
     except ValidationError as exc:
         raise ValidationError(str(exc), field=field) from exc
 
 
-def _text(field: str, value: str | None, label: str, maximum: int) -> str:
-    """Boşlukları teke indirir; uzunluk ve denetim karakteri ortak `clean_text`'te
-    denetlenir, hata isteğin alanına bağlanır."""
+def _text(
+    field: str, value: str | None, label: str, maximum: int, minimum: int = 1
+) -> str:
+    """Denetim karakteri, boşlukların teke inmesi ve uzunluk ortak `clean_text`'te;
+    hata isteğin alanına bağlanır."""
     message = f"{label} 1–{maximum} karakter olmalıdır."
-    collapsed = " ".join((value or "").split())
-    return _for_field(field, clean_text, collapsed, 1, maximum, message)
+    return _for_field(
+        field, clean_text, value, minimum, maximum, message, collapse=True
+    )
 
 
 def _optional_text(
     field: str, value: str | None, label: str, maximum: int
 ) -> str | None:
-    return _text(field, value, label, maximum) if (value or "").strip() else None
+    """Boş ya da yalnız boşluk olan alan girilmemiş sayılır."""
+    return _text(field, value, label, maximum, minimum=0) or None
 
 
 def _model_year(clock: Clock, year: int | None) -> int | None:

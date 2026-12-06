@@ -23,6 +23,7 @@ export const DETAIL: WorkOrderOut = {
   advisor_name: "Murat Kaya",
   technician_id: null,
   technician_name: null,
+  findings: [],
   lines: [],
   totals: { approved: ZERO, proposed: ZERO, deferred: ZERO, unpriced: 0 },
   history: [
@@ -42,6 +43,7 @@ export const DETAIL: WorkOrderOut = {
 /** 1 × 2.400 TL parça, %20 KDV: 2.880,00 TL. */
 export const PART_LINE: LineOut = {
   id: 31,
+  finding_id: null,
   kind: "part",
   description: "Ön balata takımı",
   quantity_x100: 100,
@@ -56,6 +58,7 @@ export const PART_LINE: LineOut = {
 /** 1,5 saat × 1.500 TL işçilik, %20 KDV: 2.700,00 TL. */
 export const LABOR_LINE: LineOut = {
   id: 32,
+  finding_id: null,
   kind: "labor",
   description: "Fren bakımı işçiliği",
   quantity_x100: 150,

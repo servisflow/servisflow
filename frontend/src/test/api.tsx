@@ -16,7 +16,12 @@ export const SYNTHETIC_ME = {
   username: "murat",
   role: "advisor" as const,
   must_change_password: false,
-  permissions: ["manage_vehicles", "create_intake", "view_board"],
+  permissions: [
+    "manage_vehicles",
+    "create_intake",
+    "manage_work_order",
+    "view_board",
+  ],
 };
 
 /** Sentetik teknisyen; araç arama ve kayıt izni yoktur (ADR-009). */

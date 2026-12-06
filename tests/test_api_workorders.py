@@ -321,8 +321,10 @@ def test_durum_yolu_br12_tablosunun_her_hucresini_uygular(
                     if allowed is None
                     else 200 if ROLE_KINDS[name] in allowed else 403
                 )
+                # Teknisyen durumu kendi iş ekranından değiştirir (UC-05).
+                root = "my-jobs" if name == "usta" else "work-orders"
                 response = client.post(
-                    f"/api/work-orders/{work_order_id}/transitions",
+                    f"/api/{root}/{work_order_id}/transitions",
                     json={"to_status": target, "reason": REASON},
                 )
                 if response.status_code != expected:

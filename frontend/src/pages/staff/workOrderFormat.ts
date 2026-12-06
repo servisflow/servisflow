@@ -53,7 +53,8 @@ export const NUMBER_INVALID =
   "Binlik için nokta (1.000), ondalık için virgül (1,5) kullanın.";
 
 // Türkçe yazım: nokta yalnız 3 haneli grupları ayırır, virgül ondalıktır.
-const TURKISH_NUMBER = /^(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/;
+// Gruplu sayı 0 ile başlamaz: "0.500" bin değil, yanlış yazılmış yarımdır.
+const TURKISH_NUMBER = /^([1-9]\d{0,2}(\.\d{3})+|\d+)(,\d+)?$/;
 
 export type ParsedNumber =
   { ok: true; value: string } | { ok: false; error: string };
@@ -61,7 +62,8 @@ export type ParsedNumber =
 /**
  * Formdaki Türkçe sayıyı API'nin ondalık biçimine çevirir: "1.000" -> "1000",
  * "1.250,5" -> "1250.5", "0,33" -> "0.33". Nokta 3 haneli grupları ayırmıyorsa
- * ("1.5", "10.00") yazım belirsizdir ve hata döner. Boş metin boş gider;
+ * ("1.5", "10.00") ya da ilk grup 0 ile başlıyorsa ("0.500") yazım belirsizdir
+ * ve hata döner. Boş metin boş gider;
  * zorunluluğu ve aralığı sunucu denetler (BR-02).
  */
 export function parseNumber(text: string): ParsedNumber {
@@ -80,4 +82,18 @@ export function formatDecimal(value: string) {
   const [whole = "0", fraction] = value.split(".");
   const grouped = NUMBER.format(BigInt(whole));
   return fraction === undefined ? grouped : `${grouped},${fraction}`;
+}
+
+/**
+ * Formdaki sayının okunduğu değer; kaydetmeden önce alanın altında görünür:
+ * ("tutar", "1.000", "TL") -> "Okunan tutar: 1.000 TL". Boş ya da belirsiz
+ * yazımda metin yoktur; hatayı gönderimde alan gösterir.
+ */
+export function readBack(label: string, text: string, unit?: string) {
+  const parsed = parseNumber(text);
+  if (!parsed.ok || parsed.value === "") {
+    return undefined;
+  }
+  const value = formatDecimal(parsed.value);
+  return `Okunan ${label}: ${unit ? `${value} ${unit}` : value}`;
 }

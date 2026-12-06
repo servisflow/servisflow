@@ -1,6 +1,6 @@
 # Giriş ve personel
 
-> **Durum:** v0.4 taslak · 05.12.2026 · UC-04: yönetici ve danışmanın ilk ekranı atölye panosu; teknisyenin işlerim ekranı UC-05 ile gelir
+> **Durum:** v0.5 taslak · 06.12.2026 · UC-05: teknisyenin ilk ekranı İşlerim; UC-04: yönetici ve danışmanın ilk ekranı atölye panosu
 >
 > Personel kullanıcı adı ve parolayla girer (UC-01, FR-01). Hatalı girişte ekran tek bir genel mesaj gösterir. Bu mesaj, kullanıcı adının var olup olmadığını söylemez. Bir kullanıcı adıyla 3 hatalı denemeden sonra giriş ekranı bir toplama sorusu ister (CAPTCHA). Geçici parolayla giren personel önce parolasını değiştirir (FR-02). Yönetici Ayarlar ekranında servis bilgilerini düzenler, personel ekler, rolü değiştirir ve personeli pasifleştirir. Sistemde en az 1 aktif yönetici kalır (BR-16). Pasif personel giremez.
 
@@ -122,7 +122,7 @@ Teknisyen
 - `manager` yalnız personeli olmayan veritabanında çalışır. İkinci çağrı "Sistemde personel var; ilk yönetici zaten açılmış." mesajıyla kalır.
 - Parola 8 – 128 karakterdir. Kısa parolayla `manager` kalır.
 - Erişilemedi: pasif personelin başka bir tarayıcıdaki açık oturumunun bir sonraki işlemde bitmesi. Neden: sürücü tek tarayıcı profili açar; aynı anda iki personel oturumu tutamaz. En yakın yol: "Pasifleştirmenin kaydı" adımında oturum satırının bittiği okunur. API testi (`tests/test_api_uc01.py`) iki istemciyle bu yolu denetler.
-- Erişilemedi: teknisyenin ilk ekranı (işlerim). Neden: UC-05 PR'ı ekler. Şimdilik teknisyen "Hoş geldiniz, <ad>" ekranını görür. Yönetici ve danışmanın ilk ekranı atölye panosudur (UC-04).
+- Teknisyenin ilk ekranı "İşlerim"dir (UC-05); atanmış işi yoksa "Size atanmış açık iş yok." yazar ([teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md)). Yönetici ve danışmanın ilk ekranı atölye panosudur (UC-04).
 
 ## Değişiklik geçmişi
 
@@ -132,3 +132,4 @@ Teknisyen
 | v0.2 | 05.12.2026 | UC-01 PR'ı: 21 alt özellik; CAPTCHA, parola değişikliği, servis ayarları, personel ekleme, rol, son yönetici, pasifleştirme ve yetkisiz erişim sürme adımları çalışan uygulamadan yazıldı; 4 "erişilemedi" satırı kaldırıldı, pasif oturum satırı eklendi |
 | v0.3 | 05.12.2026 | UC-02'den sonra çalışan uygulamada yeniden sürüldü: ad ve rol üst çubukta düz metin (`text --role banner`); yöneticinin ana sayfasında 4 bağlantı, teknisyeninkinde 2; dosyanın adım sırası 5 başarısız `login_attempt` satırı verir; "rolün ilk ekranı" satırı güncellendi |
 | v0.4 | 05.12.2026 | UC-04: yönetici ve danışmanın ana sayfası atölye panosu oldu ("Ana sayfa kanıtı" adımı `heading "Atölye panosu"` verir); "rolün ilk ekranı" satırı yalnız teknisyen için kaldı |
+| v0.5 | 06.12.2026 | UC-05: teknisyenin ilk ekranı İşlerim oldu; tuzaklardaki "erişilemedi" satırı kaldırıldı |
