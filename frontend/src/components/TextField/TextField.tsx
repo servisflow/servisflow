@@ -1,6 +1,7 @@
 import { CircleExclamationPoint, type LucideIcon } from "lucide-react";
 import { useId, type InputHTMLAttributes } from "react";
 import styles from "./TextField.module.css";
+import { useFieldError } from "./useFieldError";
 
 type TextFieldProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -16,7 +17,8 @@ type TextFieldProps = Omit<
 
 /**
  * Tek satırlık metin girişi. Etiket her zaman görünür; hata ikon ve metinle verilir
- * ve aria-describedby ile alana bağlanır. Masaüstünde md, mobilde lg.
+ * ve aria-describedby ile alana bağlanır. Alan değişince hata kalkar
+ * (`useFieldError`). Masaüstünde md, mobilde lg.
  */
 export function TextField({
   label,
@@ -26,8 +28,10 @@ export function TextField({
   leadingIcon: LeadingIcon,
   trailingIcon: TrailingIcon,
   id,
+  onChange,
   ...rest
 }: TextFieldProps) {
+  const { ref, error, dismiss } = useFieldError<HTMLInputElement>(errorText);
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-message`;
@@ -40,14 +44,19 @@ export function TextField({
         {LeadingIcon && <LeadingIcon className={styles.icon} aria-hidden />}
         <input
           {...rest}
+          ref={ref}
           id={inputId}
           className={styles.input}
-          aria-invalid={errorText ? true : undefined}
-          aria-describedby={errorText || helper ? messageId : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || helper ? messageId : undefined}
+          onChange={(event) => {
+            dismiss();
+            onChange?.(event);
+          }}
         />
         {TrailingIcon && <TrailingIcon className={styles.icon} aria-hidden />}
       </div>
-      <FieldMessage id={messageId} errorText={errorText} helper={helper} />
+      <FieldMessage id={messageId} errorText={error} helper={helper} />
     </div>
   );
 }

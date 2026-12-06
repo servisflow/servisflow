@@ -61,24 +61,21 @@ describe("TextArea [NFR-10]", () => {
     );
   });
 
-  it.fails(
-    "alan değişince hata kalkar; sonraki gönderim hatayı yeniden gösterir",
-    async () => {
-      render(<ErrorOnSubmit />);
-      const input = screen.getByRole("textbox", { name: "Şikâyet" });
-      const save = screen.getByRole("button", { name: "Kaydet" });
+  it("alan değişince hata kalkar; sonraki gönderim hatayı yeniden gösterir", async () => {
+    render(<ErrorOnSubmit />);
+    const input = screen.getByRole("textbox", { name: "Şikâyet" });
+    const save = screen.getByRole("button", { name: "Kaydet" });
 
-      await userEvent.click(save);
-      expect(input).toHaveAttribute("aria-invalid", "true");
+    await userEvent.click(save);
+    expect(input).toHaveAttribute("aria-invalid", "true");
 
-      await userEvent.type(input, "Fren sesi.");
-      expect(input).toHaveValue("Fren sesi.");
-      expect(input).not.toHaveAttribute("aria-invalid");
-      expect(input).toHaveAccessibleDescription("Müşterinin sözleriyle.");
+    await userEvent.type(input, "Fren sesi.");
+    expect(input).toHaveValue("Fren sesi.");
+    expect(input).not.toHaveAttribute("aria-invalid");
+    expect(input).toHaveAccessibleDescription("Müşterinin sözleriyle.");
 
-      await userEvent.click(save);
-      expect(input).toHaveAttribute("aria-invalid", "true");
-      expect(input).toHaveAccessibleDescription(LONG);
-    },
-  );
+    await userEvent.click(save);
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription(LONG);
+  });
 });

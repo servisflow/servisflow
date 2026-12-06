@@ -255,30 +255,25 @@ describe("Kalem öner [FR-10]", () => {
     ) as { quantity: unknown };
     expect(body.quantity).toBeNull();
   });
-  it.fails(
-    "reddedilen süre düzeltilince hata kalkar ve okunan süre görünür [BR-02]",
-    async () => {
-      page({ ...JOB, findings: [URGENT] });
+  it("reddedilen süre düzeltilince hata kalkar ve okunan süre görünür [BR-02]", async () => {
+    page({ ...JOB, findings: [URGENT] });
 
-      await userEvent.click(
-        await screen.findByRole("button", { name: "Kalem öner: Bulgu 1" }),
-      );
-      const form = within(
-        screen.getByRole("form", { name: "Kalem öner: Bulgu 1" }),
-      );
-      const hours = form.getByRole("textbox", { name: "Tahmini süre (saat)" });
-      await userEvent.type(hours, "1.5");
-      await userEvent.click(
-        form.getByRole("button", { name: "Öneriyi kaydet" }),
-      );
-      expect(hours).toBeInvalid();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Kalem öner: Bulgu 1" }),
+    );
+    const form = within(
+      screen.getByRole("form", { name: "Kalem öner: Bulgu 1" }),
+    );
+    const hours = form.getByRole("textbox", { name: "Tahmini süre (saat)" });
+    await userEvent.type(hours, "1.5");
+    await userEvent.click(form.getByRole("button", { name: "Öneriyi kaydet" }));
+    expect(hours).toBeInvalid();
 
-      await userEvent.clear(hours);
-      await userEvent.type(hours, "1,5");
-      expect(hours).toBeValid();
-      expect(hours).toHaveAccessibleDescription("Okunan süre: 1,5 saat");
-    },
-  );
+    await userEvent.clear(hours);
+    await userEvent.type(hours, "1,5");
+    expect(hours).toBeValid();
+    expect(hours).toHaveAccessibleDescription("Okunan süre: 1,5 saat");
+  });
 });
 
 describe("Teknisyenin geçişleri [BR-12]", () => {
