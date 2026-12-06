@@ -345,3 +345,31 @@ describe("Başka işe geçiş [FR-09]", () => {
     ).toBeVisible();
   });
 });
+
+describe("Geçiş sürerken [BR-12]", () => {
+  it.fails("diğer geçiş düğmeleri kapalıdır; ikinci istek gitmez", async () => {
+    const move = held();
+    const { fetchMock } = page(
+      {
+        ...JOB,
+        status: "in_progress",
+        transitions: ["awaiting_parts", "ready"],
+      },
+      { "POST /api/my-jobs/7/transitions": move.handler },
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Parça bekliyor" }),
+    );
+    const ready = screen.getByRole("button", { name: "İşler bitti" });
+    expect(ready).toBeDisabled();
+    await userEvent.click(ready);
+
+    const posts = fetchMock.mock.calls.filter(
+      ([input, init]) =>
+        init?.method === "POST" &&
+        String(input) === "/api/my-jobs/7/transitions",
+    );
+    expect(posts).toHaveLength(1);
+  });
+});

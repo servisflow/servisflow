@@ -181,3 +181,22 @@ describe("Başka iş emrine geçiş [FR-07]", () => {
     ).toBeVisible();
   });
 });
+
+describe("Geçiş sürerken [FR-07]", () => {
+  it.fails("diğer geçiş ve iptal düğmeleri kapalıdır", async () => {
+    const move = held();
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7": () => json(200, IN_PROGRESS),
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+      "POST /api/work-orders/7/transitions": move.handler,
+    });
+    renderAt("/is-emirleri/7");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Parça bekliyor" }),
+    );
+
+    expect(screen.getByRole("button", { name: "İptal et" })).toBeDisabled();
+  });
+});
