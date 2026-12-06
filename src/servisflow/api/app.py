@@ -7,7 +7,8 @@ iç bilgi taşımaz. Beklenmeyen
 hatada kullanıcı genel mesajı görür; yığın izi yalnız sunucu günlüğüne gider
 (NFR-06). Her yanıta güvenlik başlıkları eklenir; CORS ara katmanı yoktur.
 İstek gövdesinin üst sınırı vardır; sınırı aşan gövde okunmadan 413 alır
-(`BodyLimitMiddleware`).
+(`BodyLimitMiddleware`). Yalnız fotoğraf yolunun 413 mesajı fotoğraflardan
+söz eder.
 """
 
 import logging
@@ -46,7 +47,8 @@ ERROR_STATUS = {
     NotFoundError: 404,
     ConflictError: 409,
 }
-BODY_TOO_LARGE = (
+BODY_TOO_LARGE = "Gönderilen veri çok büyük."
+PHOTOS_TOO_LARGE = (
     "Gönderilen veri çok büyük. Fotoğrafların sayısını ya da boyutunu azaltın."
 )
 HTTP_MESSAGES = {
@@ -135,6 +137,8 @@ async def _invalid_request(request: Request, exc: Exception) -> JSONResponse:
 
 async def _http_error(request: Request, exc: HTTPException) -> JSONResponse:
     message = HTTP_MESSAGES.get(exc.status_code, HTTP_DEFAULT)
+    if exc.status_code == 413 and request.scope.get("endpoint") in UPLOAD_BODY_MAX:
+        message = PHOTOS_TOO_LARGE
     return _message(exc.status_code, message, exc.headers)
 
 
@@ -197,7 +201,8 @@ class BodyLimitMiddleware:
     Sınır, yol bulunduktan sonra gövdenin ilk okunduğu anda belirlenir.
     `Content-Length` sınırdan büyükse gövde hiç okunmaz. Başlık yoksa ya da
     yanlışsa okunan bayt sayılır; sınır aşılınca okuma durur. İki durumda da
-    yanıt 413 ve Türkçe mesajdır (`_http_error`).
+    yanıt 413 ve Türkçe mesajdır; fotoğraf yolunda mesaj fotoğrafları
+    azaltmayı söyler (`_http_error`).
     """
 
     def __init__(self, app):

@@ -149,7 +149,6 @@ def test_her_yolun_govdesi_sinirlidir(app, advisor, framing):
 
 
 @pytest.mark.req("NFR-06")
-@pytest.mark.xfail(strict=True, reason="413 mesajı her yolda fotoğraftan söz ediyor")
 def test_fotografsiz_yolun_mesaji_fotograftan_soz_etmez(app, advisor):
     calls = oversized_calls(app, advisor, "gercek")
     wrong = [
