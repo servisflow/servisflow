@@ -12,7 +12,7 @@ from fastapi import Depends, Request
 from pydantic import Field
 from sqlalchemy.orm import Session
 
-from servisflow.services.access import Actor
+from servisflow.services.access import Action, Actor, require
 from servisflow.services.clock import Clock
 from servisflow.services.sessions import resolve_actor, resolve_staff, verify_csrf
 
@@ -68,6 +68,17 @@ def current_actor(request: Request, session: DbSession, clock: ClockDep) -> Acto
 
 CurrentStaff = Annotated[Any, Depends(current_staff)]
 CurrentActor = Annotated[Actor, Depends(current_actor)]
+
+
+def require_desk(actor: CurrentActor) -> None:
+    """Masa yolları (iş emri, kalem, pano) yalnız yönetici ve danışmanındır.
+
+    Yetki servis çağrısından önce denetlenir. Servis daha geniş bir yetkiyle
+    yazıp yanıt sonra reddedilseydi teknisyen 403 yerine 404 ya da 409
+    alırdı; yanıt kaydın var olup olmadığını sızdırırdı (NFR-04).
+    """
+    require(actor, Action.MANAGE_WORK_ORDER)
+
 
 # Yol ve gövdedeki kayıt kimliği. SQLite INTEGER 64 bittir; daha büyük sayı
 # sürücüde OverflowError (500) verirdi. Aralık dışı kimlik 400 alır.

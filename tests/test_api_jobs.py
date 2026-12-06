@@ -188,7 +188,6 @@ def test_fiyatli_detay_ve_masa_yollari_teknisyene_kapalidir(
     factory, technician, job_id  # noqa: F811
 ):
     assert technician.get(f"/api/work-orders/{job_id}").status_code == 403
-    # Masa yolu geçişi yapsa bile yanıtı fiyatlıdır; istek geri alınır.
     response = technician.post(
         f"/api/work-orders/{job_id}/transitions", json={"to_status": "in_progress"}
     )
@@ -198,7 +197,6 @@ def test_fiyatli_detay_ve_masa_yollari_teknisyene_kapalidir(
 
 
 @pytest.mark.req("NFR-04")
-@pytest.mark.xfail(strict=True, reason="yetki servis çağrısından sonra denetleniyor")
 def test_teknisyen_masa_yollarinda_servisten_once_403_alir(
     factory, technician, job_id  # noqa: F811
 ):

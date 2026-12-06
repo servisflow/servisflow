@@ -8,10 +8,16 @@ TL'dir (ADR-003). Söz verilen zaman saat dilimsiz gelirse İstanbul saatidir.
 from datetime import datetime
 from decimal import Decimal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, StrictBool, StrictInt
 
-from servisflow.api.deps import ClockDep, CurrentActor, DbSession, RecordId
+from servisflow.api.deps import (
+    ClockDep,
+    CurrentActor,
+    DbSession,
+    RecordId,
+    require_desk,
+)
 from servisflow.services import workorders
 from servisflow.services.findings import FindingColor, FindingView
 from servisflow.services.money import Amounts
@@ -24,7 +30,10 @@ from servisflow.services.workorders import (
     Status,
 )
 
-router = APIRouter(prefix="/api", tags=["work-orders"])
+# Bu dosyadaki her yol masa yoludur; teknisyenin yolları `api/jobs.py`dedir.
+router = APIRouter(
+    prefix="/api", tags=["work-orders"], dependencies=[Depends(require_desk)]
+)
 
 # Asıl uzunluk kuralları servis katmanındadır; bu sınırlar aşırı büyük alanı keser.
 TEXT_LIMIT = 400
