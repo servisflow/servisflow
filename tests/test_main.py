@@ -4,8 +4,10 @@ import json
 import os
 import socket
 import sqlite3
+import stat
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -41,6 +43,35 @@ def test_link_anahtari_dosyada_olusur_ve_yeniden_kullanilir(tmp_path):
     path.write_bytes(b"kisa")
     with pytest.raises(ValueError):
         main.load_link_key(path)
+
+
+@pytest.mark.req("NFR-05")
+@pytest.mark.skipif(os.name != "posix", reason="POSIX dosya izinleri")
+def test_link_anahtari_dosyasini_yalniz_sahibi_okur(tmp_path):
+    """Veritabanının yanındaki dizini okuyan başka bir kullanıcı anahtarı
+    okuyamaz; okusaydı her müşteri linkini tohumdan kurardı (ADR-011)."""
+    path = tmp_path / "link.key"
+    old = os.umask(0o022)
+    try:
+        main.load_link_key(path)
+    finally:
+        os.umask(old)
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+@pytest.mark.req("NFR-05")
+def test_ayni_anda_baslayan_surec_ilkinin_anahtarini_okur(tmp_path):
+    """Birden çok süreçle başlatma: ilk süreç dosyayı oluşturmuş, anahtarı
+    henüz yazmamış. İkinci süreç hata vermez ve yazılan anahtarı okur."""
+    path = tmp_path / "link.key"
+    key = b"a" * main.LINK_KEY_BYTES
+    path.write_bytes(b"")
+    writer = threading.Timer(0.2, path.write_bytes, args=(key,))
+    writer.start()
+    try:
+        assert main.load_link_key(path) == key
+    finally:
+        writer.join()
 
 
 def test_v1_dosyasiyla_turkce_hatayla_cikar(monkeypatch, tmp_path, capsys):
