@@ -5,7 +5,7 @@ fikirlerinden ve BR-08 metninden yazıldı. Fotoğraflar sentetiktir.
 """
 
 import io
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from factories import make_staff, make_vehicle
@@ -17,10 +17,12 @@ from servisflow.repository.models import (
     Intake,
     OdometerReading,
     Photo,
+    ShopSettings,
     StatusChange,
     WorkOrder,
 )
 from servisflow.services.access import Actor, Role
+from servisflow.services.clock import ISTANBUL
 from servisflow.services.errors import (
     DuplicateError,
     NotFoundError,
@@ -497,3 +499,54 @@ def test_arac_karti_son_kmyi_ve_acik_is_emrini_gosterir(
     assert card.open_work_order.id == work_order.id
     transition(session, clock, advisor, work_order.id, Status.CANCELLED, "Vazgeçti")
     assert vehicle_card(session, advisor, vehicle.id).open_work_order is None
+
+
+# --- Teslim sözü varsayılanı (BR-28) ------------------------------------------
+
+
+def _promise_setting(session, value):
+    session.add(
+        ShopSettings(
+            id=1,
+            name="Deneme Oto Servis",
+            phone="2125550000",
+            address="Deneme Mah. Örnek Sok. No: 1",
+            hourly_rate_kurus=150_000,
+            default_vat_rate=20,
+            promise_default=value,
+        )
+    )
+    session.flush()
+
+
+@pytest.mark.req("BR-28")
+def test_ayar_yoksa_ya_da_yok_secildiyse_soz_bos_kalir(
+    session, clock, advisor, vehicle
+):
+    assert intake(session, clock, advisor, vehicle.id).promised_at is None
+    other = make_vehicle(session, clock)
+    _promise_setting(session, "none")
+    assert intake(session, clock, advisor, other.id).promised_at is None
+
+
+@pytest.mark.req("BR-28")
+@pytest.mark.parametrize(
+    "value, hour_after_open, expected",
+    [
+        ("same_day_18", 0, datetime(2026, 10, 22, 18, 0)),
+        ("same_day_18", 8, datetime(2026, 10, 23, 18, 0)),
+        ("same_day_18", 9, datetime(2026, 10, 23, 18, 0)),
+        ("next_day_12", 0, datetime(2026, 10, 23, 12, 0)),
+        ("next_day_18", 0, datetime(2026, 10, 23, 18, 0)),
+        ("next_day_12", 13, datetime(2026, 10, 23, 12, 0)),
+    ],
+)
+def test_kabul_teslim_sozunu_varsayilandan_yazar(
+    session, clock, advisor, vehicle, value, hour_after_open, expected
+):
+    """Saat 10:00'dan başlar; hesaplanan zaman geçmişse ya da şimdiyse bir gün
+    sonrası alınır (İstanbul saati)."""
+    _promise_setting(session, value)
+    clock.advance(timedelta(hours=hour_after_open))
+    work_order = intake(session, clock, advisor, vehicle.id)
+    assert work_order.promised_at == expected.replace(tzinfo=ISTANBUL)
