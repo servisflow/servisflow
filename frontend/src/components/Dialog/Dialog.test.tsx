@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Dialog } from "./Dialog";
@@ -63,4 +63,15 @@ describe("Dialog [NFR-10]", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it.fails(
+    "başlık ve altlık sayfanın banner ve contentinfo yer işareti olmaz",
+    () => {
+      renderDialog(true);
+
+      const dialog = screen.getByRole("dialog");
+      expect(within(dialog).queryByRole("banner")).not.toBeInTheDocument();
+      expect(within(dialog).queryByRole("contentinfo")).not.toBeInTheDocument();
+    },
+  );
 });

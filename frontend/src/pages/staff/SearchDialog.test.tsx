@@ -39,6 +39,18 @@ const newVehicleLink = () =>
   screen.getByRole("link", { name: "Yeni araç olarak kaydet" });
 
 describe("SearchDialog [FR-03]", () => {
+  it.fails(
+    "pencerenin altlığı sayfanın contentinfo yer işareti olmaz [NFR-10]",
+    async () => {
+      mockApi(ME);
+      renderAt("/");
+      await openSearch();
+
+      const dialog = screen.getByRole("dialog", { name: "Genel arama" });
+      expect(within(dialog).queryByRole("contentinfo")).not.toBeInTheDocument();
+    },
+  );
+
   it("sonuçlar sınırda kesildiyse bunu yazar ve aramayı daraltmayı önerir", async () => {
     mockApi({
       ...ME,

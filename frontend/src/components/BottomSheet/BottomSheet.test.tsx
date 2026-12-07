@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { BottomSheet } from "./BottomSheet";
@@ -48,4 +48,15 @@ describe("BottomSheet [NFR-10]", () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it.fails(
+    "başlık ve altlık sayfanın banner ve contentinfo yer işareti olmaz",
+    () => {
+      renderSheet(true);
+
+      const dialog = screen.getByRole("dialog");
+      expect(within(dialog).queryByRole("banner")).not.toBeInTheDocument();
+      expect(within(dialog).queryByRole("contentinfo")).not.toBeInTheDocument();
+    },
+  );
 });
