@@ -254,6 +254,11 @@
 
 /* Telefon: kenar çubuğu Figma BottomNav ölçüsünde alt menü olur. */
 @media (width < 600px) {
+  /* Alt menünün yüksekliği (81 px); ekranın altına sabitlenen bildirimler onun üstünde durur. */
+  body:has(.sideNav) {
+    --shell-bottom-nav-height: 81px;
+  }
+
   .shell {
     flex-direction: column;
   }

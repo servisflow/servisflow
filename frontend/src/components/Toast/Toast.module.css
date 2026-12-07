@@ -1,8 +1,11 @@
-/* Alan tıklamayı engellemez; yalnız bildirimler tıklanır. */
+/*
+ * Alan tıklamayı engellemez; yalnız bildirimler tıklanır. Kabuğun alt menüsü
+ * varsa (--shell-bottom-nav-height) bildirimler onun üstünde durur, menüyü örtmez.
+ */
 .region {
   position: fixed;
   z-index: var(--sf-z-index-toast);
-  bottom: var(--sf-space-4);
+  bottom: calc(var(--shell-bottom-nav-height, 0px) + var(--sf-space-4));
   display: flex;
   justify-content: center;
   inset-inline: 0;

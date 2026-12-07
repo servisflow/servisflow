@@ -50,6 +50,11 @@
   content: "";
 }
 
+/* Alt menünün yüksekliği (81 px); ekranın altına sabitlenen bildirimler onun üstünde durur. */
+body:has(.bottomNav) {
+  --shell-bottom-nav-height: 81px;
+}
+
 /* Figma BottomNav: 4/8/20/8 iç boşluk (altta güvenli alan), üst kenar. */
 .bottomNav {
   position: fixed;
