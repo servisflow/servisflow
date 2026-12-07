@@ -14,7 +14,9 @@ export type DialogProps = {
 
 /**
  * Başlık ve "Kapat" düğmesi; Dialog ve BottomSheet ortak kullanır. Başlık,
- * pencerenin erişilebilir adıdır (`aria-labelledby`).
+ * pencerenin erişilebilir adıdır (`aria-labelledby`). `header` ve `footer`
+ * yerine `div`: `dialog` içinde onlar sayfanın banner ve contentinfo yer
+ * işareti olarak okunur.
  */
 export function DialogHeader({
   titleId,
@@ -26,12 +28,12 @@ export function DialogHeader({
   onCloseClick: () => void;
 }) {
   return (
-    <header className={styles.header}>
+    <div className={styles.header}>
       <h2 id={titleId} className={styles.title}>
         {title}
       </h2>
       <IconButton label="Kapat" icon={X} onClick={onCloseClick} />
-    </header>
+    </div>
   );
 }
 
@@ -60,9 +62,7 @@ export function Dialog({
     >
       <DialogHeader titleId={titleId} title={title} onCloseClick={close} />
       {children !== undefined && <div className={styles.body}>{children}</div>}
-      {footer !== undefined && (
-        <footer className={styles.footer}>{footer}</footer>
-      )}
+      {footer !== undefined && <div className={styles.footer}>{footer}</div>}
     </dialog>
   );
 }

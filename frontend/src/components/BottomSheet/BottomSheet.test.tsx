@@ -49,14 +49,11 @@ describe("BottomSheet [NFR-10]", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it.fails(
-    "başlık ve altlık sayfanın banner ve contentinfo yer işareti olmaz",
-    () => {
-      renderSheet(true);
+  it("başlık ve altlık sayfanın banner ve contentinfo yer işareti olmaz", () => {
+    renderSheet(true);
 
-      const dialog = screen.getByRole("dialog");
-      expect(within(dialog).queryByRole("banner")).not.toBeInTheDocument();
-      expect(within(dialog).queryByRole("contentinfo")).not.toBeInTheDocument();
-    },
-  );
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).queryByRole("banner")).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("contentinfo")).not.toBeInTheDocument();
+  });
 });

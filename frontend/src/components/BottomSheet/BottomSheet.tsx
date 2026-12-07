@@ -31,9 +31,7 @@ export function BottomSheet({
       </div>
       <DialogHeader titleId={titleId} title={title} onCloseClick={close} />
       {children !== undefined && <div className={styles.body}>{children}</div>}
-      {footer !== undefined && (
-        <footer className={styles.footer}>{footer}</footer>
-      )}
+      {footer !== undefined && <div className={styles.footer}>{footer}</div>}
     </dialog>
   );
 }
