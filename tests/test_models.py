@@ -232,9 +232,15 @@ def approval_row(session, clock, **kw):
 
 
 def slip_row(session, clock, **kw):
+    signature = signature_row(session, clock, signer_role="received_by")
+    session.add(signature)
+    session.flush()
+    work_order = make_work_order(session, clock)
     return ServiceSlip(
         **{
-            "work_order_id": make_work_order(session, clock).id,
+            "work_order_id": work_order.id,
+            "signature_id": signature.id,
+            "delivered_by_id": work_order.advisor_id,
             "km_out": 84_250,
             "received_by_name": "Deneme Müşteri",
             "declaration_accepted": True,
@@ -418,6 +424,11 @@ INVALID = [
     _case("BR-14", slip_row, km_out=-1),
     _case("BR-14", slip_row, km_out=2_000_001),
     _case("BR-14", slip_row, km_out=84_250.5),
+    _case("BR-22", slip_row, received_by_name=" "),
+    _case("BR-22", slip_row, received_by_name="x" * 101),
+    _case("BR-26", slip_row, next_service_km=84_250),
+    _case("BR-26", slip_row, next_service_km=2_000_001),
+    _case("BR-26", slip_row, next_service_km=90_000.5),
     _case(
         "BR-14",
         slip_row,
@@ -541,6 +552,7 @@ UNIQUE = [
     _case("BR-11", link_row, token_hash=None),
     _case("BR-11", link_row, work_order_id=None),
     _case("BR-14", slip_row, work_order_id=None),
+    _case("BR-22", slip_row, signature_id=None),
     _case("FR-01", captcha_row, token_hash=None),
 ]
 

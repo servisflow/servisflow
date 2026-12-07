@@ -16,8 +16,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 # 6: servis ayarında il ve ilçe, fatura bilgileri, teslim sözü, son kaydeden;
 #    personelde uzmanlık (UC-01, K9);
 # 7: link anahtarının özeti ve tohumu, açılma zamanları; imza tablosu ve
-#    değişmezlik tetikleyicileri; onay kaydında imza ve ad kısıtı (UC-06)
-SCHEMA_VERSION = 7
+#    değişmezlik tetikleyicileri; onay kaydında imza ve ad kısıtı (UC-06);
+# 8: servis fişinde teslim alanın imzası, kapatan personel, sonraki bakım km ve
+#    tarihi; fişin değişmezlik tetikleyicileri (UC-07)
+SCHEMA_VERSION = 8
 SCHEMA_MISMATCH = (
     "Bu veritabanı dosyası ServisFlow v2 şemasına uymuyor (v1 dosyası ya da başka"
     " bir şema sürümü). Var olan dosyaya dokunulmadı. {env} ortam değişkenini yeni"
