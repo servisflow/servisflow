@@ -1,4 +1,10 @@
-import { ArrowLeft, LayoutGrid, Lock } from "lucide-react";
+import {
+  ArrowLeft,
+  LayoutGrid,
+  Lock,
+  PackageCheck,
+  ReceiptText,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useOutletContext, useParams } from "react-router";
 import { errorMessage } from "../../api/client";
@@ -316,6 +322,7 @@ function WorkOrderHeader({
           </div>
         </div>
         <div className={styles.headerActions}>
+          <DeliveryLink detail={detail} />
           {onPlan && (
             <Button
               variant="secondary"
@@ -333,6 +340,27 @@ function WorkOrderHeader({
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Teslime hazır iş emrinde kapanış ekranına, teslim edilmişte servis fişine
+ * giden bağlantı (UC-07, S6). Diğer durumlarda yoktur.
+ */
+function DeliveryLink({ detail }: { detail: WorkOrderOut }) {
+  if (detail.status !== "ready" && detail.status !== "delivered") {
+    return null;
+  }
+  const ready = detail.status === "ready";
+  const Icon = ready ? PackageCheck : ReceiptText;
+  return (
+    <Link
+      to={`/is-emirleri/${detail.id}/teslim`}
+      className={`${pageStyles.linkButton} ${ready ? pageStyles.linkButtonPrimary : ""}`}
+    >
+      <Icon className={pageStyles.linkIcon} aria-hidden />
+      {ready ? "Teslim et" : "Servis fişi"}
+    </Link>
   );
 }
 

@@ -658,6 +658,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/work-orders/{work_order_id}/delivery": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Delivery View */
+    get: operations["delivery_view_api_work_orders__work_order_id__delivery_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/close": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Close */
+    post: operations["close_api_work_orders__work_order_id__close_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/slip/signature": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Slip Signature */
+    get: operations["slip_signature_api_work_orders__work_order_id__slip_signature_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -955,6 +1006,39 @@ export interface components {
       deferred_at: string | null;
     };
     /**
+     * DeliveryOut
+     * @description Kapanış ekranı (S6): kontrol bilgisi ve fiş (önizleme ya da kayıtlı).
+     */
+    DeliveryOut: {
+      /** Work Order Id */
+      work_order_id: number;
+      /** Number */
+      number: string;
+      status: components["schemas"]["Status"];
+      /** Plate */
+      plate: string;
+      /** Plate Foreign */
+      plate_foreign: boolean;
+      /** Brand */
+      brand: string;
+      /** Model */
+      model: string;
+      /** Model Year */
+      model_year: number | null;
+      /** Owner Name */
+      owner_name: string;
+      /** Km In */
+      km_in: number;
+      /** Proposed Count */
+      proposed_count: number;
+      /** Approved */
+      approved: components["schemas"]["LineOut"][];
+      /** Deferred */
+      deferred: components["schemas"]["LineOut"][];
+      totals: components["schemas"]["AmountsOut"];
+      slip: components["schemas"]["SlipOut"] | null;
+    };
+    /**
      * ErrorOut
      * @description Her hata yanıtının gövdesi (ADR-007).
      *
@@ -997,6 +1081,30 @@ export interface components {
       created_at: string;
       /** Photo Ids */
       photo_ids: number[];
+    };
+    /**
+     * HandoverIn
+     * @description Kapanış formu. Eksik madde KT-3 hatasıyla döner; alan boş gelebilir.
+     */
+    HandoverIn: {
+      /** Km Out */
+      km_out?: number | null;
+      /**
+       * Received By Name
+       * @default
+       */
+      received_by_name: string;
+      /**
+       * Declaration Accepted
+       * @default false
+       */
+      declaration_accepted: boolean;
+      /** Signature Png Base64 */
+      signature_png_base64?: string | null;
+      /** Next Service Km */
+      next_service_km?: number | null;
+      /** Next Service Date */
+      next_service_date?: string | null;
     };
     /** HistoryOut */
     HistoryOut: {
@@ -1425,6 +1533,30 @@ export interface components {
       /** Phone */
       phone: string | null;
     };
+    /**
+     * SlipOut
+     * @description Kayıtlı servis fişi; toplamlar kapanış anının kopyası (BR-14).
+     */
+    SlipOut: {
+      /** Id */
+      id: number;
+      /** Km Out */
+      km_out: number;
+      /** Received By Name */
+      received_by_name: string;
+      /**
+       * Delivered At
+       * Format: date-time
+       */
+      delivered_at: string;
+      /** Delivered By Name */
+      delivered_by_name: string;
+      totals: components["schemas"]["AmountsOut"];
+      /** Next Service Km */
+      next_service_km: number | null;
+      /** Next Service Date */
+      next_service_date: string | null;
+    };
     /** StaffIn */
     StaffIn: {
       /** Full Name */
@@ -1518,6 +1650,10 @@ export interface components {
       deferred_lines: components["schemas"]["DeferredLineOut"][];
       last_reading: components["schemas"]["LastReadingOut"] | null;
       open_work_order: components["schemas"]["OpenWorkOrderOut"] | null;
+      /** Next Service Km */
+      next_service_km: number | null;
+      /** Next Service Date */
+      next_service_date: string | null;
     };
     /** VehicleIn */
     VehicleIn: {
@@ -5004,6 +5140,265 @@ export interface operations {
         };
         content: {
           "image/jpeg": unknown;
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  delivery_view_api_work_orders__work_order_id__delivery_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeliveryOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  close_api_work_orders__work_order_id__close_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HandoverIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeliveryOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  slip_signature_api_work_orders__work_order_id__slip_signature_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/png": unknown;
         };
       };
       /** @description Bad Request */
