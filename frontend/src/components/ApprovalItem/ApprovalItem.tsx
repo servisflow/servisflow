@@ -145,6 +145,7 @@ function LineDecision({
         kind="approved"
         icon={Check}
         label="Onayla"
+        subject={line.description}
         pressed={line.decision === "approved"}
         onClick={() => choose("approved")}
       />
@@ -152,6 +153,7 @@ function LineDecision({
         kind="deferred"
         icon={Clock}
         label="Şimdilik değil"
+        subject={line.description}
         pressed={line.decision === "deferred"}
         onClick={() => choose("deferred")}
       />
@@ -164,12 +166,15 @@ function DecisionButton({
   kind,
   icon: Icon,
   label,
+  subject,
   pressed,
   onClick,
 }: {
   kind: Decision;
   icon: LucideIcon;
   label: string;
+  /** Erişilebilir ad görünen etiketle başlar, kalemin adıyla biter (WCAG 2.5.3). */
+  subject: string;
   pressed: boolean;
   onClick: () => void;
 }) {
@@ -179,6 +184,7 @@ function DecisionButton({
       className={styles.decision}
       data-kind={kind}
       aria-pressed={pressed}
+      aria-label={`${label}: ${subject}`}
       onClick={onClick}
     >
       <Icon className={styles.icon} aria-hidden />

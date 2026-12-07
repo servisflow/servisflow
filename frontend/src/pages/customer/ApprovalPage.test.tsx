@@ -101,10 +101,10 @@ async function openPage() {
 
 async function decideAll() {
   await userEvent.click(
-    card("Bulgu 1").getByRole("button", { name: "Onayla" }),
+    card("Bulgu 1").getByRole("button", { name: /^Onayla:/ }),
   );
   await userEvent.click(
-    card("Bulgu 2").getByRole("button", { name: "Şimdilik değil" }),
+    card("Bulgu 2").getByRole("button", { name: /^Şimdilik değil:/ }),
   );
 }
 
@@ -165,7 +165,7 @@ describe("Müşteri onay sayfası [UC-06, FR-12]", () => {
     mockApi({ [`GET ${VIEW_PATH}`]: () => json(200, VIEW) });
     await openPage();
 
-    const approve = card("Bulgu 1").getByRole("button", { name: "Onayla" });
+    const approve = card("Bulgu 1").getByRole("button", { name: /^Onayla:/ });
     await userEvent.click(approve);
     expect(approve).toHaveAttribute("aria-pressed", "true");
     // 540,00 kabulde onaylanan + 2.580,00 ön balata.
@@ -174,14 +174,14 @@ describe("Müşteri onay sayfası [UC-06, FR-12]", () => {
     expect(signButton()).toBeDisabled();
 
     await userEvent.click(
-      card("Bulgu 2").getByRole("button", { name: "Şimdilik değil" }),
+      card("Bulgu 2").getByRole("button", { name: /^Şimdilik değil:/ }),
     );
     expect(screen.getByText("1 onaylı · 1 ertelendi")).toBeVisible();
     expect(total()).toHaveTextContent("3.120,00 ₺");
     expect(signButton()).toBeEnabled();
 
     await userEvent.click(
-      card("Bulgu 1").getByRole("button", { name: "Şimdilik değil" }),
+      card("Bulgu 1").getByRole("button", { name: /^Şimdilik değil:/ }),
     );
     expect(total()).toHaveTextContent("540,00 ₺");
     expect(screen.getByText("0 onaylı · 2 ertelendi")).toBeVisible();
@@ -324,7 +324,7 @@ describe("Müşteri onay sayfası [UC-06, FR-12]", () => {
     ).toBeVisible();
     expect(card("Bulgu 2").getByText("Ertelendi")).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Onayla" }),
+      screen.queryByRole("button", { name: /^Onayla:/ }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Onayla ve imzala" }),

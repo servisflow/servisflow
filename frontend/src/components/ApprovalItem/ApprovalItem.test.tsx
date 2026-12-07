@@ -37,11 +37,13 @@ describe("ApprovalItem [FR-12]", () => {
     expect(
       card.getByRole("img", { name: "Bulgu 1 fotoğraf 1" }),
     ).toHaveAttribute("src", "/p/1");
-    const approve = card.getByRole("button", { name: "Onayla" });
+    const approve = card.getByRole("button", { name: /^Onayla:/ });
     expect(approve).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(approve);
     expect(onDecide).toHaveBeenCalledWith(41, "approved");
-    await userEvent.click(card.getByRole("button", { name: "Şimdilik değil" }));
+    await userEvent.click(
+      card.getByRole("button", { name: /^Şimdilik değil:/ }),
+    );
     expect(onDecide).toHaveBeenLastCalledWith(41, "deferred");
   });
 
@@ -54,7 +56,7 @@ describe("ApprovalItem [FR-12]", () => {
     );
     const card = screen.getByRole("region", { name: "Bulgu 1" });
     expect(
-      within(card).getByRole("button", { name: "Onayla" }),
+      within(card).getByRole("button", { name: /^Onayla:/ }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(card).toHaveAttribute("data-state", "approved");
 
@@ -65,7 +67,7 @@ describe("ApprovalItem [FR-12]", () => {
       />,
     );
     expect(
-      within(card).getByRole("button", { name: "Şimdilik değil" }),
+      within(card).getByRole("button", { name: /^Şimdilik değil:/ }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(card).toHaveAttribute("data-state", "deferred");
   });
@@ -97,7 +99,7 @@ describe("ApprovalItem [FR-12]", () => {
     ).toBeVisible();
     expect(card.getByText("420,00 ₺")).toBeVisible();
     expect(card.getByText("Onaylandı")).toBeVisible();
-    expect(card.getAllByRole("button", { name: "Onayla" })).toHaveLength(1);
+    expect(card.getAllByRole("button", { name: /^Onayla:/ })).toHaveLength(1);
   });
 
   it("kalemsiz bulgu düğmesiz görünür", () => {
