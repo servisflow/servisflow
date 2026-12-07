@@ -145,7 +145,7 @@ describe("SettingsPage [FR-02]", () => {
     ).toHaveValue("same_day_18");
     const number = screen.getByLabelText("İş emri numarası");
     expect(number).toHaveValue("2026-0004");
-    expect(number).toBeDisabled();
+    expect(number).toHaveAttribute("readonly");
     await expectStatus("Son kayıt: Deniz Örnek · 22.10.2026 09:00");
   });
 

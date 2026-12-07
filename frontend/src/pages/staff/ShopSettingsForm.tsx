@@ -198,12 +198,14 @@ function DefaultsCard({ saved }: { saved: Saved }) {
           />
         </div>
         <div className={styles.pair}>
+          {/* Salt okunur: numaralama kabulde yapılır; alan yalnız gösterir.
+              Devre dışı görünüm yardım metnini okunmaz kılardı (kontrast). */}
           <TextField
             label="İş emri numarası"
             name="next_number"
             helper="Sıradaki numara · yıl başında 0001'den başlar"
             defaultValue={saved?.next_work_order_number}
-            disabled
+            readOnly
           />
           <Select
             label="Teslim sözü varsayılanı"
