@@ -149,6 +149,7 @@ export function StaffLayout() {
     passwordHref: "/parola",
     onLogout: () => void signOut.run(),
     loggingOut: signOut.loggingOut,
+    logoutError: signOut.error,
   };
   return (
     <>
@@ -157,11 +158,6 @@ export function StaffLayout() {
         account={account}
         onSearch={searchAllowed ? openSearch : undefined}
       >
-        {signOut.error && (
-          <p role="alert" className={pageStyles.alert}>
-            {signOut.error}
-          </p>
-        )}
         <Outlet context={{ me, openSearch } satisfies StaffContext} />
       </StaffShell>
       {searchAllowed && (

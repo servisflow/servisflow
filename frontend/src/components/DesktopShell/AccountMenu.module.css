@@ -104,6 +104,13 @@
   box-shadow: var(--sf-focus-ring);
 }
 
+.error {
+  margin: 0;
+  padding: var(--sf-space-2) var(--sf-space-3);
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-body-sm);
+}
+
 .itemIcon {
   flex: none;
   width: var(--sf-size-icon-md);

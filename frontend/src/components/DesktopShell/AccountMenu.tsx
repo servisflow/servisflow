@@ -11,6 +11,8 @@ export type ShellAccount = {
   passwordHref: string;
   onLogout: () => void;
   loggingOut: boolean;
+  /** Çıkış başarısız olduysa mesajı; "Çıkış yap" düğmesinin altında okunur. */
+  logoutError?: string;
 };
 
 /** Ad soyadın baş harfleri: "Murat Kaya" -> "MK" (Türkçe büyük harf). */
@@ -25,6 +27,8 @@ export function initials(name: string) {
 /**
  * Hesap eylemleri: personelin adı ve rolü, "Parolayı değiştir" ve "Çıkış yap".
  * Masaüstü kabuğu bunu açılır panelde, mobil kabuk alt sayfada gösterir.
+ * Çıkış hatası eylemin yanında, panelin ya da pencerenin içinde görünür; kip
+ * pencere açıkken sayfanın geri kalanı etkisizdir ve orada okunmaz.
  */
 export function AccountActions({ account }: { account: ShellAccount }) {
   return (
@@ -44,6 +48,11 @@ export function AccountActions({ account }: { account: ShellAccount }) {
         loading={account.loggingOut}
         onClick={account.onLogout}
       />
+      {account.logoutError && (
+        <p role="alert" className={styles.error}>
+          {account.logoutError}
+        </p>
+      )}
     </>
   );
 }
