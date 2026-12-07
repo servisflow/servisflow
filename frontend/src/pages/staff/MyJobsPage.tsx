@@ -37,17 +37,15 @@ export function MyJobsPage() {
   const jobs = loaded.kind === "loaded" ? loaded.jobs : [];
   const late = jobs.filter((job) => job.late).length;
   return (
-    <section className={pageStyles.panel} aria-labelledby="jobs-title">
-      <div className={styles.header}>
-        <h1 id="jobs-title" className={pageStyles.title}>
-          İşlerim
-        </h1>
-        {loaded.kind === "loaded" && (
-          <p className={pageStyles.muted}>
-            {`${jobs.length} iş · ${late} gecikmede`}
-          </p>
-        )}
-      </div>
+    <section className={pageStyles.body} aria-labelledby="jobs-title">
+      <h1 id="jobs-title" className={pageStyles.pageTitle}>
+        İşlerim
+      </h1>
+      {loaded.kind === "loaded" && (
+        <p className={pageStyles.muted}>
+          {`${jobs.length} iş · ${late} gecikmede`}
+        </p>
+      )}
       {loaded.kind === "failed" && (
         <p role="alert" className={pageStyles.alert}>
           {loaded.message}
@@ -63,9 +61,11 @@ export function MyJobsPage() {
         <ul className={styles.cards} aria-label="İş listesi">
           {jobs.map((job) => (
             <li key={job.work_order_id}>
-              <WorkOrderCard card={job} to={`/islerim/${job.work_order_id}`}>
-                <StatusBadge status={job.status} />
-              </WorkOrderCard>
+              <WorkOrderCard
+                card={job}
+                to={`/islerim/${job.work_order_id}`}
+                footerEnd={<StatusBadge status={job.status} />}
+              />
             </li>
           ))}
         </ul>
