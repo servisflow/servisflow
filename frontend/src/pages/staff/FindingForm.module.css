@@ -20,21 +20,25 @@
   font: var(--sf-font-body-md-strong);
 }
 
-/* Telefonda seçenekler alt alta, geniş ekranda yan yana; dokunma alanı 48 px. */
+/* Üç büyük kutu yan yana, nokta üstte, ad altta (Figma S8); dokunma alanı 48 px üstü. */
 .options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-  gap: var(--sf-space-2);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sf-space-3);
 }
 
 .option {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--sf-space-2);
-  min-height: var(--sf-size-control-lg);
-  padding: 0 var(--sf-space-3);
-  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  justify-content: center;
+  gap: var(--sf-space-3);
+  min-height: 92px;
+  padding: var(--sf-space-3) var(--sf-space-2);
+  text-align: center;
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
   border-radius: var(--sf-radius-md);
   background-color: var(--sf-color-bg-surface-default);
   color: var(--sf-color-text-primary);
@@ -53,8 +57,8 @@
 
 .dot {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--sf-size-icon-lg);
+  height: var(--sf-size-icon-lg);
   border-radius: var(--sf-radius-full);
 }
 

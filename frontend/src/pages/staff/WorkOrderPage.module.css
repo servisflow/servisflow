@@ -6,6 +6,34 @@
   gap: var(--sf-space-3) var(--sf-space-4);
 }
 
+/* Üst blok (Figma S5): plaka solda, başlık ve bilgiler ortada, bağlantılar sağda. */
+.headerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 240px;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-2) var(--sf-space-3);
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-lg);
+}
+
+.headerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-2);
+}
+
 .vehicleText {
   margin: 0;
   color: var(--sf-color-text-secondary);
@@ -71,8 +99,8 @@
 
 .photos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
-  gap: var(--sf-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+  gap: var(--sf-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -152,4 +180,35 @@
   margin: 0;
   color: var(--sf-color-text-danger);
   font: var(--sf-font-body-sm);
+}
+
+/* Teknisyen iş ekranının başlığı (Figma S20): çerçevesiz, plaka üstte. */
+.jobHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sf-space-2);
+}
+
+.jobTitle {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+}
+
+/* Başlıktaki bilgiler tek akan satırda: "Danışman Deniz Örnek · Teknisyen ...". */
+.factsInline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-1) var(--sf-space-4);
+  margin: 0;
+}
+
+.factsInline .fact {
+  flex-direction: row;
+  gap: var(--sf-space-1);
+}
+
+.factsInline .term {
+  font: var(--sf-font-body-md);
 }

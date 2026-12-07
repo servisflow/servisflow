@@ -134,46 +134,55 @@ function WorkOrderHeader({ detail }: { detail: WorkOrderOut }) {
   return (
     <section className={pageStyles.panel} aria-labelledby="work-order-title">
       <div className={styles.header}>
-        <h1 id="work-order-title" className={pageStyles.title}>
-          {`İş emri ${detail.number}`}
-        </h1>
-        <StatusBadge status={detail.status} />
-        {detail.late && <span className={styles.late}>Gecikti</span>}
-      </div>
-      <div className={styles.vehicle}>
         <LicensePlate
           plate={detail.plate}
+          size="lg"
           region={detail.plate_foreign ? "foreign" : "tr"}
         />
-        <p className={styles.vehicleText}>
-          {`${vehicle} · ${detail.owner_name}`}
-        </p>
-      </div>
-      <dl className={styles.facts}>
-        <Fact term="Danışman" value={detail.advisor_name} />
-        <Fact term="Teknisyen" value={detail.technician_name ?? "Atanmadı"} />
-        <Fact
-          term="Söz verilen teslim"
-          value={
-            detail.promised_at
-              ? `${formatDateTime(detail.promised_at)}${detail.late ? " · gecikti" : ""}`
-              : "Girilmedi"
-          }
-        />
-        <Fact term="Açılış" value={formatDateTime(detail.opened_at)} />
-        {detail.cancel_reason && (
-          <Fact term="İptal gerekçesi" value={detail.cancel_reason} />
-        )}
-      </dl>
-      <div className={pageStyles.links}>
-        <Link to="/" className={pageStyles.link}>
-          <LayoutGrid className={pageStyles.linkIcon} aria-hidden />
-          Atölye panosu
-        </Link>
-        <Link to={`/araclar/${detail.vehicle_id}`} className={pageStyles.link}>
-          <ArrowLeft className={pageStyles.linkIcon} aria-hidden />
-          Araç kartı
-        </Link>
+        <div className={styles.headerText}>
+          <div className={styles.titleRow}>
+            <h1 id="work-order-title" className={styles.title}>
+              {`İş emri ${detail.number}`}
+            </h1>
+            <StatusBadge status={detail.status} />
+            {detail.late && <span className={styles.late}>Gecikti</span>}
+          </div>
+          <p className={styles.vehicleText}>
+            {`${vehicle} · ${detail.owner_name}`}
+          </p>
+          <dl className={styles.factsInline}>
+            <Fact term="Danışman" value={detail.advisor_name} />
+            <Fact
+              term="Teknisyen"
+              value={detail.technician_name ?? "Atanmadı"}
+            />
+            <Fact
+              term="Söz verilen teslim"
+              value={
+                detail.promised_at
+                  ? `${formatDateTime(detail.promised_at)}${detail.late ? " · gecikti" : ""}`
+                  : "Girilmedi"
+              }
+            />
+            <Fact term="Açılış" value={formatDateTime(detail.opened_at)} />
+            {detail.cancel_reason && (
+              <Fact term="İptal gerekçesi" value={detail.cancel_reason} />
+            )}
+          </dl>
+        </div>
+        <div className={styles.headerLinks}>
+          <Link to="/" className={pageStyles.linkButton}>
+            <LayoutGrid className={pageStyles.linkIcon} aria-hidden />
+            Atölye panosu
+          </Link>
+          <Link
+            to={`/araclar/${detail.vehicle_id}`}
+            className={pageStyles.linkButton}
+          >
+            <ArrowLeft className={pageStyles.linkIcon} aria-hidden />
+            Araç kartı
+          </Link>
+        </div>
       </div>
     </section>
   );

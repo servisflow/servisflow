@@ -118,22 +118,21 @@ function JobHeader({ job }: { job: JobOut }) {
     .filter(Boolean)
     .join(" ");
   return (
-    <section className={pageStyles.panel} aria-labelledby="job-title">
-      <div className={styles.header}>
-        <h1 id="job-title" className={pageStyles.title}>
+    <section className={styles.jobHeader} aria-labelledby="job-title">
+      <LicensePlate
+        plate={job.plate}
+        size="lg"
+        region={job.plate_foreign ? "foreign" : "tr"}
+      />
+      <div className={styles.titleRow}>
+        <h1 id="job-title" className={styles.jobTitle}>
           {`İş emri ${job.number}`}
         </h1>
         <StatusBadge status={job.status} />
         {job.late && <span className={styles.late}>Gecikti</span>}
       </div>
-      <div className={styles.vehicle}>
-        <LicensePlate
-          plate={job.plate}
-          region={job.plate_foreign ? "foreign" : "tr"}
-        />
-        <p className={styles.vehicleText}>{vehicle}</p>
-      </div>
-      <dl className={styles.facts}>
+      <p className={styles.vehicleText}>{vehicle}</p>
+      <dl className={styles.factsInline}>
         <div className={styles.fact}>
           <dt className={styles.term}>Danışman</dt>
           <dd className={styles.value}>{job.advisor_name}</dd>
