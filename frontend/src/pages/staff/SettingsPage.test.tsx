@@ -40,6 +40,15 @@ const SETTINGS = {
   address: "Deneme Mah. Örnek Sok. No: 1",
   hourly_rate_try: 1500,
   default_vat_rate: 10,
+  city_district: "İstanbul / Kadıköy",
+  legal_name: "Deneme Otomotiv Ltd. Şti.",
+  tax_office: "Kadıköy",
+  vkn_masked: "4•••••••20",
+  invoice_prefix: "SFA",
+  promise_default: "same_day_18",
+  updated_by_name: "Deniz Örnek",
+  updated_at: "2026-10-22T06:00:00Z",
+  next_work_order_number: "2026-0004",
 };
 
 type Handlers = Parameters<typeof mockApi>[0];
@@ -108,6 +117,60 @@ describe("SettingsPage [FR-02]", () => {
     expect(screen.getByRole("combobox", { name: "KDV oranı" })).toHaveValue(
       "10",
     );
+    expect(screen.getByLabelText("İl / ilçe")).toHaveValue(
+      "İstanbul / Kadıköy",
+    );
+    expect(screen.getByLabelText("Ticari unvan")).toHaveValue(
+      "Deneme Otomotiv Ltd. Şti.",
+    );
+    expect(screen.getByLabelText("Vergi dairesi")).toHaveValue("Kadıköy");
+    expect(screen.getByLabelText("VKN")).toHaveValue("4•••••••20");
+    expect(screen.getByLabelText("Fatura seri öneki")).toHaveValue("SFA");
+    expect(
+      screen.getByRole("combobox", { name: "Teslim sözü varsayılanı" }),
+    ).toHaveValue("same_day_18");
+    const number = screen.getByLabelText("İş emri numarası");
+    expect(number).toHaveValue("2026-0004");
+    expect(number).toBeDisabled();
+    await expectStatus("Son kayıt: Deniz Örnek · 22.10.2026 09:00");
+  });
+
+  it("VKN değişmezse null gider; yeni VKN yazılırsa rakamlarıyla gider", async () => {
+    const fetchMock = managerApi({
+      "PUT /api/settings": () => json(200, SETTINGS),
+    });
+    renderAt("/ayarlar");
+    const save = async () =>
+      userEvent.click(
+        await screen.findByRole("button", { name: "Değişiklikleri kaydet" }),
+      );
+
+    await save();
+    await expectStatus("Servis bilgileri kaydedildi.");
+    expect(bodyOf(fetchMock, "PUT", "/api/settings")).toMatchObject({
+      vkn: null,
+      legal_name: "Deneme Otomotiv Ltd. Şti.",
+      invoice_prefix: "SFA",
+      promise_default: "same_day_18",
+    });
+
+    const vkn = screen.getByLabelText("VKN");
+    await userEvent.clear(vkn);
+    await userEvent.type(vkn, "4540536920");
+    await save();
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.filter(([input]) =>
+          String(input).endsWith("/api/settings"),
+        ),
+      ).toHaveLength(3),
+    );
+    const puts = fetchMock.mock.calls.filter(
+      ([, init]) => init?.method === "PUT",
+    );
+    expect(JSON.parse(String(puts[1]?.[1]?.body))).toMatchObject({
+      vkn: "4540536920",
+    });
   });
 
   it("kaydet formdaki değerleri gönderir ve sonucu bildirir", async () => {
@@ -119,7 +182,7 @@ describe("SettingsPage [FR-02]", () => {
 
     await userEvent.type(await screen.findByLabelText("Servis adı"), "Yeni Ad");
     await userEvent.type(screen.getByLabelText("Telefon"), "0212 555 00 00");
-    await userEvent.type(screen.getByLabelText("Adres"), "Deneme Sok. 1");
+    await userEvent.type(screen.getByLabelText("Açık adres"), "Deneme Sok. 1");
     await userEvent.type(screen.getByLabelText("Saat ücreti"), "1750");
     await userEvent.click(
       screen.getByRole("button", { name: "Değişiklikleri kaydet" }),
@@ -132,6 +195,11 @@ describe("SettingsPage [FR-02]", () => {
       address: "Deneme Sok. 1",
       hourly_rate_try: "1750",
       default_vat_rate: 20,
+      city_district: "",
+      legal_name: "",
+      tax_office: "",
+      vkn: "",
+      invoice_prefix: "",
       promise_default: "none",
     });
   });
