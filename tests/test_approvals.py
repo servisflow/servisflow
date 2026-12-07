@@ -236,6 +236,15 @@ def test_fiyati_eksik_kalemle_onay_istenmez(shop):
     assert shop.count(ApprovalLink) == 0
 
 
+@pytest.mark.req("BR-10")
+def test_onay_bekliyorda_onerisi_kalmayan_is_emrinde_onay_istenmez(shop):
+    """2a, 7a'dan sonra da geçerli: hepsi ertelendi, iş emri Onay bekliyor'da
+    ve önerilen kalem yok. "Onay iste" boş bir istek ve mesaj üretmez."""
+    shop.submit(shop.token(), shop.decisions(DEFERRED, DEFERRED))
+    with pytest.raises(ConflictError, match="önerilen kalem yok"):
+        shop.request()
+
+
 @pytest.mark.req("FR-11")
 @pytest.mark.parametrize("status", ["open", "ready", "delivered", "cancelled"])
 def test_onay_yalniz_teshis_ve_islemde_istenir(shop, status):
