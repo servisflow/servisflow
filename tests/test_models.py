@@ -9,7 +9,7 @@ from itertools import count
 
 import pytest
 from factories import make_staff, make_vehicle, make_work_order
-from sqlalchemy import update
+from sqlalchemy import text, update
 from sqlalchemy.exc import IntegrityError
 
 from servisflow.repository.models import (
@@ -25,6 +25,7 @@ from servisflow.repository.models import (
     SchemaVersion,
     ServiceSlip,
     ShopSettings,
+    Signature,
     Staff,
     StaffSession,
     StatusChange,
@@ -33,6 +34,7 @@ from servisflow.repository.models import (
 )
 
 MB10 = 10 * 1024 * 1024
+SIG_MAX = 200 * 1024  # ADR-021
 CLOSED_AT = datetime(2026, 10, 22, 12, 0, tzinfo=timezone.utc)
 _serial = count(1)
 
@@ -189,14 +191,32 @@ def link_row(session, clock, **kw):
     return ApprovalLink(
         **{
             "work_order_id": make_work_order(session, clock).id,
-            "token": f"t{next(_serial):042d}",
+            "token_hash": f"{next(_serial):064d}",
+            "token_seed": "s" * 43,
             "created_at": clock.now(),
             **kw,
         }
     )
 
 
+def signature_row(session, clock, **kw):
+    return Signature(
+        **{
+            "signer_name": "Deneme Müşteri",
+            "signer_role": "vehicle_owner",
+            "data": b"png",
+            "size_bytes": 3,
+            "sha256": "a" * 64,
+            "signed_at": clock.now(),
+            **kw,
+        }
+    )
+
+
 def approval_row(session, clock, **kw):
+    signature = signature_row(session, clock)
+    session.add(signature)
+    session.flush()
     return Approval(
         **{
             "work_order_id": make_work_order(session, clock).id,
@@ -204,6 +224,7 @@ def approval_row(session, clock, **kw):
             "approver_name": "Deneme Müşteri",
             "declaration_accepted": True,
             "approved_total_kurus": 468_000,
+            "signature_id": signature.id,
             "decided_at": clock.now(),
             **kw,
         }
@@ -283,6 +304,7 @@ BUILDERS = [
     finding_row,
     line_row,
     link_row,
+    signature_row,
     approval_row,
     slip_row,
     status_change_row,
@@ -379,6 +401,18 @@ INVALID = [
     _case("BR-10", approval_row, approved_total_kurus=-1),
     _case("BR-10", approval_row, channel="in_person"),
     _case("FR-13", approval_row, channel="phone"),
+    _case("BR-22", approval_row, signature_id=None),
+    _case("BR-22", approval_row, declaration_accepted=False),
+    _case("FR-12", approval_row, approver_name=" "),
+    _case("FR-12", approval_row, approver_name="x" * 101),
+    _case("BR-11", link_row, token_hash="kisa"),
+    _case("BR-11", link_row, token_seed="kisa"),
+    _case("BR-22", signature_row, signer_role="customer"),
+    _case("BR-22", signature_row, signer_name=" "),
+    _case("FR-19", signature_row, size_bytes=0, data=b""),
+    _case("FR-19", signature_row, size_bytes=4),
+    _case("FR-19", signature_row, size_bytes=SIG_MAX + 1, data=b"x" * (SIG_MAX + 1)),
+    _case("FR-19", signature_row, sha256="kisa"),
     _case("BR-14", slip_row, total_kurus=468_001),
     _case("BR-14", slip_row, declaration_accepted=False),
     _case("BR-14", slip_row, km_out=-1),
@@ -504,7 +538,7 @@ UNIQUE = [
     _case("BR-05", vehicle_row, vin=None),
     _case("BR-12", work_order_row, intake_id=None),
     _case("BR-12", work_order_row, number=None),
-    _case("BR-11", link_row, token=None),
+    _case("BR-11", link_row, token_hash=None),
     _case("BR-11", link_row, work_order_id=None),
     _case("BR-14", slip_row, work_order_id=None),
     _case("FR-01", captcha_row, token_hash=None),
@@ -554,4 +588,32 @@ def test_kapanmis_is_emrinin_aracina_yeni_is_emri_acilir(session, clock, status)
     session.add(second)
     session.flush()
     session.add(work_order_row(session, clock, intake_id=second.id))
+    session.flush()
+
+
+@pytest.mark.req("BR-22")
+@pytest.mark.parametrize(
+    "statement", ["UPDATE signature SET signer_name = 'X'", "DELETE FROM signature"]
+)
+def test_kayitli_imza_degistirilemez_ve_silinemez(session, clock, statement):
+    """ADR-021: tetikleyici imzadaki güncellemeyi ve silmeyi reddeder."""
+    session.add(signature_row(session, clock))
+    session.flush()
+    with pytest.raises(IntegrityError):
+        session.execute(text(statement))
+
+
+@pytest.mark.req("FR-13")
+def test_telefonla_karar_imzasiz_ve_kaydedenli_kabul_edilir(session, clock):
+    recorder = make_staff(session)
+    session.add(
+        approval_row(
+            session,
+            clock,
+            channel="phone",
+            signature_id=None,
+            declaration_accepted=False,
+            recorded_by_id=recorder.id,
+        )
+    )
     session.flush()
