@@ -59,6 +59,10 @@ TRANSITIONS: dict[tuple[Status, Status], frozenset[Role | System]] = {
     (Status.DIAGNOSIS, Status.AWAITING_APPROVAL): _SYSTEM,
     (Status.IN_PROGRESS, Status.AWAITING_APPROVAL): _SYSTEM,
     (Status.AWAITING_APPROVAL, Status.IN_PROGRESS): _SYSTEM,
+    # Onay isteğini geri çekme: hepsi ertelendi (UC-06 7a) ya da müşteri
+    # karar vermeden önce istek düzeltilecek (ör. yanlış fiyat). Önerilen ve
+    # ertelenen kalemler olduğu gibi kalır; link karar almaz.
+    (Status.AWAITING_APPROVAL, Status.DIAGNOSIS): _DESK,
     (Status.IN_PROGRESS, Status.AWAITING_PARTS): _DESK_AND_TECH,
     (Status.AWAITING_PARTS, Status.IN_PROGRESS): _DESK_AND_TECH,
     (Status.IN_PROGRESS, Status.READY): _TECH,

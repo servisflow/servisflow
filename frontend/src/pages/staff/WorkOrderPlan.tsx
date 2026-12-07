@@ -223,6 +223,9 @@ function transitionLabel(from: Status, to: Status) {
   if (to === "in_progress") {
     return from === "awaiting_parts" ? "Parça geldi" : "Ek iş yok, işleme al";
   }
+  if (from === "awaiting_approval" && to === "diagnosis") {
+    return "Onay isteğini geri çek (Teşhis'e dön)";
+  }
   return STATUS_LABELS[to];
 }
 
