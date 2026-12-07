@@ -524,8 +524,9 @@ CASES = (
         (
             replace(
                 "src/servisflow/api/deps.py",
-                "        if request.method in UNSAFE_METHODS:\n"
-                '            session.connection().exec_driver_sql("BEGIN IMMEDIATE")\n',
+                "        if request.method in UNSAFE_METHODS"
+                " and route not in LOCK_IN_ROUTE:\n"
+                "            begin_write(session)\n",
                 "",
             ),
         ),
@@ -565,9 +566,9 @@ CASES = (
             ),
             replace(
                 APPROVALS_PY,
-                "    if work_order.status != Status.AWAITING_APPROVAL:\n"
-                "        raise ConflictError(NOT_AWAITING)\n",
-                "",
+                "    if not (proposed and work_order.status =="
+                " Status.AWAITING_APPROVAL):\n",
+                "    if not proposed:\n",
             ),
             replace(
                 APPROVALS_PY,
