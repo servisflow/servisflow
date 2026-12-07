@@ -28,6 +28,7 @@ from starlette.exceptions import HTTPException
 from servisflow.api import (
     approvals,
     auth,
+    delivery,
     intake,
     jobs,
     shop,
@@ -346,6 +347,7 @@ def build_app(
     app.include_router(jobs.router)
     app.include_router(approvals.desk)
     app.include_router(approvals.public)
+    app.include_router(delivery.router)
     if frontend_dist is not None and (frontend_dist / "index.html").is_file():
         _serve_frontend(app, frontend_dist)
     return app

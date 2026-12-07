@@ -1,6 +1,6 @@
 """Genel arama, hızlı araç kaydı ve araç kartı yolları (UC-02; FR-03, FR-04, FR-15)."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
@@ -132,6 +132,8 @@ class VehicleCardOut(BaseModel):
     deferred_lines: list[DeferredLineOut]
     last_reading: LastReadingOut | None
     open_work_order: OpenWorkOrderOut | None
+    next_service_km: int | None  # son teslimin fişinden (BR-26)
+    next_service_date: date | None
 
 
 def _hit(hit: vehicles.SearchHit) -> SearchHitOut:
@@ -234,4 +236,6 @@ def vehicle_card(
         last_reading=reading and LastReadingOut(km=reading.km, read_at=reading.read_at),
         open_work_order=current
         and OpenWorkOrderOut(id=current.id, number=current.number),
+        next_service_km=card.next_service_km,
+        next_service_date=card.next_service_date,
     )
