@@ -18,12 +18,13 @@ export function BottomSheet({
   footer,
 }: DialogProps) {
   const titleId = useId();
-  const { ref, onDialogClose, close } = useModalDialog(open, onClose);
+  const { ref, onCancel, onDialogClose, close } = useModalDialog(open, onClose);
   return (
     <dialog
       ref={ref}
       className={styles.sheet}
       aria-labelledby={titleId}
+      onCancel={onCancel}
       onClose={onDialogClose}
     >
       <div className={styles.handle} aria-hidden>

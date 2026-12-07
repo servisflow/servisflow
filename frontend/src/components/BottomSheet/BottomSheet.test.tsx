@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { BottomSheet } from "./BottomSheet";
@@ -32,19 +32,23 @@ describe("BottomSheet [NFR-10]", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("Kapat düğmesi sayfayı kapatır ve onClose bir kez çağrılır", async () => {
+  it("Kapat ve Esc onClose çağırır; sayfayı open kapatır", async () => {
     const onClose = renderSheet(true);
 
     await userEvent.click(screen.getByRole("button", { name: "Kapat" }));
+    fireEvent(
+      screen.getByRole("dialog"),
+      new Event("cancel", { cancelable: true }),
+    );
 
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("tarayıcı sayfayı kapatınca (Esc) onClose çağrılır", () => {
+  it("tarayıcı sayfayı kendisi kapatınca onClose bir kez çağrılır", () => {
     const onClose = renderSheet(true);
 
-    fireEvent(screen.getByRole("dialog"), new Event("close"));
+    act(() => (screen.getByRole("dialog") as HTMLDialogElement).close());
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });

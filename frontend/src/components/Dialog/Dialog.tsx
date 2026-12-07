@@ -41,8 +41,8 @@ export function DialogHeader({
  * Pencere (masaüstü): kullanıcıdan karar ister. Altlıkta çağıran Button'ları
  * verir; tehlikeli eylemde onay düğmesi danger varyantındadır. Mobilde
  * BottomSheet kullanılır. Erişilebilirlik: yerel kip `dialog`, adı başlıktır;
- * odak pencerede kalır, Esc ve "Kapat" `onClose` çağırır, kapanınca odak açan
- * öğeye döner.
+ * odak pencerede kalır, Esc ve "Kapat" `onClose` çağırır (pencereyi `open`
+ * kapatır), kapanınca odak açan öğeye döner.
  */
 export function Dialog({
   open,
@@ -52,12 +52,13 @@ export function Dialog({
   footer,
 }: DialogProps) {
   const titleId = useId();
-  const { ref, onDialogClose, close } = useModalDialog(open, onClose);
+  const { ref, onCancel, onDialogClose, close } = useModalDialog(open, onClose);
   return (
     <dialog
       ref={ref}
       className={styles.dialog}
       aria-labelledby={titleId}
+      onCancel={onCancel}
       onClose={onDialogClose}
     >
       <DialogHeader titleId={titleId} title={title} onCloseClick={close} />
