@@ -25,6 +25,8 @@ const ROW_MANAGER = {
   role: "manager",
   active: true,
   must_change_password: false,
+  specialty: null,
+  last_login_at: "2026-10-22T05:12:00Z",
 };
 const ROW_ADVISOR = {
   id: 2,
@@ -33,6 +35,18 @@ const ROW_ADVISOR = {
   role: "advisor",
   active: true,
   must_change_password: false,
+  specialty: null,
+  last_login_at: null,
+};
+const ROW_INACTIVE_TECHNICIAN = {
+  id: 4,
+  full_name: "Seda Örnek",
+  username: "seda",
+  role: "technician",
+  active: false,
+  must_change_password: false,
+  specialty: "Fren ve süspansiyon",
+  last_login_at: "2026-10-14T14:30:00Z",
 };
 const SETTINGS = {
   name: "Deneme Oto Servis",
@@ -232,6 +246,77 @@ describe("SettingsPage [FR-02]", () => {
     expect(within(row).getByText("Danışman")).toBeVisible();
     expect(within(row).getByText("Aktif")).toBeVisible();
     expect(screen.getByText("2 personel · 2 aktif")).toBeVisible();
+    expect(within(row).getByText("Hiç giriş yapmadı")).toBeVisible();
+    const manager = rowOf(
+      screen.getByRole("rowheader", { name: /Deniz Örnek/ }),
+    );
+    expect(within(manager).getByText("22.10.2026 08:12")).toBeVisible();
+  });
+
+  it("pasif personel etkinleştirilir; satır Aktif olur ve uzmanlık görünür (BR-16)", async () => {
+    const fetchMock = managerApi({
+      "GET /api/staff": () =>
+        json(200, [ROW_MANAGER, ROW_ADVISOR, ROW_INACTIVE_TECHNICIAN]),
+      "POST /api/staff/4/activate": () =>
+        json(200, { ...ROW_INACTIVE_TECHNICIAN, active: true }),
+    });
+    renderAt("/ayarlar");
+    await openStaffTab();
+
+    const row = rowOf(
+      await screen.findByRole("rowheader", { name: /Seda Örnek/ }),
+    );
+    expect(within(row).getByText("seda · Fren ve süspansiyon")).toBeVisible();
+    expect(screen.getByText("3 personel · 2 aktif")).toBeVisible();
+    await userEvent.click(
+      within(row).getByRole("button", { name: "Etkinleştir: Seda Örnek" }),
+    );
+
+    await expectStatus("Etkinleştirildi: Seda Örnek.");
+    expect(within(row).getByText("Aktif")).toBeVisible();
+    expect(screen.getByText("3 personel · 3 aktif")).toBeVisible();
+    expect(
+      sentRequest(fetchMock, "POST", "/api/staff/4/activate"),
+    ).toBeDefined();
+  });
+
+  it("teknisyen eklenirken uzmanlık girilir; başka rolde alan yoktur", async () => {
+    const fetchMock = managerApi({
+      "POST /api/staff": () =>
+        json(201, { ...ROW_INACTIVE_TECHNICIAN, id: 5, active: true }),
+    });
+    renderAt("/ayarlar");
+    await openStaffTab();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Personel ekle" }),
+    );
+    const form = screen.getByRole("form", { name: "Personel ekle" });
+    expect(
+      within(form).queryByLabelText("Uzmanlık (teknisyende)"),
+    ).not.toBeInTheDocument();
+    await userEvent.type(within(form).getByLabelText("Ad soyad"), "Seda Örnek");
+    await userEvent.type(within(form).getByLabelText("Kullanıcı adı"), "seda");
+    await userEvent.click(
+      within(form).getByRole("radio", { name: "Teknisyen" }),
+    );
+    await userEvent.type(
+      within(form).getByLabelText("Uzmanlık (teknisyende)"),
+      "Fren ve süspansiyon",
+    );
+    await userEvent.type(
+      within(form).getByLabelText("Geçici parola"),
+      "gecici-parola-1",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Personeli ekle" }),
+    );
+
+    await expectStatus("Personel eklendi: Seda Örnek.");
+    expect(bodyOf(fetchMock, "POST", "/api/staff")).toMatchObject({
+      role: "technician",
+      specialty: "Fren ve süspansiyon",
+    });
   });
 
   it("tek aktif yöneticide pasifleştirme yerine açıklama görünür (BR-16)", async () => {
@@ -296,6 +381,7 @@ describe("SettingsPage [FR-02]", () => {
       username: "hasan",
       role: "technician",
       temp_password: "gecici-parola-1",
+      specialty: "",
     });
     expect(dialog).not.toHaveAttribute("open");
     expect(within(form).getByLabelText("Ad soyad")).toHaveValue("");
@@ -359,6 +445,7 @@ describe("SettingsPage [FR-02]", () => {
     expect(within(row).getByText("Teknisyen")).toBeVisible();
     expect(bodyOf(fetchMock, "PATCH", "/api/staff/2")).toEqual({
       role: "technician",
+      specialty: "",
     });
   });
 
@@ -433,7 +520,7 @@ describe("SettingsPage [FR-02]", () => {
     ).toBeUndefined();
   });
 
-  it("onaylanan pasifleştirme satırı Pasif yapar ve düğmeleri kaldırır", async () => {
+  it("onaylanan pasifleştirme satırı Pasif yapar; yalnız Etkinleştir kalır", async () => {
     managerApi({
       "POST /api/staff/2/deactivate": () =>
         json(200, { ...ROW_ADVISOR, active: false }),
@@ -451,7 +538,11 @@ describe("SettingsPage [FR-02]", () => {
     await expectStatus("Pasifleştirildi: Murat Örnek.");
     const row = rowOf(screen.getByRole("rowheader", { name: /Murat Örnek/ }));
     expect(within(row).getByText("Pasif")).toBeVisible();
-    expect(within(row).queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      within(row)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Etkinleştir: Murat Örnek"]);
     expect(screen.getByText("2 personel · 1 aktif")).toBeVisible();
   });
 

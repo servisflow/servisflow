@@ -2,6 +2,7 @@ import { CircleCheck, Lock, Minus, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { errorMessage } from "../../api/client";
 import {
+  activateStaff,
   addStaff,
   changeRole,
   deactivateStaff,
@@ -18,6 +19,7 @@ import { TextField } from "../../components/TextField/TextField";
 import { ROLE_LABELS, type Role } from "../../labels";
 import { NoticeLine, type Notice } from "./NoticeLine";
 import styles from "./SettingsPage.module.css";
+import { formatDateTime } from "./workOrderFormat";
 
 // Figma S17d sırası: yönetici, danışman, teknisyen.
 const ROLE_OPTIONS = (["manager", "advisor", "technician"] as const).map(
@@ -42,10 +44,23 @@ function statusOf(staff: StaffOut): keyof typeof STATUS_CHIPS {
 const isActiveManager = (staff: StaffOut) =>
   staff.active && staff.role === "manager";
 
+/** Satırın ikinci satırı: kullanıcı adı ve teknisyenin uzmanlığı. */
+const identityOf = (staff: StaffOut) =>
+  [staff.username, staff.specialty].filter(Boolean).join(" · ");
+
+const lastLoginOf = (staff: StaffOut) =>
+  staff.last_login_at
+    ? formatDateTime(staff.last_login_at)
+    : "Hiç giriş yapmadı";
+
 type Actions = {
   onEditRole: (staff: StaffOut) => void;
   onDeactivate: (staff: StaffOut) => Promise<void>;
+  onActivate: (staff: StaffOut) => Promise<void>;
 };
+
+const SPECIALTY_LABEL = "Uzmanlık (teknisyende)";
+const SPECIALTY_HELPER = "İsteğe bağlı · ör. fren ve süspansiyon";
 
 /**
  * Personel sekmesi (FR-02; Figma S17b, S17d). Personel silinmez,
@@ -86,9 +101,9 @@ export function StaffSection() {
     }
   }
 
-  const changeRoleOf = (row: StaffOut, role: Role) =>
+  const changeRoleOf = (row: StaffOut, role: Role, specialty: string) =>
     run(
-      () => changeRole(row.id, role),
+      () => changeRole(row.id, role, specialty),
       `Rol değişti: ${row.full_name}, ${ROLE_LABELS[role]}.`,
     );
 
@@ -96,6 +111,8 @@ export function StaffSection() {
     onEditRole: setRoleEdit,
     onDeactivate: (row) =>
       run(() => deactivateStaff(row.id), `Pasifleştirildi: ${row.full_name}.`),
+    onActivate: (row) =>
+      run(() => activateStaff(row.id), `Etkinleştirildi: ${row.full_name}.`),
   };
 
   function handleAdded(added: StaffOut) {
@@ -156,6 +173,7 @@ function StaffTable({
           <TableCell kind="header">Personel · kullanıcı adı</TableCell>
           <TableCell kind="header">Rol</TableCell>
           <TableCell kind="header">Durum</TableCell>
+          <TableCell kind="header">Son giriş</TableCell>
           <TableCell kind="header">Eylemler</TableCell>
         </tr>
       </thead>
@@ -186,19 +204,40 @@ function StaffRow({
   const chip = STATUS_CHIPS[statusOf(row)];
   return (
     <tr>
-      <TableCell rowHeader secondaryText={row.username}>
+      <TableCell rowHeader secondaryText={identityOf(row)}>
         {row.full_name}
       </TableCell>
       <TableCell>{ROLE_LABELS[row.role]}</TableCell>
       <TableCell>
         <Chip label={chip.label} tone={chip.tone} icon={chip.icon} />
       </TableCell>
+      <TableCell>{lastLoginOf(row)}</TableCell>
       <TableCell>
-        {row.active && (
+        {row.active ? (
           <RowActions row={row} protectedRow={protectedRow} actions={actions} />
+        ) : (
+          <ActivateButton row={row} actions={actions} />
         )}
       </TableCell>
     </tr>
+  );
+}
+
+/** Pasif satırın tek eylemi: etkinleştirme onay istemez; geri alınabilir. */
+function ActivateButton({ row, actions }: { row: StaffOut; actions: Actions }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      variant="ghost"
+      label="Etkinleştir"
+      aria-label={`Etkinleştir: ${row.full_name}`}
+      loading={busy}
+      onClick={async () => {
+        setBusy(true);
+        await actions.onActivate(row);
+        setBusy(false);
+      }}
+    />
   );
 }
 
@@ -270,14 +309,17 @@ function RoleDialog({
 }: {
   row: StaffOut | undefined;
   onClose: () => void;
-  onSave: (row: StaffOut, role: Role) => Promise<void>;
+  onSave: (row: StaffOut, role: Role, specialty: string) => Promise<void>;
 }) {
   const [draft, setDraft] = useState<Role>();
+  const [specialtyDraft, setSpecialtyDraft] = useState<string>();
   const [saving, setSaving] = useState(false);
   const role = draft ?? row?.role ?? DEFAULT_ROLE;
+  const specialty = specialtyDraft ?? row?.specialty ?? "";
 
   function close() {
     setDraft(undefined);
+    setSpecialtyDraft(undefined);
     onClose();
   }
 
@@ -286,7 +328,8 @@ function RoleDialog({
       return;
     }
     setSaving(true);
-    await onSave(row, role);
+    // Teknisyen olmayan rolde uzmanlık boş gider ve silinir (FR-02).
+    await onSave(row, role, role === "technician" ? specialty : "");
     setSaving(false);
     close();
   }
@@ -311,6 +354,15 @@ function RoleDialog({
         onChange={setDraft}
         fullWidth
       />
+      {role === "technician" && (
+        <TextField
+          label={SPECIALTY_LABEL}
+          name="specialty-change"
+          helper={SPECIALTY_HELPER}
+          value={specialty}
+          onChange={(event) => setSpecialtyDraft(event.target.value)}
+        />
+      )}
     </Dialog>
   );
 }
@@ -349,6 +401,7 @@ function AddStaffDialog({
           username: String(form.get("username")),
           role,
           temp_password: String(form.get("temp_password")),
+          specialty: String(form.get("specialty") ?? ""),
         }),
       );
       clear();
@@ -411,6 +464,13 @@ function AddStaffDialog({
           onChange={setRole}
           fullWidth
         />
+        {role === "technician" && (
+          <TextField
+            label={SPECIALTY_LABEL}
+            name="specialty"
+            helper={SPECIALTY_HELPER}
+          />
+        )}
         <TextField
           label="Geçici parola"
           name="temp_password"
