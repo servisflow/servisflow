@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import {
@@ -59,6 +59,17 @@ const bodyOf = (
   path: string,
 ) => JSON.parse(String(sentRequest(fetchMock, method, path)?.body));
 
+/** Sayfada birden çok durum bölgesi olabilir (bilgi bandı); metni birinde arar. */
+const expectStatus = (text: string) =>
+  waitFor(() =>
+    expect(
+      screen.getAllByRole("status").map((status) => status.textContent),
+    ).toContainEqual(expect.stringContaining(text)),
+  );
+
+const openStaffTab = async () =>
+  userEvent.click(await screen.findByRole("tab", { name: "Personel" }));
+
 describe("SettingsPage [FR-02]", () => {
   it("danışman ayarları açamaz; sayfa ayar ve personel istemez", async () => {
     const fetchMock = mockApi({
@@ -92,9 +103,9 @@ describe("SettingsPage [FR-02]", () => {
       "Deneme Oto Servis",
     );
     expect(screen.getByLabelText("Telefon")).toHaveValue("0212 555 00 00");
-    expect(
-      screen.getByRole("combobox", { name: "Varsayılan KDV oranı" }),
-    ).toHaveValue("10");
+    expect(screen.getByRole("combobox", { name: "KDV oranı" })).toHaveValue(
+      "10",
+    );
   });
 
   it("kaydet formdaki değerleri gönderir ve sonucu bildirir", async () => {
@@ -107,15 +118,12 @@ describe("SettingsPage [FR-02]", () => {
     await userEvent.type(await screen.findByLabelText("Servis adı"), "Yeni Ad");
     await userEvent.type(screen.getByLabelText("Telefon"), "0212 555 00 00");
     await userEvent.type(screen.getByLabelText("Adres"), "Deneme Sok. 1");
-    await userEvent.type(
-      screen.getByLabelText("Varsayılan saat ücreti (TL)"),
-      "1750",
+    await userEvent.type(screen.getByLabelText("Saat ücreti"), "1750");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Değişiklikleri kaydet" }),
     );
-    await userEvent.click(screen.getByRole("button", { name: "Kaydet" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Servis bilgileri kaydedildi.",
-    );
+    await expectStatus("Servis bilgileri kaydedildi.");
     expect(bodyOf(fetchMock, "PUT", "/api/settings")).toEqual({
       name: "Yeni Ad",
       phone: "0212 555 00 00",
@@ -133,7 +141,7 @@ describe("SettingsPage [FR-02]", () => {
     renderAt("/ayarlar");
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "Kaydet" }),
+      await screen.findByRole("button", { name: "Değişiklikleri kaydet" }),
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -144,6 +152,7 @@ describe("SettingsPage [FR-02]", () => {
   it("personel listesi ad, kullanıcı adı, rol ve durumu gösterir", async () => {
     managerApi();
     renderAt("/ayarlar");
+    await openStaffTab();
 
     const row = (await screen.findByRole("rowheader", { name: "Murat Örnek" }))
       .parentElement as HTMLElement;
@@ -167,6 +176,7 @@ describe("SettingsPage [FR-02]", () => {
       "POST /api/staff": () => json(201, added),
     });
     renderAt("/ayarlar");
+    await openStaffTab();
 
     await userEvent.type(
       await screen.findByLabelText("Ad soyad"),
@@ -207,6 +217,7 @@ describe("SettingsPage [FR-02]", () => {
         json(409, { message: "Bu kullanıcı adı zaten kullanılıyor." }),
     });
     renderAt("/ayarlar");
+    await openStaffTab();
 
     await userEvent.type(await screen.findByLabelText("Ad soyad"), "Murat");
     const form = screen.getByRole("form", { name: "Personel ekle" });
@@ -230,6 +241,7 @@ describe("SettingsPage [FR-02]", () => {
         json(200, { ...ROW_ADVISOR, role: "technician" }),
     });
     renderAt("/ayarlar");
+    await openStaffTab();
 
     const select = await screen.findByRole("combobox", {
       name: "Rol: Murat Örnek",
@@ -251,6 +263,7 @@ describe("SettingsPage [FR-02]", () => {
         json(409, { message: "Sistemde en az bir aktif yönetici kalmalıdır." }),
     });
     renderAt("/ayarlar");
+    await openStaffTab();
 
     const select = await screen.findByRole("combobox", {
       name: "Rol: Deniz Örnek",
@@ -266,6 +279,7 @@ describe("SettingsPage [FR-02]", () => {
   it("pasifleştirme onay ister; vazgeçince istek gitmez", async () => {
     const fetchMock = managerApi();
     renderAt("/ayarlar");
+    await openStaffTab();
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Pasifleştir: Murat Örnek" }),
@@ -286,6 +300,7 @@ describe("SettingsPage [FR-02]", () => {
         json(200, { ...ROW_ADVISOR, active: false }),
     });
     renderAt("/ayarlar");
+    await openStaffTab();
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Pasifleştir: Murat Örnek" }),
@@ -315,6 +330,40 @@ describe("SettingsPage [FR-02]", () => {
     });
     renderAt("/ayarlar");
 
-    expect(await screen.findAllByRole("alert")).toHaveLength(2);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Beklenmeyen bir hata oluştu.",
+    );
+    await openStaffTab();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Beklenmeyen bir hata oluştu.",
+    );
+  });
+
+  it("Vazgeç kaydedilmemiş değişikliği siler; kayıtlı değerler geri gelir", async () => {
+    const fetchMock = managerApi();
+    renderAt("/ayarlar");
+
+    const name = await screen.findByLabelText("Servis adı");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Başka Ad");
+    await userEvent.click(screen.getByRole("button", { name: "Vazgeç" }));
+
+    expect(name).toHaveValue("Deneme Oto Servis");
+    expect(sentRequest(fetchMock, "PUT", "/api/settings")).toBeUndefined();
+  });
+
+  it("sayfanın h1 başlığı var; sekmeler ayarları böler", async () => {
+    managerApi();
+    renderAt("/ayarlar");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Ayarlar" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Servis ve fatura", selected: true }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("tabpanel", { name: "Servis ve fatura" }),
+    ).toContainElement(await screen.findByLabelText("Servis adı"));
   });
 });

@@ -6,8 +6,12 @@ import {
   saveSettings,
   type SettingsOut,
 } from "../../api/settings";
+import { Banner } from "../../components/Banner/Banner";
 import { Button } from "../../components/Button/Button";
+import { Card } from "../../components/Card/Card";
 import { Select } from "../../components/Select/Select";
+import { Tabs } from "../../components/Tabs/Tabs";
+import { TextArea } from "../../components/TextArea/TextArea";
 import { TextField } from "../../components/TextField/TextField";
 import { NoticeLine, type Notice } from "./NoticeLine";
 import styles from "./SettingsPage.module.css";
@@ -19,32 +23,40 @@ const VAT_OPTIONS = [0, 1, 10, 20].map((rate) => ({
   label: `%${rate}`,
 }));
 
+/**
+ * Sekmeler: UC-01'in iki bölümü (Figma S17, S17b). "Paketler ve kontrol
+ * maddeleri" sekmesi UC-12 ile, e-Arşiv kartı UC-09 ile eklenir.
+ */
+const TABS = [
+  { id: "service", label: "Servis ve fatura" },
+  { id: "staff", label: "Personel" },
+] as const;
+type SettingsTab = (typeof TABS)[number]["id"];
+
 /** Kayıtlı telefonu okunur yazar: 2125550000 -> 0212 555 00 00. */
 export const formatPhone = (phone: string) =>
   `0${phone.slice(0, 3)} ${phone.slice(3, 6)} ${phone.slice(6, 8)} ${phone.slice(8)}`;
 
 /**
- * Ayarlar (P11, FR-02): servis bilgileri, varsayılanlar ve personel. Yalnız
- * yönetici açar; yetkiyi sunucu da denetler (ADR-009). Oturum ve yönlendirme
- * personel kabuğundadır (StaffLayout). Figma tasarımı yok; ekran tasarım
- * sistemi bileşenleri ve token'larıyla kuruldu.
+ * Ayarlar (FR-02; Figma S17, S17b): servis bilgileri, varsayılanlar ve
+ * personel. Yalnız yönetici açar; yetkiyi sunucu da denetler (ADR-009). Oturum
+ * ve yönlendirme personel kabuğundadır (StaffLayout). Sayfa adı üst çubukta
+ * görünür; h1 yalnız ekran okuyucu içindir.
  */
 export function SettingsPage() {
   const { me } = useOutletContext<StaffContext>();
+  const [tab, setTab] = useState<SettingsTab>("service");
   const allowed = me.permissions.includes("manage_settings");
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Ayarlar</h1>
+      <h1 className={styles.visuallyHidden}>Ayarlar</h1>
       {!allowed && (
-        <p role="alert" className={styles.alert}>
-          Bu sayfayı yalnız yönetici açabilir.
-        </p>
+        <Banner tone="danger">Bu sayfayı yalnız yönetici açabilir.</Banner>
       )}
       {allowed && (
-        <>
-          <ShopSettingsSection />
-          <StaffSection />
-        </>
+        <Tabs label="Ayarlar" tabs={TABS} value={tab} onChange={setTab}>
+          {tab === "service" ? <ShopSettingsSection /> : <StaffSection />}
+        </Tabs>
       )}
     </div>
   );
@@ -71,27 +83,24 @@ function ShopSettingsSection() {
   }, []);
 
   return (
-    <section
-      className={styles.section}
-      aria-labelledby="servis-bilgileri"
-      aria-busy={loaded.kind === "loading"}
-    >
-      <h2 id="servis-bilgileri" className={styles.sectionTitle}>
-        Servis bilgileri
-      </h2>
+    <div aria-busy={loaded.kind === "loading"}>
       {loaded.kind === "failed" && (
-        <p role="alert" className={styles.alert}>
-          {loaded.message}
-        </p>
+        <Banner tone="danger">{loaded.message}</Banner>
       )}
       {loaded.kind === "ready" && (
         <ShopSettingsForm initial={loaded.settings} />
       )}
-    </section>
+    </div>
   );
 }
 
+/**
+ * Servis bilgileri ve varsayılanlar tek formdur; "Değişiklikleri kaydet" ikisini
+ * birlikte gönderir. Alanlar denetimsizdir: "Vazgeç" formu son kayıtlı
+ * değerlere döndürür.
+ */
 function ShopSettingsForm({ initial }: { initial: SettingsOut | null }) {
+  const [saved, setSaved] = useState(initial);
   const [notice, setNotice] = useState<Notice>();
   const [saving, setSaving] = useState(false);
 
@@ -101,13 +110,15 @@ function ShopSettingsForm({ initial }: { initial: SettingsOut | null }) {
     setSaving(true);
     setNotice(undefined);
     try {
-      await saveSettings({
-        name: String(form.get("name")),
-        phone: String(form.get("phone")),
-        address: String(form.get("address")),
-        hourly_rate_try: String(form.get("hourly_rate")),
-        default_vat_rate: Number(form.get("vat")),
-      });
+      setSaved(
+        await saveSettings({
+          name: String(form.get("name")),
+          phone: String(form.get("phone")),
+          address: String(form.get("address")),
+          hourly_rate_try: String(form.get("hourly_rate")),
+          default_vat_rate: Number(form.get("vat")),
+        }),
+      );
       setNotice({ kind: "success", text: "Servis bilgileri kaydedildi." });
     } catch (error) {
       setNotice({ kind: "error", text: errorMessage(error) });
@@ -116,48 +127,79 @@ function ShopSettingsForm({ initial }: { initial: SettingsOut | null }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit}
+      onReset={() => setNotice(undefined)}
+    >
       <NoticeLine notice={notice} />
-      <div className={styles.grid}>
-        <TextField
-          label="Servis adı"
-          name="name"
-          defaultValue={initial?.name}
-          required
-        />
-        <TextField
-          label="Telefon"
-          name="phone"
-          type="tel"
-          helper="Ör. 0212 555 00 00"
-          defaultValue={initial ? formatPhone(initial.phone) : undefined}
-          required
-        />
-        <TextField
-          label="Adres"
-          name="address"
-          defaultValue={initial?.address}
-          required
-        />
-        <TextField
-          label="Varsayılan saat ücreti (TL)"
-          name="hourly_rate"
-          inputMode="numeric"
-          pattern="[0-9]+"
-          title="Tam TL yazın, ör. 1500. Kuruş girilmez."
-          helper="Tam TL, 1–1.000.000."
-          defaultValue={initial?.hourly_rate_try}
-          required
-        />
-        <Select
-          label="Varsayılan KDV oranı"
-          name="vat"
-          options={VAT_OPTIONS}
-          defaultValue={String(initial?.default_vat_rate ?? 20)}
-        />
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          <Card title="Servis bilgileri" padding="lg">
+            <div className={styles.fields}>
+              <div className={styles.pair}>
+                <TextField
+                  label="Servis adı"
+                  name="name"
+                  defaultValue={saved?.name}
+                  required
+                />
+                <TextField
+                  label="Telefon"
+                  name="phone"
+                  type="tel"
+                  helper="Ör. 0212 555 00 00"
+                  defaultValue={saved ? formatPhone(saved.phone) : undefined}
+                  required
+                />
+              </div>
+              <TextArea
+                label="Adres"
+                name="address"
+                rows={3}
+                defaultValue={saved?.address}
+                required
+              />
+            </div>
+          </Card>
+          <Card
+            title="Varsayılanlar"
+            subtitle="Yeni kalemlere yazılır; kayıtlı kalemler değişmez"
+            padding="lg"
+          >
+            <div className={styles.pair}>
+              <TextField
+                label="Saat ücreti"
+                name="hourly_rate"
+                inputMode="numeric"
+                pattern="[0-9]+"
+                title="Tam TL yazın, ör. 1500. Kuruş girilmez."
+                helper="Tam TL · 1 – 1.000.000 ₺"
+                defaultValue={saved?.hourly_rate_try}
+                required
+              />
+              {/* React, select'in varsayılanını ilk çizimden sonra değiştirmez;
+                  kayıttan sonra "Vazgeç" yeni değere dönsün diye yeniden kurulur. */}
+              <Select
+                key={saved?.default_vat_rate}
+                label="KDV oranı"
+                name="vat"
+                options={VAT_OPTIONS}
+                helper="%0, %1, %10 ya da %20"
+                defaultValue={String(saved?.default_vat_rate ?? 20)}
+              />
+            </div>
+          </Card>
+        </div>
+        <div className={styles.aside}>
+          <Banner tone="info" title="Bu sayfayı yalnız yönetici açar">
+            Danışman ve teknisyen ayarları göremez.
+          </Banner>
+        </div>
       </div>
       <div className={styles.actions}>
-        <Button type="submit" label="Kaydet" loading={saving} />
+        <Button type="reset" variant="secondary" label="Vazgeç" />
+        <Button type="submit" label="Değişiklikleri kaydet" loading={saving} />
       </div>
     </form>
   );
