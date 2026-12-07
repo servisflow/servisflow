@@ -34,8 +34,10 @@ function toCanvas(canvas: HTMLCanvasElement, event: PointerEvent): Point {
 
 /**
  * İmza alanı (S9b): parmak, kalem ya da fareyle çizilir (pointer olayları).
- * Taban çizgisi yalnız görseldir, PNG'ye girmez. Her çizgi bitince imza PNG
- * olarak `onChange` ile bildirilir; "Temizle" imzayı siler ve null bildirir.
+ * Taban çizgisi yalnız görseldir, PNG'ye girmez. Çizgi parmak hareket edince
+ * çizilir; tek dokunuş nokta bırakmaz ve imza sayılmaz (UC-06 6b). Tuvalde
+ * çizgi varsa her çizgi bitince imza PNG olarak `onChange` ile bildirilir;
+ * "Temizle" imzayı siler ve null bildirir.
  * Mürekkep rengi tuvalin CSS rengidir (token). Erişilebilirlik: tuval adlı bir
  * görseldir, altındaki "İmzalayan" satırıyla açıklanır; klavye kullanıcısı ad
  * ve beyan alanlarını yanında bulur.
@@ -43,6 +45,7 @@ function toCanvas(canvas: HTMLCanvasElement, event: PointerEvent): Point {
 export function SignaturePad({ signer, onChange }: SignaturePadProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const last = useRef<Point | null>(null);
+  const inked = useRef(false);
   const captionId = useId();
 
   function start(event: PointerEvent<HTMLCanvasElement>) {
@@ -57,9 +60,7 @@ export function SignaturePad({ signer, onChange }: SignaturePadProps) {
     context.lineCap = "round";
     context.lineJoin = "round";
     context.strokeStyle = getComputedStyle(target.canvas).color;
-    const point = toCanvas(target.canvas, event);
-    last.current = point;
-    draw(target.context, point, point);
+    last.current = toCanvas(target.canvas, event);
   }
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
@@ -70,6 +71,7 @@ export function SignaturePad({ signer, onChange }: SignaturePadProps) {
     const point = toCanvas(target.canvas, event);
     draw(target.context, last.current, point);
     last.current = point;
+    inked.current = true;
   }
 
   function end() {
@@ -78,12 +80,15 @@ export function SignaturePad({ signer, onChange }: SignaturePadProps) {
       return;
     }
     last.current = null;
-    onChange(canvas.toDataURL("image/png"));
+    if (inked.current) {
+      onChange(canvas.toDataURL("image/png"));
+    }
   }
 
   function clear() {
     pad(canvasRef.current)?.context.clearRect(0, 0, WIDTH, HEIGHT);
     last.current = null;
+    inked.current = false;
     onChange(null);
   }
 

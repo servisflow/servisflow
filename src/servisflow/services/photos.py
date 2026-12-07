@@ -39,6 +39,10 @@ SIGNATURE_INVALID = (
     f" {SIGNATURE_MAX_BYTES // 1024} KB)."
 )
 SIGNATURE_EMPTY = "İmza alanı boş. İmzanızı çizin."
+# Görünür mürekkep: beyaz zemine konunca koyu (parlaklık < 128) olan piksel.
+# 4 piksellik kalemle ~25 piksellik bir çizgi; tek dokunuşun noktası ~20 pikseldir.
+INK_MIN_PIXELS = 100
+INK_DARK_BELOW = 128
 
 _DECODE_ERRORS = (
     UnidentifiedImageError,
@@ -80,7 +84,8 @@ def sanitize_signature(data: bytes) -> bytes:
     """İmzayı doğrular ve meta verisiz PNG olarak döndürür (ADR-021).
 
     Yalnız PNG kabul edilir; dosya en çok 200 KB, görüntü en çok 1200 × 400
-    pikseldir. Bütün pikselleri aynı olan imza boştur (UC-06 6b). Saydamlık
+    pikseldir. Görünür mürekkebi `INK_MIN_PIXELS`'ten az olan imza boştur
+    (UC-06 6b): saydam, soluk ya da tek dokunuşluk PNG imza değildir. Saydamlık
     korunur; PNG metin parçaları, renk profili ve diğer bilgiler atılır.
     """
     if not 0 < len(data) <= SIGNATURE_MAX_BYTES:
@@ -92,7 +97,7 @@ def sanitize_signature(data: bytes) -> bytes:
             pixels = image.convert("RGBA")
     except _DECODE_ERRORS as exc:
         raise ValidationError(SIGNATURE_INVALID) from exc
-    if all(low == high for low, high in pixels.getextrema()):
+    if _ink_pixels(pixels) < INK_MIN_PIXELS:
         raise ValidationError(SIGNATURE_EMPTY)
     pixels.info = {}
     out = io.BytesIO()
@@ -102,6 +107,13 @@ def sanitize_signature(data: bytes) -> bytes:
     if len(clean) > SIGNATURE_MAX_BYTES:
         raise ValidationError(SIGNATURE_INVALID)
     return clean
+
+
+def _ink_pixels(pixels: Image.Image) -> int:
+    """Beyaz kâğıda basılınca koyu görünen piksel sayısı."""
+    paper = Image.new("RGBA", pixels.size, (255, 255, 255, 255))
+    gray = Image.alpha_composite(paper, pixels).convert("L")
+    return sum(gray.histogram()[:INK_DARK_BELOW])
 
 
 def _work_order_id(session: Session, photo: Photo) -> int | None:
