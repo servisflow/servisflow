@@ -245,6 +245,40 @@ def test_son_aktif_yonetici_409(manager):
 @pytest.mark.req("FR-02")
 def test_olmayan_personel_404(manager):
     assert post(manager, "/api/staff/9999/deactivate").status_code == 404
+    assert post(manager, "/api/staff/9999/activate").status_code == 404
+
+
+@pytest.mark.req("BR-16")
+def test_pasif_personel_etkinlestirilir_ve_yeniden_girer(app, manager):
+    added = add_staff(manager).json()
+    post(manager, f"/api/staff/{added['id']}/deactivate")
+    response = post(manager, f"/api/staff/{added['id']}/activate")
+    assert response.json()["active"] is True
+    assert login(new_client(app), "danisman", GECICI).status_code == 200
+
+
+@pytest.mark.req("FR-02")
+def test_teknisyen_uzmanligi_ve_son_giris_listede(app, manager, clock):
+    body = {
+        "full_name": "Deneme Usta",
+        "username": "usta",
+        "role": "technician",
+        "temp_password": GECICI,
+        "specialty": "Fren ve süspansiyon",
+    }
+    added = post(manager, "/api/staff", body).json()
+    assert added["specialty"] == "Fren ve süspansiyon"
+    assert added["last_login_at"] is None
+    listed = {s["username"]: s for s in manager.get("/api/staff").json()}
+    assert listed["yonetici"]["last_login_at"] == "2026-10-22T07:00:00Z"
+    changed = manager.patch(
+        f"/api/staff/{added['id']}",
+        json={"role": "technician", "specialty": "Motor ve elektrik"},
+        headers=csrf(manager),
+    )
+    assert changed.json()["specialty"] == "Motor ve elektrik"
+    body = {**body, "username": "danisman2", "role": "advisor"}
+    assert post(manager, "/api/staff", body).status_code == 400
 
 
 @pytest.mark.req("FR-02")
@@ -387,6 +421,7 @@ def test_denetim_karakterli_servis_bilgisi_400(manager, field, char):
         ("POST", "/api/staff"),
         ("PATCH", "/api/staff/1"),
         ("POST", "/api/staff/1/deactivate"),
+        ("POST", "/api/staff/1/activate"),
         ("GET", "/api/settings"),
         ("PUT", "/api/settings"),
     ],

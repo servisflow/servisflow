@@ -147,6 +147,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/staff/{staff_id}/activate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Activate
+     * @description Pasif personeli yeniden etkinleştirir (BR-16).
+     */
+    post: operations["activate_api_staff__staff_id__activate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/settings": {
     parameters: {
       query?: never;
@@ -1030,6 +1050,8 @@ export interface components {
     /** RoleIn */
     RoleIn: {
       role: components["schemas"]["Role"];
+      /** Specialty */
+      specialty?: string | null;
     };
     /** ScheduleIn */
     ScheduleIn: {
@@ -1143,6 +1165,8 @@ export interface components {
       role: components["schemas"]["Role"];
       /** Temp Password */
       temp_password: string;
+      /** Specialty */
+      specialty?: string | null;
     };
     /** StaffOut */
     StaffOut: {
@@ -1157,6 +1181,10 @@ export interface components {
       active: boolean;
       /** Must Change Password */
       must_change_password: boolean;
+      /** Specialty */
+      specialty: string | null;
+      /** Last Login At */
+      last_login_at: string | null;
     };
     /**
      * Status
@@ -2010,6 +2038,91 @@ export interface operations {
     };
   };
   deactivate_api_staff__staff_id__deactivate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        staff_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  activate_api_staff__staff_id__activate_post: {
     parameters: {
       query?: never;
       header?: never;

@@ -1,6 +1,6 @@
 # Faz 3 · Servis ve API sözleşmesi
 
-> **Durum:** v0.15 taslak · 07.12.2026 · UC-01 (K9): ayarlarda fatura bilgileri, il ve ilçe, teslim sözü, son kaydeden ve sıradaki iş emri numarası · bileşen adı `FindingIndicator` · kapsam genişlemesi: UC-08 – UC-14 ve kodlanmış use case'lerin ekleri için öneri satırları · ekip incelemesi bekliyor
+> **Durum:** v0.15 taslak · 07.12.2026 · UC-01 (K9): ayarlarda fatura bilgileri, il ve ilçe, teslim sözü, son kaydeden ve sıradaki iş emri numarası; personelde uzmanlık, son giriş ve etkinleştirme · bileşen adı `FindingIndicator` · kapsam genişlemesi: UC-08 – UC-14 ve kodlanmış use case'lerin ekleri için öneri satırları · ekip incelemesi bekliyor
 >
 > Her use case sahibinin uygulayacağı servis fonksiyonları ve API yolları. v1'deki gibi bu bir **öneridir**; sahibi gerekçesini PR'a yazarak değiştirebilir, değişiklik bu belgeye de işlenir. Adlar İngilizce, açıklamalar Türkçe.
 
@@ -42,7 +42,7 @@ Bu modüller kodlandı. İmzaların kaynağı koddur. Aşağıdaki tablo imzalar
 | UC | Modül | Sahip olduğu konu | FR |
 |---|---|---|---|
 | UC-01 | `services/auth.py`, `api/auth.py` | Parola özeti, ilk yönetici, giriş, CAPTCHA (3 hatalı denemeden sonra, tek kullanımlık soru), parola değişimi (bütün oturumlar biter) | FR-01, FR-02 |
-| UC-01 | `services/staff.py`, `api/staff.py` | Personel listesi, geçici parolayla ekleme, rol değişimi, pasifleştirme; son aktif yöneticinin korunması | FR-02, BR-16 |
+| UC-01 | `services/staff.py`, `api/staff.py` | Personel listesi (uzmanlık ve son giriş zamanıyla), geçici parolayla ekleme (teknisyende isteğe bağlı uzmanlık), rol ve uzmanlık değişimi, pasifleştirme, yeniden etkinleştirme (`activate`, `POST /api/staff/{id}/activate`); son aktif yöneticinin korunması | FR-02, BR-16 |
 | UC-01 | `services/shop.py`, `api/shop.py` | Servis bilgileri (il ve ilçe dahil), fatura bilgileri (unvan, VKN ve denetim basamağı, vergi dairesi, seri öneki) ve varsayılanlar (saat ücreti, KDV oranı, teslim sözü); servis telefonunun temizlenmesi; `settings_view` son kaydedeni ve sıradaki iş emri numarasını (`intake.next_work_order_number`) verir. `GET /api/settings` VKN'yi yalnız maskeli (`vkn_masked`) döner; `PUT` gövdesinde `vkn: null` kayıtlı VKN'yi korur, boş metin siler | FR-02, BR-02, BR-03, BR-20, BR-28, BR-29 |
 | UC-02 | `services/vehicles.py`, `api/vehicles.py` | Plaka, şasi ve telefon normalizasyonu; ölçüt tablosuyla genel arama ve eşleşme nedeni; müşteri arama; hızlı araç kaydı (yeni ya da kayıtlı sahip, aynı plaka ve şasi `DuplicateError`); araç kartı | FR-03, FR-04, FR-15 |
 | UC-03 | `services/intake.py`, `api/intake.py` | Araç kabulü: km ve son okuma, şikâyet, dört zorunlu açı ve hasar fotoğrafları, teslim eden ve beyan; kabul, fotoğraflar, km okuması, Açık iş emri ve geçmişin ilk satırı tek işlemde; iş emri numarası; araç başına tek açık iş emri; kilitli kabulün salt okunur görünümü; personel için fotoğraf okuma | FR-04, FR-05, BR-08, BR-15 |
@@ -111,4 +111,4 @@ Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler, `Select`, `C
 | v0.12 | 06.12.2026 | Masa yolları (`api/workorders.py`) yetkiyi yönlendirici bağımlılığı `require_desk` ile, servis çağrısından önce denetler. Önceden masa geçiş yolu teknisyenin isteğini servise verip yanıtı sonra reddediyordu; teknisyen 403 yerine 404 ya da 409 alıyordu |
 | v0.13 | 06.12.2026 | Kapsam genişlemesi ([gereksinimler](../faz1/gereksinimler.md), K9): kodlanmayanlar tablosuna UC-08 – UC-14 ve UC-06 eki için öneri satırları, kodlanmış UC-01 – UC-05'in ekleri için tek satır eklendi; UC-07 satırı imza, sonraki bakım ve linkin 30 günlük süresini alır. Ön yüz modüllerine `sync/` eklendi |
 | v0.14 | 06.12.2026 | Tasarım PR'ı: bulgu göstergesinin bileşen adı `FindingBadge` yerine `FindingIndicator` oldu (tasarım sistemindeki ad); kodlanan modüller listesi güncellendi |
-| v0.15 | 07.12.2026 | UC-01, K9 kararıyla: `shop` satırı fatura bilgileri, il ve ilçe, teslim sözü (BR-28), seri öneki (BR-29), maskeli VKN, son kaydeden ve sıradaki iş emri numarasıyla genişledi; `intake.default_promise` kabulde söz verilen teslim zamanını yazar (BR-28). Kodlanmış UC'lerin ekleri satırından UC-01 çıktı |
+| v0.15 | 07.12.2026 | UC-01, K9 kararıyla: `shop` satırı fatura bilgileri, il ve ilçe, teslim sözü (BR-28), seri öneki (BR-29), maskeli VKN, son kaydeden ve sıradaki iş emri numarasıyla; `staff` satırı uzmanlık, son giriş ve `activate` ile genişledi; `intake.default_promise` kabulde söz verilen teslim zamanını yazar (BR-28). Kodlanmış UC'lerin ekleri satırından UC-01 çıktı |
