@@ -281,7 +281,8 @@ def awaiting(factory, race_clock, desk, order_id):  # noqa: F811
     response = desk.post(f"{path}/approval-request")
     assert response.status_code == 200
     token = response.json()["url"].rsplit("/", 1)[1]
-    return {"path": path, "token": token, "lines": lines}
+    offer = response.json()["work_order"]["offer_round"]
+    return {"path": path, "token": token, "lines": lines, "offer_round": offer}
 
 
 def _decisions(lines, decision):
@@ -291,6 +292,7 @@ def _decisions(lines, decision):
 def _link_decision(customer, awaiting, decision):
     body = {
         "decisions": _decisions(awaiting["lines"], decision),
+        "offer_round": awaiting["offer_round"],
         "approver_name": "Deneme Müşteri",
         "declaration_accepted": True,
         "signature_png_base64": base64.b64encode(signature_png()).decode(),
@@ -301,6 +303,7 @@ def _link_decision(customer, awaiting, decision):
 def _phone_decision(desk, awaiting, decision):
     body = {
         "decisions": _decisions(awaiting["lines"], decision),
+        "offer_round": awaiting["offer_round"],
         "approver_name": "Deneme Müşteri",
     }
     return desk.post(f"{awaiting['path']}/phone-decision", json=body)

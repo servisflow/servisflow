@@ -30,6 +30,7 @@ from servisflow.services import approvals
 from servisflow.services.access import Actor, Role
 from servisflow.services.approvals import DecisionOutcome
 from servisflow.services.errors import ConflictError, NotFoundError, ValidationError
+from servisflow.services.workflow import offer_round
 
 KEY = b"k" * 32
 BASE = "https://servis.example/"
@@ -136,12 +137,16 @@ class Shop:
     def decisions(self, front=APPROVED, rear=DEFERRED):
         return {self.front.id: front, self.labor.id: front, self.rear.id: rear}
 
+    def round(self):
+        return offer_round(self.session, self.order.id)
+
     def submit(self, token, decisions=None, png=None, **kw):
         return approvals.submit_customer_decision(
             self.session,
             self.clock,
             token,
             decisions or self.decisions(),
+            kw.get("seen_round", self.round()),
             kw.get("name", "Deneme Müşteri"),
             kw.get("declaration", True),
             png or signature_png(),
@@ -154,6 +159,7 @@ class Shop:
             self.actor,
             self.order.id,
             decisions or self.decisions(),
+            self.round(),
             name,
         )
 

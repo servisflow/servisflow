@@ -68,10 +68,12 @@ class ApprovalRequestOut(BaseModel):
 class PhoneDecisionIn(BaseModel):
     decisions: list[DecisionIn] = Field(max_length=MAX_DECISIONS)
     approver_name: str = Field(max_length=TEXT_LIMIT)
+    offer_round: RecordId  # pencerenin gösterdiği onay isteği turu (D6)
 
 
 class CustomerDecisionIn(BaseModel):
     decisions: list[DecisionIn] = Field(max_length=MAX_DECISIONS)
+    offer_round: RecordId  # sayfanın gösterdiği onay isteği turu (D6)
     approver_name: str = Field(max_length=TEXT_LIMIT)
     declaration_accepted: StrictBool
     signature_png_base64: str = Field(max_length=SIGNATURE_LIMIT)
@@ -109,6 +111,7 @@ class CustomerViewOut(BaseModel):
     other_lines: list[CustomerLineOut]
     decision_open: bool
     approved_total_kurus: int
+    offer_round: int | None
 
 
 class CustomerDecisionOut(BaseModel):
@@ -189,6 +192,7 @@ def phone_decision(
         actor,
         work_order_id,
         _decisions(body.decisions),
+        body.offer_round,
         body.approver_name,
     )
     return work_order_detail(session, clock, actor, work_order_id)
@@ -214,6 +218,7 @@ def customer_decision(
         clock,
         token,
         _decisions(body.decisions),
+        body.offer_round,
         body.approver_name,
         body.declaration_accepted,
         _signature(body.signature_png_base64),

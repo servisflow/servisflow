@@ -61,7 +61,7 @@ from servisflow.services.photos import sanitize_signature
 from servisflow.services.shop import public_contact
 from servisflow.services.text import clean_text
 from servisflow.services.vehicles import format_plate
-from servisflow.services.workflow import Status, transition
+from servisflow.services.workflow import Status, offer_round, transition
 from servisflow.services.workorders import line_amounts
 
 NAME_MAX = 100
@@ -147,6 +147,7 @@ class CustomerView:
     other_lines: list[CustomerLine]  # bulguya bağlı olmayan ek iş kalemleri
     decision_open: bool  # karar verilecek kalem var ve iş emri onay bekliyor
     approved_total_kurus: int  # iş emrinin onaylı toplamı, KDV dahil
+    offer_round: int | None  # sayfanın gösterdiği onay isteği turu (D6)
 
 
 @dataclass(frozen=True)
@@ -361,18 +362,22 @@ def _decide(
     clock: Clock,
     work_order: WorkOrder,
     decisions: Mapping[int, ApprovalStatus],
+    seen_round: int,
     approval: Approval,
     signature: Signature | None = None,
 ) -> DecisionOutcome:
     """Kararları, imzayı ve onay kaydını aynı işlemde yazar; onaylı kalem
     varsa iş emri İşlemde'ye geçer, yoksa Onay bekliyor'da kalır (KT-1, 7a).
-    Kararlar zaten kayıtlıysa hiçbir şey yazılmaz (6a)."""
+    Kararlar zaten kayıtlıysa hiçbir şey yazılmaz (6a). Karar verenin
+    gördüğü tur (`seen_round`) eskiyse karar yazılmaz (D6)."""
     _check_decisions(decisions)
     lines = _lines(session, work_order.id)
     if not _open_decisions(lines, decisions):
         return DecisionOutcome.ALREADY_RECORDED
     if work_order.status != Status.AWAITING_APPROVAL:
         raise ConflictError(NOT_AWAITING)
+    if seen_round != offer_round(session, work_order.id):
+        raise ConflictError(STALE)
     approval.work_order_id = work_order.id
     approval.approved_total_kurus = _approved_total(lines, decisions)
     approval.decided_at = clock.now()
@@ -393,6 +398,7 @@ def submit_customer_decision(
     clock: Clock,
     token: str,
     decisions: Mapping[int, ApprovalStatus],
+    seen_round: int,
     approver_name: str,
     declaration_accepted: bool,
     signature: bytes,
@@ -420,7 +426,7 @@ def submit_customer_decision(
         approver_name=name,
         declaration_accepted=True,
     )
-    return _decide(session, clock, work_order, decisions, approval, signed)
+    return _decide(session, clock, work_order, decisions, seen_round, approval, signed)
 
 
 def record_phone_decision(
@@ -429,6 +435,7 @@ def record_phone_decision(
     actor: Actor,
     work_order_id: int,
     decisions: Mapping[int, ApprovalStatus],
+    seen_round: int,
     approver_name: str,
 ) -> DecisionOutcome:
     """Danışmanın telefonla aldığı karar (UC-06 3a, FR-13): kurallar linkteki
@@ -444,7 +451,7 @@ def record_phone_decision(
         declaration_accepted=False,
         recorded_by_id=actor.staff_id,
     )
-    return _decide(session, clock, work_order, decisions, approval)
+    return _decide(session, clock, work_order, decisions, seen_round, approval)
 
 
 # --- Müşteri sayfası (FR-12) --------------------------------------------------
@@ -541,6 +548,7 @@ def customer_view(session: Session, clock: Clock, token: str) -> CustomerView:
             line.approval_status == ApprovalStatus.PROPOSED for line in lines
         ),
         approved_total_kurus=_approved_total(lines, {}),
+        offer_round=offer_round(session, work_order.id),
     )
 
 

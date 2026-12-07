@@ -73,6 +73,7 @@ const VIEW: CustomerView = {
   other_lines: [],
   decision_open: true,
   approved_total_kurus: 54_000,
+  offer_round: 3,
 };
 
 /** Kararlardan sonraki görünüm: ön balata onaylı, arka ertelendi. */
@@ -239,6 +240,8 @@ describe("Müşteri onay sayfası [UC-06, FR-12]", () => {
         { line_id: 41, decision: "approved" },
         { line_id: 42, decision: "deferred" },
       ],
+      // Sayfanın gösterdiği tur; geri çekilen isteğin kararı yazılmaz (D6).
+      offer_round: 3,
       approver_name: "Elif Örnek",
       declaration_accepted: true,
       // "data:image/png;base64," öneki gönderilmez.

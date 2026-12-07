@@ -252,6 +252,19 @@ def transition(
     return work_order
 
 
+def offer_round(session: Session, work_order_id: int) -> int | None:
+    """Onay isteğinin turu: iş emrinin Onay bekliyor'a son girişinin geçmiş
+    kaydı (BR-10). Karar, karar verenin gördüğü tur hâlâ geçerliyse yazılır:
+    istek geri çekilip fiyat değişince yeniden istek yeni tur açar ve eski
+    sayfanın kararı yazılmaz (biçimsel modelde D6). Onay istenmemişse None."""
+    return session.scalar(
+        select(func.max(StatusChange.id)).where(
+            StatusChange.work_order_id == work_order_id,
+            StatusChange.to_status == Status.AWAITING_APPROVAL,
+        )
+    )
+
+
 def history(session: Session, actor: Actor, work_order_id: int) -> list[StatusChange]:
     """İş emrinin geçiş geçmişi, zaman sırasıyla (FR-07)."""
     require(actor, Action.VIEW_WORK_ORDER)

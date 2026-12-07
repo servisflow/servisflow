@@ -36,12 +36,15 @@ const base64 = (dataUrl: string) => dataUrl.slice(dataUrl.indexOf(",") + 1);
 export function SignatureSheet({
   token,
   decisions,
+  offerRound,
   onClose,
   onDone,
   onConflict,
 }: {
   token: string;
   decisions: DecisionIn[];
+  /** Sayfanın gösterdiği onay isteği turu; tur değiştiyse sunucu 409 verir. */
+  offerRound: number;
   onClose: () => void;
   onDone: (view: CustomerView) => void;
   onConflict: (message: string) => void;
@@ -62,6 +65,7 @@ export function SignatureSheet({
     try {
       const result = await submitCustomerDecision(token, {
         decisions,
+        offer_round: offerRound,
         approver_name: name.trim(),
         declaration_accepted: declared,
         signature_png_base64: base64(png),

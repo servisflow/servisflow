@@ -46,7 +46,11 @@ const DIAGNOSIS: WorkOrderOut = {
   transitions: ["cancelled"],
 };
 
-const AWAITING: WorkOrderOut = { ...DIAGNOSIS, status: "awaiting_approval" };
+const AWAITING: WorkOrderOut = {
+  ...DIAGNOSIS,
+  status: "awaiting_approval",
+  offer_round: 5,
+};
 
 const MESSAGE =
   "Merhaba, Örnek Oto Servis olarak 34 ABC 123 plakalı aracınızı inceledik. Ek iş önerilerimizi fotoğraflarıyla görüp karar vermek için: http://servis.test/l/tok-1";
@@ -234,6 +238,8 @@ describe("Telefonla karar [UC-06 3a, FR-13]", () => {
     ).toEqual({
       decisions: [{ line_id: 32, decision: "approved" }],
       approver_name: "Elif Örnek",
+      // Pencerenin gösterdiği tur; geri çekilen isteğin kararı yazılmaz (D6).
+      offer_round: 5,
     });
 
     await userEvent.click(screen.getByRole("tab", { name: /^Geçmiş/ }));

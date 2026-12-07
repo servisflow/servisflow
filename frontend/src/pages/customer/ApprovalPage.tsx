@@ -217,6 +217,7 @@ function CustomerApproval({
         <SignatureSheet
           token={token}
           decisions={chosen}
+          offerRound={view.offer_round ?? 0}
           onClose={() => setSigning(false)}
           onDone={(next) => {
             setSigning(false);

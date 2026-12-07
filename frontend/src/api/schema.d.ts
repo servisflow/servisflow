@@ -806,6 +806,8 @@ export interface components {
     CustomerDecisionIn: {
       /** Decisions */
       decisions: components["schemas"]["DecisionIn"][];
+      /** Offer Round */
+      offer_round: number;
       /** Approver Name */
       approver_name: string;
       /** Declaration Accepted */
@@ -888,6 +890,8 @@ export interface components {
       decision_open: boolean;
       /** Approved Total Kurus */
       approved_total_kurus: number;
+      /** Offer Round */
+      offer_round: number | null;
     };
     /** DecisionIn */
     DecisionIn: {
@@ -1240,6 +1244,8 @@ export interface components {
       decisions: components["schemas"]["DecisionIn"][];
       /** Approver Name */
       approver_name: string;
+      /** Offer Round */
+      offer_round: number;
     };
     /**
      * PhotoAngle
@@ -1564,6 +1570,8 @@ export interface components {
       transitions: components["schemas"]["Status"][];
       /** Lines Open */
       lines_open: boolean;
+      /** Offer Round */
+      offer_round: number | null;
       defaults: components["schemas"]["DefaultsOut"];
       /** Approvals */
       approvals: components["schemas"]["ApprovalRecordOut"][];

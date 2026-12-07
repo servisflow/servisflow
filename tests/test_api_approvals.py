@@ -109,6 +109,7 @@ def priced(advisor, order):
 def token(advisor, priced):
     response = advisor.post(f"{priced['path']}/approval-request")
     assert response.status_code == 200
+    priced["offer_round"] = response.json()["work_order"]["offer_round"]
     return response.json()["url"].rsplit("/", 1)[1]
 
 
@@ -118,6 +119,7 @@ def decision_body(order, *decisions, png=None, **kw):
             {"line_id": line["id"], "decision": d}
             for line, d in zip(order["lines"], decisions)
         ],
+        "offer_round": order.get("offer_round"),
         "approver_name": kw.get("name", "Deneme Müşteri"),
         "declaration_accepted": kw.get("declaration", True),
         "signature_png_base64": base64.b64encode(png or signature_png()).decode(),
@@ -277,7 +279,7 @@ def reprice_and_request_again(advisor, order):
     assert price(advisor, order["lines"][0], "1600").is_success
     again = advisor.post(f"{order['path']}/approval-request")
     assert again.status_code == 200
-    return again.json()
+    return again.json()["work_order"]["offer_round"]
 
 
 @pytest.mark.req("BR-10")
@@ -418,7 +420,11 @@ def test_link_fotografi_yalniz_kendi_bulgusundan_ve_onbelleksiz(
 @pytest.mark.req("FR-13")
 def test_telefonla_karar_3a(advisor, factory, token, priced):  # noqa: F811
     body = decision_body(priced, "approved", "deferred")
-    phone = {"decisions": body["decisions"], "approver_name": "Deneme Müşteri"}
+    phone = {
+        "decisions": body["decisions"],
+        "approver_name": "Deneme Müşteri",
+        "offer_round": body["offer_round"],
+    }
     response = advisor.post(f"{priced['path']}/phone-decision", json=phone)
     assert response.status_code == 200
     detail = response.json()
@@ -440,6 +446,7 @@ def test_tekrarlanan_kalem_kimligi_reddedilir(advisor, token, priced):
             {"line_id": line, "decision": "deferred"},
         ],
         "approver_name": "Deneme Müşteri",
+        "offer_round": priced["offer_round"],
     }
     response = advisor.post(f"{priced['path']}/phone-decision", json=phone)
     assert response.status_code == 400

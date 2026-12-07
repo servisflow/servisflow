@@ -285,6 +285,7 @@ function PhoneDecisionDialog({
         await recordPhoneDecision(detail.id, {
           decisions,
           approver_name: name.trim(),
+          offer_round: detail.offer_round ?? 0,
         }),
       );
     } catch (failure) {

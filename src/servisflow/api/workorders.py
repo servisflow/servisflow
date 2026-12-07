@@ -130,6 +130,7 @@ class WorkOrderOut(BaseModel):
     history: list[HistoryOut]
     transitions: list[Status]
     lines_open: bool
+    offer_round: int | None  # onay isteğinin turu; telefon kararı bunu gönderir
     defaults: DefaultsOut
     approvals: list[ApprovalRecordOut]  # müşteri kararı kayıtları (FR-12, FR-13)
 
@@ -268,6 +269,7 @@ def _out(view: workorders.WorkOrderView, records) -> WorkOrderOut:
         history=[HistoryOut(**vars(entry)) for entry in view.history],
         transitions=view.transitions,
         lines_open=view.lines_open,
+        offer_round=view.offer_round,
         defaults=_defaults(view.settings),
         approvals=[ApprovalRecordOut(**vars(record)) for record in records],
     )

@@ -54,6 +54,7 @@ from servisflow.services.workflow import (
     Status,
     history,
     is_late,
+    offer_round,
     transition,
 )
 
@@ -171,6 +172,7 @@ class WorkOrderView:
     transitions: list[Status]  # personelin bu durumdan yapabildiği geçişler
     lines_open: bool  # kalem eklenebilir ve önerilen kalem değiştirilebilir
     settings: ShopSettings | None  # saat ücreti ve KDV varsayılanı
+    offer_round: int | None  # onay isteğinin turu; telefon kararı bunu taşır (D6)
 
 
 @dataclass(frozen=True)
@@ -313,6 +315,7 @@ def work_order_view(
         transitions=manual_transitions(status, actor.role),
         lines_open=status in LINE_STATUSES,
         settings=session.get(ShopSettings, 1),
+        offer_round=offer_round(session, work_order_id),
     )
 
 
