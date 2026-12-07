@@ -40,3 +40,62 @@
 .row[data-strong] dd {
   font: var(--sf-font-body-lg-strong);
 }
+
+/* Onay iste bloğu (Figma S5b): tam genişlik düğme, altında kısa açıklama. */
+.approval {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.helper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+}
+
+.helperText,
+.warning {
+  margin: 0;
+  font: var(--sf-font-body-sm);
+}
+
+.helperText {
+  color: var(--sf-color-text-secondary);
+}
+
+.warning {
+  color: var(--sf-color-text-warning);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+/* Hazır mesaj salt okunur bir metin bloğudur; seçilip kopyalanabilir. */
+.message {
+  margin: 0;
+  padding: var(--sf-space-3) var(--sf-space-4);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.linkLine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  margin: 0;
+}
+
+.url {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

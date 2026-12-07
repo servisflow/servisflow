@@ -1,0 +1,61 @@
+.pad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+/* Figma S9b: kenarlı beyaz alan, radius md; taban çizgisi altta, kenarlardan içeride. */
+.frame {
+  position: relative;
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+/* Tuval 840 × 400 piksel çizer, kutunun genişliğine ölçeklenir; dokunuş sayfayı kaydırmaz. */
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 840 / 400;
+  color: var(--sf-color-text-primary);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.baseline {
+  position: absolute;
+  right: 8%;
+  bottom: 20%;
+  left: 8%;
+  border-top: var(--sf-border-width-default) solid var(--sf-color-border-strong);
+  pointer-events: none;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-3);
+}
+
+.caption {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.clear {
+  padding: var(--sf-space-1) 0;
+  border: none;
+  background: none;
+  color: var(--sf-color-text-link);
+  font: var(--sf-font-body-md-strong);
+  cursor: pointer;
+}
+
+.clear:focus-visible {
+  outline: none;
+  border-radius: var(--sf-radius-sm);
+  box-shadow: var(--sf-focus-ring);
+}

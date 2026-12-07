@@ -21,6 +21,7 @@ stateDiagram-v2
     teshis --> islemde : ek iş yok
     teshis --> onay_bekliyor : ek iş bulundu
     onay_bekliyor --> islemde : müşteri yanıtladı
+    onay_bekliyor --> teshis : onay isteği geri çekildi
     islemde --> onay_bekliyor : yeni ek iş
     islemde --> parca_bekliyor : parça yok
     parca_bekliyor --> islemde : parça geldi
@@ -43,6 +44,7 @@ stateDiagram-v2
 | Teşhis | İşlemde | ek iş yok |
 | Teşhis | Onay bekliyor | ek iş bulundu |
 | Onay bekliyor | İşlemde | müşteri yanıtladı |
+| Onay bekliyor | Teşhis | onay isteği geri çekildi (UC-06 7a, 2c) |
 | İşlemde | Onay bekliyor | yeni ek iş |
 | İşlemde | Parça bekliyor | parça yok |
 | Parça bekliyor | İşlemde | parça geldi |
@@ -54,4 +56,4 @@ stateDiagram-v2
 | Onay bekliyor | İptal (araç iade) | tümü reddedildi |
 | İptal (araç iade) | (bitiş) | — |
 
-Tablodaki her satır izin verilen bir geçiştir; tabloda olmayan geçişler yasaktır.
+Tablodaki her satır izin verilen bir geçiştir; tabloda olmayan geçişler yasaktır. Onay bekliyor → Teşhis geçişi board'da yoktur; UC-06'da koda eklendi (07.12.2026, [gereksinimler](../faz1/gereksinimler.md) BR-12).

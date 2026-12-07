@@ -1,6 +1,6 @@
 # Faz 2 · Güvenlik risk değerlendirmesi
 
-> **Durum:** v0.5 taslak · 06.12.2026 · R-32'nin önlemi çevrimdışı modelin düzeltmelerine bağlandı · ekip incelemesi bekliyor
+> **Durum:** v0.6 taslak · 07.12.2026 · biçimsel modelde D6 eklendi (UC-06: onay isteğini geri çekme) · ekip incelemesi bekliyor
 >
 > Olasılık ve etki puanları öneridir; v1'de olduğu gibi Üye 5 tarafından gözden geçirilip ekip toplantısında kesinleşecek.
 
@@ -14,7 +14,7 @@ v1 ile aynı yöntem:
 4. Her tehdide olasılık (O, 1–3) ve etki (E, 1–3) puanı verildi: **Risk = O × E** (1–2 Düşük, 3–4 Orta, 6–9 Yüksek).
 5. Tehdit OWASP Top 10 (2021) kategorisiyle eşlendi; tasarım önlemi ve önlemi doğrulayacak test ya da araç belirlendi.
 
-Doğrulama sütunu, [doğrulama çerçevesindeki](dogrulama-cercevesi.md) katmanı ve aracı yazar: 1 kod tabanı, 2 statik analiz ve test, 3a sürücü ve özellik haritası, 3b TLA+ modeli, 5 insan. Değişmezler (D1 – D5) çerçevenin 3.7. bölümündedir.
+Doğrulama sütunu, [doğrulama çerçevesindeki](dogrulama-cercevesi.md) katmanı ve aracı yazar: 1 kod tabanı, 2 statik analiz ve test, 3a sürücü ve özellik haritası, 3b TLA+ modeli, 5 insan. Değişmezler (D1 – D6) çerçevenin 3.7. bölümündedir.
 
 v2'de v1'e göre yeni saldırı yüzeyleri: **tarayıcıda çalışan ayrı bir ön yüz ve JSON API** (oturum çerezi, CSRF, XSS), **oturumsuz müşteri sayfası**, **üç personel rolü**, **fotoğraf yükleme** ve **kanıt değeri taşıyan kayıtlar** (kabul belgesi, müşteri onayı, servis fişi).
 
@@ -129,3 +129,4 @@ Yüksek riskli dokuz tehdidin (R-01, R-05, R-11, R-20, R-23, R-25, R-26, R-30, R
 | v0.3 | 04.12.2026 | Doğrulama sütunu TC numaraları yerine [doğrulama çerçevesindeki](dogrulama-cercevesi.md) katmana ve araca bağlandı; P-05 ve P-06'nın önlemleri çerçeveye göre güncellendi |
 | v0.4 | 06.12.2026 | Kapsam genişlemesi ([gereksinimler](../faz1/gereksinimler.md), K9): K5 (imza yok) ve K8 (Should dışı) kalktığı için kalan risklerdeki imza maddesi ve P-01'in önlemi güncel kararlarla değişti. R-02 ve R-03 linkin teslimden sonra 30 gün açık kalmasına göre güncellendi (ADR-022). R-30 (fatura PDF'inde maskesiz numara), R-31 (kaybolan telefondaki kuyruk) ve R-32 (bayat öğenin geç gönderilmesi; ADR-019, KT-5) eklendi; risk matrisi ve kalan riskler güncellendi |
 | v0.5 | 06.12.2026 | R-32'nin önlemi, çevrimdışı modelin bulduğu üç düzeltmeye bağlandı: reddedilmiş anahtar "Başarılı" almaz, öğe atama kimliği taşır, sunucu sayacı kendisi duraklatır ([gereksinimler](../faz1/gereksinimler.md) v0.7, ADR-019) |
+| v0.6 | 07.12.2026 | Biçimsel modele D6 eklendi (yazılan karar, karar verenin gördüğü fiyat içindir; UC-06'da onay isteğini geri çekme ile geldi): D1 – D5 anan satırlar D1 – D6 oldu |

@@ -32,6 +32,7 @@ EXPECTED = {
     ("diagnosis", "awaiting_approval"): {S},
     ("in_progress", "awaiting_approval"): {S},
     ("awaiting_approval", "in_progress"): {S},
+    ("awaiting_approval", "diagnosis"): {M, A},
     ("in_progress", "awaiting_parts"): {M, A, T},
     ("awaiting_parts", "in_progress"): {M, A, T},
     ("in_progress", "ready"): {T},
@@ -117,6 +118,8 @@ def test_gecis_tablosunun_her_hucresi(
     put_in(session, clock, work_order, source)
     if (source, target) == ("awaiting_approval", "in_progress"):
         make_line(session, clock, work_order, "approved")
+    if target == "awaiting_approval":
+        make_line(session, clock, work_order, "proposed")
     allowed = EXPECTED.get((source, target))
     act = actor_of(staff, kind)
     reason = REASON if target == "cancelled" else None
@@ -152,6 +155,7 @@ def test_gecisin_zamani_ve_yapani_kaydedilir(session, clock, staff, work_order):
 @pytest.mark.req("FR-07")
 def test_sistem_gecisinde_yapan_bos_kalir(session, clock, staff, work_order):
     put_in(session, clock, work_order, "diagnosis")
+    make_line(session, clock, work_order, "proposed")
     transition(session, clock, SYSTEM, work_order.id, Status.AWAITING_APPROVAL)
     (row,) = history(session, actor_of(staff, A), work_order.id)
     assert row.staff_id is None
@@ -306,6 +310,24 @@ def test_onerilen_kalem_varken_ek_is_yok_denemez(session, clock, staff, work_ord
         transition(
             session, clock, actor_of(staff, T), work_order.id, Status.IN_PROGRESS
         )
+
+
+@pytest.mark.req("BR-10")
+@pytest.mark.parametrize("source", ["diagnosis", "in_progress"])
+@pytest.mark.parametrize("price", [None, "missing"], ids=["fiyatsiz", "kalem-yok"])
+def test_fiyatsiz_ya_da_onerisiz_onay_istenmez(
+    session, clock, staff, work_order, source, price
+):
+    """UC-06 2a: fiyatı eksik önerilen kalem varken ya da önerilen kalem
+    yokken iş emri Onay bekliyor'a geçmez (BR-10)."""
+    put_in(session, clock, work_order, source)
+    if price is None:
+        make_line(session, clock, work_order, "proposed").unit_price_kurus = None
+        session.flush()
+    with pytest.raises(ConflictError):
+        transition(session, clock, SYSTEM, work_order.id, Status.AWAITING_APPROVAL)
+    session.refresh(work_order)
+    assert work_order.status == source
 
 
 @pytest.mark.req("BR-12")

@@ -532,6 +532,132 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/work-orders/{work_order_id}/approval-request": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Request Approval */
+    post: operations["request_approval_api_work_orders__work_order_id__approval_request_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/approval-link": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Show Link
+     * @description "Linki göster": durum değişmez; anahtar değiştiyse link yenilenir.
+     */
+    post: operations["show_link_api_work_orders__work_order_id__approval_link_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/work-orders/{work_order_id}/phone-decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Phone Decision */
+    post: operations["phone_decision_api_work_orders__work_order_id__phone_decision_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/shop": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Shop Contact */
+    get: operations["shop_contact_api_public_shop_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/links/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Customer View */
+    get: operations["customer_view_api_public_links__token__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/links/{token}/decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Customer Decision
+     * @description Yazma kilidi yoldadır (`deps.LOCK_IN_ROUTE`): geçersiz link kilitsiz
+     *     reddedilir, imza kilitten önce temizlenir.
+     */
+    post: operations["customer_decision_api_public_links__token__decision_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/links/{token}/photos/{photo_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Customer Photo */
+    get: operations["customer_photo_api_public_links__token__photos__photo_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -550,6 +676,39 @@ export interface components {
      * @enum {string}
      */
     ApprovalChannel: "in_person" | "link" | "phone";
+    /**
+     * ApprovalRecordOut
+     * @description Onay kaydı: kanal, karar veren, onaylanan toplam (KDV dahil, anlık
+     *     kopya), telefonla kaydeden danışman ve imza var mı (FR-12, FR-13).
+     */
+    ApprovalRecordOut: {
+      /** Id */
+      id: number;
+      channel: components["schemas"]["ApprovalChannel"];
+      /** Approver Name */
+      approver_name: string;
+      /** Approved Total Kurus */
+      approved_total_kurus: number;
+      /** Recorded By Name */
+      recorded_by_name: string | null;
+      /** Signed */
+      signed: boolean;
+      /**
+       * Decided At
+       * Format: date-time
+       */
+      decided_at: string;
+    };
+    /** ApprovalRequestOut */
+    ApprovalRequestOut: {
+      /** Url */
+      url: string;
+      /** Message */
+      message: string;
+      /** Whatsapp Url */
+      whatsapp_url: string;
+      work_order: components["schemas"]["WorkOrderOut"];
+    };
     /**
      * ApprovalStatus
      * @enum {string}
@@ -667,11 +826,56 @@ export interface components {
       /** Id */
       id: number;
     };
+    /** CustomerDecisionIn */
+    CustomerDecisionIn: {
+      /** Decisions */
+      decisions: components["schemas"]["DecisionIn"][];
+      /** Offer Round */
+      offer_round: number;
+      /** Approver Name */
+      approver_name: string;
+      /** Declaration Accepted */
+      declaration_accepted: boolean;
+      /** Signature Png Base64 */
+      signature_png_base64: string;
+    };
+    /** CustomerDecisionOut */
+    CustomerDecisionOut: {
+      outcome: components["schemas"]["DecisionOutcome"];
+      view: components["schemas"]["CustomerViewOut"];
+    };
+    /** CustomerFindingOut */
+    CustomerFindingOut: {
+      /** Id */
+      id: number;
+      color: components["schemas"]["FindingColor"];
+      /** Note */
+      note: string | null;
+      /** Photo Ids */
+      photo_ids: number[];
+      /** Lines */
+      lines: components["schemas"]["CustomerLineOut"][];
+    };
     /**
      * CustomerKind
      * @enum {string}
      */
     CustomerKind: "person" | "company";
+    /** CustomerLineOut */
+    CustomerLineOut: {
+      /** Id */
+      id: number;
+      kind: components["schemas"]["LineKind"];
+      /** Description */
+      description: string;
+      /** Quantity X100 */
+      quantity_x100: number;
+      /** Unit */
+      unit: string;
+      /** Total Kurus */
+      total_kurus: number;
+      approval_status: components["schemas"]["ApprovalStatus"];
+    };
     /** CustomerOut */
     CustomerOut: {
       /** Id */
@@ -682,6 +886,52 @@ export interface components {
       phone_masked: string;
       kind: components["schemas"]["CustomerKind"];
     };
+    /** CustomerViewOut */
+    CustomerViewOut: {
+      /** Shop Name */
+      shop_name: string;
+      /** Shop Phone */
+      shop_phone: string | null;
+      /** Shop District */
+      shop_district: string | null;
+      /** Owner First Name */
+      owner_first_name: string;
+      /** Plate */
+      plate: string;
+      /** Plate Foreign */
+      plate_foreign: boolean;
+      /** Vehicle */
+      vehicle: string;
+      /** Complaint */
+      complaint: string;
+      /** Accepted */
+      accepted: components["schemas"]["CustomerLineOut"][];
+      /** Findings */
+      findings: components["schemas"]["CustomerFindingOut"][];
+      /** Other Lines */
+      other_lines: components["schemas"]["CustomerLineOut"][];
+      /** Decision Open */
+      decision_open: boolean;
+      /** Approved Total Kurus */
+      approved_total_kurus: number;
+      /** Offer Round */
+      offer_round: number | null;
+    };
+    /** DecisionIn */
+    DecisionIn: {
+      /** Line Id */
+      line_id: number;
+      /**
+       * Decision
+       * @enum {string}
+       */
+      decision: "approved" | "deferred";
+    };
+    /**
+     * DecisionOutcome
+     * @enum {string}
+     */
+    DecisionOutcome: "recorded" | "already_recorded";
     /**
      * DefaultsOut
      * @description Servis ayarındaki varsayılanlar; ayar kaydedilmediyse boş.
@@ -1012,6 +1262,15 @@ export interface components {
       /** New Password */
       new_password: string;
     };
+    /** PhoneDecisionIn */
+    PhoneDecisionIn: {
+      /** Decisions */
+      decisions: components["schemas"]["DecisionIn"][];
+      /** Approver Name */
+      approver_name: string;
+      /** Offer Round */
+      offer_round: number;
+    };
     /**
      * PhotoAngle
      * @enum {string}
@@ -1155,6 +1414,16 @@ export interface components {
       updated_at: string | null;
       /** Next Work Order Number */
       next_work_order_number: string;
+    };
+    /**
+     * ShopContactOut
+     * @description Geçersiz linkte gösterilen servis adı ve telefonu (UC-06 4a).
+     */
+    ShopContactOut: {
+      /** Name */
+      name: string | null;
+      /** Phone */
+      phone: string | null;
     };
     /** StaffIn */
     StaffIn: {
@@ -1325,7 +1594,13 @@ export interface components {
       transitions: components["schemas"]["Status"][];
       /** Lines Open */
       lines_open: boolean;
+      /** Offer Round */
+      offer_round: number | null;
+      /** Has Approval Link */
+      has_approval_link: boolean;
       defaults: components["schemas"]["DefaultsOut"];
+      /** Approvals */
+      approvals: components["schemas"]["ApprovalRecordOut"][];
     };
     /** WorkOrderRowOut */
     WorkOrderRowOut: {
@@ -4127,6 +4402,608 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  request_approval_api_work_orders__work_order_id__approval_request_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalRequestOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  show_link_api_work_orders__work_order_id__approval_link_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalRequestOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  phone_decision_api_work_orders__work_order_id__phone_decision_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PhoneDecisionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkOrderOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  shop_contact_api_public_shop_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShopContactOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  customer_view_api_public_links__token__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerViewOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  customer_decision_api_public_links__token__decision_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CustomerDecisionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerDecisionOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  customer_photo_api_public_links__token__photos__photo_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+        photo_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": unknown;
         };
       };
       /** @description Bad Request */

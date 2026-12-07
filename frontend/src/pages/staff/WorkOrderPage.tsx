@@ -18,6 +18,7 @@ import {
   STATUS_LABELS,
   type IntakeAngle,
 } from "../../labels";
+import { ApprovalActions, ApprovalRecords } from "./Approvals";
 import { Findings } from "./Findings";
 import { LineItems } from "./LineItems";
 import { OrderStepper } from "./OrderStepper";
@@ -159,7 +160,9 @@ function WorkOrderView({
           {assignable && <AssignCard detail={detail} onChange={apply} />}
           <ComplaintCard complaint={record.complaint} />
         </div>
-        <OrderSummary detail={detail} />
+        <OrderSummary detail={detail}>
+          <ApprovalActions detail={detail} onChange={apply} />
+        </OrderSummary>
       </div>
       <Tabs label="İş emri bölümleri" tabs={tabs} value={tab} onChange={setTab}>
         <TabContent tab={tab} detail={detail} record={record} apply={apply} />
@@ -196,6 +199,7 @@ function TabContent({
       return (
         <>
           <StatusHistory history={detail.history} />
+          <ApprovalRecords approvals={detail.approvals} />
           <IntakeDocument record={record} recordOnly />
         </>
       );

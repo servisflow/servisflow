@@ -608,7 +608,7 @@ def test_acik_is_emri_dogrudan_teslim_edilemez(session, clock, advisor, work_ord
         (Status.DIAGNOSIS, "technician", [Status.IN_PROGRESS]),
         (Status.IN_PROGRESS, "manager", [Status.AWAITING_PARTS]),
         (Status.IN_PROGRESS, "technician", [Status.AWAITING_PARTS, Status.READY]),
-        (Status.AWAITING_APPROVAL, "advisor", [Status.CANCELLED]),
+        (Status.AWAITING_APPROVAL, "advisor", [Status.DIAGNOSIS, Status.CANCELLED]),
         (Status.AWAITING_PARTS, "advisor", [Status.IN_PROGRESS]),
         (Status.READY, "advisor", []),
         (Status.DELIVERED, "advisor", []),
