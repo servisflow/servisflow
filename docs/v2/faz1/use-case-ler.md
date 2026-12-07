@@ -1,6 +1,6 @@
 # Faz 1 · Use case'ler
 
-> **Durum:** v0.4 taslak · 06.12.2026 · UC-14: kaydedilmiş ve reddedilmiş anahtar ayrıldı, "Yeniden dene" kuyruğun sonuna alır · ekip incelemesi bekliyor
+> **Durum:** v0.5 taslak · 07.12.2026 · UC-01: Figma öğeleri (uzmanlık, son giriş, etkinleştirme, teslim sözü, il ve ilçe) · UC-14: kaydedilmiş ve reddedilmiş anahtar ayrıldı, "Yeniden dene" kuyruğun sonuna alır · ekip incelemesi bekliyor
 >
 > Ders yönergesi kişi başına en az bir use case istiyor; 7 kişilik ekip için önce 7 use case tanımlandı. Kapsam Figma tasarımına genişleyince (K9) 7 use case daha eklendi. **Sahipler ekip tarafından atanacak;** v1 sahipliğinden devam eden öneri [ekip-ve-roller.md](ekip-ve-roller.md)'de. Gereksinim, kural ve rol tanımları için [gereksinimler.md](gereksinimler.md).
 
@@ -86,10 +86,10 @@ Test fikirleri, use case'in testlerine ve özellik haritasındaki dosyasına gir
 | **Aktör** | Servis sahibi (yönetici); giriş adımında tüm personel |
 | **Hikâye** | M11 |
 | **Ön koşul** | Kurulum betiğiyle servis kaydı ve ilk yönetici hesabı oluşturulmuş. |
-| **Ana akış** | 1. Personel kullanıcı adı ve parolasını girer; sistem Argon2id özetini doğrular ve rolüne göre ilk ekranı açar (yönetici ve danışman: atölye panosu, teknisyen: işlerim). 2. Yönetici Ayarlar'da servis bilgilerini (ad, telefon, adres), fatura bilgilerini (unvan, VKN, vergi dairesi, fatura seri öneki) ve varsayılanları (saat ücreti, KDV oranı) günceller. 3. Yönetici personel ekler: ad, kullanıcı adı, rol, geçici parola. 4. Yeni personel ilk girişte parolasını değiştirir. 5. Yönetici gerektiğinde rolü değiştirir ya da personeli pasifleştirir. |
-| **Alternatif ve hata akışları** | 1a. Yanlış kullanıcı adı ya da parola: ikisi için de aynı genel mesaj. 3 ardışık hatalı denemeden sonra CAPTCHA istenir. 1b. Pasif personel giriş yapamaz; açık oturumu bir sonraki işlemde sonlanır. 3a. Kullanıcı adı zaten var: reddedilir. 5a. Son aktif yönetici pasifleştirilemez. 2a. VKN 10 hane değilse ya da denetim basamağı tutmuyorsa reddedilir (BR-20). Her adımda: rolünün yetkisi olmayan ekran ya da işlem reddedilir. |
+| **Ana akış** | 1. Personel kullanıcı adı ve parolasını girer; sistem Argon2id özetini doğrular ve rolüne göre ilk ekranı açar (yönetici ve danışman: atölye panosu, teknisyen: işlerim). 2. Yönetici Ayarlar'da servis bilgilerini (ad, telefon, il ve ilçe, adres), fatura bilgilerini (unvan, VKN, vergi dairesi, fatura seri öneki) ve varsayılanları (saat ücreti, KDV oranı, teslim sözü) günceller; sistem sıradaki iş emri numarasını ve ayarları son kaydedeni gösterir. 3. Yönetici personel ekler: ad, kullanıcı adı, rol, teknisyende uzmanlık, geçici parola. 4. Yeni personel ilk girişte parolasını değiştirir. 5. Yönetici gerektiğinde rolü ve uzmanlığı değiştirir, personeli pasifleştirir ya da yeniden etkinleştirir; listede durum ve son giriş görünür. |
+| **Alternatif ve hata akışları** | 1a. Yanlış kullanıcı adı ya da parola: ikisi için de aynı genel mesaj. 3 ardışık hatalı denemeden sonra CAPTCHA istenir. 1b. Pasif personel giriş yapamaz; açık oturumu bir sonraki işlemde sonlanır. 3a. Kullanıcı adı zaten var: reddedilir. 5a. Son aktif yönetici pasifleştirilemez. 2a. VKN 10 hane değilse ya da denetim basamağı tutmuyorsa reddedilir (BR-20). 2b. Seri öneki 3 karakter (A–Z, 0–9) değilse reddedilir (BR-29). Her adımda: rolünün yetkisi olmayan ekran ya da işlem reddedilir. |
 | **Son koşul** | Personel yalnız rolüne açık ekranlara ve işlemlere erişir. |
-| **Kurallar** | BR-16, BR-20 · Rol ve yetki matrisi |
+| **Kurallar** | BR-16, BR-20, BR-28, BR-29 · Rol ve yetki matrisi |
 | **Ekranlar** | S18 Giriş, S18b CAPTCHA, S18c Parola değiştir, S17 Ayarlar (Servis ve fatura, Personel) |
 | **Kalite odağı** | Güvenlik: özgünlük, gizlilik (NFR-03, NFR-04, NFR-06) |
 | **Test fikirleri** | Rol × eylem matrisinin her hücresi (izinli/izinsiz); pasif kullanıcı girişi; son yöneticiyi pasifleştirme; veritabanında düz metin parola olmaması; CAPTCHA eşiği (2. ve 3. hatalı deneme); var olan ve olmayan kullanıcı adında aynı hata mesajı. |
@@ -297,3 +297,4 @@ Test fikirleri, use case'in testlerine ve özellik haritasındaki dosyasına gir
 | v0.2 | 04.12.2026 | Test fikirlerinin nereye dönüşeceği doğrulama çerçevesine göre güncellendi (TC listesi kaldırıldı) |
 | v0.3 | 06.12.2026 | Kapsam Figma tasarımına genişledi ([gereksinimler](gereksinimler.md), K9). UC-01 – UC-07 genişledi: fatura bilgileri, araç kartı sekmeleri ve plaka ile sahip değişikliği, kabulde altı açı, imza, taslak ve randevu bağı, paketler, pano süzgeçleri ve TV modu, bildirimler, iş sayacı, link açılma zamanı, sonraki bakım. Ekran kodları tasarım özetindeki S kodlarına geçti. UC-08 – UC-14 eklendi. |
 | v0.4 | 06.12.2026 | UC-14, çevrimdışı modelin bulgularına göre güncellendi ([gereksinimler](gereksinimler.md) v0.7): sunucu yalnız kaydedilmiş anahtarı ikinci kez işlemez; "Yeniden dene" güncel atama kimliğiyle kuyruğun sonuna alır; sunucu çalışan sayacı duraklatır |
+| v0.5 | 07.12.2026 | UC-01, K9 kararıyla Figma öğelerine genişledi: il ve ilçe, teslim sözü varsayılanı, sıradaki iş emri numarası, son kaydeden, uzmanlık, son giriş ve yeniden etkinleştirme; 2b akışı ve BR-28, BR-29 eklendi |
