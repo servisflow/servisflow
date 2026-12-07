@@ -6,17 +6,23 @@ sentetiktir.
 """
 
 import base64
+import sqlite3
+import time
+from contextlib import contextmanager
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select, update
+from sqlalchemy import event, func, select, update
 from test_api_workorders import assign_body, client_for
 from test_api_workorders import factory, work_order_id  # noqa: F401 (fixture)
 from test_approvals import signature_png
 
+from servisflow.api import app as app_module
 from servisflow.api.app import build_app
 from servisflow.repository.models import (
     Approval,
+    ApprovalLink,
     Finding,
     LineItem,
     Photo,
@@ -24,6 +30,7 @@ from servisflow.repository.models import (
     Signature,
     WorkOrder,
 )
+from servisflow.services import approvals as approvals_service
 
 KEY = b"k" * 32
 LABOR = {"kind": "labor", "description": "Ön balata işçiliği", "quantity": "1"}
@@ -385,6 +392,96 @@ def test_gecersiz_ve_kapanmis_link_ayni_yaniti_alir_4a(
     assert {r.status_code for r in responses} == {404}
     assert {r.text for r in responses} == {responses[0].text}
     assert set(responses[0].json()) == {"message"}
+
+
+@contextmanager
+def write_lock_held(factory):  # noqa: F811
+    """Başka bir bağlantı SQLite yazma kilidini tutar (ör. uzun bir personel
+    işlemi). Kilit istemeyen istek beklemez; isteyen meşgul süresince bekler
+    ve süre dolunca 500 alırdı."""
+    other = sqlite3.connect(factory.kw["bind"].url.database, timeout=0)
+    other.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+    finally:
+        other.rollback()
+        other.close()
+
+
+@pytest.mark.req("NFR-05")
+@pytest.mark.parametrize("case", ["bilinmeyen", "iptal"])
+def test_gecersiz_link_yazma_kilidi_almaz_4a(
+    advisor, customer, factory, token, priced, case  # noqa: F811
+):
+    """Bilinmeyen ya da kapanmış linkle gelen istek veritabanına yazmaz ve
+    yazma kilidi istemez: rastgele anahtarla gelen istekler personelin
+    işlemlerini bekletemez. Yanıt yine aynı 404'tür."""
+    if case == "bilinmeyen":
+        token = "b" * 43
+    else:
+        cancel = {"to_status": "cancelled", "reason": "Müşteri vazgeçti."}
+        assert advisor.post(f"{priced['path']}/transitions", json=cancel).is_success
+    with factory() as session:
+        opened = session.scalar(select(ApprovalLink.last_opened_at))
+    body = decision_body(priced, "approved", "approved")
+    with write_lock_held(factory):
+        started = time.monotonic()
+        responses = [
+            customer.get(f"/api/public/links/{token}"),
+            customer.post(f"/api/public/links/{token}/decision", json=body),
+        ]
+        waited = time.monotonic() - started
+    assert [r.status_code for r in responses] == [404, 404]
+    assert waited < 1
+    with factory() as session:
+        assert session.scalar(select(ApprovalLink.last_opened_at)) == opened
+
+
+@pytest.mark.req("NFR-07")
+def test_imza_yazma_kilidinden_once_cozulur_ve_temizlenir(
+    customer, factory, token, priced, monkeypatch  # noqa: F811
+):
+    """PNG çözme ve yeniden kodlama yazma kilidi alınmadan yapılır; kilit
+    yalnız denetim ve yazma süresince tutulur (NFR-07)."""
+    events = []
+    engine = factory.kw["bind"]
+
+    def record(_conn, _cursor, statement, *_):
+        if statement == "BEGIN IMMEDIATE":
+            events.append("kilit")
+
+    real = approvals_service.sanitize_signature
+
+    def sanitize(data):
+        events.append("imza")
+        return real(data)
+
+    monkeypatch.setattr(approvals_service, "sanitize_signature", sanitize)
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        response = customer.post(
+            f"/api/public/links/{token}/decision",
+            json=decision_body(priced, "approved", "approved"),
+        )
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+    assert response.status_code == 200
+    assert events == ["imza", "kilit"]
+
+
+@pytest.mark.req("NFR-05")
+def test_musteri_yollarinda_istek_siniri_vardir(customer, factory):  # noqa: F811
+    """Bir adresten dakikada en çok `PUBLIC_RATE_LIMIT` müşteri isteği;
+    fazlası 429 ve Türkçe mesaj alır. Personel yolları sayılmaz."""
+    path = "/api/public/links/" + "b" * 43
+    for _ in range(app_module.PUBLIC_RATE_LIMIT):
+        assert customer.get(path).status_code == 404
+    response = customer.get(path)
+    assert response.status_code == 429
+    assert response.json() == {"message": app_module.RATE_LIMITED}
+    assert customer.get("/api/auth/me").status_code == 401
+    customer.app.state.clock.advance(timedelta(minutes=1))
+    assert customer.get(path).status_code == 404
 
 
 def test_gecersiz_linkte_servis_adi_ve_telefonu_gorunur(customer, priced):

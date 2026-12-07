@@ -616,3 +616,17 @@ def test_ilk_ve_son_acilma_zamani_kaydedilir(shop):
     link = shop.session.scalar(select(ApprovalLink))
     shop.session.refresh(link)
     assert (link.first_opened_at, link.last_opened_at) == (first, shop.clock.now())
+
+
+@pytest.mark.req("BR-11")
+@pytest.mark.parametrize("status", ["cancelled", "delivered"])
+def test_kapanmis_is_emrinin_linki_acilinca_hicbir_sey_yazilmaz(shop, status):
+    """4a: kapanmış iş emrinin linki açılma zamanı da yazmaz; aynı işlemde
+    devam eden çağıran da değişiklik görmez."""
+    token = shop.token()
+    _status(shop.session, shop.order, status)
+    with pytest.raises(NotFoundError):
+        approvals.customer_view(shop.session, shop.clock, token)
+    link = shop.session.scalar(select(ApprovalLink))
+    shop.session.refresh(link)
+    assert (link.first_opened_at, link.last_opened_at) == (None, None)
