@@ -73,6 +73,7 @@ NAME_MAX = 100
 # Onay istenebilen durumlar; Onay bekliyor'da istek aynı linki yeniden verir.
 REQUEST_STATUSES = (Status.DIAGNOSIS, Status.IN_PROGRESS, Status.AWAITING_APPROVAL)
 DECISIONS = (ApprovalStatus.APPROVED, ApprovalStatus.DEFERRED)
+IN_PERSON = ApprovalChannel.IN_PERSON
 LINK_PATH = "l/"
 SHOP_FALLBACK = "Servisimiz"
 
@@ -292,31 +293,50 @@ def _check_decisions(decisions: Mapping[int, ApprovalStatus]) -> None:
 
 
 def _open_decisions(
-    lines: list[LineItem], decisions: Mapping[int, ApprovalStatus]
+    work_order: WorkOrder,
+    lines: list[LineItem],
+    decisions: Mapping[int, ApprovalStatus],
 ) -> bool:
     """Kararların yazılacağını (True) ya da zaten kayıtlı olduğunu (False) söyler.
 
-    Gösterilen kalemlerin hiçbiri önerildi değilse karar daha önce verilmiştir:
-    kararlar aynıysa tekrar (6a), farklıysa başka kanalın kararı kalır (D3, D4).
-    Önerildi kalem varsa gösterilenler tam olarak önerilen kalemler olmalıdır:
-    eksik kalem karar verilmemiş kalemdir (5a).
+    Karar, açık ve Onay bekliyor'daki iş emrinin şu anda önerilen kalemlerinin
+    hepsine verilir: eksik kalem karar verilmemiş kalemdir (5a), başka kalem
+    eski sayfadır (2b). Kabulde yüz yüze onaylanan kalem karar almaz (BR-09).
+    Karar verilecek kalem yoksa gönderim ancak tek bir kayıtlı kararın
+    tekrarıdır (`_replay`).
     """
-    by_id = {line.id: line for line in lines}
+    by_id = {line.id: line for line in lines if line.approval_channel != IN_PERSON}
     if not decisions.keys() <= by_id.keys():
         raise ValidationError(DECISIONS_INVALID)
     proposed = {
         line.id for line in lines if line.approval_status == ApprovalStatus.PROPOSED
     }
+    if not (proposed and work_order.status == Status.AWAITING_APPROVAL):
+        return _replay(by_id, decisions)
     shown = set(decisions)
-    if not shown & proposed:
-        if all(by_id[i].approval_status == d for i, d in decisions.items()):
-            return False
-        raise ConflictError(DECIDED_OTHERWISE)
     if shown < proposed:
         raise ValidationError(UNDECIDED)
     if shown != proposed:
         raise ConflictError(STALE)
     return True
+
+
+def _replay(
+    by_id: dict[int, LineItem], decisions: Mapping[int, ApprovalStatus]
+) -> bool:
+    """Gönderim tek bir kayıtlı kararın kalemlerini tam olarak adlandırıyorsa
+    tekrardır: kararlar aynıysa hiçbir şey yazılmaz (6a, False döner),
+    farklıysa başka kanalın kararı kalır (D3, D4). Hiç karar almamış kalem
+    onay beklemeyen iş emrindedir; başka her gönderim eski sayfadır."""
+    approval_ids = {by_id[line_id].approval_id for line_id in decisions}
+    if approval_ids == {None}:
+        raise ConflictError(NOT_AWAITING)
+    recorded = {i for i, line in by_id.items() if line.approval_id in approval_ids}
+    if len(approval_ids) != 1 or recorded != decisions.keys():
+        raise ConflictError(STALE)
+    if any(by_id[i].approval_status != d for i, d in decisions.items()):
+        raise ConflictError(DECIDED_OTHERWISE)
+    return False
 
 
 def _approved_total(
@@ -378,11 +398,11 @@ def _decide(
     Kararlar zaten kayıtlıysa hiçbir şey yazılmaz (6a). Karar verenin
     gördüğü tur (`seen_round`) eskiyse karar yazılmaz (D6)."""
     _check_decisions(decisions)
-    lines = _lines(session, work_order.id)
-    if not _open_decisions(lines, decisions):
-        return DecisionOutcome.ALREADY_RECORDED
-    if work_order.status != Status.AWAITING_APPROVAL:
+    if work_order.status in CLOSED_STATUSES:  # BR-11, BR-14
         raise ConflictError(NOT_AWAITING)
+    lines = _lines(session, work_order.id)
+    if not _open_decisions(work_order, lines, decisions):
+        return DecisionOutcome.ALREADY_RECORDED
     if seen_round != offer_round(session, work_order.id):
         raise ConflictError(STALE)
     approval.work_order_id = work_order.id
@@ -509,7 +529,7 @@ def _group(lines: list[LineItem]):
     accepted: list[CustomerLine] = []
     by_finding: dict[int | None, list[CustomerLine]] = {}
     for line in lines:
-        if line.approval_channel == ApprovalChannel.IN_PERSON:
+        if line.approval_channel == IN_PERSON:
             accepted.append(_customer_line(line))
         else:
             by_finding.setdefault(line.finding_id, []).append(_customer_line(line))
