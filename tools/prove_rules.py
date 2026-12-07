@@ -87,6 +87,7 @@ ENTRY = "Komut satırı betiği Türkçe çıktıyı Windows borusuna da okunur 
 WRITE_LOCK = "Durumu değiştiren her istek yazma kilidini işlemin başında alır (NFR-07)"
 BODY_LIMIT = "İstek gövdesinin üst sınırı vardır; aşan gövde okunmaz (ADR-012 · YN-05)"
 CONTROL = "Metin alanında denetim karakteri yoktur (FR-02 · FR-05 · FR-10)"
+OFFER = "Karar gördüğü teklif içindir; Onay bekliyor'da kalem değişmez (BR-10 · D6)"
 
 FORBIDDEN_API = "python tools/check_forbidden_api.py src"
 BANDIT = "bandit -r src -t B311,B608"
@@ -579,6 +580,34 @@ CASES = (
         ),
         "pytest -q tests/test_approvals.py -k 'kaydedilmez or degistirmez'",
         "FAILED tests/test_approvals.py::test_telefon_kararindan_sonra_link_karari",
+    ),
+    Case(
+        "fiyat-dondurma",
+        OFFER,
+        (
+            replace(
+                "src/servisflow/services/workorders.py",
+                "LINE_STATUSES = (Status.OPEN, Status.DIAGNOSIS, Status.IN_PROGRESS)",
+                "LINE_STATUSES = (Status.OPEN, Status.DIAGNOSIS, Status.IN_PROGRESS,"
+                " Status.AWAITING_APPROVAL)",
+            ),
+        ),
+        "pytest -q tests/test_workorders.py -k yalniz_acik_teshis",
+        "FAILED tests/test_workorders.py::test_kalem_yalniz_acik_teshis_ve_islemde",
+    ),
+    Case(
+        "karar-turu",
+        OFFER,
+        (
+            replace(
+                APPROVALS_PY,
+                "    if seen_round != offer_round(session, work_order.id):\n"
+                "        raise ConflictError(STALE)\n",
+                "",
+            ),
+        ),
+        "pytest -q tests/test_api_approvals.py -k d6",
+        "FAILED tests/test_api_approvals.py::test_eski_sayfanin_karari_yeni_fiyata",
     ),
     Case(
         "foto-tur",
