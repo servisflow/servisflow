@@ -1,6 +1,6 @@
 # Faz 1 · Kapsam ve gereksinimler
 
-> **Durum:** v0.4 taslak · 05.12.2026 · BR-04: tire de plaka ayracıdır · ekip incelemesi bekliyor
+> **Durum:** v0.5 taslak · 06.12.2026 · Tahsilat K3'ten K8'e taşındı (öneri) · ekip incelemesi bekliyor
 >
 > **Dayandığı belgeler:** [problem ve değer](../02-tanimlama/problem-ve-deger.md) · [personalar](../02-tanimlama/personalar.md) · [kullanıcı hikâyeleri](../02-tanimlama/kullanici-hikayeleri.md) · [veri modeli](../03-yapi/veri-modeli.md) · [iş emri durumları](../03-yapi/is-emri-durumlari.md) · [ekran envanteri](../03-yapi/ekran-envanteri.md)
 >
@@ -45,7 +45,7 @@ MVP, kullanıcı hikâyelerindeki **Must** hikâyelerdir (M1–M11), aşağıdak
 |---|---|---|---|
 | K1 | **Tek servis kurulumu.** Uygulama bir servis için kurulur; çok kiracılı kayıt (servislerin kendi kendine üye olması) yok. İlk yönetici hesabı kurulum betiğiyle açılır. `servisId` alanı modelde ileriye dönük kalır. | Kiracılar arası veri yalıtımı ayrı ve büyük bir güvenlik yükü; MVP'nin değerini değiştirmiyor. | Öneri |
 | K2 | **Mesaj gönderimi yok.** Sistem link ve hazır mesaj metnini üretir; danışman WhatsApp ya da SMS ile kendisi gönderir. | Mesaj servisi entegrasyonu ücretli ve dış bağımlılık. | Kabul edildi |
-| K3 | **e-Fatura / e-Arşiv yok.** Kapanışta yalnız servis fişi üretilir. Tahsilat da MVP dışı (S2). | GİB entegrasyonu özel entegratör gerektiriyor. | Kabul edildi |
+| K3 | **e-Fatura / e-Arşiv yok.** Kapanışta yalnız servis fişi üretilir. | GİB entegrasyonu özel entegratör gerektiriyor. | Kabul edildi |
 | K4 | **Stok ve katalog yok.** Parça kalemi serbest metinle (ad, miktar, birim, birim fiyat) girilir. Araç tipi, parça ve bakım planı katalogları (TecDoc vb.) yok. | Katalog verisi lisanslı; stok ayrı bir ürün alanı. | Stok: kabul edildi · Katalog: öneri |
 | K5 | **İmza yerine beyan.** Kabulde, onayda ve teslimde kişi adını yazar ve beyan kutusunu işaretler. Elle çizilen imza MVP dışında kalır. | İmzanın saklanması ve kanıt değeri ayrı bir iş; MVP'de beyan yeterli. Tasarımda imza alanı var (S6, S9b) ve React'te çizim teknik olarak kolay; Faz 3'te yeniden değerlendirilebilir. | Öneri |
 | K6 | **Kişisel veri en aza indirilir.** Müşteriden ad, telefon, kişi/şirket türü ve iletişim izni alınır; TCKN ve VKN tutulmaz. | Bu veriler yalnız e-Fatura için gerekliydi (K3). KVKK'nın veri en aza indirme ilkesi. | Öneri |
@@ -56,9 +56,9 @@ MVP, kullanıcı hikâyelerindeki **Must** hikâyelerdir (M1–M11), aşağıdak
 
 ### 2.3. Kapsam dışı
 
-- Mesaj gönderimi (WhatsApp, SMS), e-Fatura, e-Arşiv, tahsilat ve cari hesap
+- Mesaj gönderimi (WhatsApp, SMS), e-Fatura, e-Arşiv
 - Stok, parça siparişi, parça ve araç katalogları, bakım planları
-- Randevu takvimi, yönetici panosu, müşteri durum sayfası, sonraki bakım hatırlatması (Should; K8)
+- Randevu takvimi, yönetici panosu, müşteri durum sayfası, sonraki bakım hatırlatması, tahsilat ve cari hesap (Should; K8)
 - Ruhsat okuma, sigorta/hasar dosyası, ertelenen iş hatırlatması, muhasebeci erişimi (Could)
 - Çok kiracılı kayıt, çoklu şube, çevrimdışı çalışma, koyu tema, mobil uygulama (uygulama mobil web olarak çalışır)
 - Pano üzerinde sürükle-bırak ile durum değiştirme (durum iş emri ekranından değişir)
@@ -261,3 +261,4 @@ Kalemlerdeki "ödeyen" alanı MVP'de her zaman araç sahibidir; sigorta ve garan
 | v0.2 | 25.11.2026 | Arayüz yığını FastAPI + React oldu: K5 gerekçesi, NFR-01–03 ölçümleri ön yüzü de kapsayacak biçimde güncellendi; tarayıcı oturumu, CSRF ve XSS için NFR-14 eklendi |
 | v0.3 | 04.12.2026 | Karar tabloları KT-1 – KT-3 test planından BR-12'nin altına taşındı, çünkü davranışı tanımlarlar. Kural sütunları K1… yerine 1… diye numaralandı (kapsam kısıtlarıyla karışmasın diye). |
 | v0.4 | 05.12.2026 | BR-04: plaka normalize edilirken tireler de kaldırılır. Arama `35-XYZ-99` yazımını kabul ediyordu, kayıt reddediyordu; iki yol aynı yazımları kabul eder (UC-02 doğrulama bulgusu). |
+| v0.5 | 06.12.2026 | Tahsilat ve cari hesap K3'ten K8'e taşındı. Proje sorumlusunun kabul ettiği K3 yalnız e-Fatura ve e-Arşivi kapsıyordu; tahsilatın MVP dışı kalması K8'in önerisidir ve ekip kararını bekler. |
