@@ -10,7 +10,7 @@ silinmez (BR-16).
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 
 from sqlalchemy import ColumnElement, String, case, func, or_, select
@@ -26,6 +26,7 @@ from servisflow.repository.models import (
     Intake,
     LineItem,
     OdometerReading,
+    ServiceSlip,
     Vehicle,
     WorkOrder,
 )
@@ -138,7 +139,8 @@ class VehicleCard:
     """Araç kartı (FR-15): iş emirleri yeniden eskiye, ertelenen kalemler ayrı.
 
     `last_reading` kabul formunun km denetimi, `open_work_order` kabul başlatma
-    içindir: açık iş emri varken yeni kabul başlatılmaz (BR-08).
+    içindir: açık iş emri varken yeni kabul başlatılmaz (BR-08). Sonraki bakım
+    son teslimin servis fişindendir (BR-26); girilmediyse boştur.
     """
 
     vehicle: Vehicle
@@ -147,6 +149,8 @@ class VehicleCard:
     deferred_lines: list[DeferredLine]
     last_reading: OdometerReading | None
     open_work_order: WorkOrder | None
+    next_service_km: int | None
+    next_service_date: date | None
 
 
 # --- Normalizasyon (BR-04, BR-05, BR-06) -------------------------------------
@@ -558,12 +562,24 @@ def _deferred_lines(session: Session, vehicle_id: int) -> list[DeferredLine]:
     ]
 
 
+def _last_slip(session: Session, vehicle_id: int) -> ServiceSlip | None:
+    """Aracın son teslimindeki servis fişi."""
+    return session.scalar(
+        select(ServiceSlip)
+        .join(WorkOrder, ServiceSlip.work_order_id == WorkOrder.id)
+        .where(WorkOrder.vehicle_id == vehicle_id)
+        .order_by(ServiceSlip.delivered_at.desc(), ServiceSlip.id.desc())
+        .limit(1)
+    )
+
+
 def vehicle_card(session: Session, actor: Actor, vehicle_id: int) -> VehicleCard:
     """Araç, sahibi, geçmiş iş emirleri ve ertelenen kalemler (FR-15)."""
     require(actor, Action.MANAGE_VEHICLES)
     vehicle = session.get(Vehicle, vehicle_id)
     if vehicle is None:
         raise NotFoundError(VEHICLE_NOT_FOUND)
+    slip = _last_slip(session, vehicle_id)
     return VehicleCard(
         vehicle=vehicle,
         owner=session.get(Customer, vehicle.customer_id),
@@ -571,4 +587,6 @@ def vehicle_card(session: Session, actor: Actor, vehicle_id: int) -> VehicleCard
         deferred_lines=_deferred_lines(session, vehicle_id),
         last_reading=last_reading(session, vehicle_id),
         open_work_order=open_work_order(session, vehicle_id),
+        next_service_km=slip and slip.next_service_km,
+        next_service_date=slip and slip.next_service_date,
     )
