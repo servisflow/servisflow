@@ -1,25 +1,32 @@
 """Genel arama, hızlı araç kaydı ve araç kartı (UC-02; FR-03, FR-04, FR-15).
 
 Veri servis fonksiyonlarıyla kurulur; beklenen değerler FR ve BR metninden
-yazıldı. İş emri ve kalemler UC-03 ve UC-04'ün servisleri gelene kadar
-`factories` ile gerçek tablolara yazılır.
+yazıldı. İş emri UC-03'ün kabul servisiyle açılır; kalemler UC-04'ün
+servisleri gelene kadar `factories` ile gerçek tablolara yazılır.
 """
 
+import io
 from datetime import timedelta
-from itertools import count
 
 import pytest
 from factories import make_line, make_staff
+from PIL import Image
 from sqlalchemy import func, select
 
 from servisflow.repository.codes import ApprovalStatus
-from servisflow.repository.models import Customer, Intake, Vehicle, WorkOrder
+from servisflow.repository.models import Customer, Vehicle
 from servisflow.services.access import Actor, Role
 from servisflow.services.errors import (
     DuplicateError,
     NotFoundError,
     PermissionDeniedError,
     ValidationError,
+)
+from servisflow.services.intake import (
+    REQUIRED_ANGLES,
+    PhotoAngle,
+    PhotoUpload,
+    create_intake,
 )
 from servisflow.services.vehicles import (
     SEARCH_LIMIT,
@@ -30,11 +37,20 @@ from servisflow.services.vehicles import (
     search_customers,
     vehicle_card,
 )
+from servisflow.services.workflow import Status, transition
 
 ADVISOR = Actor(staff_id=1, role=Role.ADVISOR)
 MANAGER = Actor(staff_id=2, role=Role.MANAGER)
 TECHNICIAN = Actor(staff_id=3, role=Role.TECHNICIAN)
-_serial = count(1)
+
+
+def _jpeg():
+    out = io.BytesIO()
+    Image.new("RGB", (16, 16), "gray").save(out, format="JPEG")
+    return out.getvalue()
+
+
+JPEG = _jpeg()
 
 
 def owner(full_name="Elif Örnek", phone="0555 000 00 01"):
@@ -382,29 +398,24 @@ def test_olmayan_musteri_sahip_secilemez(session, clock):
 
 
 def open_work_order(session, clock, vehicle, km):
-    """Araca bağlı kabul ve Açık iş emri; UC-03'ün servisi gelene kadar elle."""
-    advisor = make_staff(session, Role.ADVISOR)
-    intake = Intake(
-        vehicle_id=vehicle.id,
-        received_by_id=advisor.id,
-        plate_snapshot=vehicle.plate_normalized,
+    """Araca bağlı kabul ve Açık iş emri (UC-03 servisi)."""
+    advisor = Actor(make_staff(session, Role.ADVISOR).id, Role.ADVISOR)
+    return create_intake(
+        session,
+        clock,
+        advisor,
+        vehicle.id,
         km_in=km,
         complaint=f"Şikâyet {km}",
+        photos=[PhotoUpload(PhotoAngle(a), JPEG) for a in REQUIRED_ANGLES],
         handed_over_by="Deneme Müşteri",
         declaration_accepted=True,
-        handed_over_at=clock.now(),
     )
-    session.add(intake)
-    session.flush()
-    work_order = WorkOrder(
-        number=f"IE-{next(_serial)}",
-        intake_id=intake.id,
-        advisor_id=advisor.id,
-        opened_at=clock.now(),
-    )
-    session.add(work_order)
-    session.flush()
-    return work_order
+
+
+def close(session, clock, work_order):
+    advisor = Actor(work_order.advisor_id, Role.ADVISOR)
+    transition(session, clock, advisor, work_order.id, Status.CANCELLED, "Deneme")
 
 
 @pytest.mark.req("FR-15")
@@ -421,6 +432,7 @@ def test_kart_is_emirlerini_yeniden_eskiye_ertelenen_kalemleri_ayri_gosterir(
     older = open_work_order(session, clock, vehicle, km=72_300)
     deferred = make_line(session, clock, older, ApprovalStatus.DEFERRED)
     make_line(session, clock, older, ApprovalStatus.APPROVED)
+    close(session, clock, older)
     clock.advance(timedelta(days=30))
     newer = open_work_order(session, clock, vehicle, km=84_200)
     make_line(session, clock, newer, ApprovalStatus.PROPOSED)

@@ -33,16 +33,40 @@ describe("VehicleCardPage [FR-15]", () => {
     expect(screen.getByText("Ertelenen iş yok.")).toBeVisible();
   });
 
-  it("Kabul başlat kapalıdır ve nedeni düğmenin açıklamasıdır", async () => {
+  it("Kabul başlat bu aracın kabul formunu açar [FR-05]", async () => {
     mockApi({ ...ME, "GET /api/vehicles/5": () => json(200, CARD) });
     renderAt("/araclar/5");
 
-    const button = await screen.findByRole("button", { name: "Kabul başlat" });
+    expect(
+      await screen.findByRole("link", { name: "Kabul başlat" }),
+    ).toHaveAttribute("href", "/araclar/5/kabul");
+    expect(fact("Son km")).toHaveTextContent("Kayıt yok");
+  });
 
-    expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription(
-      "Araç kabulü bir sonraki sürümde açılacak.",
-    );
+  it("açık iş emri varken kabul başlatılamaz; açık iş emrine bağlantı görünür [BR-08]", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/vehicles/5": () =>
+        json(200, {
+          ...CARD,
+          last_reading: { km: 84260, read_at: "2026-10-22T07:00:00Z" },
+          open_work_order: { id: 2, number: "2026-0412" },
+        }),
+    });
+    renderAt("/araclar/5");
+
+    expect(
+      await screen.findByRole("link", { name: "Açık iş emrini aç" }),
+    ).toHaveAttribute("href", "/is-emirleri/2");
+    expect(
+      screen.queryByRole("link", { name: "Kabul başlat" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Açık iş emri 2026-0412 varken yeni kabul başlatılamaz.",
+      ),
+    ).toBeVisible();
+    expect(fact("Son km")).toHaveTextContent("84.260 km (22.10.2026)");
   });
 
   it("iş emirlerini API'nin sırasıyla, ertelenen kalemleri iş emri numarasıyla ayrı gösterir", async () => {
@@ -88,6 +112,9 @@ describe("VehicleCardPage [FR-15]", () => {
       "22.10.2026IE-2026-041284.200 kmFrenden ses geliyor.Onay bekliyor",
       "12.06.2026IE-2026-017779.850 kmPeriyodik bakım.Teslim edildi",
     ]);
+    expect(
+      within(table).getByRole("link", { name: "IE-2026-0412" }),
+    ).toHaveAttribute("href", "/is-emirleri/2");
     const deferred = screen.getByRole("list");
     expect(deferred).toHaveTextContent("Arka balata takımı");
     expect(deferred).toHaveTextContent(

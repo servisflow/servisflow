@@ -1,0 +1,122 @@
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type { IntakeOut } from "../../api/intake";
+import { json, mockApi, renderAt, SYNTHETIC_ME } from "../../test/api";
+
+const ME = { "GET /api/auth/me": () => json(200, SYNTHETIC_ME) };
+
+/** Sentetik kabul kaydı; kişi ve plaka uydurmadır. */
+const RECORD: IntakeOut = {
+  work_order_id: 7,
+  number: "2026-0001",
+  status: "open",
+  opened_at: "2026-10-22T07:00:00Z",
+  vehicle_id: 5,
+  plate: "34 ABC 123",
+  plate_foreign: false,
+  brand: "Fiat",
+  model: "Egea",
+  model_year: 2019,
+  owner_name: "Elif Örnek",
+  km_in: 84300,
+  km_reason: null,
+  complaint: "Fren sesi.\nKlima soğutmuyor.",
+  handed_over_by: "Elif Örnek",
+  handed_over_at: "2026-10-22T07:00:00Z",
+  received_by: "Murat Kaya",
+  photos: [
+    { id: 11, angle: "front" },
+    { id: 12, angle: "rear" },
+    { id: 13, angle: "left" },
+    { id: 14, angle: "right" },
+    { id: 15, angle: "damage" },
+  ],
+};
+
+function fact(term: string) {
+  return screen.getByText(term, { selector: "dt" }).nextElementSibling;
+}
+
+describe("WorkOrderPage [FR-05]", () => {
+  it("iş emri numarasını, durumu ve kilitli kabul belgesini gösterir", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+    });
+    renderAt("/is-emirleri/7");
+
+    expect(
+      await screen.findByRole("heading", { name: "İş emri 2026-0001" }),
+    ).toBeVisible();
+    expect(screen.getByText("Açık")).toBeVisible();
+    expect(screen.getByText("Kilitli")).toBeVisible();
+    expect(fact("Giriş km")).toHaveTextContent("84.300 km");
+    expect(fact("Teslim eden")).toHaveTextContent("Elif Örnek");
+    // 07:00 UTC, İstanbul saatiyle 10:00 (BR-15).
+    expect(fact("Teslim zamanı")).toHaveTextContent("22.10.2026 10:00");
+    expect(fact("Teslim alan")).toHaveTextContent("Murat Kaya");
+    expect(screen.queryByText("Düşük km gerekçesi")).not.toBeInTheDocument();
+    expect(screen.getByText(/Klima soğutmuyor/)).toBeVisible();
+    const photos = within(screen.getByRole("list"));
+    expect(photos.getByRole("img", { name: "Ön fotoğrafı" })).toHaveAttribute(
+      "src",
+      "/api/photos/11",
+    );
+    expect(photos.getByRole("img", { name: "Hasar fotoğrafı" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Araç kartı" })).toHaveAttribute(
+      "href",
+      "/araclar/5",
+    );
+    expect(
+      screen.queryByRole("button", { name: /düzenle/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("düşük km gerekçesi varsa gösterilir [BR-08]", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7/intake": () =>
+        json(200, { ...RECORD, km_in: 1200, km_reason: "Gösterge değişti" }),
+    });
+    renderAt("/is-emirleri/7");
+
+    expect(await screen.findByText("Gösterge değişti")).toBeVisible();
+  });
+
+  it("birden çok hasar fotoğrafı sırayla numaralanır", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7/intake": () =>
+        json(200, {
+          ...RECORD,
+          photos: [...RECORD.photos, { id: 16, angle: "damage" }],
+        }),
+    });
+    renderAt("/is-emirleri/7");
+
+    await screen.findByRole("heading", { name: "İş emri 2026-0001" });
+    expect(
+      screen.getAllByRole("img").map((image) => image.getAttribute("alt")),
+    ).toEqual([
+      "Ön fotoğrafı",
+      "Arka fotoğrafı",
+      "Sol fotoğrafı",
+      "Sağ fotoğrafı",
+      "Hasar 1 fotoğrafı",
+      "Hasar 2 fotoğrafı",
+    ]);
+  });
+
+  it("yetkisiz ya da olmayan iş emrinde sunucunun mesajı görünür", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7/intake": () =>
+        json(403, { message: "Bu işlem için yetkiniz yok." }),
+    });
+    renderAt("/is-emirleri/7");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bu işlem için yetkiniz yok.",
+    );
+  });
+});

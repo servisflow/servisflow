@@ -7,6 +7,7 @@ olarak yeniden kodlanır.
 """
 
 import io
+from typing import BinaryIO
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy import select
@@ -41,8 +42,14 @@ _DECODE_ERRORS = (
 )
 
 
-def sanitize_image(data: bytes) -> bytes:
-    """Fotoğrafı doğrular ve meta verisiz, küçültülmüş JPEG olarak döndürür."""
+def sanitize_image(data: bytes | BinaryIO) -> bytes:
+    """Fotoğrafı doğrular ve meta verisiz, küçültülmüş JPEG olarak döndürür.
+
+    Yüklenen dosyanın akışı verilirse sınırın 1 bayt fazlası okunur; dosya
+    belleğe bütün alınmaz, fazlası varsa reddedilir.
+    """
+    if not isinstance(data, bytes):
+        data = data.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise ValidationError(TOO_LARGE)
     try:
@@ -53,8 +60,10 @@ def sanitize_image(data: bytes) -> bytes:
     except _DECODE_ERRORS as exc:
         raise ValidationError(NOT_AN_IMAGE) from exc
     upright.thumbnail((MAX_EDGE, MAX_EDGE))
+    # Pillow kaynaktan okuduğu bilgiyi (ör. JPEG yorumu) kayıtta yeniden yazar;
+    # yalnız pikseller kalsın diye bu bilgi atılır.
+    upright.info = {}
     out = io.BytesIO()
-    # Pillow, `exif=` ya da `icc_profile=` verilmedikçe meta veri yazmaz.
     upright.save(out, format="JPEG", quality=JPEG_QUALITY)
     return out.getvalue()
 

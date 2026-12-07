@@ -1,0 +1,62 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.label {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.input {
+  min-height: var(--sf-size-control-lg);
+  padding: var(--sf-space-3);
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-md);
+  outline: none;
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  resize: vertical;
+}
+
+.input:hover {
+  border-color: var(--sf-color-border-input-hover);
+}
+
+/* TextField ile aynı 2 px odak kenarı. */
+.input:focus {
+  border-color: var(--sf-color-border-input-focus);
+  box-shadow: inset 0 0 0 var(--sf-border-width-default)
+    var(--sf-color-border-input-focus);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--sf-color-border-input-error);
+}
+
+.helper,
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  margin: 0;
+  font: var(--sf-font-body-sm);
+}
+
+.helper {
+  color: var(--sf-color-text-secondary);
+}
+
+.error {
+  color: var(--sf-color-text-danger);
+}
+
+.errorIcon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-danger);
+}

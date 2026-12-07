@@ -77,6 +77,11 @@
     var(--sf-color-border-default);
 }
 
+/* İş emri numarası ve km bölünmez: "2026-0001", "84.260 km". */
+.nowrap {
+  white-space: nowrap;
+}
+
 .deferred {
   display: flex;
   flex-direction: column;

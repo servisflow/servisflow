@@ -9,6 +9,7 @@ from itertools import count
 
 import pytest
 from factories import make_staff, make_vehicle, make_work_order
+from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 
 from servisflow.repository.models import (
@@ -139,6 +140,8 @@ def work_order_row(session, clock, **kw):
         session.add(intake)
         session.flush()
         kw["intake_id"] = intake.id
+    if "vehicle_id" not in kw:
+        kw["vehicle_id"] = session.get(Intake, kw["intake_id"]).vehicle_id
     return WorkOrder(
         **{
             "number": f"IE-T{next(_serial)}",
@@ -339,6 +342,10 @@ INVALID = [
     _case("BR-08", intake_row, complaint=" "),
     _case("BR-08", intake_row, complaint="x" * 1001),
     _case("BR-08", intake_row, complaint=" " * 1000 + "x"),
+    _case("FR-05", intake_row, handed_over_by=" "),
+    _case("FR-05", intake_row, handed_over_by="x" * 101),
+    _case("BR-08", intake_row, km_reason=" "),
+    _case("BR-08", intake_row, km_reason="x" * 201),
     _case("FR-05", photo_row, intake_id=None),
     _case("FR-05", photo_row, size_bytes=MB10 + 1),
     _case("FR-05", photo_row, angle="top"),
@@ -448,3 +455,38 @@ def test_tekil_alan_ikinci_kez_kullanilamaz(session, clock, builder, field):
     session.add(builder(session, clock, **{name: getattr(first, name)}))
     with pytest.raises(IntegrityError):
         session.flush()
+
+
+@pytest.mark.req("BR-08")
+def test_is_emrinin_araci_kabulun_araciyla_ayni_olmali(session, clock):
+    other = make_vehicle(session, clock)
+    session.add(work_order_row(session, clock, vehicle_id=other.id))
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+@pytest.mark.req("BR-08")
+def test_aracin_ikinci_acik_is_emri_reddedilir(session, clock):
+    first = make_work_order(session, clock)
+    second = intake_row(session, clock, vehicle_id=first.vehicle_id)
+    session.add(second)
+    session.flush()
+    session.add(work_order_row(session, clock, intake_id=second.id))
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+@pytest.mark.req("BR-08")
+@pytest.mark.parametrize("status", ["delivered", "cancelled"])
+def test_kapanmis_is_emrinin_aracina_yeni_is_emri_acilir(session, clock, status):
+    first = make_work_order(session, clock)
+    session.execute(
+        update(WorkOrder)
+        .where(WorkOrder.id == first.id)
+        .values(status=status, closed_at=CLOSED_AT, cancel_reason="Deneme")
+    )
+    second = intake_row(session, clock, vehicle_id=first.vehicle_id)
+    session.add(second)
+    session.flush()
+    session.add(work_order_row(session, clock, intake_id=second.id))
+    session.flush()
