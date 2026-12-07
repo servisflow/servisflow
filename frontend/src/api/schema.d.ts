@@ -1004,6 +1004,12 @@ export interface components {
       angle: components["schemas"]["PhotoAngle"];
     };
     /**
+     * PromiseDefault
+     * @description Kabulde iş emrine yazılan teslim sözü (BR-28); İstanbul saatiyle.
+     * @enum {string}
+     */
+    PromiseDefault: "none" | "same_day_18" | "next_day_12" | "next_day_18";
+    /**
      * ProposalIn
      * @description Bulguya bağlı kalem önerisi; fiyat alanı yoktur ve gönderilemez.
      */
@@ -1082,6 +1088,21 @@ export interface components {
       hourly_rate_try: number | string;
       /** Default Vat Rate */
       default_vat_rate: number;
+      /** City District */
+      city_district?: string | null;
+      /** Legal Name */
+      legal_name?: string | null;
+      /** Tax Office */
+      tax_office?: string | null;
+      /** Vkn */
+      vkn?: string | null;
+      /** Invoice Prefix */
+      invoice_prefix?: string | null;
+      /**
+       * Promise Default
+       * @default none
+       */
+      promise_default: string;
     };
     /** SettingsOut */
     SettingsOut: {
@@ -1095,6 +1116,23 @@ export interface components {
       hourly_rate_try: number;
       /** Default Vat Rate */
       default_vat_rate: number;
+      /** City District */
+      city_district: string | null;
+      /** Legal Name */
+      legal_name: string | null;
+      /** Tax Office */
+      tax_office: string | null;
+      /** Vkn Masked */
+      vkn_masked: string | null;
+      /** Invoice Prefix */
+      invoice_prefix: string | null;
+      promise_default: components["schemas"]["PromiseDefault"];
+      /** Updated By Name */
+      updated_by_name: string | null;
+      /** Updated At */
+      updated_at: string | null;
+      /** Next Work Order Number */
+      next_work_order_number: string;
     };
     /** StaffIn */
     StaffIn: {

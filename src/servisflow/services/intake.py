@@ -191,7 +191,7 @@ def _clean_photos(photos: list[PhotoUpload]) -> list[PhotoUpload]:
     ]
 
 
-def _next_number(session: Session, now: datetime) -> str:
+def next_work_order_number(session: Session, now: datetime) -> str:
     """Yıl ve yıl içindeki sıra: `2026-0001`. İş emri silinmediği için sayı
     sırayı verir (BR-16). Kabul satırı yazıldıktan sonra çağrılır; SQLite yazma
     kilidi o andan sonra bu işlemdedir, iki kabul aynı numarayı alamaz."""
@@ -220,7 +220,7 @@ def _write(
     # temizlenirken araya giren kabulün okumasını da görerek yinelenir (BR-08).
     intake.km_reason = _km_reason(session, intake.vehicle_id, intake.km_in, km_reason)
     work_order = WorkOrder(
-        number=_next_number(session, now),
+        number=next_work_order_number(session, now),
         intake_id=intake.id,
         vehicle_id=intake.vehicle_id,
         advisor_id=actor.staff_id,

@@ -267,7 +267,49 @@ def test_ayarlar_once_bos_sonra_kaydedilen_deger(manager):
     assert manager.get("/api/settings").json() == {
         **AYARLAR,
         "phone": "2125550000",
+        "city_district": None,
+        "legal_name": None,
+        "tax_office": None,
+        "vkn_masked": None,
+        "invoice_prefix": None,
+        "promise_default": "none",
+        "updated_by_name": "Deneme Yönetici",
+        "updated_at": "2026-10-22T07:00:00Z",
+        "next_work_order_number": "2026-0001",
     }
+
+
+FATURA = {
+    "city_district": "İstanbul / Kadıköy",
+    "legal_name": "Deneme Otomotiv Ltd. Şti.",
+    "tax_office": "Kadıköy",
+    "vkn": "4540536920",
+    "invoice_prefix": "SFA",
+    "promise_default": "same_day_18",
+}
+
+
+@pytest.mark.req("BR-20")
+def test_fatura_bilgileri_kaydedilir_vkn_yanitta_maskelidir(manager):
+    body = {**AYARLAR, **FATURA}
+    saved = manager.put("/api/settings", json=body, headers=csrf(manager))
+    assert saved.status_code == 200
+    read = manager.get("/api/settings")
+    assert "4540536920" not in saved.text + read.text
+    assert read.json()["vkn_masked"] == "4•••••••20"
+    assert read.json()["invoice_prefix"] == "SFA"
+    # Maskeli değeri bilen ekran VKN'yi göndermezse kayıtlı VKN kalır.
+    body = {**body, "vkn": None, "legal_name": "Yeni Unvan"}
+    manager.put("/api/settings", json=body, headers=csrf(manager))
+    assert manager.get("/api/settings").json()["vkn_masked"] == "4•••••••20"
+
+
+@pytest.mark.req("BR-20")
+def test_gecersiz_vkn_400_mesajda_numara_yok(manager):
+    body = {**AYARLAR, **FATURA, "vkn": "4540536921"}
+    response = manager.put("/api/settings", json=body, headers=csrf(manager))
+    assert response.status_code == 400
+    assert "4540536921" not in response.text
 
 
 @pytest.mark.req("FR-02")

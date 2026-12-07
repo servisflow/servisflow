@@ -132,6 +132,7 @@ describe("SettingsPage [FR-02]", () => {
       address: "Deneme Sok. 1",
       hourly_rate_try: "1750",
       default_vat_rate: 20,
+      promise_default: "none",
     });
   });
 

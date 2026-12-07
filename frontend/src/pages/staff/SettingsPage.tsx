@@ -117,6 +117,7 @@ function ShopSettingsForm({ initial }: { initial: SettingsOut | null }) {
           address: String(form.get("address")),
           hourly_rate_try: String(form.get("hourly_rate")),
           default_vat_rate: Number(form.get("vat")),
+          promise_default: saved?.promise_default ?? "none",
         }),
       );
       setNotice({ kind: "success", text: "Servis bilgileri kaydedildi." });
