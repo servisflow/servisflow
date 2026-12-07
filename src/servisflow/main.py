@@ -12,6 +12,7 @@ import os
 import re
 import secrets
 import sys
+import time
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -30,6 +31,8 @@ from servisflow.services.clock import SystemClock
 FRONTEND_DIST_ENV = "SERVISFLOW_FRONTEND_DIST"
 LINK_KEY_ENV = "SERVISFLOW_LINK_KEY_FILE"
 LINK_KEY_BYTES = 32
+LINK_KEY_WAIT_STEPS = 20  # yarım dosyada en çok 1 saniye beklenir
+LINK_KEY_WAIT_SECONDS = 0.05
 _LINK_TOKEN = re.compile(r"^(/l/|/api/public/links/)[^/?#]+")
 
 
@@ -53,17 +56,32 @@ _MASK_LINK_TOKENS = _MaskLinkTokens()
 def load_link_key(path: Path) -> bytes:
     """Müşteri linki anahtarlarının gizli anahtarı (ADR-011 güncellemesi).
 
-    Dosya yoksa 32 rastgele baytla oluşturulur; varsa okunur. Anahtar
-    veritabanının dışında durur: veritabanını okuyan kişi linki kuramaz.
-    Dosya silinirse danışmanın sonraki "Onay iste"si linki yeniler.
+    Dosya yoksa 32 rastgele baytla, yalnız sahibinin okuyabileceği izinle
+    (POSIX'te 0600) oluşturulur; varsa okunur. Oluşturma tek adımdır
+    (`O_CREAT | O_EXCL`): aynı anda başlayan ikinci süreç dosyayı bulur ve
+    ilkinin yazdığı anahtarı okur. Anahtar veritabanının dışında durur:
+    veritabanını okuyan kişi linki kuramaz. Dosya silinirse danışmanın sonraki
+    "Onay iste"si ya da "Linki göster"i linki yeniler.
     """
-    if not path.exists():
-        with path.open("xb") as file:
-            file.write(secrets.token_bytes(LINK_KEY_BYTES))
-    key = path.read_bytes()
-    if len(key) < LINK_KEY_BYTES:
-        raise ValueError(f"{path}: link anahtarı en az {LINK_KEY_BYTES} bayt olmalı")
-    return key
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    try:
+        descriptor = os.open(path, flags, 0o600)
+    except FileExistsError:
+        return _read_link_key(path)
+    with os.fdopen(descriptor, "wb") as file:
+        file.write(secrets.token_bytes(LINK_KEY_BYTES))
+    return _read_link_key(path)
+
+
+def _read_link_key(path: Path) -> bytes:
+    """Dosyayı oluşturan süreç anahtarı henüz yazmamış olabilir; kısa bir süre
+    beklenir. Süre sonunda da kısaysa dosya bozuktur."""
+    for _ in range(LINK_KEY_WAIT_STEPS):
+        key = path.read_bytes()
+        if len(key) >= LINK_KEY_BYTES:
+            return key
+        time.sleep(LINK_KEY_WAIT_SECONDS)
+    raise ValueError(f"{path}: link anahtarı en az {LINK_KEY_BYTES} bayt olmalı")
 
 
 def create_app() -> FastAPI:
