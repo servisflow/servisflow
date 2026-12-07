@@ -46,6 +46,25 @@ function tab(name: string) {
 }
 
 describe("Tabs [NFR-10]", () => {
+  it.fails(
+    "Alt, Ctrl ya da Meta ile ok tuşu tarayıcıya kalır (Alt+← geri gider)",
+    () => {
+      const onChange = renderTabs();
+
+      for (const modifier of ["altKey", "ctrlKey", "metaKey"]) {
+        const event = new KeyboardEvent("keydown", {
+          key: "ArrowLeft",
+          [modifier]: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        tab("Kalemler 6").dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(onChange).not.toHaveBeenCalled();
+    },
+  );
+
   it("adlı bir sekme listesidir; sayı sekmenin adına dahildir", () => {
     renderTabs();
 
