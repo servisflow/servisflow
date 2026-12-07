@@ -77,6 +77,7 @@ EXIF = "Fotoğrafta konum bilgisi ve başka meta veri yok (NFR-12 · ADR-012)"
 OPEN_ORDER = "Bir aracın en fazla 1 açık iş emri olur (BR-08 · FR-05)"
 CSRF = "Durumu değiştiren her API yolu CSRF denetiminden geçer (NFR-14)"
 LINK = "Geçersiz, kapanmış ve hiç var olmamış link anahtarı aynı yanıtı alır (NFR-05)"
+DECISION = "Müşteri kararı kesindir; iki kanaldan yalnız 1 karar yazılır (D3, D4)"
 PHOTO = "Fotoğraf türü içerikten denetlenir; boyut sınırı vardır (ADR-012)"
 TCKN = "TCKN ve VKN yalnız fatura bilgisinde durur (BR-07 · BR-20)"
 HISTORY = "Durum geçişinin zamanı ve yapanı kaydedilir (FR-07)"
@@ -91,6 +92,7 @@ FORBIDDEN_API = "python tools/check_forbidden_api.py src"
 BANDIT = "bandit -r src -t B311,B608"
 MONEY_PY = "src/servisflow/services/money.py"
 PHOTOS_PY = "src/servisflow/services/photos.py"
+APPROVALS_PY = "src/servisflow/services/approvals.py"
 APP_PY = "src/servisflow/api/app.py"
 LOGIN = "frontend/src/pages/staff/LoginPage.tsx"
 BUTTON_CSS = "frontend/src/components/Button/Button.module.css"
@@ -535,13 +537,47 @@ CASES = (
         LINK,
         (
             replace(
-                PHOTOS_PY,
-                "    ):\n        raise NotFoundError(LINK_NOT_FOUND)\n",
-                '    ):\n        raise NotFoundError("Bu iş emri kapandı.")\n',
+                APPROVALS_PY,
+                "    if work_order is None or work_order.status in CLOSED_STATUSES:\n"
+                "        raise NotFoundError(LINK_INVALID)\n",
+                "    if work_order is None:\n"
+                "        raise NotFoundError(LINK_INVALID)\n"
+                "    if work_order.status in CLOSED_STATUSES:\n"
+                '        raise NotFoundError("Bu iş emri kapandı.")\n',
             ),
         ),
-        "pytest -q tests/test_photos.py -k link",
-        "test_gecersiz_kapanmis_ve_baska_is_emrine_ait_link_ayni_yaniti_alir",
+        "pytest -q tests/test_approvals.py -k ayni_yaniti",
+        "test_gecersiz_iptal_ve_teslim_edilmis_link_ayni_yaniti_alir",
+    ),
+    Case(
+        "karar-once-oku-sonra-yaz",
+        DECISION,
+        (
+            # Biçimsel modelin saf yöntemi (Atomic = FALSE): kalemin kararı ve
+            # iş emrinin durumu yazmadan önce denetlenmez.
+            replace(
+                APPROVALS_PY,
+                "    proposed = {\n"
+                "        line.id for line in lines"
+                " if line.approval_status == ApprovalStatus.PROPOSED\n"
+                "    }\n",
+                "    proposed = {line.id for line in lines}\n",
+            ),
+            replace(
+                APPROVALS_PY,
+                "    if work_order.status != Status.AWAITING_APPROVAL:\n"
+                "        raise ConflictError(NOT_AWAITING)\n",
+                "",
+            ),
+            replace(
+                APPROVALS_PY,
+                "                LineItem.approval_status == ApprovalStatus.PROPOSED,\n"
+                "                LineItem.work_order_id.in_(awaiting),\n",
+                "",
+            ),
+        ),
+        "pytest -q tests/test_approvals.py -k 'kaydedilmez or degistirmez'",
+        "FAILED tests/test_approvals.py::test_telefon_kararindan_sonra_link_karari",
     ),
     Case(
         "foto-tur",
