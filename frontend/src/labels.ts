@@ -22,6 +22,18 @@ export const APPROVAL_LABELS = {
   deferred: "Ertelendi",
 } as const;
 export type ApprovalStatus = keyof typeof APPROVAL_LABELS;
+/** Ek iş için verilen karar: Onayla ya da Şimdilik değil (FR-12). */
+export type Decision = Exclude<ApprovalStatus, "proposed">;
+
+// Onayın geldiği kanal (FR-12, FR-13).
+export const APPROVAL_CHANNEL_LABELS: Record<
+  components["schemas"]["ApprovalChannel"],
+  string
+> = {
+  in_person: "Yüz yüze",
+  link: "Link",
+  phone: "Telefon",
+};
 
 // Bulgu rengi ve anlamı (BR-13); renk her yerde anlamıyla birlikte yazılır.
 export const FINDING_COLOR_LABELS = {

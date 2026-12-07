@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { WorkOrderOut } from "../../api/workorders";
 import styles from "./OrderSummary.module.css";
 import pageStyles from "./StaffPage.module.css";
@@ -7,9 +8,16 @@ import { formatKurus } from "./workOrderFormat";
  * Özet kartı (S5): iş emrinin tutarları. İş emri toplamı yalnız onaylı
  * kalemlerdir; önerilen ve ertelenen ayrıdır (BR-09). "Hepsi onaylanırsa"
  * onaylı ile önerilen toplamın toplamıdır. Tutarları sunucu hesaplar (BR-03);
- * ekran yalnız gösterir.
+ * ekran yalnız gösterir. `children` tutarların altındaki eylemlerdir (S5b:
+ * "Onay iste").
  */
-export function OrderSummary({ detail }: { detail: WorkOrderOut }) {
+export function OrderSummary({
+  detail,
+  children,
+}: {
+  detail: WorkOrderOut;
+  children?: ReactNode;
+}) {
   const { approved, proposed, deferred, unpriced } = detail.totals;
   return (
     <section className={pageStyles.panel} aria-labelledby="summary-title">
@@ -47,6 +55,7 @@ export function OrderSummary({ detail }: { detail: WorkOrderOut }) {
           />
         )}
       </dl>
+      {children}
     </section>
   );
 }

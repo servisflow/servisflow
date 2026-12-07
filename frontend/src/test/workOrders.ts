@@ -36,6 +36,7 @@ export const DETAIL: WorkOrderOut = {
     },
   ],
   transitions: ["cancelled"],
+  approvals: [],
   lines_open: true,
   defaults: { hourly_rate_try: 1500, vat_rate: 20 },
 };

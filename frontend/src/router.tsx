@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from "react-router";
+import { ApprovalPage } from "./pages/customer/ApprovalPage";
 import { HomePage } from "./pages/staff/HomePage";
 import { IntakePage } from "./pages/staff/IntakePage";
 import { JobPage } from "./pages/staff/JobPage";
@@ -54,5 +55,7 @@ export const routes: RouteObject[] = [
       { path: "/ayarlar", element: <SettingsPage />, handle: title("Ayarlar") },
     ],
   },
+  // Müşterinin onay linki (UC-06): personel kabuğu dışında, oturumsuz.
+  { path: "/l/:token", element: <ApprovalPage /> },
   { path: "*", element: <Navigate to="/" replace /> },
 ];
