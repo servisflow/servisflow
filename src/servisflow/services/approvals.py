@@ -61,7 +61,12 @@ from servisflow.services.photos import sanitize_signature
 from servisflow.services.shop import public_contact
 from servisflow.services.text import clean_text
 from servisflow.services.vehicles import format_plate
-from servisflow.services.workflow import Status, offer_round, transition
+from servisflow.services.workflow import (
+    Status,
+    offer_round,
+    priced_proposal,
+    transition,
+)
 from servisflow.services.workorders import line_amounts
 
 NAME_MAX = 100
@@ -251,8 +256,9 @@ def request_approval(
 ) -> ApprovalRequest:
     """ "Onay iste" (UC-06 2): iş emri Onay bekliyor'a geçer; link ve mesaj.
 
-    Fiyatı eksik önerilen kalem varken ya da önerilen kalem yokken geçiş
-    `workflow.GUARDS` ile reddedilir (2a). Onay bekliyor'daki iş emrinde istek
+    Fiyatı eksik önerilen kalem varken ya da önerilen kalem yokken istek
+    reddedilir (2a); iş emri zaten Onay bekliyor'da olsa da (7a'dan sonra
+    önerilen kalem kalmamış olabilir). Onay bekliyor'daki iş emrinde istek
     durumu değiştirmez ve aynı linki verir (çift tıklama, yeniden gönderim).
     """
     require(actor, Action.REQUEST_APPROVAL)
@@ -261,6 +267,7 @@ def request_approval(
         raise NotFoundError(NOT_FOUND)
     if work_order.status not in REQUEST_STATUSES:
         raise ConflictError(REQUEST_CLOSED)
+    priced_proposal(session, work_order)
     transition(session, clock, SYSTEM, work_order_id, Status.AWAITING_APPROVAL)
     token = _link_token(session, clock, work_order_id, link_key)
     return _message(session, work_order, f"{base_url.rstrip('/')}/{LINK_PATH}{token}")
