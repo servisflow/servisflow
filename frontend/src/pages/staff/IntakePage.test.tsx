@@ -79,6 +79,8 @@ describe("IntakePage [FR-05]", () => {
       ...CARD_5({ last_reading: LAST }),
       [`POST ${POST}`]: () =>
         json(201, { work_order_id: 7, number: "2026-0001" }),
+      "GET /api/work-orders/7": () =>
+        json(404, { message: "İş emri bulunamadı." }),
       "GET /api/work-orders/7/intake": () =>
         json(404, { message: "İş emri bulunamadı." }),
     });

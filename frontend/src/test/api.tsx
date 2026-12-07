@@ -51,6 +51,21 @@ export const SYNTHETIC_CARD: VehicleCard = {
   last_reading: null,
   open_work_order: null,
 };
+/** Boş atölye panosu: kolonlarda iş yok (FR-08). Danışmanın ilk ekranı panodur. */
+export const EMPTY_BOARD = {
+  "GET /api/board": () =>
+    json(200, {
+      columns: [
+        "open",
+        "diagnosis",
+        "awaiting_approval",
+        "in_progress",
+        "awaiting_parts",
+        "ready",
+      ].map((status) => ({ status, cards: [] })),
+    }),
+};
+
 export const json = async (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,

@@ -43,6 +43,7 @@ PHOTO_MAX_BYTES = 10 * 1024 * 1024  # YN-05
 MIN_PRICE_KURUS = 100  # 1 TL, tam TL (BR-02)
 MAX_PRICE_KURUS = 100_000_000  # 1.000.000 TL (BR-02)
 MAX_QUANTITY_X100 = 100_000  # 1.000 birim (BR-02)
+MAX_HOURS_X100 = 10_000  # 100 saat işçilik (BR-02)
 # Model yılı için gereksinimde sınır yok; servis üst sınırı saatten (gelecek yıl)
 # alır, veritabanı yalnız açıkça yanlış değerleri reddeder.
 MIN_MODEL_YEAR = 1900
@@ -344,7 +345,11 @@ class Finding(Base):
 
 
 class LineItem(Base):
-    """İşçilik ya da parça kalemi; `unit_price_kurus` boşsa fiyatsız öneridir."""
+    """İşçilik ya da parça kalemi; `unit_price_kurus` boşsa fiyatsız öneridir.
+
+    İşçilikte `quantity_x100` süredir (saat), `unit_price_kurus` saat ücretidir.
+    Onaylı kalemin fiyatı vardır (BR-10).
+    """
 
     __tablename__ = "line_item"
     __table_args__ = (
@@ -354,6 +359,12 @@ class LineItem(Base):
             f" AND quantity_x100 BETWEEN 1 AND {MAX_QUANTITY_X100}",
             name="ck_line_quantity",
         ),
+        CheckConstraint(
+            f"kind <> '{LineKind.LABOR}' OR quantity_x100 <= {MAX_HOURS_X100}",
+            name="ck_line_labor_hours",
+        ),
+        CheckConstraint(_length("description", 1, 200), name="ck_line_description"),
+        CheckConstraint(_length("unit", 1, 20), name="ck_line_unit"),
         CheckConstraint(
             f"unit_price_kurus IS NULL OR ({_whole_kurus('unit_price_kurus')})",
             name="ck_line_unit_price",
@@ -370,6 +381,11 @@ class LineItem(Base):
             f"approval_status <> '{ApprovalStatus.APPROVED}'"
             " OR approval_channel IS NOT NULL",
             name="ck_line_approved_channel",
+        ),
+        CheckConstraint(
+            f"approval_status <> '{ApprovalStatus.APPROVED}'"
+            " OR unit_price_kurus IS NOT NULL",
+            name="ck_line_approved_priced",
         ),
     )
 

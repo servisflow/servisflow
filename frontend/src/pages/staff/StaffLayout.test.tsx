@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  EMPTY_BOARD,
   json,
   mockApi,
   renderAt,
@@ -34,9 +35,7 @@ describe("StaffLayout oturum [FR-01]", () => {
     mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
     renderAt("/");
 
-    expect(
-      await screen.findByRole("heading", { name: "Hoş geldiniz, Murat Kaya" }),
-    ).toBeVisible();
+    expect(await screen.findByText("Murat Kaya")).toBeVisible();
     expect(screen.getByText("Danışman")).toBeVisible();
   });
 
@@ -137,6 +136,7 @@ describe("StaffLayout çıkış [FR-01, NFR-14]", () => {
       "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
       "POST /api/auth/logout": () =>
         json(403, { message: "Bu işlem için yetkiniz yok." }),
+      ...EMPTY_BOARD,
     });
     const router = renderAt("/");
 

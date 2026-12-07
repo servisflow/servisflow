@@ -32,10 +32,18 @@ CSRF_EXEMPT = frozenset(
 def db_session(request: Request) -> Iterator[Session]:
     """İstek başına tek işlem: başarıda commit; hatada kapanış işlemi geri alır.
 
+    Durumu değiştiren istek işlemi `BEGIN IMMEDIATE` ile açar: SQLite'ın
+    yazma kilidi ilk okumadan önce alınır ve commit'e kadar tutulur. Servisin
+    okuyup denetlediği koşulu, yazmasından önce başka bir istek değiştiremez;
+    diğer yazan istekler sırayla bekler (NFR-07). Kilit olmadan sürücü işlemi
+    ilk yazmada açar ve öncesindeki okumalar işlemin dışında kalır.
+
     `scope="function"` ile commit yanıt gönderilmeden önce yapılır; commit
     hatası istemciye başarı olarak dönmez.
     """
     with request.app.state.session_factory() as session:
+        if request.method in UNSAFE_METHODS:
+            session.connection().exec_driver_sql("BEGIN IMMEDIATE")
         yield session
         session.commit()
 

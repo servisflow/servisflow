@@ -12,7 +12,7 @@ import pytest
 from factories import make_staff
 from fastapi.routing import iter_route_contexts
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 
 from servisflow.api.app import build_app
 from servisflow.api.deps import CSRF_EXEMPT, UNSAFE_METHODS, DbSession
@@ -191,6 +191,48 @@ def test_durumu_degistiren_her_yol_csrf_denetler(app, client):
         assert response.json().keys() == {"message"}
         checked.append(f"{method} {route.path}")
     assert "POST /api/auth/logout" in checked
+
+
+@pytest.mark.req("NFR-07")
+def test_durumu_degistiren_her_istek_yazma_kilidiyle_baslar(app, client, factory):
+    """Her POST, PUT, PATCH ve DELETE yolunun kullandığı her bağlantı işlemi
+    `BEGIN IMMEDIATE` ile açar. Kilit, isteğin ilk okumasından önce alınır;
+    denetim ile yazma arasına başka bir istek giremez (NFR-07). Okuma
+    istekleri kilit almaz."""
+    statements = []
+
+    def record(conn, _cursor, statement, *_):
+        statements.append((id(conn.connection.dbapi_connection), statement))
+
+    def first_statements(method, path):
+        statements.clear()
+        client.request(method, path, json={}, headers=headers)
+        first = {}
+        for connection, statement in statements:
+            first.setdefault(connection, statement)
+        return list(first.values())
+
+    routes = sorted(
+        (route.path == "/api/auth/logout", method, route.path_format)
+        for route in iter_route_contexts(app.routes)
+        for method in (route.methods or set()) & UNSAFE_METHODS
+    )
+    engine = factory.kw["bind"]
+    login(client)
+    headers = csrf_header(client)
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        assert "BEGIN IMMEDIATE" not in first_statements("GET", "/api/auth/me")
+        wrong = []
+        for _, method, path_format in routes:
+            path = re.sub(r"{[^}]+}", "1", path_format)
+            opened = first_statements(method, path)
+            if set(opened) != {"BEGIN IMMEDIATE"}:
+                wrong.append((method, path, opened))
+        assert wrong == []
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+    assert len(routes) > 10
 
 
 ERRORS = {

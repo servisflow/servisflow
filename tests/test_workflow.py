@@ -255,6 +255,20 @@ def test_iptal_gerekcesiz_ya_da_uzun_gerekceyle_yapilamaz(
 
 
 @pytest.mark.req("BR-12")
+@pytest.mark.parametrize("reason", ["\x00", "\x01", "Müşteri\x1bvazgeçti"])
+def test_iptal_gerekcesi_denetim_karakteri_iceremez(
+    session, clock, staff, work_order, reason
+):
+    """Gerekçe ekranda görünmeyen karakter taşımaz; NUL veritabanı kısıtına
+    takılıp 500 verirdi. Gerekçe her metin alanı gibi `clean_text`'ten geçer."""
+    with pytest.raises(ValidationError, match="denetim karakteri"):
+        transition(
+            session, clock, actor_of(staff, A), work_order.id, Status.CANCELLED, reason
+        )
+    assert session.get(WorkOrder, work_order.id).status == "open"
+
+
+@pytest.mark.req("BR-12")
 def test_iptal_gerekceyi_ve_kapanis_zamanini_yazar(session, clock, staff, work_order):
     reason = "x" * 200
     result = transition(
@@ -280,6 +294,31 @@ def test_onerilen_kalem_varken_ek_is_yok_denemez(session, clock, staff, work_ord
         transition(
             session, clock, actor_of(staff, T), work_order.id, Status.IN_PROGRESS
         )
+
+
+@pytest.mark.req("BR-12")
+def test_onerilen_kalem_varken_isler_bitti_denemez(session, clock, staff, work_order):
+    """Biçimsel modeldeki `WorkDone`: önerilen kalem varken Teslime hazır olmaz.
+
+    Olmasaydı iş emri kapanamaz (KT-3) ve önerilen kalem karara bağlanamazdı,
+    çünkü Teslime hazır'dan Onay bekliyor'a geçiş yoktur."""
+    put_in(session, clock, work_order, "in_progress")
+    make_line(session, clock, work_order, "proposed")
+    with pytest.raises(ConflictError):
+        transition(session, clock, actor_of(staff, T), work_order.id, Status.READY)
+    session.refresh(work_order)
+    assert work_order.status == "in_progress"
+
+
+@pytest.mark.req("BR-12")
+@pytest.mark.parametrize("target", ["diagnosis", "in_progress"])
+def test_teknisyen_atanmadan_acik_is_emri_ilerlemez(session, clock, staff, target):
+    """BR-12: Açık'tan çıkışı danışman "teknisyen atayınca" tetikler."""
+    unassigned = make_work_order(session, clock, staff[A])
+    with pytest.raises(ConflictError):
+        transition(session, clock, actor_of(staff, A), unassigned.id, Status(target))
+    session.refresh(unassigned)
+    assert unassigned.status == "open"
 
 
 @pytest.mark.req("BR-12")
@@ -350,7 +389,8 @@ def test_iki_sekmeden_ayni_anda_gecis(
     """İkinci sekme eski durumu görür; tek koşullu güncelleme yarışı çözer (R-10)."""
     first, second = two_sessions
     advisor_row = make_staff(first, Role.ADVISOR)
-    work_order = make_work_order(first, clock, advisor_row)
+    technician = make_staff(first, Role.TECHNICIAN)
+    work_order = make_work_order(first, clock, advisor_row, technician)
     first.commit()
     advisor = Actor(advisor_row.id, Role.ADVISOR)
     stale = first.get(WorkOrder, work_order.id)

@@ -2,8 +2,12 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { IntakeOut } from "../../api/intake";
 import { json, mockApi, renderAt, SYNTHETIC_ME } from "../../test/api";
+import { DETAIL } from "../../test/workOrders";
 
-const ME = { "GET /api/auth/me": () => json(200, SYNTHETIC_ME) };
+const ME = {
+  "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+  "GET /api/work-orders/7": () => json(200, DETAIL),
+};
 
 /** Sentetik kabul kaydı; kişi ve plaka uydurmadır. */
 const RECORD: IntakeOut = {
@@ -57,7 +61,9 @@ describe("WorkOrderPage [FR-05]", () => {
     expect(fact("Teslim alan")).toHaveTextContent("Murat Kaya");
     expect(screen.queryByText("Düşük km gerekçesi")).not.toBeInTheDocument();
     expect(screen.getByText(/Klima soğutmuyor/)).toBeVisible();
-    const photos = within(screen.getByRole("list"));
+    const photos = within(
+      screen.getByRole("list", { name: "Kabul fotoğrafları" }),
+    );
     expect(photos.getByRole("img", { name: "Ön fotoğrafı" })).toHaveAttribute(
       "src",
       "/api/photos/11",

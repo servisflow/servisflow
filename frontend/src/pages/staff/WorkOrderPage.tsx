@@ -1,28 +1,30 @@
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, LayoutGrid, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useOutletContext, useParams } from "react-router";
 import { errorMessage } from "../../api/client";
 import { fetchIntake, photoUrl, type IntakeOut } from "../../api/intake";
+import { fetchWorkOrder, type WorkOrderOut } from "../../api/workorders";
 import { LicensePlate } from "../../components/LicensePlate/LicensePlate";
 import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
-import { PHOTO_ANGLE_LABELS, type IntakeAngle } from "../../labels";
+import {
+  PHOTO_ANGLE_LABELS,
+  STATUS_LABELS,
+  type IntakeAngle,
+} from "../../labels";
+import { LineItems } from "./LineItems";
+import type { StaffContext } from "./StaffLayout";
 import pageStyles from "./StaffPage.module.css";
 import { formatKm } from "./useVehicleCard";
+import { formatDateTime } from "./workOrderFormat";
 import styles from "./WorkOrderPage.module.css";
+import { StatusActions, WorkOrderPlan } from "./WorkOrderPlan";
 
 type Loaded =
   | { kind: "loading"; id: string }
-  | { kind: "loaded"; id: string; record: IntakeOut }
+  | { kind: "loaded"; id: string; detail: WorkOrderOut; record: IntakeOut }
   | { kind: "failed"; id: string; message: string };
 
-const DATE_TIME = new Intl.DateTimeFormat("tr-TR", {
-  timeZone: "Europe/Istanbul",
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const CLOSED = new Set(["delivered", "cancelled"]);
 
 /** Fotoğrafın adı; birden çok hasar fotoğrafı sırayla numaralanır. */
 function photoLabels(photos: IntakeOut["photos"]) {
@@ -38,12 +40,14 @@ function photoLabels(photos: IntakeOut["photos"]) {
   });
 }
 
-function useIntake(id: string): Loaded {
+/** İş emri detayı ve kabul belgesi; değişiklikten sonra detay yanıtla yenilenir. */
+function useWorkOrder(id: string) {
   const [loaded, setLoaded] = useState<Loaded>({ kind: "loading", id });
   useEffect(() => {
     let active = true;
-    fetchIntake(id).then(
-      (record) => active && setLoaded({ kind: "loaded", id, record }),
+    Promise.all([fetchWorkOrder(id), fetchIntake(id)]).then(
+      ([detail, record]) =>
+        active && setLoaded({ kind: "loaded", id, detail, record }),
       (error: unknown) =>
         active &&
         setLoaded({ kind: "failed", id, message: errorMessage(error) }),
@@ -52,17 +56,23 @@ function useIntake(id: string): Loaded {
       active = false;
     };
   }, [id]);
-  return loaded.id === id ? loaded : { kind: "loading", id };
+  const apply = (detail: WorkOrderOut) =>
+    setLoaded((current) =>
+      current.kind === "loaded" ? { ...current, detail } : current,
+    );
+  const current: Loaded = loaded.id === id ? loaded : { kind: "loading", id };
+  return { loaded: current, apply };
 }
 
 /**
- * İş emri (S5'in başlığı) ve kilitli kabul belgesi (UC-03). Kabul belgesi salt
- * okunurdur; değiştiren bir eylem yoktur (BR-08). Kalemler, durum geçişleri ve
- * pano UC-04 ile gelir.
+ * İş emri detayı (S5; UC-04). Danışman teknisyen atar, söz verilen zamanı
+ * girer, kalem ekler ve durumu değiştirir (FR-06, FR-07). Her geçiş zamanı ve
+ * yapanıyla geçmişte görünür. Kabul belgesi salt okunurdur (BR-08).
  */
 export function WorkOrderPage() {
   const { id = "" } = useParams();
-  const loaded = useIntake(id);
+  const { me } = useOutletContext<StaffContext>();
+  const { loaded, apply } = useWorkOrder(id);
   if (loaded.kind === "failed") {
     return (
       <p role="alert" className={pageStyles.alert}>
@@ -73,40 +83,100 @@ export function WorkOrderPage() {
   if (loaded.kind === "loading") {
     return <p className={pageStyles.muted}>İş emri yükleniyor…</p>;
   }
-  const { record } = loaded;
+  const { detail, record } = loaded;
+  const manages =
+    me.permissions.includes("manage_work_order") && !CLOSED.has(detail.status);
   return (
     <>
-      <WorkOrderHeader record={record} />
+      <WorkOrderHeader detail={detail} />
+      {manages && <WorkOrderPlan detail={detail} onChange={apply} />}
+      {detail.transitions.length > 0 && (
+        <StatusActions detail={detail} onChange={apply} />
+      )}
+      <LineItems detail={detail} onChange={apply} />
+      <StatusHistory detail={detail} />
       <IntakeDocument record={record} />
     </>
   );
 }
 
-function WorkOrderHeader({ record }: { record: IntakeOut }) {
-  const vehicle = [record.brand, record.model, record.model_year]
+function WorkOrderHeader({ detail }: { detail: WorkOrderOut }) {
+  const vehicle = [detail.brand, detail.model, detail.model_year]
     .filter(Boolean)
     .join(" ");
   return (
     <section className={pageStyles.panel} aria-labelledby="work-order-title">
       <div className={styles.header}>
         <h1 id="work-order-title" className={pageStyles.title}>
-          {`İş emri ${record.number}`}
+          {`İş emri ${detail.number}`}
         </h1>
-        <StatusBadge status={record.status} />
+        <StatusBadge status={detail.status} />
+        {detail.late && <span className={styles.late}>Gecikti</span>}
       </div>
       <div className={styles.vehicle}>
         <LicensePlate
-          plate={record.plate}
-          region={record.plate_foreign ? "foreign" : "tr"}
+          plate={detail.plate}
+          region={detail.plate_foreign ? "foreign" : "tr"}
         />
         <p className={styles.vehicleText}>
-          {`${vehicle} · ${record.owner_name}`}
+          {`${vehicle} · ${detail.owner_name}`}
         </p>
       </div>
-      <Link to={`/araclar/${record.vehicle_id}`} className={pageStyles.link}>
-        <ArrowLeft className={pageStyles.linkIcon} aria-hidden />
-        Araç kartı
-      </Link>
+      <dl className={styles.facts}>
+        <Fact term="Danışman" value={detail.advisor_name} />
+        <Fact term="Teknisyen" value={detail.technician_name ?? "Atanmadı"} />
+        <Fact
+          term="Söz verilen teslim"
+          value={
+            detail.promised_at
+              ? `${formatDateTime(detail.promised_at)}${detail.late ? " · gecikti" : ""}`
+              : "Girilmedi"
+          }
+        />
+        <Fact term="Açılış" value={formatDateTime(detail.opened_at)} />
+        {detail.cancel_reason && (
+          <Fact term="İptal gerekçesi" value={detail.cancel_reason} />
+        )}
+      </dl>
+      <div className={pageStyles.links}>
+        <Link to="/" className={pageStyles.link}>
+          <LayoutGrid className={pageStyles.linkIcon} aria-hidden />
+          Atölye panosu
+        </Link>
+        <Link to={`/araclar/${detail.vehicle_id}`} className={pageStyles.link}>
+          <ArrowLeft className={pageStyles.linkIcon} aria-hidden />
+          Araç kartı
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** Geçiş geçmişi, zaman sırasıyla; zamanı ve yapanı yazar (FR-07). */
+function StatusHistory({ detail }: { detail: WorkOrderOut }) {
+  return (
+    <section className={pageStyles.panel} aria-labelledby="history-title">
+      <h2 id="history-title" className={pageStyles.sectionTitle}>
+        Durum geçmişi
+      </h2>
+      <ol className={styles.history}>
+        {detail.history.map((entry, index) => (
+          <li key={index} className={styles.historyItem}>
+            <span className={styles.historyTime}>
+              {formatDateTime(entry.changed_at)}
+            </span>
+            <span className={styles.value}>
+              {entry.from_status
+                ? `${STATUS_LABELS[entry.from_status]} → ${STATUS_LABELS[entry.to_status]}`
+                : `${STATUS_LABELS[entry.to_status]} (iş emri açıldı)`}
+            </span>
+            <span className={styles.term}>{entry.staff_name ?? "Sistem"}</span>
+            {entry.reason && (
+              <span className={styles.term}>{`Gerekçe: ${entry.reason}`}</span>
+            )}
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -132,7 +202,7 @@ function IntakeDocument({ record }: { record: IntakeOut }) {
         <Fact term="Teslim eden" value={record.handed_over_by} />
         <Fact
           term="Teslim zamanı"
-          value={DATE_TIME.format(new Date(record.handed_over_at))}
+          value={formatDateTime(record.handed_over_at)}
         />
         <Fact term="Teslim alan" value={record.received_by} />
         <Fact term="Kabul beyanı" value="Onaylandı" />
@@ -143,7 +213,7 @@ function IntakeDocument({ record }: { record: IntakeOut }) {
       </div>
       <div className={styles.block}>
         <h3 className={styles.subTitle}>Fotoğraflar</h3>
-        <ul className={styles.photos}>
+        <ul className={styles.photos} aria-label="Kabul fotoğrafları">
           {record.photos.map((photo, index) => {
             const label = labels[index];
             return (
