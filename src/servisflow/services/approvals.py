@@ -67,7 +67,7 @@ from servisflow.services.workflow import (
     priced_proposal,
     transition,
 )
-from servisflow.services.workorders import line_amounts
+from servisflow.services.workorders import has_approval_link, line_amounts
 
 NAME_MAX = 100
 # Onay istenebilen durumlar; Onay bekliyor'da istek aynı linki yeniden verir.
@@ -91,6 +91,8 @@ DECIDED_OTHERWISE = (
     "Bu kalemler için karar daha önce verildi. Kayıtlı kararlar gösteriliyor."
 )
 NOT_AWAITING = "Bu iş emri şu anda onay beklemiyor."
+NO_LINK = "Bu iş emri için henüz onay istenmedi; linki yok."
+LINK_CLOSED = "Kapanmış iş emrinin linki kapalıdır."
 STALE = "Sayfadaki kalemler değişti. Sayfayı yenileyip yeniden karar verin."
 
 
@@ -222,9 +224,13 @@ def _link_token(
     return token
 
 
-def open_link(session: Session, token: str) -> WorkOrder:
+def open_link(session: Session, link_key: bytes, token: str) -> WorkOrder:
     """Anahtarın iş emri. Bilinmeyen anahtar ve kapanmış iş emri aynı hatayı
     alır; hangisi olduğu sızmaz (NFR-05, BR-11).
+
+    Anahtar, sunucunun bugünkü link anahtarıyla satırdaki tohumdan
+    türetilen anahtar olmalıdır: sunucu anahtarı değişince eski anahtarla
+    türetilen bütün linkler hemen kapanır (ADR-011).
 
     Yalnız okur. Müşteri yolları bunu yazma kilidinden önce de çağırır:
     geçersiz link veritabanına yazmaz ve kilit istemez. Satırlar her çağrıda
@@ -240,6 +246,8 @@ def open_link(session: Session, token: str) -> WorkOrder:
     )
     if work_order is None or work_order.status in CLOSED_STATUSES:
         raise NotFoundError(LINK_INVALID)
+    if not hmac.compare_digest(_derive_token(link_key, link.token_seed), token):
+        raise NotFoundError(LINK_INVALID)
     return work_order
 
 
@@ -247,15 +255,22 @@ def open_link(session: Session, token: str) -> WorkOrder:
 
 
 def _message(session: Session, work_order: WorkOrder, url: str) -> ApprovalRequest:
+    """Onay bekliyor'da karar çağrısı; başka durumda kayıtların bağlantısı."""
     vehicle = session.get(Vehicle, work_order.vehicle_id)
     phone = session.get(Customer, vehicle.customer_id).phone
     settings = session.get(ShopSettings, 1)
     shop = settings.name if settings else SHOP_FALLBACK
     plate = format_plate(vehicle.plate_normalized, vehicle.plate_foreign)
-    message = (
-        f"Merhaba, {shop} olarak {plate} plakalı aracınızı inceledik."
-        f" Ek iş önerilerimizi fotoğraflarıyla görüp karar vermek için: {url}"
-    )
+    if work_order.status == Status.AWAITING_APPROVAL:
+        message = (
+            f"Merhaba, {shop} olarak {plate} plakalı aracınızı inceledik."
+            f" Ek iş önerilerimizi fotoğraflarıyla görüp karar vermek için: {url}"
+        )
+    else:
+        message = (
+            f"Merhaba, {shop} olarak {plate} plakalı aracınızın bulgularını"
+            f" ve kararlarınızı buradan görebilirsiniz: {url}"
+        )
     return ApprovalRequest(
         url=url,
         message=message,
@@ -287,6 +302,30 @@ def request_approval(
         raise ConflictError(REQUEST_CLOSED)
     priced_proposal(session, work_order)
     transition(session, clock, SYSTEM, work_order_id, Status.AWAITING_APPROVAL)
+    token = _link_token(session, clock, work_order_id, link_key)
+    return _message(session, work_order, f"{base_url.rstrip('/')}/{LINK_PATH}{token}")
+
+
+def show_link(
+    session: Session,
+    clock: Clock,
+    actor: Actor,
+    work_order_id: int,
+    link_key: bytes,
+    base_url: str,
+) -> ApprovalRequest:
+    """ "Linki göster" (BR-11, ADR-011): açık iş emrinin linki ve hazır mesaj;
+    durum değişmez. Sunucu anahtarı değiştiyse link yeni tohumla yenilenir
+    (eski link `open_link`'te zaten kapanmıştır). Link yoksa ya da iş emri
+    kapandıysa gösterilmez."""
+    require(actor, Action.REQUEST_APPROVAL)
+    work_order = session.get(WorkOrder, work_order_id)
+    if work_order is None:
+        raise NotFoundError(NOT_FOUND)
+    if work_order.status in CLOSED_STATUSES:
+        raise ConflictError(LINK_CLOSED)
+    if not has_approval_link(session, work_order_id):
+        raise ConflictError(NO_LINK)
     token = _link_token(session, clock, work_order_id, link_key)
     return _message(session, work_order, f"{base_url.rstrip('/')}/{LINK_PATH}{token}")
 
@@ -452,6 +491,7 @@ def sign(
 def submit_customer_decision(
     session: Session,
     clock: Clock,
+    link_key: bytes,
     token: str,
     decisions: Mapping[int, ApprovalStatus],
     seen_round: int,
@@ -462,7 +502,7 @@ def submit_customer_decision(
     İmza ve onay kaydı kararlarla aynı işlemde yazılır. Aynı kararlar ikinci
     kez gelirse hiçbir şey yazılmaz (6a).
     """
-    work_order = open_link(session, token)
+    work_order = open_link(session, link_key, token)
     signature = Signature(
         signer_name=signed.name,
         signer_role=SignerRole.VEHICLE_OWNER,
@@ -569,16 +609,18 @@ def _group(lines: list[LineItem]):
     return accepted, by_finding
 
 
-def customer_view(session: Session, clock: Clock, token: str) -> CustomerView:
+def customer_view(
+    session: Session, clock: Clock, link_key: bytes, token: str
+) -> CustomerView:
     """Linkin sayfası (S9): servis, araç, şikâyet, bulgular ve ek iş kalemleri.
 
     Kapanmış iş emri ve bilinmeyen anahtar aynı hatayı alır (4a) ve
     veritabanına yazmaz: önce okunur, açılma zamanı yalnız geçerli linkte
     yazılır, sonra iş emri kilit altında yeniden okunur.
     """
-    open_link(session, token)
+    open_link(session, link_key, token)
     _mark_opened(session, clock, token)
-    work_order = open_link(session, token)
+    work_order = open_link(session, link_key, token)
     vehicle = session.get(Vehicle, work_order.vehicle_id)
     contact = public_contact(session)
     settings = session.get(ShopSettings, 1)
@@ -615,14 +657,16 @@ def customer_view(session: Session, clock: Clock, token: str) -> CustomerView:
     )
 
 
-def photo_bytes_for_link(session: Session, token: str, photo_id: int) -> bytes:
+def photo_bytes_for_link(
+    session: Session, link_key: bytes, token: str, photo_id: int
+) -> bytes:
     """Müşteri linkinden bulgu fotoğrafı (ADR-011, ADR-012, NFR-12).
 
     Yalnız linkin iş emrindeki bulguların fotoğrafları açılır; kabul
     fotoğrafı, başka iş emrinin fotoğrafı, bilinmeyen anahtar ve kapanmış iş
     emri aynı mesajı alır (NFR-05).
     """
-    work_order = open_link(session, token)
+    work_order = open_link(session, link_key, token)
     owner = session.scalar(
         select(Finding.work_order_id)
         .join(Photo, Photo.finding_id == Finding.id)

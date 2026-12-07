@@ -1,9 +1,10 @@
-import { Copy, MessageCircle, Phone } from "lucide-react";
+import { Copy, Link2, MessageCircle, Phone } from "lucide-react";
 import { useId, useState } from "react";
 import { useOutletContext } from "react-router";
 import {
   recordPhoneDecision,
   requestApproval,
+  showApprovalLink,
   type ApprovalRequestOut,
   type DecisionIn,
 } from "../../api/approvals";
@@ -28,7 +29,8 @@ const REQUEST_STATUSES = new Set([
   "awaiting_approval",
 ]);
 
-type Prepared = Omit<ApprovalRequestOut, "work_order">;
+type Prepared = Omit<ApprovalRequestOut, "work_order"> & { title: string };
+const CLOSED_STATUSES = new Set(["delivered", "cancelled"]);
 type Notice = { message: string; tone: "success" | "danger" };
 
 const priceOf = (line: LineOut) =>
@@ -39,7 +41,9 @@ const priceOf = (line: LineOut) =>
  * (WhatsApp)" iş emrini Onay bekliyor'a geçirir ve hazır mesajı pencerede
  * gösterir; mesajı danışman kendi WhatsApp'ından gönderir, uygulama mesaj
  * göndermez (K2). Fiyatı girilmemiş kalem varken düğme kilitlidir (2a).
- * Onay bekliyor'da telefonla alınan karar da buradan yazılır.
+ * Onay bekliyor'da telefonla alınan karar da buradan yazılır. Onay
+ * istenecek kalem yokken linki olan açık iş emrinde "Linki göster" güncel linki
+ * verir; sunucu anahtarı değiştiyse link yenilenmiştir (ADR-011).
  */
 export function ApprovalActions({
   detail,
@@ -55,20 +59,28 @@ export function ApprovalActions({
   const proposed = detail.lines.filter(
     (line) => line.approval_status === "proposed",
   );
-  const visible =
-    me.permissions.includes("request_approval") &&
-    proposed.length > 0 &&
-    REQUEST_STATUSES.has(detail.status);
+  const mode = me.permissions.includes("request_approval")
+    ? approvalMode(detail, proposed.length)
+    : undefined;
   return (
     <>
-      {visible && (
+      {mode === "request" && (
         <RequestBlock
           detail={detail}
           onRequested={(result) => {
             onChange(result.work_order);
-            setPrepared(result);
+            setPrepared({ ...result, title: "Onay iste" });
           }}
           onPhone={() => setPhoneOpen(true)}
+        />
+      )}
+      {mode === "link" && (
+        <ShowLinkButton
+          detail={detail}
+          onShown={(result) => {
+            onChange(result.work_order);
+            setPrepared({ ...result, title: "Müşteri linki" });
+          }}
         />
       )}
       {prepared && (
@@ -107,6 +119,17 @@ export function ApprovalActions({
       </ToastRegion>
     </>
   );
+}
+
+/** Onay istenecek kalem varsa "Onay iste"; yoksa linki olan açık iş emrinde "Linki göster". */
+function approvalMode(detail: WorkOrderOut, proposedCount: number) {
+  if (proposedCount > 0 && REQUEST_STATUSES.has(detail.status)) {
+    return "request";
+  }
+  if (detail.has_approval_link && !CLOSED_STATUSES.has(detail.status)) {
+    return "link";
+  }
+  return undefined;
 }
 
 function RequestBlock({
@@ -174,6 +197,46 @@ function RequestBlock({
   );
 }
 
+function ShowLinkButton({
+  detail,
+  onShown,
+}: {
+  detail: WorkOrderOut;
+  onShown: (result: ApprovalRequestOut) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function show() {
+    setBusy(true);
+    setError(undefined);
+    try {
+      onShown(await showApprovalLink(detail.id));
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className={styles.approval}>
+      <Button
+        variant="secondary"
+        icon={Link2}
+        label="Linki göster"
+        loading={busy}
+        onClick={show}
+      />
+      {error && (
+        <p role="alert" className={pageStyles.alert}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
  * Hazır mesaj penceresi. "WhatsApp'ta aç" mesajı yeni sekmede WhatsApp'a
  * taşır; göndermeyi danışman yapar. Link düz metindir: personelin tıklaması
@@ -202,7 +265,7 @@ function RequestDialog({
   return (
     <Dialog
       open
-      title="Onay iste"
+      title={prepared.title}
       onClose={onClose}
       footer={
         <>

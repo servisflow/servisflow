@@ -131,6 +131,7 @@ class WorkOrderOut(BaseModel):
     transitions: list[Status]
     lines_open: bool
     offer_round: int | None  # onay isteğinin turu; telefon kararı bunu gönderir
+    has_approval_link: bool  # müşteri linki var ("Linki göster")
     defaults: DefaultsOut
     approvals: list[ApprovalRecordOut]  # müşteri kararı kayıtları (FR-12, FR-13)
 
@@ -270,6 +271,7 @@ def _out(view: workorders.WorkOrderView, records) -> WorkOrderOut:
         transitions=view.transitions,
         lines_open=view.lines_open,
         offer_round=view.offer_round,
+        has_approval_link=view.has_approval_link,
         defaults=_defaults(view.settings),
         approvals=[ApprovalRecordOut(**vars(record)) for record in records],
     )

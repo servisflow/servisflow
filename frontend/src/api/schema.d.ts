@@ -549,6 +549,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/work-orders/{work_order_id}/approval-link": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Show Link
+     * @description "Linki göster": durum değişmez; anahtar değiştiyse link yenilenir.
+     */
+    post: operations["show_link_api_work_orders__work_order_id__approval_link_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/work-orders/{work_order_id}/phone-decision": {
     parameters: {
       query?: never;
@@ -609,7 +629,11 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Customer Decision */
+    /**
+     * Customer Decision
+     * @description Yazma kilidi yoldadır (`deps.LOCK_IN_ROUTE`): geçersiz link kilitsiz
+     *     reddedilir, imza kilitten önce temizlenir.
+     */
     post: operations["customer_decision_api_public_links__token__decision_post"];
     delete?: never;
     options?: never;
@@ -1572,6 +1596,8 @@ export interface components {
       lines_open: boolean;
       /** Offer Round */
       offer_round: number | null;
+      /** Has Approval Link */
+      has_approval_link: boolean;
       defaults: components["schemas"]["DefaultsOut"];
       /** Approvals */
       approvals: components["schemas"]["ApprovalRecordOut"][];
@@ -4444,6 +4470,91 @@ export interface operations {
     };
   };
   request_approval_api_work_orders__work_order_id__approval_request_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        work_order_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalRequestOut"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorOut"];
+        };
+      };
+    };
+  };
+  show_link_api_work_orders__work_order_id__approval_link_post: {
     parameters: {
       query?: never;
       header?: never;

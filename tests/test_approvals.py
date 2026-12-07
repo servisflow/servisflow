@@ -149,6 +149,7 @@ class Shop:
         return approvals.submit_customer_decision(
             self.session,
             self.clock,
+            KEY,
             token,
             decisions or self.decisions(),
             kw.get("seen_round", self.round()),
@@ -223,8 +224,10 @@ def test_sunucu_anahtari_degisince_link_yenilenir_eskisi_gecersizlesir(shop):
     assert new != old
     assert shop.count(ApprovalLink) == 1
     with pytest.raises(NotFoundError):
-        approvals.customer_view(shop.session, shop.clock, old)
-    assert approvals.customer_view(shop.session, shop.clock, new).decision_open
+        approvals.customer_view(shop.session, shop.clock, KEY, old)
+    assert approvals.customer_view(
+        shop.session, shop.clock, b"z" * 32, new
+    ).decision_open
 
 
 @pytest.mark.req("BR-10")
@@ -511,9 +514,9 @@ def test_onay_beklemeyen_is_emrine_karar_yazilmaz(shop):
 
 def _attempts(shop, token):
     return [
-        lambda: approvals.customer_view(shop.session, shop.clock, token),
+        lambda: approvals.customer_view(shop.session, shop.clock, KEY, token),
         lambda: shop.submit(token),
-        lambda: approvals.photo_bytes_for_link(shop.session, token, shop.photo.id),
+        lambda: approvals.photo_bytes_for_link(shop.session, KEY, token, shop.photo.id),
     ]
 
 
@@ -543,7 +546,8 @@ def test_gecersiz_iptal_ve_teslim_edilmis_link_ayni_yaniti_alir(shop, case):
 def test_link_yalniz_kendi_is_emrinin_bulgu_fotografini_acar(shop):
     token = shop.token()
     assert (
-        approvals.photo_bytes_for_link(shop.session, token, shop.photo.id) == b"bulgu"
+        approvals.photo_bytes_for_link(shop.session, KEY, token, shop.photo.id)
+        == b"bulgu"
     )
     other_order = make_work_order(shop.session, shop.clock)
     other_finding = Finding(
@@ -565,7 +569,7 @@ def test_link_yalniz_kendi_is_emrinin_bulgu_fotografini_acar(shop):
     shop.session.flush()
     for photo_id in (shop.intake_photo.id, other_photo.id, 10_000):
         with pytest.raises(NotFoundError) as info:
-            approvals.photo_bytes_for_link(shop.session, token, photo_id)
+            approvals.photo_bytes_for_link(shop.session, KEY, token, photo_id)
         assert str(info.value) == approvals.LINK_INVALID
 
 
@@ -575,7 +579,7 @@ def test_link_yalniz_kendi_is_emrinin_bulgu_fotografini_acar(shop):
 @pytest.mark.req("FR-12")
 def test_musteri_sayfasi_bulgulari_kalemleri_ve_toplami_gosterir(session, clock):
     shop = Shop(session, clock, accepted=True)
-    view = approvals.customer_view(session, clock, shop.token())
+    view = approvals.customer_view(session, clock, KEY, shop.token())
     assert (view.shop_name, view.shop_phone) == ("Deneme Oto Servis", "2165550101")
     assert view.owner_first_name == "Deneme" and view.plate.startswith("34 TST")
     assert view.complaint == "Frenlerden ses geliyor."
@@ -589,7 +593,7 @@ def test_musteri_sayfasi_bulgulari_kalemleri_ve_toplami_gosterir(session, clock)
 
 @pytest.mark.req("NFR-05")
 def test_musteri_sayfasinda_telefon_ve_birim_fiyat_yoktur(shop):
-    view = approvals.customer_view(shop.session, shop.clock, shop.token())
+    view = approvals.customer_view(shop.session, shop.clock, KEY, shop.token())
     text = repr(view)
     assert "5550" not in text.replace("2165550101", "")
     assert "unit_price" not in text and "advisor" not in text
@@ -601,7 +605,7 @@ def test_onay_istenmeden_once_oneri_musteriye_gorunmez(shop):
     token = shop.token()
     shop.submit(token)
     make_line(shop.session, shop.clock, shop.order)
-    view = approvals.customer_view(shop.session, shop.clock, token)
+    view = approvals.customer_view(shop.session, shop.clock, KEY, token)
     shown = [line.id for f in view.findings for line in f.lines] + [
         line.id for line in view.other_lines
     ]
@@ -613,9 +617,9 @@ def test_onay_istenmeden_once_oneri_musteriye_gorunmez(shop):
 def test_ilk_ve_son_acilma_zamani_kaydedilir(shop):
     token = shop.token()
     first = shop.clock.now()
-    approvals.customer_view(shop.session, shop.clock, token)
+    approvals.customer_view(shop.session, shop.clock, KEY, token)
     shop.clock.advance(timedelta(minutes=5))
-    approvals.customer_view(shop.session, shop.clock, token)
+    approvals.customer_view(shop.session, shop.clock, KEY, token)
     link = shop.session.scalar(select(ApprovalLink))
     shop.session.refresh(link)
     assert (link.first_opened_at, link.last_opened_at) == (first, shop.clock.now())
@@ -629,7 +633,7 @@ def test_kapanmis_is_emrinin_linki_acilinca_hicbir_sey_yazilmaz(shop, status):
     token = shop.token()
     _status(shop.session, shop.order, status)
     with pytest.raises(NotFoundError):
-        approvals.customer_view(shop.session, shop.clock, token)
+        approvals.customer_view(shop.session, shop.clock, KEY, token)
     link = shop.session.scalar(select(ApprovalLink))
     shop.session.refresh(link)
     assert (link.first_opened_at, link.last_opened_at) == (None, None)

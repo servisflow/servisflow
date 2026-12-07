@@ -263,10 +263,11 @@ def test_teknisyenin_onerisi_ile_isler_bitti_yarisinda_onerilen_kalem_kalmaz(
 
 
 @pytest.fixture
-def customer(factory, race_clock):  # noqa: F811
-    """Oturumsuz müşteri tarayıcısı (ADR-011)."""
+def customer(factory, race_clock, desk):  # noqa: F811
+    """Oturumsuz müşteri tarayıcısı (ADR-011); sunucunun link anahtarı aynıdır."""
     return TestClient(
-        build_app(factory, race_clock, None), base_url="https://testserver"
+        build_app(factory, race_clock, None, link_key=desk.app.state.link_key),
+        base_url="https://testserver",
     )
 
 

@@ -179,6 +179,27 @@ def request_approval(
     )
 
 
+@desk.post("/work-orders/{work_order_id}/approval-link")
+def show_link(
+    work_order_id: RecordId,
+    request: Request,
+    session: DbSession,
+    clock: ClockDep,
+    actor: CurrentActor,
+    link_key: LinkKeyDep,
+) -> ApprovalRequestOut:
+    """ "Linki göster": durum değişmez; anahtar değiştiyse link yenilenir."""
+    prepared = approvals.show_link(
+        session, clock, actor, work_order_id, link_key, str(request.base_url)
+    )
+    return ApprovalRequestOut(
+        url=prepared.url,
+        message=prepared.message,
+        whatsapp_url=prepared.whatsapp_url,
+        work_order=work_order_detail(session, clock, actor, work_order_id),
+    )
+
+
 @desk.post("/work-orders/{work_order_id}/phone-decision")
 def phone_decision(
     work_order_id: RecordId,
@@ -206,17 +227,23 @@ def shop_contact(session: DbSession) -> ShopContactOut:
 
 
 @public.get("/links/{token}")
-def customer_view(token: str, session: DbSession, clock: ClockDep) -> CustomerViewOut:
-    return _view(approvals.customer_view(session, clock, token))
+def customer_view(
+    token: str, session: DbSession, clock: ClockDep, link_key: LinkKeyDep
+) -> CustomerViewOut:
+    return _view(approvals.customer_view(session, clock, link_key, token))
 
 
 @public.post("/links/{token}/decision")
 def customer_decision(
-    token: str, body: CustomerDecisionIn, session: DbSession, clock: ClockDep
+    token: str,
+    body: CustomerDecisionIn,
+    session: DbSession,
+    clock: ClockDep,
+    link_key: LinkKeyDep,
 ) -> CustomerDecisionOut:
     """Yazma kilidi yoldadır (`deps.LOCK_IN_ROUTE`): geçersiz link kilitsiz
     reddedilir, imza kilitten önce temizlenir."""
-    approvals.open_link(session, token)
+    approvals.open_link(session, link_key, token)
     signed = approvals.sign(
         body.approver_name,
         body.declaration_accepted,
@@ -224,11 +251,18 @@ def customer_decision(
     )
     begin_write(session)
     outcome = approvals.submit_customer_decision(
-        session, clock, token, _decisions(body.decisions), body.offer_round, signed
+        session,
+        clock,
+        link_key,
+        token,
+        _decisions(body.decisions),
+        body.offer_round,
+        signed,
     )
     session.flush()
     return CustomerDecisionOut(
-        outcome=outcome, view=_view(approvals.customer_view(session, clock, token))
+        outcome=outcome,
+        view=_view(approvals.customer_view(session, clock, link_key, token)),
     )
 
 
@@ -237,9 +271,11 @@ def customer_decision(
     response_class=Response,
     responses={200: {"content": {"image/jpeg": {}}}},
 )
-def customer_photo(token: str, photo_id: RecordId, session: DbSession) -> Response:
+def customer_photo(
+    token: str, photo_id: RecordId, session: DbSession, link_key: LinkKeyDep
+) -> Response:
     return Response(
-        content=approvals.photo_bytes_for_link(session, token, photo_id),
+        content=approvals.photo_bytes_for_link(session, link_key, token, photo_id),
         media_type="image/jpeg",
         headers={"Cache-Control": "private, no-store"},
     )

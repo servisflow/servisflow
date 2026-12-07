@@ -28,6 +28,15 @@ export const requestApproval = (id: number) =>
     byId(id),
   );
 
+/** "Linki göster": açık iş emrinin güncel linki ve hazır mesaj; durum değişmez. */
+export const showApprovalLink = (id: number) =>
+  request<ApprovalRequestOut>(
+    "POST",
+    "/api/work-orders/{work_order_id}/approval-link",
+    undefined,
+    byId(id),
+  );
+
 /** Telefonla alınan kararı danışman yazar (UC-06 3a). */
 export const recordPhoneDecision = (id: number, body: PhoneDecisionIn) =>
   request<WorkOrderOut>(
