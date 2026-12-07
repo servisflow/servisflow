@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, exists, select, update
 from sqlalchemy.orm import Session, aliased
 
 from servisflow.repository.codes import (
@@ -26,6 +26,7 @@ from servisflow.repository.codes import (
 )
 from servisflow.repository.models import (
     CLOSED_STATUSES,
+    ApprovalLink,
     Customer,
     Finding,
     LineItem,
@@ -54,6 +55,7 @@ from servisflow.services.workflow import (
     Status,
     history,
     is_late,
+    offer_round,
     transition,
 )
 
@@ -171,6 +173,8 @@ class WorkOrderView:
     transitions: list[Status]  # personelin bu durumdan yapabildiği geçişler
     lines_open: bool  # kalem eklenebilir ve önerilen kalem değiştirilebilir
     settings: ShopSettings | None  # saat ücreti ve KDV varsayılanı
+    offer_round: int | None  # onay isteğinin turu; telefon kararı bunu taşır (D6)
+    has_approval_link: bool  # müşteri linki var; "Linki göster" (BR-11)
 
 
 @dataclass(frozen=True)
@@ -313,6 +317,15 @@ def work_order_view(
         transitions=manual_transitions(status, actor.role),
         lines_open=status in LINE_STATUSES,
         settings=session.get(ShopSettings, 1),
+        offer_round=offer_round(session, work_order_id),
+        has_approval_link=has_approval_link(session, work_order_id),
+    )
+
+
+def has_approval_link(session: Session, work_order_id: int) -> bool:
+    """İş emrinin müşteri linki var mı (BR-11: en çok bir link)."""
+    return session.scalar(
+        select(exists().where(ApprovalLink.work_order_id == work_order_id))
     )
 
 

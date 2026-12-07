@@ -12,6 +12,8 @@ söz eder.
 """
 
 import logging
+import secrets
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
@@ -23,7 +25,16 @@ from sqlalchemy.orm import Session, sessionmaker
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
 
-from servisflow.api import auth, intake, jobs, shop, staff, vehicles, workorders
+from servisflow.api import (
+    approvals,
+    auth,
+    intake,
+    jobs,
+    shop,
+    staff,
+    vehicles,
+    workorders,
+)
 from servisflow.api.deps import csrf_protect
 from servisflow.services import findings, photos
 from servisflow.services.clock import Clock
@@ -187,6 +198,51 @@ class GuardMiddleware:
             await _message(500, UNEXPECTED)(scope, receive, send_secured)
 
 
+PUBLIC_PREFIX = "/api/public/"
+PUBLIC_RATE_LIMIT = 120  # bir adresten dakikada müşteri isteği
+PUBLIC_RATE_WINDOW = timedelta(minutes=1)
+PUBLIC_RATE_TRACKED = 10_000  # bellekte tutulan en çok adres
+RATE_LIMITED = "Çok fazla istek gönderildi. Bir dakika sonra yeniden deneyin."
+
+
+class PublicRateLimitMiddleware:
+    """Müşteri yollarında (`/api/public/`) istemci adresi başına istek sınırı
+    (NFR-05, ADR-011): dakikada `PUBLIC_RATE_LIMIT` istek, fazlası 429.
+
+    Sayaç bellekte, sabit pencerelidir; saat uygulamanın saatidir. Sınır
+    geçerli ve geçersiz link için aynıdır, yanıt linkin varlığını sızdırmaz.
+    Birden çok süreçte her süreç kendi sayacını tutar. Adres sayısı sınırı
+    aşınca penceresi bitmiş adresler silinir.
+    """
+
+    def __init__(self, app):
+        self.app = app
+        self.windows: dict[str, tuple[datetime, int]] = {}
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not scope["path"].startswith(PUBLIC_PREFIX):
+            await self.app(scope, receive, send)
+            return
+        address = (scope.get("client") or ("?",))[0]
+        if not self._allow(address, scope["app"].state.clock.now()):
+            await _message(429, RATE_LIMITED)(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+    def _allow(self, address: str, now: datetime) -> bool:
+        if len(self.windows) >= PUBLIC_RATE_TRACKED:
+            self.windows = {
+                key: value
+                for key, value in self.windows.items()
+                if now - value[0] < PUBLIC_RATE_WINDOW
+            }
+        start, count = self.windows.get(address, (now, 0))
+        if now - start >= PUBLIC_RATE_WINDOW:
+            start, count = now, 0
+        self.windows[address] = (start, count + 1)
+        return count < PUBLIC_RATE_LIMIT
+
+
 # Fotoğraf yüklemeyen her istek: JSON gövdeleri ve kısa form alanları.
 BODY_MAX = 1024 * 1024
 
@@ -256,7 +312,12 @@ def build_app(
     session_factory: sessionmaker[Session],
     clock: Clock,
     frontend_dist: Path | None,
+    link_key: bytes | None = None,
 ) -> FastAPI:
+    """Uygulamayı kurar. `link_key` müşteri linki anahtarlarını türetir
+    (ADR-011); verilmezse süreç başına rastgele bir anahtar kullanılır ve
+    uygulama yeniden başlayınca linkler yenilenir. `main.create_app`
+    anahtarı ortamdan ya da dosyadan okur."""
     app = FastAPI(
         title="ServisFlow",
         docs_url=None,
@@ -268,11 +329,13 @@ def build_app(
     _document_errors_as_sent(app)
     app.state.session_factory = session_factory
     app.state.clock = clock
+    app.state.link_key = link_key or secrets.token_bytes(32)
     for error_type, status_code in ERROR_STATUS.items():
         app.add_exception_handler(error_type, _servisflow_handler(status_code))
     app.add_exception_handler(RequestValidationError, _invalid_request)
     app.add_exception_handler(HTTPException, _http_error)
     app.add_middleware(BodyLimitMiddleware)
+    app.add_middleware(PublicRateLimitMiddleware)
     app.add_middleware(GuardMiddleware)
     app.include_router(auth.router)
     app.include_router(staff.router)
@@ -281,6 +344,8 @@ def build_app(
     app.include_router(intake.router)
     app.include_router(workorders.router)
     app.include_router(jobs.router)
+    app.include_router(approvals.desk)
+    app.include_router(approvals.public)
     if frontend_dist is not None and (frontend_dist / "index.html").is_file():
         _serve_frontend(app, frontend_dist)
     return app

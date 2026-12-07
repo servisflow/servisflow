@@ -10,7 +10,7 @@ bitiş satırları geçiş değildir. Kapanış ve onay sonrası geçişler `SYS
 from collections.abc import Callable
 from datetime import datetime
 
-from sqlalchemy import exists, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.orm import Session
 
 from servisflow.repository.codes import ApprovalStatus, Status
@@ -59,6 +59,10 @@ TRANSITIONS: dict[tuple[Status, Status], frozenset[Role | System]] = {
     (Status.DIAGNOSIS, Status.AWAITING_APPROVAL): _SYSTEM,
     (Status.IN_PROGRESS, Status.AWAITING_APPROVAL): _SYSTEM,
     (Status.AWAITING_APPROVAL, Status.IN_PROGRESS): _SYSTEM,
+    # Onay isteğini geri çekme: hepsi ertelendi (UC-06 7a) ya da müşteri
+    # karar vermeden önce istek düzeltilecek (ör. yanlış fiyat). Önerilen ve
+    # ertelenen kalemler olduğu gibi kalır; link karar almaz.
+    (Status.AWAITING_APPROVAL, Status.DIAGNOSIS): _DESK,
     (Status.IN_PROGRESS, Status.AWAITING_PARTS): _DESK_AND_TECH,
     (Status.AWAITING_PARTS, Status.IN_PROGRESS): _DESK_AND_TECH,
     (Status.IN_PROGRESS, Status.READY): _TECH,
@@ -117,6 +121,28 @@ def _has_approved_line(session: Session, work_order: WorkOrder, reason: str | No
         raise ConflictError("Onaylı kalem olmadan işe başlanamaz.")
 
 
+def priced_proposal(
+    session: Session, work_order: WorkOrder, reason: str | None = None
+) -> None:
+    """Onay istemek için önerilen kalem olmalı ve her birinin fiyatı girilmiş
+    olmalı (UC-06 2a, BR-10). Onay bekliyor'daki iş emrinde geçiş olmadığı
+    için `request_approval` bu denetimi kendisi de çağırır."""
+    unpriced = session.scalar(
+        select(func.count()).where(
+            LineItem.work_order_id == work_order.id,
+            LineItem.approval_status == ApprovalStatus.PROPOSED,
+            LineItem.unit_price_kurus.is_(None),
+        )
+    )
+    if unpriced:
+        raise ConflictError(
+            f"Fiyatı girilmemiş {unpriced} önerilen kalem var."
+            " Önce fiyatları girin, sonra onay isteyin."
+        )
+    if not _has_line(session, work_order, ApprovalStatus.PROPOSED):
+        raise ConflictError("Onay istenecek önerilen kalem yok.")
+
+
 def _technician_assigned(
     session: Session, work_order: WorkOrder, reason: str | None
 ) -> None:
@@ -135,6 +161,8 @@ GUARDS: dict[tuple[Status, Status], tuple[Guard, ...]] = {
         _no_approved_line,
     ),
     (Status.DIAGNOSIS, Status.IN_PROGRESS): (_no_proposed_line,),
+    (Status.DIAGNOSIS, Status.AWAITING_APPROVAL): (priced_proposal,),
+    (Status.IN_PROGRESS, Status.AWAITING_APPROVAL): (priced_proposal,),
     (Status.IN_PROGRESS, Status.READY): (_no_proposed_line,),
     (Status.AWAITING_APPROVAL, Status.IN_PROGRESS): (_has_approved_line,),
 }
@@ -225,6 +253,19 @@ def transition(
     )
     session.flush()
     return work_order
+
+
+def offer_round(session: Session, work_order_id: int) -> int | None:
+    """Onay isteğinin turu: iş emrinin Onay bekliyor'a son girişinin geçmiş
+    kaydı (BR-10). Karar, karar verenin gördüğü tur hâlâ geçerliyse yazılır:
+    istek geri çekilip fiyat değişince yeniden istek yeni tur açar ve eski
+    sayfanın kararı yazılmaz (biçimsel modelde D6). Onay istenmemişse None."""
+    return session.scalar(
+        select(func.max(StatusChange.id)).where(
+            StatusChange.work_order_id == work_order_id,
+            StatusChange.to_status == Status.AWAITING_APPROVAL,
+        )
+    )
 
 
 def history(session: Session, actor: Actor, work_order_id: int) -> list[StatusChange]:

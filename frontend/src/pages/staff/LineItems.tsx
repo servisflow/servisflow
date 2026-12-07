@@ -5,15 +5,16 @@ import {
   addLine,
   deleteLine,
   updateLine,
-  type AmountsOut,
   type LineIn,
   type LineOut,
   type WorkOrderOut,
 } from "../../api/workorders";
 import { ApprovalBadge } from "../../components/ApprovalBadge/ApprovalBadge";
 import { Button } from "../../components/Button/Button";
+import { IconButton } from "../../components/IconButton/IconButton";
 import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
 import { Select } from "../../components/Select/Select";
+import { Table, TableCell } from "../../components/Table/Table";
 import { TextField } from "../../components/TextField/TextField";
 import { LINE_KIND_LABELS } from "../../labels";
 import styles from "./LineItems.module.css";
@@ -46,10 +47,10 @@ type LineField = (typeof LINE_FIELDS)[number];
 type FieldErrors = Partial<Record<LineField, string>>;
 
 /**
- * Kalemler, tutarlar ve kalem formu (FR-06). Açık iş emrine eklenen kalem
- * yüz yüze onaylıdır; sonra eklenen önerildi başlar (BR-09). Yalnız önerildi
- * kalem değiştirilir ve silinir (BR-10, BR-16). Tutarları sunucu hesaplar
- * (BR-03); ekran yalnız gösterir.
+ * Kalemler ve kalem formu (FR-06). Açık iş emrine eklenen kalem yüz yüze
+ * onaylıdır; sonra eklenen önerildi başlar (BR-09). Yalnız önerildi kalem
+ * değiştirilir ve silinir (BR-10, BR-16). Tutarları sunucu hesaplar (BR-03);
+ * ekran yalnız gösterir. Toplamlar "Özet" kartındadır (`OrderSummary`).
  */
 export function LineItems({
   detail,
@@ -62,6 +63,7 @@ export function LineItems({
   const [error, setError] = useState<string>();
   const editable = (line: LineOut) =>
     detail.lines_open && line.approval_status === "proposed";
+  const editedLine = detail.lines.find((line) => line.id === editing);
 
   async function remove(line: LineOut) {
     setError(undefined);
@@ -74,27 +76,37 @@ export function LineItems({
 
   return (
     <section className={pageStyles.panel} aria-labelledby="lines-title">
-      <h2 id="lines-title" className={pageStyles.sectionTitle}>
-        Kalemler
-      </h2>
+      <div>
+        <h2 id="lines-title" className={pageStyles.sectionTitle}>
+          Kalemler
+        </h2>
+        <p className={pageStyles.muted}>
+          Fiyatlar KDV hariç · onay kalem bazında
+        </p>
+      </div>
       {detail.lines.length === 0 ? (
         <p className={pageStyles.muted}>Bu iş emrinde kalem yok.</p>
       ) : (
-        <ul className={styles.lines} aria-label="Kalem listesi">
-          {detail.lines.map((line) =>
-            editing === line.id ? (
-              <li key={line.id} className={styles.line}>
-                <LineForm
-                  detail={detail}
-                  line={line}
-                  onSaved={(next) => {
-                    setEditing(undefined);
-                    onChange(next);
-                  }}
-                  onCancel={() => setEditing(undefined)}
-                />
-              </li>
-            ) : (
+        <Table caption="Kalem listesi" hideCaption>
+          <thead>
+            <tr>
+              <TableCell kind="header">Tür</TableCell>
+              <TableCell kind="header">Açıklama</TableCell>
+              <TableCell kind="header" align="end">
+                Miktar
+              </TableCell>
+              <TableCell kind="header" align="end">
+                Birim fiyat
+              </TableCell>
+              <TableCell kind="header" align="end">
+                Tutar
+              </TableCell>
+              <TableCell kind="header">Onay</TableCell>
+              <TableCell kind="header">İşlem</TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {detail.lines.map((line) => (
               <LineRow
                 key={line.id}
                 line={line}
@@ -102,18 +114,28 @@ export function LineItems({
                 onEdit={() => setEditing(line.id)}
                 onDelete={() => remove(line)}
               />
-            ),
-          )}
-        </ul>
+            ))}
+          </tbody>
+        </Table>
       )}
       {error && (
         <p role="alert" className={pageStyles.alert}>
           {error}
         </p>
       )}
-      <Totals detail={detail} />
-      {detail.lines_open && editing === undefined && (
-        <LineForm detail={detail} onSaved={onChange} />
+      {editedLine ? (
+        <LineForm
+          key={editedLine.id}
+          detail={detail}
+          line={editedLine}
+          onSaved={(next) => {
+            setEditing(undefined);
+            onChange(next);
+          }}
+          onCancel={() => setEditing(undefined)}
+        />
+      ) : (
+        detail.lines_open && <LineForm detail={detail} onSaved={onChange} />
       )}
     </section>
   );
@@ -135,89 +157,40 @@ function LineRow({
       ? "fiyatsız"
       : formatKurus(line.unit_price_kurus);
   return (
-    <li className={styles.line}>
-      <div className={styles.lineText}>
-        <span className={styles.description}>{line.description}</span>
-        <span className={styles.meta}>
-          {`${LINE_KIND_LABELS[line.kind]} · ${formatQuantity(line.quantity_x100)} ${line.unit} × ${price} · KDV %${line.vat_rate}`}
-        </span>
-      </div>
-      <span className={styles.amount}>
+    <tr>
+      <TableCell>
+        <span className={styles.kind}>{LINE_KIND_LABELS[line.kind]}</span>
+      </TableCell>
+      <TableCell>{line.description}</TableCell>
+      <TableCell align="end">
+        {`${formatQuantity(line.quantity_x100)} ${line.unit}`}
+      </TableCell>
+      <TableCell align="end">{price}</TableCell>
+      <TableCell align="end" secondaryText={`KDV %${line.vat_rate}`}>
         {line.amounts ? formatKurus(line.amounts.total_kurus) : "—"}
-      </span>
-      <ApprovalBadge status={line.approval_status} />
-      {editable && (
-        <span className={styles.lineActions}>
-          <Button
-            variant="ghost"
-            icon={Pencil}
-            label="Düzenle"
-            aria-label={`Düzenle: ${line.description}`}
-            onClick={onEdit}
-          />
-          <Button
-            variant="ghost"
-            icon={Trash2}
-            label="Sil"
-            aria-label={`Sil: ${line.description}`}
-            onClick={onDelete}
-          />
-        </span>
-      )}
-    </li>
-  );
-}
-
-function AmountRows({
-  title,
-  amounts,
-}: {
-  title: string;
-  amounts: AmountsOut;
-}) {
-  return (
-    <>
-      <div className={styles.total}>
-        <dt>{`${title} · matrah`}</dt>
-        <dd>{formatKurus(amounts.net_kurus)}</dd>
-      </div>
-      <div className={styles.total}>
-        <dt>{`${title} · KDV`}</dt>
-        <dd>{formatKurus(amounts.vat_kurus)}</dd>
-      </div>
-    </>
-  );
-}
-
-/** İş emri toplamı yalnız onaylı kalemlerdir; önerilen ve ertelenen ayrıdır (BR-09). */
-function Totals({ detail }: { detail: WorkOrderOut }) {
-  const { approved, proposed, deferred, unpriced } = detail.totals;
-  return (
-    <dl className={styles.totals} aria-label="Tutarlar">
-      <AmountRows title="Onaylı" amounts={approved} />
-      <div className={styles.grandTotal}>
-        <dt>İş emri toplamı</dt>
-        <dd>{formatKurus(approved.total_kurus)}</dd>
-      </div>
-      {proposed.total_kurus > 0 && (
-        <div className={styles.total}>
-          <dt>Önerilen (onay bekliyor, toplama girmez)</dt>
-          <dd>{formatKurus(proposed.total_kurus)}</dd>
-        </div>
-      )}
-      {unpriced > 0 && (
-        <div className={styles.total}>
-          <dt>Fiyatı girilmemiş öneri</dt>
-          <dd>{`${unpriced} kalem`}</dd>
-        </div>
-      )}
-      {deferred.total_kurus > 0 && (
-        <div className={styles.total}>
-          <dt>Ertelenen (toplama girmez)</dt>
-          <dd>{formatKurus(deferred.total_kurus)}</dd>
-        </div>
-      )}
-    </dl>
+      </TableCell>
+      <TableCell>
+        <ApprovalBadge status={line.approval_status} />
+      </TableCell>
+      <TableCell>
+        {editable ? (
+          <span className={styles.lineActions}>
+            <IconButton
+              icon={Pencil}
+              label={`Düzenle: ${line.description}`}
+              onClick={onEdit}
+            />
+            <IconButton
+              icon={Trash2}
+              label={`Sil: ${line.description}`}
+              onClick={onDelete}
+            />
+          </span>
+        ) : (
+          <span aria-hidden />
+        )}
+      </TableCell>
+    </tr>
   );
 }
 

@@ -47,6 +47,15 @@ class ApprovalChannel(StrEnum):
     PHONE = "phone"
 
 
+class SignerRole(StrEnum):
+    """İmzayı atan kişinin rolü (BR-22, ADR-021): kabulde teslim eden, link
+    onayında araç sahibi, teslimde teslim alan."""
+
+    HANDED_OVER_BY = "handed_over_by"
+    VEHICLE_OWNER = "vehicle_owner"
+    RECEIVED_BY = "received_by"
+
+
 class FindingColor(StrEnum):
     OK = "ok"
     SOON = "soon"

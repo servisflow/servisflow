@@ -18,7 +18,7 @@ from servisflow.api.deps import (
     RecordId,
     require_desk,
 )
-from servisflow.services import workorders
+from servisflow.services import approvals, workorders
 from servisflow.services.findings import FindingColor, FindingView
 from servisflow.services.money import Amounts
 from servisflow.services.vehicles import format_plate
@@ -92,6 +92,19 @@ class DefaultsOut(BaseModel):
     vat_rate: int | None
 
 
+class ApprovalRecordOut(BaseModel):
+    """Onay kaydı: kanal, karar veren, onaylanan toplam (KDV dahil, anlık
+    kopya), telefonla kaydeden danışman ve imza var mı (FR-12, FR-13)."""
+
+    id: int
+    channel: ApprovalChannel
+    approver_name: str
+    approved_total_kurus: int
+    recorded_by_name: str | None
+    signed: bool
+    decided_at: datetime
+
+
 class WorkOrderOut(BaseModel):
     id: int
     number: str
@@ -117,7 +130,10 @@ class WorkOrderOut(BaseModel):
     history: list[HistoryOut]
     transitions: list[Status]
     lines_open: bool
+    offer_round: int | None  # onay isteğinin turu; telefon kararı bunu gönderir
+    has_approval_link: bool  # müşteri linki var ("Linki göster")
     defaults: DefaultsOut
+    approvals: list[ApprovalRecordOut]  # müşteri kararı kayıtları (FR-12, FR-13)
 
 
 class BoardCardOut(BaseModel):
@@ -222,7 +238,7 @@ def _defaults(settings) -> DefaultsOut:
     )
 
 
-def _out(view: workorders.WorkOrderView) -> WorkOrderOut:
+def _out(view: workorders.WorkOrderView, records) -> WorkOrderOut:
     work_order, vehicle, totals = view.work_order, view.vehicle, view.totals
     return WorkOrderOut(
         id=work_order.id,
@@ -254,13 +270,18 @@ def _out(view: workorders.WorkOrderView) -> WorkOrderOut:
         history=[HistoryOut(**vars(entry)) for entry in view.history],
         transitions=view.transitions,
         lines_open=view.lines_open,
+        offer_round=view.offer_round,
+        has_approval_link=view.has_approval_link,
         defaults=_defaults(view.settings),
+        approvals=[ApprovalRecordOut(**vars(record)) for record in records],
     )
 
 
-def _detail(session, clock, actor, work_order_id: int) -> WorkOrderOut:
+def work_order_detail(session, clock, actor, work_order_id: int) -> WorkOrderOut:
+    """Durumu değiştiren her yolun yanıtı: iş emrinin güncel detayı."""
     session.flush()
-    return _out(workorders.work_order_view(session, clock, actor, work_order_id))
+    view = workorders.work_order_view(session, clock, actor, work_order_id)
+    return _out(view, approvals.approval_records(session, actor, work_order_id))
 
 
 @router.get("/board")
@@ -303,7 +324,7 @@ def technicians(session: DbSession, actor: CurrentActor) -> list[TechnicianOut]:
 def work_order(
     work_order_id: RecordId, session: DbSession, clock: ClockDep, actor: CurrentActor
 ) -> WorkOrderOut:
-    return _detail(session, clock, actor, work_order_id)
+    return work_order_detail(session, clock, actor, work_order_id)
 
 
 @router.post("/work-orders/{work_order_id}/assign")
@@ -323,7 +344,7 @@ def assign(
         body.promised_at,
         body.needs_diagnosis,
     )
-    return _detail(session, clock, actor, work_order_id)
+    return work_order_detail(session, clock, actor, work_order_id)
 
 
 @router.put("/work-orders/{work_order_id}/schedule")
@@ -337,7 +358,7 @@ def schedule(
     workorders.reschedule(
         session, clock, actor, work_order_id, body.technician_id, body.promised_at
     )
-    return _detail(session, clock, actor, work_order_id)
+    return work_order_detail(session, clock, actor, work_order_id)
 
 
 @router.post("/work-orders/{work_order_id}/transitions")
@@ -351,7 +372,7 @@ def change_status(
     workorders.change_status(
         session, clock, actor, work_order_id, body.to_status, body.reason
     )
-    return _detail(session, clock, actor, work_order_id)
+    return work_order_detail(session, clock, actor, work_order_id)
 
 
 @router.post("/work-orders/{work_order_id}/lines", status_code=201)
@@ -363,7 +384,7 @@ def add_line(
     actor: CurrentActor,
 ) -> WorkOrderOut:
     workorders.add_line(session, clock, actor, work_order_id, body.to_input())
-    return _detail(session, clock, actor, work_order_id)
+    return work_order_detail(session, clock, actor, work_order_id)
 
 
 @router.put("/lines/{line_id}")
@@ -375,7 +396,7 @@ def update_line(
     actor: CurrentActor,
 ) -> WorkOrderOut:
     line = workorders.update_line(session, actor, line_id, body.to_input())
-    return _detail(session, clock, actor, line.work_order_id)
+    return work_order_detail(session, clock, actor, line.work_order_id)
 
 
 @router.delete("/lines/{line_id}")
@@ -383,4 +404,4 @@ def delete_line(
     line_id: RecordId, session: DbSession, clock: ClockDep, actor: CurrentActor
 ) -> WorkOrderOut:
     work_order_id = workorders.delete_line(session, actor, line_id)
-    return _detail(session, clock, actor, work_order_id)
+    return work_order_detail(session, clock, actor, work_order_id)

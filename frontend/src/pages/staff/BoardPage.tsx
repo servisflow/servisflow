@@ -48,23 +48,26 @@ export function BoardPage({ openSearch }: { openSearch: () => void }) {
       : [];
   const late = cards.filter((card) => card.late).length;
   return (
-    <section className={pageStyles.panel} aria-labelledby="board-title">
-      <div className={styles.header}>
-        <h1 id="board-title" className={pageStyles.title}>
-          Atölye panosu
-        </h1>
-        {loaded.kind === "loaded" && (
-          <p className={pageStyles.muted}>
-            {`${cards.length} açık iş · ${late} gecikmede`}
-          </p>
-        )}
-      </div>
-      <div className={pageStyles.actions}>
-        <Button icon={Search} label="Araç ara" onClick={openSearch} />
+    <section className={pageStyles.body} aria-labelledby="board-title">
+      <h1 id="board-title" className={pageStyles.pageTitle}>
+        Atölye panosu
+      </h1>
+      <div className={pageStyles.toolbar}>
+        <Button
+          icon={Search}
+          label="Araç ara"
+          variant="secondary"
+          onClick={openSearch}
+        />
         <Link to="/araclar/yeni" className={pageStyles.linkButton}>
           <Plus className={pageStyles.linkIcon} aria-hidden />
           Yeni araç kaydı
         </Link>
+        {loaded.kind === "loaded" && (
+          <p className={pageStyles.summary}>
+            {`${cards.length} açık iş · ${late} gecikmede`}
+          </p>
+        )}
       </div>
       {loaded.kind === "failed" && (
         <p role="alert" className={pageStyles.alert}>

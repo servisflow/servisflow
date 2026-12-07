@@ -2,7 +2,10 @@
 
 Her metin alanı buradan geçer. Denetim karakteri (Unicode `Cc`: NUL, ESC,
 sekme, satır sonu) reddedilir: ekranda görünmez ve SQLite'ın `length()`
-işlevi NUL'da durduğu için CHECK kısıtı onu yakalayamaz. Çok satırlı alanda
+işlevi NUL'da durduğu için CHECK kısıtı onu yakalayamaz. Görünmeyen biçim
+karakteri (Unicode `Cf`: sıfır genişlikli boşluk, BOM, yön değiştirme) de
+reddedilir: boşluk sayılmadığı için kırpılmaz; görünmez bir ad ya da başka
+metni ters çeviren bir ad yazılırdı. Çok satırlı alanda
 (şikâyet, not) yalnız satır sonuna izin verilir; Windows satır sonu
 (`\\r\\n`) tek `\\n` olur.
 
@@ -16,6 +19,7 @@ import unicodedata
 
 from servisflow.services.errors import ValidationError
 
+HIDDEN = ("Cc", "Cf")  # denetim ve biçim karakteri
 CONTROL_CHAR = "Metin, satır sonu gibi görünmeyen denetim karakteri içeremez."
 MULTILINE_CONTROL_CHAR = "Metin, görünmeyen denetim karakteri içeremez."
 
@@ -37,7 +41,7 @@ def clean_text(
     if multiline:
         text = text.replace("\r\n", "\n")
     allowed = "\n" if multiline else ""
-    if any(c not in allowed and unicodedata.category(c) == "Cc" for c in text):
+    if any(c not in allowed and unicodedata.category(c) in HIDDEN for c in text):
         raise ValidationError(MULTILINE_CONTROL_CHAR if multiline else CONTROL_CHAR)
     text = " ".join(text.split()) if collapse else text.strip()
     if not minimum <= len(text) <= maximum:

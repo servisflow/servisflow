@@ -66,7 +66,7 @@ export function NewVehiclePage() {
   if (!canManageVehicles(me)) {
     return (
       <>
-        <h1 className={pageStyles.title}>Yeni araç kaydı</h1>
+        <h1 className={pageStyles.pageTitle}>Yeni araç kaydı</h1>
         <p role="alert" className={pageStyles.alert}>
           Araç kaydını yalnız danışman ve servis sahibi açabilir.
         </p>
@@ -133,7 +133,7 @@ function NewVehicleForm() {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h1 className={pageStyles.title}>Yeni araç kaydı</h1>
+      <h1 className={pageStyles.pageTitle}>Yeni araç kaydı</h1>
       {error && <ErrorBanner error={error} />}
       <section className={pageStyles.panel} aria-labelledby="vehicle-title">
         <h2 id="vehicle-title" className={pageStyles.sectionTitle}>

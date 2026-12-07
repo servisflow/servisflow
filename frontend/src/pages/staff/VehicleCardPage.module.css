@@ -19,67 +19,65 @@
   font: var(--sf-font-body-sm);
 }
 
+/* Başlık bloğu: plaka solda, ad ve bilgiler ortada, eylem sağda (Figma S3). */
+.headerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-lg);
+}
+
+/* Bilgiler tek akan satırda: "Sahibi Elif Demirci · Telefon ...". */
 .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: var(--sf-space-3) var(--sf-space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-1) var(--sf-space-4);
   margin: 0;
 }
 
 .fact {
   display: flex;
-  flex-direction: column;
   gap: var(--sf-space-1);
   min-width: 0;
 }
 
 .term {
   color: var(--sf-color-text-secondary);
-  font: var(--sf-font-body-sm);
+  font: var(--sf-font-body-md);
 }
 
 .value {
   margin: 0;
   overflow-wrap: anywhere;
+  color: var(--sf-color-text-secondary);
   font: var(--sf-font-body-md-strong);
 }
 
-/* Geniş ekranda geçmiş solda, ertelenen işler sağda; dar ekranda alt alta. */
+/* Geniş ekranda geçmiş solda, ertelenen işler 360 px sağ sütunda; dar ekranda alt alta. */
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sf-space-6);
   align-items: start;
 }
 
-.tableScroll {
-  overflow-x: auto;
+@media (width >= 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font: var(--sf-font-body-md);
-}
-
-.table th {
-  padding: var(--sf-space-2) var(--sf-space-3);
-  border-bottom: var(--sf-border-width-default) solid
-    var(--sf-color-border-default);
-  color: var(--sf-color-text-secondary);
-  font: var(--sf-font-body-sm);
-  text-align: start;
-}
-
-.table td {
-  padding: var(--sf-space-3);
-  border-bottom: var(--sf-border-width-default) solid
-    var(--sf-color-border-default);
-}
-
-/* İş emri numarası ve km bölünmez: "2026-0001", "84.260 km". */
-.nowrap {
-  white-space: nowrap;
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
 }
 
 .deferred {

@@ -109,3 +109,44 @@
   color: var(--sf-color-feedback-info-fg);
   font: var(--sf-font-body-md);
 }
+
+/*
+ * Üst çubuk sayfa adını zaten yazar; sayfanın h1'i yalnız ekran okuyucu için
+ * kalır (başlık sırası ve sayfa adı bozulmaz).
+ */
+.pageTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Araç çubuğu: eylemler solda, özet sağda (Figma S1, S7). */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-3);
+}
+
+.summary {
+  margin: 0 0 0 auto;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+/* Sayfa gövdesi: kabuk tuvali ve kenar boşluğunu verir; panel çerçevesi yok. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+/* Bölüm başlığı: Figma heading/sm. */
+.heading {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-sm);
+}

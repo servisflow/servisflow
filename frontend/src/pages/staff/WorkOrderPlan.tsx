@@ -1,5 +1,5 @@
 import { UserCheck, XCircle } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, errorMessage } from "../../api/client";
 import {
   assignWorkOrder,
@@ -38,43 +38,24 @@ function useTechnicians() {
 }
 
 /**
- * Teknisyen ataması ve söz verilen teslim zamanı (FR-06). Açık iş emrinde
- * atama iş emrini Teşhis'e, "teşhis gerekmiyor" seçilirse İşlemde'ye geçirir
- * (BR-12). Sonra plan aynı formla değiştirilir; durum değişmez.
+ * Açık iş emrinde teknisyen ataması ve söz verilen teslim zamanı (FR-06).
+ * Atama iş emrini Teşhis'e, "teşhis gerekmiyor" seçilirse İşlemde'ye geçirir
+ * (BR-12). Atanmış iş emrinin planı başlıktaki "Planı değiştir" ile değişir
+ * (aynı `PlanForm`; durum değişmez).
  */
-export function WorkOrderPlan({
+export function AssignCard({
   detail,
   onChange,
 }: {
   detail: WorkOrderOut;
   onChange: Apply;
 }) {
-  const assigning = detail.status === "open";
-  const [open, setOpen] = useState(false);
   return (
     <section className={pageStyles.panel} aria-labelledby="plan-title">
       <h2 id="plan-title" className={pageStyles.sectionTitle}>
-        {assigning ? "Teknisyen ata" : "Plan"}
+        Teknisyen ata
       </h2>
-      {assigning || open ? (
-        <PlanForm
-          detail={detail}
-          assigning={assigning}
-          onSaved={(next) => {
-            setOpen(false);
-            onChange(next);
-          }}
-          onCancel={assigning ? undefined : () => setOpen(false)}
-        />
-      ) : (
-        <div className={pageStyles.actions}>
-          <Button
-            variant="secondary"
-            label="Planı değiştir"
-            onClick={() => setOpen(true)}
-          />
-        </div>
-      )}
+      <PlanForm detail={detail} assigning onSaved={onChange} />
     </section>
   );
 }
@@ -146,7 +127,7 @@ function TechnicianSelect({
   );
 }
 
-function PlanForm({
+export function PlanForm({
   detail,
   assigning,
   onSaved,
@@ -242,6 +223,9 @@ function transitionLabel(from: Status, to: Status) {
   if (to === "in_progress") {
     return from === "awaiting_parts" ? "Parça geldi" : "Ek iş yok, işleme al";
   }
+  if (from === "awaiting_approval" && to === "diagnosis") {
+    return "Onay isteğini geri çek (Teşhis'e dön)";
+  }
   return STATUS_LABELS[to];
 }
 
@@ -254,10 +238,13 @@ export function StatusActions({
   status,
   transitions,
   onMove,
+  plain = false,
 }: {
   status: Status;
   transitions: Status[];
   onMove: (to: Status, reason?: string) => Promise<void>;
+  /** Pencere içinde: kart çerçevesi ve başlık yok (başlığı pencere yazar). */
+  plain?: boolean;
 }) {
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState("");
@@ -286,11 +273,9 @@ export function StatusActions({
     void move("cancelled", reason);
   }
 
+  const Wrapper = plain ? PlainBox : PanelBox;
   return (
-    <section className={pageStyles.panel} aria-labelledby="status-title">
-      <h2 id="status-title" className={pageStyles.sectionTitle}>
-        Durumu değiştir
-      </h2>
+    <Wrapper>
       <div className={pageStyles.actions}>
         {moves.map((to) => (
           <Button
@@ -342,6 +327,21 @@ export function StatusActions({
           {error}
         </p>
       )}
+    </Wrapper>
+  );
+}
+
+function PanelBox({ children }: { children: ReactNode }) {
+  return (
+    <section className={pageStyles.panel} aria-labelledby="status-title">
+      <h2 id="status-title" className={pageStyles.sectionTitle}>
+        Durumu değiştir
+      </h2>
+      {children}
     </section>
   );
+}
+
+function PlainBox({ children }: { children: ReactNode }) {
+  return <div className={styles.statusBox}>{children}</div>;
 }

@@ -1,26 +1,19 @@
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sf-space-2) var(--sf-space-4);
-}
-
-/* Geniş ekranda 6 kolon yan yana; dar ekranda kolonlar alt alta gelir. */
+/* Geniş ekranda 6 kolon yan yana; dar ekranda kolonlar alt alta gelir (Figma S1). */
 .columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-  gap: var(--sf-space-3);
+  gap: var(--sf-space-4);
   align-items: start;
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  gap: var(--sf-space-2);
+  gap: var(--sf-space-3);
   min-width: 0;
 }
 
+/* Kolon başlığı: durum rozeti solda, kart sayısı sağda. */
 .columnTitle {
   display: flex;
   align-items: center;
@@ -48,7 +41,7 @@
 .cards {
   display: flex;
   flex-direction: column;
-  gap: var(--sf-space-2);
+  gap: var(--sf-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -103,6 +96,7 @@
   white-space: nowrap;
 }
 
+/* Gecikmiş kartın çerçevesi kalın ve kırmızıdır (Figma S1). */
 .card[data-late] {
   border-color: var(--sf-color-border-danger);
   border-width: var(--sf-border-width-strong);
@@ -114,6 +108,7 @@
   align-items: flex-start;
   gap: var(--sf-space-1);
   min-width: 0;
+  max-width: 100%;
 }
 
 .vehicle {
@@ -122,6 +117,7 @@
 }
 
 .meta,
+.time,
 .late {
   display: inline-flex;
   align-items: center;
@@ -133,13 +129,29 @@
   color: var(--sf-color-text-secondary);
 }
 
+.time {
+  color: var(--sf-color-text-primary);
+}
+
 .late {
   color: var(--sf-color-text-danger);
-  font: var(--sf-font-label-sm);
 }
 
 .icon {
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+}
+
+/* Altbilgi: ince çizgi, solda iş emri numarası, sağda (varsa) durum. */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-2);
+  width: 100%;
+  margin-top: var(--sf-space-2);
+  padding-top: var(--sf-space-2);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
 }

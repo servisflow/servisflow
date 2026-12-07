@@ -4,8 +4,10 @@ import json
 import os
 import socket
 import sqlite3
+import stat
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -24,9 +26,52 @@ def test_bos_dosyayla_uygulama_acilir(monkeypatch, tmp_path):
     path = tmp_path / "yeni.db"
     monkeypatch.setenv(DB_URL_ENV, f"sqlite:///{path}")
     monkeypatch.setenv(main.FRONTEND_DIST_ENV, str(tmp_path / "dist-yok"))
+    monkeypatch.setenv(main.LINK_KEY_ENV, str(tmp_path / "link.key"))
     client = TestClient(main.create_app(), base_url="https://testserver")
     assert client.get("/api/auth/me").status_code == 401
     assert path.exists()
+
+
+@pytest.mark.req("NFR-05")
+def test_link_anahtari_dosyada_olusur_ve_yeniden_kullanilir(tmp_path):
+    """ADR-011: anahtar veritabanının dışında durur; yeniden başlatmada aynı
+    anahtar okunur, böylece danışman aynı linki yeniden görür (BR-11)."""
+    path = tmp_path / "link.key"
+    first = main.load_link_key(path)
+    assert len(first) == main.LINK_KEY_BYTES
+    assert main.load_link_key(path) == first
+    path.write_bytes(b"kisa")
+    with pytest.raises(ValueError):
+        main.load_link_key(path)
+
+
+@pytest.mark.req("NFR-05")
+@pytest.mark.skipif(os.name != "posix", reason="POSIX dosya izinleri")
+def test_link_anahtari_dosyasini_yalniz_sahibi_okur(tmp_path):
+    """Veritabanının yanındaki dizini okuyan başka bir kullanıcı anahtarı
+    okuyamaz; okusaydı her müşteri linkini tohumdan kurardı (ADR-011)."""
+    path = tmp_path / "link.key"
+    old = os.umask(0o022)
+    try:
+        main.load_link_key(path)
+    finally:
+        os.umask(old)
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+@pytest.mark.req("NFR-05")
+def test_ayni_anda_baslayan_surec_ilkinin_anahtarini_okur(tmp_path):
+    """Birden çok süreçle başlatma: ilk süreç dosyayı oluşturmuş, anahtarı
+    henüz yazmamış. İkinci süreç hata vermez ve yazılan anahtarı okur."""
+    path = tmp_path / "link.key"
+    key = b"a" * main.LINK_KEY_BYTES
+    path.write_bytes(b"")
+    writer = threading.Timer(0.2, path.write_bytes, args=(key,))
+    writer.start()
+    try:
+        assert main.load_link_key(path) == key
+    finally:
+        writer.join()
 
 
 def test_v1_dosyasiyla_turkce_hatayla_cikar(monkeypatch, tmp_path, capsys):
@@ -83,6 +128,7 @@ def test_link_anahtari_erisim_gunlugunde_maskelenir(tmp_path):
     env = dict(os.environ, PYTHONPATH=str(root / "src"), PYTHONIOENCODING="utf-8")
     env[DB_URL_ENV] = f"sqlite:///{tmp_path / 'log.db'}"
     env[main.FRONTEND_DIST_ENV] = str(dist)
+    env[main.LINK_KEY_ENV] = str(tmp_path / "link.key")
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "servisflow.main:create_app", "--factory"]
         + ["--host", "127.0.0.1", "--port", str(port)],
