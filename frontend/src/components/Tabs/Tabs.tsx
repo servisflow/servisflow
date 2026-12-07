@@ -45,7 +45,9 @@ export function Tabs<T extends string>({
       event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
     );
     const index = buttons.indexOf(event.target as HTMLButtonElement);
-    if (!target || index < 0) {
+    // Alt+← gibi değiştiricili tuşlar tarayıcınındır (geri, ileri).
+    const modified = event.altKey || event.ctrlKey || event.metaKey;
+    if (!target || index < 0 || modified) {
       return;
     }
     event.preventDefault();
