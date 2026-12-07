@@ -98,6 +98,49 @@ async function requestAndOpenDialog() {
   return { fetchMock, dialog };
 }
 
+describe("Linki göster [BR-11, ADR-011]", () => {
+  const LINK_PATH = "/api/work-orders/7/approval-link";
+  const DECIDED: WorkOrderOut = {
+    ...AWAITING,
+    status: "in_progress",
+    lines: [{ ...PART_LINE, approval_status: "approved" }],
+    has_approval_link: true,
+  };
+
+  it("linki olan açık iş emrinde güncel linki ve hazır mesajı gösterir", async () => {
+    const fetchMock = api(DECIDED, {
+      [`POST ${LINK_PATH}`]: () =>
+        json(200, {
+          url: "http://servis.test/l/tok-2",
+          message: MESSAGE,
+          whatsapp_url: WHATSAPP,
+          work_order: DECIDED,
+        }),
+    });
+    await openOrder();
+    expect(
+      summary().queryByRole("button", { name: "Onay iste (WhatsApp)" }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      summary().getByRole("button", { name: "Linki göster" }),
+    );
+
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "Müşteri linki" }),
+    );
+    expect(sentRequest(fetchMock, "POST", LINK_PATH)).toBeDefined();
+    expect(dialog.getByText("http://servis.test/l/tok-2")).toBeVisible();
+  });
+
+  it("linki olmayan iş emrinde düğme yoktur", async () => {
+    api({ ...DECIDED, has_approval_link: false });
+    await openOrder();
+    expect(
+      summary().queryByRole("button", { name: "Linki göster" }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("Onay iste (WhatsApp) [UC-06 2, FR-11]", () => {
   it("fiyatı girilmemiş kalem varken düğme kilitli ve nedeni yazar [2a]", async () => {
     api({

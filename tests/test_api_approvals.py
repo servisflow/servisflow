@@ -488,6 +488,39 @@ def test_musteri_yollarinda_istek_siniri_vardir(customer, factory):  # noqa: F81
     assert customer.get(path).status_code == 404
 
 
+@pytest.mark.req("BR-11")
+def test_sunucu_anahtari_degisince_eski_linkler_hemen_kapanir(
+    advisor, customer, factory, token, priced  # noqa: F811
+):
+    """ADR-011: anahtar dosyası sızınca değiştirilir. Eski anahtarla
+    türetilen her link, danışman yeniden onay istemeden kapanır; İşlemde'deki
+    iş emrinin güncel linkini danışman "Linki göster" ile alır."""
+    body = decision_body(priced, "approved", "approved")
+    assert customer.post(f"/api/public/links/{token}/decision", json=body).is_success
+    clock = advisor.app.state.clock
+    rotated = TestClient(
+        build_app(factory, clock, None, link_key=b"z" * 32),
+        base_url="https://testserver",
+    )
+    photo_id = priced["finding"]["photo_ids"][0]
+    old = [
+        rotated.get(f"/api/public/links/{token}"),
+        rotated.get(f"/api/public/links/{token}/photos/{photo_id}"),
+    ]
+    assert [r.status_code for r in old] == [404, 404]
+    advisor.app.state.link_key = b"z" * 32
+    shown = advisor.post(f"{priced['path']}/approval-link")
+    assert shown.status_code == 200
+    new = shown.json()["url"].rsplit("/", 1)[1]
+    assert new != token and new in shown.json()["message"]
+    assert shown.json()["work_order"]["status"] == "in_progress"
+    assert rotated.get(f"/api/public/links/{new}").status_code == 200
+
+
+def test_linki_olmayan_ya_da_kapanmis_is_emrinde_link_gosterilmez(advisor, priced):
+    assert advisor.post(f"{priced['path']}/approval-link").status_code == 409
+
+
 def test_gecersiz_linkte_servis_adi_ve_telefonu_gorunur(customer, priced):
     contact = customer.get("/api/public/shop").json()
     assert contact == {"name": "Deneme Oto Servis", "phone": "2165550101"}
