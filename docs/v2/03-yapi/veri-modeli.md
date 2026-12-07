@@ -1,6 +1,8 @@
 # Veri modeli (ERD)
 
-> Kaynak: FigJam süreç board'u · 3. Yapı: veri modeli (24 tablo, 44 ilişki), Revizyon 1 (node 13:1110) ve Revizyon 2 (node 32:2353) notları
+> **Durum:** v0.2 · 06.12.2026 · Revizyon 3: kapsam genişlemesi (randevu dilimi, tahsilatın ters kaydı, fatura durumu, imza, iş sayacı, çevrimdışı öğe, paket, kontrol maddesi)
+>
+> Kaynak: FigJam süreç board'u · 3. Yapı: veri modeli (24 tablo, 44 ilişki), Revizyon 1 (node 13:1110) ve Revizyon 2 (node 32:2353) notları. Revizyon 3 board'da yok; [gereksinimlerin](../faz1/gereksinimler.md) v0.6'sından yazıldı.
 
 Kavramsal veri modeli. Alan tipleri kavramsaldır (`string`, `int`, `decimal`, `date`, `datetime`, `bool`); fiziksel şema uygulama sırasında bunlardan türetilir. Kiracı (tenant) anahtarı `servisId`'dir. Diyagramda varlık adları ASCII yazıldı; Türkçe adları aşağıdaki alan tablolarının başlığında.
 
@@ -52,6 +54,15 @@ erDiagram
     Kisi_Sirket ||--o{ Fatura : "alıcı"
     Is_Emri ||--o{ Tahsilat : "tahsilat"
     Kisi_Sirket ||--o{ Tahsilat : "ödeme yapar"
+    Tahsilat |o--o| Tahsilat : "ters kaydı"
+    Arac_Kabul_Belgesi ||--o| Imza : "teslim edenin imzası"
+    Musteri_Onayi ||--o| Imza : "araç sahibinin imzası"
+    Servis_Fisi ||--o| Imza : "teslim alanın imzası"
+    Is_Emri ||--o{ Zaman_Kaydi : "iş sayacı"
+    Personel ||--o{ Zaman_Kaydi : "çalışır"
+    Hazir_Paket ||--o{ Paket_Kalemi : "içerir"
+    Kontrol_Maddesi |o--o{ Bulgu : "konusu"
+    Personel ||--o{ Cevrimdisi_Oge : "telefondan gönderir"
 
     Servis {
         string id PK "kiracı (tenant)"
@@ -134,18 +145,20 @@ erDiagram
         string tur "kişi / şirket"
         string ad
         string vkn "şirketse"
-        string tckn "bireyse"
+        string tckn "bireyse; yalnız fatura için"
         string vergiDairesi
         string telefon
-        bool iletisimIzni "KVKK / İYS"
+        bool iletisimIzni "KVKK"
+        bool kampanyaIzni "İYS"
+        datetime izinZamani
     }
     Randevu {
         string id PK
         string aracId FK
         string kisiId FK
-        datetime zaman
+        datetime zaman "başlangıç; 30 dk dilim, süre alanı yok"
         string talep
-        string durum
+        string durum "bekleniyor / geldi / gelmedi; gecikti saklanmaz"
     }
     Arac_Kabul_Belgesi {
         string id PK "Yönetmelik md. 11-1"
@@ -157,7 +170,9 @@ erDiagram
         string teslimAlanId FK
         string sikayet "müşterinin anlattığı"
         datetime teslimZamani
-        string imzaUrl "imzadan sonra kilitli"
+        string teslimEdenTuru "araç sahibi / başka biri"
+        string durum "taslak / kilitli"
+        string imzaId FK "imzadan sonra kilitli"
     }
     Is_Emri {
         string id PK "STAR RepairOrder"
@@ -176,6 +191,7 @@ erDiagram
         string dtcKodu "OBD-II"
         string aciklama "ustanın tespiti"
         string renk "yeşil / sarı / kırmızı"
+        string kontrolMaddesiId FK "nullable"
     }
     Iscilik_Kalemi {
         string id PK
@@ -191,6 +207,7 @@ erDiagram
         decimal tutar "standartSure x saatUcreti"
         string odeyenId FK "müşteri / sigorta / garanti / iç"
         string onayDurumu "önerildi / onaylandı / ertelendi / reddedildi"
+        datetime yapildiZamani "teknisyen işaretler"
     }
     Parca_Kalemi {
         string id PK
@@ -212,7 +229,7 @@ erDiagram
         decimal tutar "onaylanan toplam, anlık kopya"
         datetime zaman
         string kanal "link / telefon / yüz yüze"
-        string imzaUrl
+        string imzaId FK "link kanalında"
         string ipAdresi "kanıt"
     }
     Musteri_Linki {
@@ -220,22 +237,24 @@ erDiagram
         string isEmriId FK
         string token "unique, tahmin edilemez"
         datetime olusturma
-        datetime gecerlilik "teslimden sonra kapanır"
+        datetime gecerlilik "teslimden 30 gün sonra kapanır"
+        datetime ilkAcilma
+        datetime sonAcilma
     }
     Bildirim {
         string id PK
-        string isEmriId FK
-        string kanal "WhatsApp / SMS"
-        string sablon "kabul / onay / hazır / teslim / hatırlatma"
+        string isEmriId FK "nullable"
+        string randevuId FK "nullable"
+        string olay "karar geldi / link açıldı / randevu geldi"
         datetime zaman
-        string durum "gönderildi / iletildi / hata"
+        bool okundu "kanal yok; uygulama içi"
     }
     Fotograf {
         string id PK
         string kabulId FK "nullable"
         string bulguId FK "nullable"
         string url
-        string aci "ön / arka / sol / sağ / hasar"
+        string aci "ön / arka / sol / sağ / gösterge / iç / hasar"
     }
     Servis_Fisi {
         string id PK "Yönetmelik md. 11-2"
@@ -243,8 +262,9 @@ erDiagram
         string yapilanIslem "kalemlerden üretilir"
         datetime teslimZamani
         int cikisKm
-        int sonrakiBakimKm "hatırlatma için"
-        date sonrakiBakimTarihi "hatırlatma için"
+        int sonrakiBakimKm "gösterim için; hatırlatma yok"
+        date sonrakiBakimTarihi "gösterim için; hatırlatma yok"
+        string imzaId FK
     }
     Fatura {
         string id PK "UBL-TR"
@@ -257,6 +277,9 @@ erDiagram
         decimal matrah
         decimal kdv
         decimal toplam
+        string durum "taslak / gönderildi (test) / hata"
+        string ublXml "UBL-TR belgesi"
+        string pdf
     }
     Tahsilat {
         string id PK
@@ -264,7 +287,51 @@ erDiagram
         string kisiId FK "ödeyen"
         decimal tutar
         string yontem "nakit / kart / havale / çek-senet"
+        date vadeTarihi "çek-senette"
+        string tersKayitId FK "nullable; düzelttiği tahsilat"
+        string gerekce "ters kayıtta"
         datetime zaman
+    }
+    Imza {
+        string id PK
+        string adSoyad "imzalayan"
+        string png "meta verisiz"
+        datetime zaman
+    }
+    Zaman_Kaydi {
+        string id PK
+        string isEmriId FK
+        string teknisyenId FK
+        datetime baslangic
+        datetime bitis "nullable; çalışıyorsa boş"
+    }
+    Hazir_Paket {
+        string id PK
+        string ad
+        bool aktif
+    }
+    Paket_Kalemi {
+        string id PK
+        string paketId FK
+        string tur "işçilik / parça"
+        string aciklama
+        decimal miktar "ya da süre"
+        decimal birimFiyat
+        decimal kdvOrani
+    }
+    Kontrol_Maddesi {
+        string id PK
+        string ad
+        string hazirNotlar "liste"
+        bool aktif
+    }
+    Cevrimdisi_Oge {
+        string anahtar PK "telefonun ürettiği UUID"
+        string teknisyenId FK
+        string tur "bulgu / sayaç / yapıldı"
+        datetime istemciZamani
+        datetime alinmaZamani
+        string sonuc "kaydedildi / reddedildi"
     }
 ```
 
@@ -296,6 +363,11 @@ erDiagram
 | `Servis_Fisi` | Servis Fişi | Kapanış |
 | `Fatura` | Fatura | Kapanış |
 | `Tahsilat` | Tahsilat | Kapanış |
+| `Imza` | İmza (Revizyon 3) | Kabul, onay ve kapanış |
+| `Zaman_Kaydi` | Zaman Kaydı (Revizyon 3) | İş emri |
+| `Hazir_Paket`, `Paket_Kalemi` | Hazır Paket, Paket Kalemi (Revizyon 3) | Ayarlar |
+| `Kontrol_Maddesi` | Kontrol Maddesi (Revizyon 3) | Ayarlar |
+| `Cevrimdisi_Oge` | Çevrimdışı Öğe (Revizyon 3) | Senkronizasyon |
 
 Alanların açıklamaları diyagramdaki tırnaklı notlardır (board'daki dördüncü sütun). Plaka Kaydı, Sahiplik ve Randevu tablolarında board'da açıklama sütunu yok.
 
@@ -322,3 +394,25 @@ Alanların açıklamaları diyagramdaki tırnaklı notlardır (board'daki dörd�
 - Fatura: alıcı, GİB no, tür, tarih, matrah, KDV. Servis Fişi: çıkış km, sonraki bakım km ve tarihi.
 - Araç Tipi: TecDoc ve VCdb ayrı kolon, üretim yılları; modelYili Araç'a taşındı. Parça: üretici no, orijinal / eşdeğer.
 - Ertelendi: Bakım Planı maddeleri, sigorta/hasar dosyası (Could).
+
+### Revizyon 3 (kapsam genişlemesi, 06.12.2026)
+
+Proje sorumlusunun kararıyla Figma tasarımındaki her ekran kapsama girdi ([gereksinimler](../faz1/gereksinimler.md), K9). Model şu noktalarda değişti:
+
+- **Randevu:** `zaman` başlangıçtır ve 30 dakikalık bir dilimi kaplar. Süre alanı eklenmedi; dilim sabittir (BR-19). Saklanan durumlar Bekleniyor, Geldi, Gelmedi. "Gecikti" saatten hesaplanır ve saklanmaz. Kabul belgesindeki `randevuId` tekil kaldı: bir randevu en çok bir kabule bağlanır.
+- **Tahsilat:** silinmez ve değişmez. Yanlış kayıt ters kayıtla düzelir: `tersKayitId` ilk kayda bağlanır, tutar ilk kaydınkine eşittir, gerekçe zorunludur (BR-18). Bir tahsilatın en çok bir ters kaydı olur. Çek/senette `vadeTarihi` zorunludur. Bakiye saklanmaz; onaylı kalemlerden ve tahsilatlardan hesaplanır.
+- **Fatura:** `durum` (Taslak, Gönderildi (test), Hata), UBL-TR belgesi ve PDF eklendi. İş Emri → Fatura ilişkisi 0..* yerine 0..1 kullanılır (BR-21); diyagramdaki kardinalite board'dan geldiği için korundu. Alıcının TCKN'si ya da VKN'si yalnız fatura için tutulur (BR-20).
+- **İmza:** ayrı varlık oldu. Kabul belgesi, link kanalındaki müşteri onayı ve servis fişi birer imzaya bağlanır. `imzaUrl` alanlarının yerini `imzaId` aldı. İmza kaydedildikten sonra değişmez (BR-22).
+- **Zaman Kaydı:** iş sayacının her başlat-duraklat aralığı bir kayıttır (BR-24). İşçilik kalemindeki `gercekSure` alanının yerine kullanılır.
+- **Çevrimdışı Öğe:** sunucu, telefondan gelen her öğenin anahtarını ve sonucunu saklar. Aynı anahtar ikinci kez gelirse yeni etki oluşmaz (BR-23, KT-5). Telefondaki kuyruk bu modelin dışındadır; tarayıcıda durur.
+- **Hazır Paket ve Kontrol Maddesi:** servis ayarıdır. Paket iş emrine eklenince kalemleri kopyalanır; paketle iş emri kalemi arasında bağ kalmaz (BR-25). Bulgu bir kontrol maddesine bağlanabilir.
+- **Bildirim:** kanal ve şablon alanları çıktı. Bildirim uygulama içi bir olaydır; sistem mesaj göndermez (K2).
+- **Müşteri Linki:** geçerlilik teslimden 30 gün sonra biter; ilk ve son açılma zamanı eklendi (BR-11).
+- **Kişi / Şirket:** kampanya izni (İYS) ve izin zamanı eklendi. Fotoğraf açılarına gösterge ve iç mekân eklendi (BR-08).
+
+## Değişiklik geçmişi
+
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| v0.1 | 24.11.2026 | Board'daki veri modelinin ve Revizyon 1 ile 2'nin metne aktarılması |
+| v0.2 | 06.12.2026 | Revizyon 3: randevu dilimi, tahsilatın ters kaydı, fatura durumu, imza, zaman kaydı, çevrimdışı öğe, hazır paket, kontrol maddesi, bildirimin uygulama içi olması, link açılma zamanları, kampanya izni, altı fotoğraf açısı |

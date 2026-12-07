@@ -1,5 +1,7 @@
 # Ek akışlar
 
+> **Durum:** v0.2 · 06.12.2026 · kurulum akışından "WhatsApp numarasını bağla" adımı çıktı; mesaj adımları K2'ye göre yazıldı
+>
 > Kaynak: FigJam süreç board'u · 3. Yapı (devam) (node 21:1251)
 
 Ana akışı tamamlayan üç akış. Ana akış için [ana-akis.md](ana-akis.md).
@@ -34,16 +36,16 @@ flowchart TD
     r3 -->|Hayır| r5["Hızlı araç kaydı"]
     r5 --> r4
     r4 --> r6["Talep notu"]
-    r6 --> r7["Kaydet; müşteriye onay mesajı"]
+    r6 --> r7["Kaydet; onay mesajı metni WhatsApp'ta açılır"]
     r7 --> r8["Randevu günü: Geldi"]
     r8 --> r9["Kabul formu randevudan dolu açılır"]
 ```
 
-Not: Board'da "Geldi" tırnak içinde yazılı; Mermaid sözdizimi gereği tırnaksız yazıldı.
+Not: Board'da "Geldi" tırnak içinde yazılı; Mermaid sözdizimi gereği tırnaksız yazıldı. Sistem mesaj göndermez. Metni danışman WhatsApp düğmesiyle ya da "Metni kopyala" ile kendisi gönderir ([gereksinimler](../faz1/gereksinimler.md), K2). Tasarım: S11 Randevular.
 
 ## Yeni servis kaydı: Kemal, masaüstü
 
-Kurulum sihirbazı ve yan panelde ilerleme listesi.
+Kurulum sihirbazı ve yan panelde ilerleme listesi. Bu akış board taslağıdır. Figma'da ekranı olmadığı için kapsam dışıdır: ilk yönetici kurulum betiğiyle açılır (K1), servis ve fatura bilgileri Ayarlar'dadır (S17).
 
 ```mermaid
 flowchart TD
@@ -53,7 +55,15 @@ flowchart TD
     k4 -->|Evet| k5["Personel davet et (rol)"]
     k4 -->|Hayır| k6["Sonra hatırlat (listede kalır)"]
     k6 --> k5
-    k5 --> k7["WhatsApp numarasını bağla"]
-    k7 --> k8["İlk aracı kabul et (rehberli)"]
+    k5 --> k8["İlk aracı kabul et (rehberli)"]
     k8 --> k9["Kurulum listesi tamam"]
 ```
+
+"WhatsApp numarasını bağla" adımı çıktı. Uygulama WhatsApp'a bağlanmaz; mesajı danışman kendi telefonundan gönderir (K2).
+
+## Değişiklik geçmişi
+
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| v0.1 | 24.11.2026 | Board'daki üç akışın metne aktarılması |
+| v0.2 | 06.12.2026 | Proje sorumlusunun kararına göre ([gereksinimler](../faz1/gereksinimler.md), K2 ve K9): kurulum akışından "WhatsApp numarasını bağla" çıktı; kurulum sihirbazının kapsam dışı olduğu yazıldı; randevu akışında onay mesajı adımı K2'ye göre yazıldı |
