@@ -171,7 +171,7 @@ describe("LoginPage [FR-01]", () => {
     await submitLogin("murat", "gecici-parola-1");
 
     expect(
-      await screen.findByRole("heading", { name: "Parola değiştir" }),
+      await screen.findByRole("heading", { name: "Yeni parola belirleyin" }),
     ).toBeVisible();
     expect(router.state.location.pathname).toBe("/parola");
   });

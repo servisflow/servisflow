@@ -452,7 +452,7 @@ CASES = (
         WIDTH,
         (
             replace(
-                "frontend/src/pages/staff/StaffPage.module.css",
+                "frontend/src/pages/staff/AuthLayout.module.css",
                 "  width: 100%;\n",
                 "  width: 100%;\n  min-width: 480px;\n",
             ),

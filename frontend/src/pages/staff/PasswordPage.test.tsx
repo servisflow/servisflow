@@ -37,11 +37,36 @@ describe("PasswordPage [FR-02]", () => {
     renderAt("/parola");
 
     expect(
-      await screen.findByText(/Geçici parolayla giriş yaptınız/),
+      await screen.findByRole("heading", { name: "Yeni parola belirleyin" }),
     ).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Hesabınız geçici parolayla açıldı.",
+    );
+    expect(screen.getByLabelText("Geçici parola")).toBeRequired();
+    expect(
+      screen.getByRole("button", { name: "Parolayı kaydet ve devam et" }),
+    ).toBeEnabled();
     expect(
       screen.queryByRole("link", { name: "Ana sayfaya dön" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("parola kuralları yazdıkça karşılanır", async () => {
+    mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
+    renderAt("/parola");
+    const rules = await screen.findByRole("list", { name: "Parola kuralları" });
+
+    expect(rules).toHaveTextContent("Karşılanmadı: 8–128 karakter");
+    expect(rules).toHaveTextContent("Karşılanmadı: İki alan aynı");
+
+    await userEvent.type(screen.getByLabelText("Yeni parola"), "yeni-parola-1");
+    await userEvent.type(
+      screen.getByLabelText("Yeni parola (tekrar)"),
+      "yeni-parola-1",
+    );
+
+    expect(rules).toHaveTextContent("Karşılandı: 8–128 karakter");
+    expect(rules).toHaveTextContent("Karşılandı: İki alan aynı");
   });
 
   it("yeni parolalar aynı değilse istek gitmez ve alan hatası görünür", async () => {
