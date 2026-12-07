@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { useId, type InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { FieldMessage } from "./FieldMessage";
 import styles from "./TextField.module.css";
 import { useFieldError } from "./useFieldError";
@@ -14,6 +14,8 @@ type TextFieldProps = Omit<
   size?: "md" | "lg";
   leadingIcon?: LucideIcon;
   trailingIcon?: LucideIcon;
+  /** Alanın sonunda etkileşimli bir düğme (ör. parolayı göster); trailingIcon yerine. */
+  trailingAction?: ReactNode;
 };
 
 /**
@@ -30,6 +32,7 @@ export function TextField({
   size = "md",
   leadingIcon: LeadingIcon,
   trailingIcon: TrailingIcon,
+  trailingAction,
   id,
   disabled,
   onChange,
@@ -61,7 +64,10 @@ export function TextField({
             onChange?.(event);
           }}
         />
-        {TrailingIcon && <TrailingIcon className={styles.icon} aria-hidden />}
+        {trailingAction ??
+          (TrailingIcon && (
+            <TrailingIcon className={styles.icon} aria-hidden />
+          ))}
       </div>
       <FieldMessage
         id={messageId}
