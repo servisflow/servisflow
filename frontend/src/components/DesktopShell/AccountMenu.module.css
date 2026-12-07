@@ -1,6 +1,8 @@
+/* Menü üst çubuğun sonundadır; dar ekranda başlık gizli ve arama yoksa da (panel sağa hizalı, sola taşmaz). */
 .root {
   position: relative;
   flex: none;
+  margin-inline-start: auto;
 }
 
 /* Figma TopBar "initials": 32 px daire, marka açık zemin, label/sm marka metni. 44 px dokunma alanı. */
