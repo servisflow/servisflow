@@ -24,9 +24,23 @@ def test_bos_dosyayla_uygulama_acilir(monkeypatch, tmp_path):
     path = tmp_path / "yeni.db"
     monkeypatch.setenv(DB_URL_ENV, f"sqlite:///{path}")
     monkeypatch.setenv(main.FRONTEND_DIST_ENV, str(tmp_path / "dist-yok"))
+    monkeypatch.setenv(main.LINK_KEY_ENV, str(tmp_path / "link.key"))
     client = TestClient(main.create_app(), base_url="https://testserver")
     assert client.get("/api/auth/me").status_code == 401
     assert path.exists()
+
+
+@pytest.mark.req("NFR-05")
+def test_link_anahtari_dosyada_olusur_ve_yeniden_kullanilir(tmp_path):
+    """ADR-011: anahtar veritabanının dışında durur; yeniden başlatmada aynı
+    anahtar okunur, böylece danışman aynı linki yeniden görür (BR-11)."""
+    path = tmp_path / "link.key"
+    first = main.load_link_key(path)
+    assert len(first) == main.LINK_KEY_BYTES
+    assert main.load_link_key(path) == first
+    path.write_bytes(b"kisa")
+    with pytest.raises(ValueError):
+        main.load_link_key(path)
 
 
 def test_v1_dosyasiyla_turkce_hatayla_cikar(monkeypatch, tmp_path, capsys):
@@ -83,6 +97,7 @@ def test_link_anahtari_erisim_gunlugunde_maskelenir(tmp_path):
     env = dict(os.environ, PYTHONPATH=str(root / "src"), PYTHONIOENCODING="utf-8")
     env[DB_URL_ENV] = f"sqlite:///{tmp_path / 'log.db'}"
     env[main.FRONTEND_DIST_ENV] = str(dist)
+    env[main.LINK_KEY_ENV] = str(tmp_path / "link.key")
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "servisflow.main:create_app", "--factory"]
         + ["--host", "127.0.0.1", "--port", str(port)],

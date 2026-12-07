@@ -84,6 +84,21 @@ def shop_name(session: Session) -> str | None:
 
 
 @dataclass(frozen=True)
+class ShopContact:
+    name: str | None
+    phone: str | None
+
+
+def public_contact(session: Session) -> ShopContact:
+    """Servisin adı ve telefonu; oturumsuz müşteri sayfası geçersiz linkte
+    yalnız bunu gösterir (UC-06 4a, BR-11). İş emri bilgisi içermez."""
+    settings = session.get(ShopSettings, 1)
+    if settings is None:
+        return ShopContact(name=None, phone=None)
+    return ShopContact(name=settings.name, phone=settings.phone)
+
+
+@dataclass(frozen=True)
 class SettingsView:
     """Ekranın okuduğu ayarlar: kayıt, son kaydedenin adı, sıradaki numara."""
 

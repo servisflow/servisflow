@@ -25,6 +25,10 @@ CSRF_EXEMPT = frozenset(
         # Girişte henüz oturum ve CSRF değeri yoktur.
         ("POST", "/api/auth/login"),
         ("POST", "/api/auth/captcha"),
+        # Müşteri oturum açmaz; yetkinin tek dayanağı adresteki link
+        # anahtarıdır, tarayıcının kendiliğinden gönderdiği bir çerez yoktur
+        # (ADR-011, ADR-016).
+        ("POST", "/api/public/links/{token}/decision"),
     }
 )
 

@@ -10,7 +10,7 @@ bitiş satırları geçiş değildir. Kapanış ve onay sonrası geçişler `SYS
 from collections.abc import Callable
 from datetime import datetime
 
-from sqlalchemy import exists, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.orm import Session
 
 from servisflow.repository.codes import ApprovalStatus, Status
@@ -117,6 +117,25 @@ def _has_approved_line(session: Session, work_order: WorkOrder, reason: str | No
         raise ConflictError("Onaylı kalem olmadan işe başlanamaz.")
 
 
+def _priced_proposal(session: Session, work_order: WorkOrder, reason: str | None):
+    """Onay istemek için önerilen kalem olmalı ve her birinin fiyatı girilmiş
+    olmalı (UC-06 2a, BR-10)."""
+    unpriced = session.scalar(
+        select(func.count()).where(
+            LineItem.work_order_id == work_order.id,
+            LineItem.approval_status == ApprovalStatus.PROPOSED,
+            LineItem.unit_price_kurus.is_(None),
+        )
+    )
+    if unpriced:
+        raise ConflictError(
+            f"Fiyatı girilmemiş {unpriced} önerilen kalem var."
+            " Önce fiyatları girin, sonra onay isteyin."
+        )
+    if not _has_line(session, work_order, ApprovalStatus.PROPOSED):
+        raise ConflictError("Onay istenecek önerilen kalem yok.")
+
+
 def _technician_assigned(
     session: Session, work_order: WorkOrder, reason: str | None
 ) -> None:
@@ -135,6 +154,8 @@ GUARDS: dict[tuple[Status, Status], tuple[Guard, ...]] = {
         _no_approved_line,
     ),
     (Status.DIAGNOSIS, Status.IN_PROGRESS): (_no_proposed_line,),
+    (Status.DIAGNOSIS, Status.AWAITING_APPROVAL): (_priced_proposal,),
+    (Status.IN_PROGRESS, Status.AWAITING_APPROVAL): (_priced_proposal,),
     (Status.IN_PROGRESS, Status.READY): (_no_proposed_line,),
     (Status.AWAITING_APPROVAL, Status.IN_PROGRESS): (_has_approved_line,),
 }

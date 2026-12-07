@@ -9,17 +9,21 @@ başka bir iş parçacığında başlatır ve en çok `WAIT` saniye bekler. Saat
 denetimden sonra ve yazmadan önce okunur. Kişiler sentetiktir.
 """
 
+import base64
 import sys
 import threading
 from datetime import timedelta
 
 import pytest
-from factories import make_staff, make_work_order
+from factories import make_line, make_staff, make_work_order
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 from test_api_workorders import PART, PAROLA_OZETI, REASON, client_for, staff_id
 from test_api_workorders import factory  # noqa: F401 (fixture)
+from test_approvals import signature_png
 
-from servisflow.repository.models import LineItem, Staff, WorkOrder
+from servisflow.api.app import build_app
+from servisflow.repository.models import Approval, LineItem, Staff, WorkOrder
 from servisflow.services.access import Role
 
 WAIT = 0.5  # saniye; ikinci istek bu sürede biterse yarış olmuştur
@@ -253,3 +257,128 @@ def test_teknisyenin_onerisi_ile_isler_bitti_yarisinda_onerilen_kalem_kalmaz(
     assert finished == ["first", "second"]
     status, _, lines = state(factory, order_id)
     assert not (status == "ready" and "proposed" in lines), (status, lines)
+
+
+# --- Ek iş onayı: biçimsel modelin D3 ve D4 hata yolları (UC-06) ---------------
+
+
+@pytest.fixture
+def customer(factory, race_clock):  # noqa: F811
+    """Oturumsuz müşteri tarayıcısı (ADR-011)."""
+    return TestClient(
+        build_app(factory, race_clock, None), base_url="https://testserver"
+    )
+
+
+@pytest.fixture
+def awaiting(factory, race_clock, desk, order_id):  # noqa: F811
+    """Onay bekliyor'da iş emri: fiyatlı iki önerilen kalem ve müşteri linki."""
+    path = f"/api/work-orders/{order_id}"
+    assert desk.post(f"{path}/assign", json=plan(factory, race_clock)).is_success
+    with factory.begin() as session:
+        work_order = session.get(WorkOrder, order_id)
+        lines = [make_line(session, race_clock, work_order).id for _ in range(2)]
+    response = desk.post(f"{path}/approval-request")
+    assert response.status_code == 200
+    token = response.json()["url"].rsplit("/", 1)[1]
+    return {"path": path, "token": token, "lines": lines}
+
+
+def _decisions(lines, decision):
+    return [{"line_id": line, "decision": decision} for line in lines]
+
+
+def _link_decision(customer, awaiting, decision):
+    body = {
+        "decisions": _decisions(awaiting["lines"], decision),
+        "approver_name": "Deneme Müşteri",
+        "declaration_accepted": True,
+        "signature_png_base64": base64.b64encode(signature_png()).decode(),
+    }
+    return customer.post(f"/api/public/links/{awaiting['token']}/decision", json=body)
+
+
+def _phone_decision(desk, awaiting, decision):
+    body = {
+        "decisions": _decisions(awaiting["lines"], decision),
+        "approver_name": "Deneme Müşteri",
+    }
+    return desk.post(f"{awaiting['path']}/phone-decision", json=body)
+
+
+def _recorded(factory, order_id):  # noqa: F811
+    with factory() as session:
+        channels = session.scalars(
+            select(Approval.channel).where(Approval.work_order_id == order_id)
+        ).all()
+    return list(channels), state(factory, order_id)[2]
+
+
+@pytest.mark.req("NFR-07")
+def test_linkten_onaydan_sonra_telefon_karari_kaydedilmez(
+    factory, race_clock, desk, customer, awaiting, order_id  # noqa: F811
+):
+    """D4: araç sahibi linkte Onayla derken danışman telefondaki "Şimdilik
+    değil" kararını girer. Telefon isteği link isteğinin denetimi ile yazması
+    arasında başlar; yalnız linkin kararı kaydedilir."""
+    first, second, finished = race(
+        race_clock,
+        "_decide",
+        lambda: _link_decision(customer, awaiting, "approved"),
+        lambda: _phone_decision(desk, awaiting, "deferred"),
+    )
+    assert finished == ["first", "second"]
+    assert (first.status_code, second.status_code) == (200, 409)
+    assert _recorded(factory, order_id) == (["link"], ["approved", "approved"])
+
+
+@pytest.mark.req("BR-10")
+def test_telefon_kararindan_sonra_link_karari_degistirmez(
+    factory, race_clock, desk, customer, awaiting, order_id  # noqa: F811
+):
+    """D3: danışman telefondaki Onayla kararını girerken araç sahibi linkte
+    "Şimdilik değil" der. Kalemler onaylandı kalır; link kararı reddedilir."""
+    first, second, finished = race(
+        race_clock,
+        "_decide",
+        lambda: _phone_decision(desk, awaiting, "approved"),
+        lambda: _link_decision(customer, awaiting, "deferred"),
+    )
+    assert finished == ["first", "second"]
+    assert (first.status_code, second.status_code) == (200, 409)
+    assert _recorded(factory, order_id) == (["phone"], ["approved", "approved"])
+
+
+@pytest.mark.req("NFR-07")
+def test_ayni_karar_iki_sekmeden_bir_kez_yazilir(
+    factory, race_clock, customer, awaiting, order_id  # noqa: F811
+):
+    """UC-06 6a: iki sekmeden aynı gönderim; ikincisi "Kararınız alındı"."""
+    first, second, _ = race(
+        race_clock,
+        "_decide",
+        lambda: _link_decision(customer, awaiting, "approved"),
+        lambda: _link_decision(customer, awaiting, "approved"),
+    )
+    outcomes = [first.json()["outcome"], second.json()["outcome"]]
+    assert outcomes == ["recorded", "already_recorded"]
+    assert _recorded(factory, order_id) == (["link"], ["approved", "approved"])
+
+
+@pytest.mark.req("BR-12")
+def test_karar_ile_iptal_yarisinda_onaylanan_is_emri_iptal_edilmez(
+    factory, race_clock, desk2, customer, awaiting, order_id  # noqa: F811
+):
+    """Araç sahibi karar gönderirken danışman iş emrini iptal eder. Karar
+    önce biter; onaylı kalem olan iş emri iptal edilemez (BR-12)."""
+    cancel = {"to_status": "cancelled", "reason": REASON}
+    first, second, finished = race(
+        race_clock,
+        "_decide",
+        lambda: _link_decision(customer, awaiting, "approved"),
+        lambda: desk2.post(f"{awaiting['path']}/transitions", json=cancel),
+    )
+    assert finished == ["first", "second"]
+    assert (first.status_code, second.status_code) == (200, 409)
+    status, _, lines = state(factory, order_id)
+    assert (status, lines) == ("in_progress", ["approved", "approved"])
