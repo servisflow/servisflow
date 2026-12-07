@@ -1,6 +1,6 @@
 # Özellik haritası
 
-> **Durum:** v0.13 taslak · 07.12.2026 · UC-01 Figma PR'ı: `giris-ve-personel` v0.8, `arac-bulma-ve-kayit` v0.6 · tasarım PR'ı (personel kabukları): `arac-kabulu` v0.3, `is-emri-ve-pano` v0.4, `teknisyen-isler-ve-bulgu` v0.4; diğer özellik dosyalarını use case PR'ları yazar
+> **Durum:** v0.14 taslak · 07.12.2026 · UC-01 Figma PR'ı: `giris-ve-personel` v0.9, `arac-bulma-ve-kayit` v0.7, `arac-kabulu` v0.4 · tasarım PR'ı (personel kabukları): `is-emri-ve-pano` v0.4, `teknisyen-isler-ve-bulgu` v0.4; diğer özellik dosyalarını use case PR'ları yazar
 >
 > Bu klasör, ServisFlow'un kullanıcıya görünen davranışını doğrulamanın kaynağıdır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#36-özellik-haritası), Bölüm 3.6). Uygulamayı sürmeden önce bu dizini oku. Sonra ilgili özellik dosyasını tarif olarak kullan.
 
@@ -8,9 +8,9 @@
 
 | Özellik dosyası | UC | Durum |
 |---|---|---|
-| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.8: giriş, CAPTCHA ve "Yeni soru", parolayı göster, hesap menüsü ve Profil penceresi, çıkış, parola değişikliği ve parola kuralları, Ayarlar sekmeleri, servis ayarları ve "Vazgeç", kenar çubuğunda servis adı, personel ekleme ve rol pencereleri, pasifleştirme ve yetkisiz erişim sürülür; yönetici ve danışmanın ilk ekranı atölye panosu, teknisyeninki İşlerim'dir. Erişilemedi: başka tarayıcıdaki pasif oturum. |
-| [arac-bulma-ve-kayit](arac-bulma-ve-kayit.md) | UC-02 | v0.6: arama (plaka, şasi, telefon, ad), boş sonuç, sınırda kesilen sonuç, hızlı kayıt ve ardından kabul formu, tireli plaka, alan hataları, aynı plaka, araç kartı, danışman ve teknisyen hesabı sürülür. Kartın ertelenen kalem satırları erişilemedi. |
-| [arac-kabulu](arac-kabulu.md) | UC-03 | v0.3: kayıttan ve karttan kabul, eksik açı, fotoğraf olmayan dosya, beyan, kabul ve iş emri sayfası, veritabanı okuması (EXIF yok), kartta açık iş emri, ikinci kabul, iptalden sonra düşük km gerekçesi ve teknisyen sürülür. Eş zamanlı ikinci kabul, gerçek tablet kamerası ve 10 MB sınırı erişilemedi. |
+| [giris-ve-personel](giris-ve-personel.md) | UC-01 | v0.9: giriş, CAPTCHA ve "Yeni soru", parolayı göster, hesap menüsü ve Profil penceresi, çıkış, parola değişikliği ve parola kuralları, Ayarlar sekmeleri, servis ayarları ve "Vazgeç", kenar çubuğunda servis adı, personel ekleme ve rol pencereleri, pasifleştirme ve yetkisiz erişim sürülür; yönetici ve danışmanın ilk ekranı atölye panosu, teknisyeninki İşlerim'dir. Erişilemedi: başka tarayıcıdaki pasif oturum. |
+| [arac-bulma-ve-kayit](arac-bulma-ve-kayit.md) | UC-02 | v0.7: arama (plaka, şasi, telefon, ad), boş sonuç, sınırda kesilen sonuç, hızlı kayıt ve ardından kabul formu, tireli plaka, alan hataları, aynı plaka, araç kartı, danışman ve teknisyen hesabı sürülür. Kartın ertelenen kalem satırları erişilemedi. |
+| [arac-kabulu](arac-kabulu.md) | UC-03 | v0.4: kayıttan ve karttan kabul, eksik açı, fotoğraf olmayan dosya, beyan, kabul ve iş emri sayfası, veritabanı okuması (EXIF yok), kartta açık iş emri, ikinci kabul, iptalden sonra düşük km gerekçesi ve teknisyen sürülür. Eş zamanlı ikinci kabul, gerçek tablet kamerası ve 10 MB sınırı erişilemedi. |
 | [is-emri-ve-pano](is-emri-ve-pano.md) | UC-04 | v0.4: pano ve gecikme, atama, plan, işçilik ve parça kalemi, tutarlar (4.680,00 ₺), önerilen kalemi düzenleme ve silme, parça bekleme, gerekçeli iptal, durum geçmişi, bulgular ve teknisyenin iş ekranına yönlendirilmesi sürülür. Onaylı kalemi değiştirme isteği, Onay bekliyor durumu ve iki sekmeden geçiş erişilemedi. |
 | [teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md) | UC-05 | v0.4: işlerim, iş detayı, KT-2 hataları, fotoğraf olmayan dosya, kırmızı ve yeşil bulgu, fiyatsız işçilik ve parça önerisi, danışmanın görünümü, önerili "Ek iş yok" ve "İşler bitti" reddi, parça bekleme, işler bitti ve başka teknisyenin işi sürülür. Gerçek telefon kamerası, Onay bekliyor'da bulgu ve fiyat gönderme denemesi erişilemedi. |
 | `ek-is-onayi` | UC-06 | Yazılmadı. UC-06 PR'ı yazar. |
@@ -98,3 +98,4 @@ Dosyanın sonunda `Değişiklik geçmişi` tablosu vardır. Haritaya kod ayrınt
 | v0.11 | 06.12.2026 | Tasarım PR'ı: personel sayfaları tasarım sistemi kabuklarına taşındı. Üst çubuğa, hesap menüsüne, Profil penceresine ve düğme listelerine dayanan adımlar çalışan uygulamada yeniden sürüldü: `giris-ve-personel` v0.6, `arac-bulma-ve-kayit` v0.5, `arac-kabulu` v0.3, `is-emri-ve-pano` v0.4, `teknisyen-isler-ve-bulgu` v0.4 |
 | v0.12 | 07.12.2026 | `giris-ve-personel` v0.7: kenar çubuğunda servis adı adımı |
 | v0.13 | 07.12.2026 | UC-01 Figma PR'ı: `giris-ve-personel` v0.8 (giriş kartı, Captcha, parola kuralları, Ayarlar sekmeleri, personel pencereleri) ve `arac-bulma-ve-kayit` v0.6 (personel hesabı ve ilk giriş adımları) çalışan uygulamadan güncellendi |
+| v0.14 | 07.12.2026 | K9: `giris-ve-personel` v0.9 (fatura bilgileri, teslim sözü, uzmanlık, son giriş, Etkinleştir, "Servis sahibi"), `arac-bulma-ve-kayit` v0.7 ve `arac-kabulu` v0.4 (yetki mesajlarında "servis sahibi") |
