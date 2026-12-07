@@ -67,6 +67,8 @@ const expectStatus = (text: string) =>
     ).toContainEqual(expect.stringContaining(text)),
   );
 
+const rowOf = (header: HTMLElement) => header.closest("tr") as HTMLElement;
+
 const openStaffTab = async () =>
   userEvent.click(await screen.findByRole("tab", { name: "Personel" }));
 
@@ -154,16 +156,33 @@ describe("SettingsPage [FR-02]", () => {
     renderAt("/ayarlar");
     await openStaffTab();
 
-    const row = (await screen.findByRole("rowheader", { name: "Murat Örnek" }))
-      .parentElement as HTMLElement;
+    const row = rowOf(
+      await screen.findByRole("rowheader", { name: /Murat Örnek/ }),
+    );
     expect(within(row).getByText("murat")).toBeVisible();
-    expect(
-      within(row).getByRole("combobox", { name: "Rol: Murat Örnek" }),
-    ).toHaveValue("advisor");
+    expect(within(row).getByText("Danışman")).toBeVisible();
     expect(within(row).getByText("Aktif")).toBeVisible();
+    expect(screen.getByText("2 personel · 2 aktif")).toBeVisible();
   });
 
-  it("personel ekleme formu gönderir; yeni satır ve bildirim görünür", async () => {
+  it("tek aktif yöneticide pasifleştirme yerine açıklama görünür (BR-16)", async () => {
+    managerApi();
+    renderAt("/ayarlar");
+    await openStaffTab();
+
+    const row = rowOf(
+      await screen.findByRole("rowheader", { name: /Deniz Örnek/ }),
+    );
+    expect(within(row).getByText("Son aktif yönetici")).toBeVisible();
+    expect(
+      within(row).queryByRole("button", { name: /Pasifleştir/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(row).getByRole("button", { name: "Rol değiştir: Deniz Örnek" }),
+    ).toBeVisible();
+  });
+
+  it("personel ekleme penceresi formu gönderir; yeni satır ve bildirim görünür", async () => {
     const added = {
       ...ROW_ADVISOR,
       id: 3,
@@ -178,36 +197,38 @@ describe("SettingsPage [FR-02]", () => {
     renderAt("/ayarlar");
     await openStaffTab();
 
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Personel ekle" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Personel ekle" });
+    const form = within(dialog).getByRole("form", { name: "Personel ekle" });
     await userEvent.type(
-      await screen.findByLabelText("Ad soyad"),
+      within(form).getByLabelText("Ad soyad"),
       "Hasan Örnek",
     );
-    const form = screen.getByRole("form", { name: "Personel ekle" });
     await userEvent.type(within(form).getByLabelText("Kullanıcı adı"), "hasan");
-    await userEvent.selectOptions(
-      within(form).getByRole("combobox", { name: "Rol" }),
-      "Teknisyen",
+    await userEvent.click(
+      within(form).getByRole("radio", { name: "Teknisyen" }),
     );
     await userEvent.type(
       within(form).getByLabelText("Geçici parola"),
       "gecici-parola-1",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Personel ekle" }),
+      within(dialog).getByRole("button", { name: "Personeli ekle" }),
     );
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Personel eklendi: Hasan Örnek.",
-    );
+    await expectStatus("Personel eklendi: Hasan Örnek.");
     expect(
-      screen.getByRole("rowheader", { name: "Hasan Örnek" }).parentElement,
-    ).toHaveTextContent("Aktif, geçici parola");
+      rowOf(screen.getByRole("rowheader", { name: /Hasan Örnek/ })),
+    ).toHaveTextContent("Parola değişmeli");
     expect(bodyOf(fetchMock, "POST", "/api/staff")).toEqual({
       full_name: "Hasan Örnek",
       username: "hasan",
       role: "technician",
       temp_password: "gecici-parola-1",
     });
+    expect(dialog).not.toHaveAttribute("open");
     expect(within(form).getByLabelText("Ad soyad")).toHaveValue("");
   });
 
@@ -219,23 +240,28 @@ describe("SettingsPage [FR-02]", () => {
     renderAt("/ayarlar");
     await openStaffTab();
 
-    await userEvent.type(await screen.findByLabelText("Ad soyad"), "Murat");
-    const form = screen.getByRole("form", { name: "Personel ekle" });
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Personel ekle" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Personel ekle" });
+    const form = within(dialog).getByRole("form", { name: "Personel ekle" });
+    await userEvent.type(within(form).getByLabelText("Ad soyad"), "Murat");
     await userEvent.type(within(form).getByLabelText("Kullanıcı adı"), "murat");
     await userEvent.type(
       within(form).getByLabelText("Geçici parola"),
       "gecici-parola-1",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Personel ekle" }),
+      within(dialog).getByRole("button", { name: "Personeli ekle" }),
     );
 
     expect(await within(form).findByRole("alert")).toHaveTextContent(
       "Bu kullanıcı adı zaten kullanılıyor.",
     );
+    expect(dialog).toHaveAttribute("open");
   });
 
-  it("rol seçimi PATCH gönderir ve satırı günceller", async () => {
+  it("rol değiştirme penceresi PATCH gönderir ve satırı günceller", async () => {
     const fetchMock = managerApi({
       "PATCH /api/staff/2": () =>
         json(200, { ...ROW_ADVISOR, role: "technician" }),
@@ -243,21 +269,31 @@ describe("SettingsPage [FR-02]", () => {
     renderAt("/ayarlar");
     await openStaffTab();
 
-    const select = await screen.findByRole("combobox", {
-      name: "Rol: Murat Örnek",
-    });
-    await userEvent.selectOptions(select, "Teknisyen");
-
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Rol değişti: Murat Örnek, Teknisyen.",
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Rol değiştir: Murat Örnek" }),
     );
-    expect(select).toHaveValue("technician");
+    const dialog = screen.getByRole("dialog", {
+      name: "Rol değiştir: Murat Örnek",
+    });
+    expect(
+      within(dialog).getByRole("radio", { name: "Danışman" }),
+    ).toBeChecked();
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Teknisyen" }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Kaydet" }),
+    );
+
+    await expectStatus("Rol değişti: Murat Örnek, Teknisyen.");
+    const row = rowOf(screen.getByRole("rowheader", { name: /Murat Örnek/ }));
+    expect(within(row).getByText("Teknisyen")).toBeVisible();
     expect(bodyOf(fetchMock, "PATCH", "/api/staff/2")).toEqual({
       role: "technician",
     });
   });
 
-  it("son yöneticinin rolü değişmezse mesaj görünür ve seçim eski değere döner (BR-16)", async () => {
+  it("son yöneticinin rolü değişmezse mesaj görünür ve satır eski rolde kalır (BR-16)", async () => {
     managerApi({
       "PATCH /api/staff/1": () =>
         json(409, { message: "Sistemde en az bir aktif yönetici kalmalıdır." }),
@@ -265,15 +301,46 @@ describe("SettingsPage [FR-02]", () => {
     renderAt("/ayarlar");
     await openStaffTab();
 
-    const select = await screen.findByRole("combobox", {
-      name: "Rol: Deniz Örnek",
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Rol değiştir: Deniz Örnek" }),
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Rol değiştir: Deniz Örnek",
     });
-    await userEvent.selectOptions(select, "Danışman");
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Danışman" }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Kaydet" }),
+    );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Sistemde en az bir aktif yönetici kalmalıdır.",
     );
-    expect(select).toHaveValue("manager");
+    const row = rowOf(screen.getByRole("rowheader", { name: /Deniz Örnek/ }));
+    expect(within(row).getByText("Yönetici")).toBeVisible();
+  });
+
+  it("rol penceresinde vazgeçince istek gitmez", async () => {
+    const fetchMock = managerApi();
+    renderAt("/ayarlar");
+    await openStaffTab();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Rol değiştir: Murat Örnek" }),
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Rol değiştir: Murat Örnek",
+    });
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Teknisyen" }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Vazgeç" }),
+    );
+
+    expect(dialog).not.toHaveAttribute("open");
+    expect(sentRequest(fetchMock, "PATCH", "/api/staff/2")).toBeUndefined();
   });
 
   it("pasifleştirme onay ister; vazgeçince istek gitmez", async () => {
@@ -284,7 +351,8 @@ describe("SettingsPage [FR-02]", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Pasifleştir: Murat Örnek" }),
     );
-    await userEvent.click(screen.getByRole("button", { name: "Vazgeç" }));
+    const row = rowOf(screen.getByRole("rowheader", { name: /Murat Örnek/ }));
+    await userEvent.click(within(row).getByRole("button", { name: "Vazgeç" }));
 
     expect(
       screen.getByRole("button", { name: "Pasifleştir: Murat Örnek" }),
@@ -294,7 +362,7 @@ describe("SettingsPage [FR-02]", () => {
     ).toBeUndefined();
   });
 
-  it("onaylanan pasifleştirme satırı Pasif yapar ve düğmeyi kaldırır", async () => {
+  it("onaylanan pasifleştirme satırı Pasif yapar ve düğmeleri kaldırır", async () => {
     managerApi({
       "POST /api/staff/2/deactivate": () =>
         json(200, { ...ROW_ADVISOR, active: false }),
@@ -309,16 +377,11 @@ describe("SettingsPage [FR-02]", () => {
       screen.getByRole("button", { name: "Evet, pasifleştir: Murat Örnek" }),
     );
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Pasifleştirildi: Murat Örnek.",
-    );
-    const row = screen.getByRole("rowheader", { name: "Murat Örnek" })
-      .parentElement as HTMLElement;
+    await expectStatus("Pasifleştirildi: Murat Örnek.");
+    const row = rowOf(screen.getByRole("rowheader", { name: /Murat Örnek/ }));
     expect(within(row).getByText("Pasif")).toBeVisible();
     expect(within(row).queryByRole("button")).not.toBeInTheDocument();
-    expect(
-      within(row).getByRole("combobox", { name: "Rol: Murat Örnek" }),
-    ).toBeDisabled();
+    expect(screen.getByText("2 personel · 1 aktif")).toBeVisible();
   });
 
   it("liste ya da ayar okunamazsa mesaj uyarıda görünür", async () => {

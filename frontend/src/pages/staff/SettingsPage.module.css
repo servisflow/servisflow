@@ -67,87 +67,49 @@
   gap: var(--sf-space-3);
 }
 
-.alert,
-.success {
-  margin: 0;
-  padding: var(--sf-space-3);
-  border-radius: var(--sf-radius-md);
-  font: var(--sf-font-body-md);
-}
-
-.alert {
-  border: var(--sf-border-width-default) solid
-    var(--sf-color-feedback-danger-border);
-  background-color: var(--sf-color-feedback-danger-bg);
-  color: var(--sf-color-feedback-danger-fg);
-}
-
-.success {
-  border: var(--sf-border-width-default) solid
-    var(--sf-color-feedback-success-border);
-  background-color: var(--sf-color-feedback-success-bg);
-  color: var(--sf-color-feedback-success-fg);
-}
-
-.sectionTitle {
-  margin: 0;
-  font: var(--sf-font-heading-md);
-}
-
-.section {
+/* Personel sekmesi (Figma S17b): sayaç ve "Personel ekle", tablo, bilgi bandı. */
+.staff {
   display: flex;
   flex-direction: column;
   gap: var(--sf-space-4);
-  padding: var(--sf-space-6);
-  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
-  border-radius: var(--sf-radius-lg);
-  background-color: var(--sf-color-bg-surface-default);
-  box-shadow: var(--sf-elevation-raised);
 }
 
-.subTitle {
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-3);
+}
+
+.count {
   margin: 0;
-  font: var(--sf-font-heading-sm);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--sf-space-4);
-}
-
-/* Dar ekranda tablo kendi kabında kayar; sayfa yatay kaymaz (NFR-10). */
-.tableScroll {
-  overflow-x: auto;
-}
-
-.table {
-  min-width: 40rem;
-  width: 100%;
-  border-collapse: collapse;
+  color: var(--sf-color-text-secondary);
   font: var(--sf-font-body-md);
 }
 
-.table th,
-.table td {
-  padding: var(--sf-space-2) var(--sf-space-3);
-  border-bottom: var(--sf-border-width-default) solid
-    var(--sf-color-border-default);
-  text-align: left;
-  vertical-align: middle;
-}
-
-.table thead th {
+.muted {
+  margin: 0;
   color: var(--sf-color-text-secondary);
-  font: var(--sf-font-label-sm);
+  font: var(--sf-font-body-sm);
 }
 
-.rowName {
-  font: var(--sf-font-body-md-strong);
-}
-
-.confirm {
+.rowActions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--sf-space-2);
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+/* Pencerede iki alan yan yana; 480 px pencereye sığsın diye sütun daha dar. */
+.dialogPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sf-space-4);
 }
