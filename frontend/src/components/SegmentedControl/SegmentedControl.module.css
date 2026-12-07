@@ -31,6 +31,11 @@
   background-color: var(--sf-color-bg-muted);
 }
 
+.group[data-full-width] .options {
+  display: grid;
+  align-self: stretch;
+}
+
 /* Seçili segmentin 1 px kenarı yer değiştirmesin diye her segmentte saydam kenar var. */
 .option {
   position: relative;
