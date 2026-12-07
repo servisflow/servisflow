@@ -3,7 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { IntakeOut } from "../../api/intake";
 import type { WorkOrderOut } from "../../api/workorders";
-import { json, mockApi, renderAt, SYNTHETIC_ME } from "../../test/api";
+import {
+  json,
+  mockApi,
+  renderAt,
+  sentRequest,
+  SYNTHETIC_ME,
+} from "../../test/api";
 import { DETAIL } from "../../test/workOrders";
 
 const ME = {
@@ -217,6 +223,41 @@ describe("Geçiş sürerken [FR-07]", () => {
     );
 
     expect(screen.getByRole("button", { name: "İptal et" })).toBeDisabled();
+  });
+});
+
+describe("Onay isteğini geri çekme [BR-12, UC-06 7a]", () => {
+  it("Onay bekliyor'da danışman iş emrini Teşhis'e döndürür", async () => {
+    const awaiting: WorkOrderOut = {
+      ...DETAIL,
+      status: "awaiting_approval",
+      transitions: ["diagnosis", "cancelled"],
+    };
+    const fetchMock = mockApi({
+      ...ME,
+      "GET /api/work-orders/7": () => json(200, awaiting),
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+      "POST /api/work-orders/7/transitions": () =>
+        json(200, { ...awaiting, status: "diagnosis", transitions: [] }),
+    });
+    renderAt("/is-emirleri/7");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Durumu değiştir" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Onay isteğini geri çek (Teşhis'e dön)",
+      }),
+    );
+
+    const sent = sentRequest(
+      fetchMock,
+      "POST",
+      "/api/work-orders/7/transitions",
+    );
+    expect(JSON.parse(String(sent?.body))).toEqual({ to_status: "diagnosis" });
+    expect(header().getByText("Teşhis")).toBeVisible();
   });
 });
 

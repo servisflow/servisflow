@@ -32,6 +32,7 @@ EXPECTED = {
     ("diagnosis", "awaiting_approval"): {S},
     ("in_progress", "awaiting_approval"): {S},
     ("awaiting_approval", "in_progress"): {S},
+    ("awaiting_approval", "diagnosis"): {M, A},
     ("in_progress", "awaiting_parts"): {M, A, T},
     ("awaiting_parts", "in_progress"): {M, A, T},
     ("in_progress", "ready"): {T},

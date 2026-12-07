@@ -207,6 +207,70 @@ def test_hepsi_ertelenince_onay_bekliyorda_kalir_7a(advisor, customer, token, pr
     assert advisor.get(priced["path"]).json()["status"] == "awaiting_approval"
 
 
+def withdraw(advisor, order):
+    """Danışman onay isteğini geri çeker: Onay bekliyor -> Teşhis (BR-12)."""
+    return advisor.post(f"{order['path']}/transitions", json={"to_status": "diagnosis"})
+
+
+def add_proposal(advisor, technician, order, amount="900"):
+    """Teknisyen bulguya yeni öneri ekler, danışman fiyatlar."""
+    finding = order["finding"]
+    body = {"kind": "labor", "description": "Disk tornalama", "quantity": "1"}
+    response = technician.post(f"/api/findings/{finding['id']}/lines", json=body)
+    assert response.is_success
+    new = response.json()["lines"][-1]
+    assert price(advisor, {**new, "unit": "saat"}, amount).is_success
+    return new
+
+
+@pytest.mark.req("BR-12")
+def test_hepsi_ertelenince_teshise_donulur_yeni_oneri_istenir_7a(
+    advisor, technician, customer, token, priced
+):
+    """7a: hiçbir kalem onaylanmadı. Danışman iş emrini Teşhis'e döndürür;
+    ertelenen kalemler ertelenmiş kalır, teknisyen yeni öneri ekler ve yeni
+    "Onay iste" aynı linki verir."""
+    body = decision_body(priced, "deferred", "deferred")
+    assert customer.post(f"/api/public/links/{token}/decision", json=body).is_success
+    back = withdraw(advisor, priced)
+    assert back.status_code == 200
+    detail = back.json()
+    assert detail["status"] == "diagnosis" and detail["lines_open"]
+    assert [line["approval_status"] for line in detail["lines"]] == ["deferred"] * 2
+    new = add_proposal(advisor, technician, priced)
+    again = advisor.post(f"{priced['path']}/approval-request")
+    assert again.status_code == 200 and again.json()["url"].endswith(token)
+    view = customer.get(f"/api/public/links/{token}").json()
+    proposed = [
+        line["id"]
+        for line in view["findings"][0]["lines"]
+        if line["approval_status"] == "proposed"
+    ]
+    assert view["decision_open"] and proposed == [new["id"]]
+
+
+@pytest.mark.req("BR-12")
+def test_onay_istegi_karardan_once_geri_cekilir_link_karari_kapanir(
+    advisor, customer, factory, token, priced  # noqa: F811
+):
+    """Yanlış fiyat: danışman isteği geri çeker. Önerilen kalemler önerildi
+    kalır ve yeniden düzenlenir; linkten karar reddedilir."""
+    back = withdraw(advisor, priced)
+    assert back.status_code == 200
+    assert [line["approval_status"] for line in back.json()["lines"]] == [
+        "proposed"
+    ] * 2
+    response = customer.post(
+        f"/api/public/links/{token}/decision",
+        json=decision_body(priced, "approved", "approved"),
+    )
+    assert response.status_code == 409
+    assert response.json()["message"] == "Bu iş emri şu anda onay beklemiyor."
+    assert not customer.get(f"/api/public/links/{token}").json()["decision_open"]
+    assert count(factory, Approval) == 0
+    assert price(advisor, priced["lines"][0], "1600").is_success
+
+
 @pytest.mark.req("BR-10")
 @pytest.mark.parametrize(
     "change, field",
