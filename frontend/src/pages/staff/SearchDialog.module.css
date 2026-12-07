@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   gap: var(--sf-space-3);
-  padding: var(--sf-space-4) var(--sf-space-5);
+  padding: var(--sf-space-4) var(--sf-space-6);
   border-bottom: var(--sf-border-width-default) solid
     var(--sf-color-border-default);
 }
@@ -32,7 +32,7 @@
   outline: none;
   background: none;
   color: var(--sf-color-text-primary);
-  font: var(--sf-font-heading-sm);
+  font: var(--sf-font-heading-md);
 }
 
 .input::placeholder {
@@ -54,7 +54,7 @@
 
 .status {
   margin: 0;
-  padding: var(--sf-space-3) var(--sf-space-5);
+  padding: var(--sf-space-3) var(--sf-space-6);
   color: var(--sf-color-text-secondary);
   font: var(--sf-font-body-sm);
 }
@@ -69,9 +69,9 @@
 
 .hit {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--sf-space-3);
-  padding: var(--sf-space-3) var(--sf-space-5);
+  padding: var(--sf-space-2) var(--sf-space-6);
   color: var(--sf-color-text-primary);
   text-decoration: none;
 }
@@ -82,12 +82,16 @@
   background-color: var(--sf-color-bg-selected);
 }
 
+/* Sonuç simgesi: Figma S2'deki 40 px yuvarlatılmış kare (ikon 20 px). */
 .hitIcon {
+  box-sizing: border-box;
   flex: none;
-  width: var(--sf-size-icon-md);
-  height: var(--sf-size-icon-md);
-  margin-top: var(--sf-space-1);
-  color: var(--sf-color-icon-subtle);
+  width: var(--sf-size-control-md);
+  height: var(--sf-size-control-md);
+  padding: var(--sf-space-2);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-icon-default);
 }
 
 .hitBody {
@@ -116,7 +120,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sf-space-3);
-  padding: var(--sf-space-3) var(--sf-space-5);
+  padding: var(--sf-space-4) var(--sf-space-6);
   border-top: var(--sf-border-width-default) solid
     var(--sf-color-border-default);
 }

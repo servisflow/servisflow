@@ -1,7 +1,9 @@
+/* Form sütunu Figma S19'daki gibi 744 px'te durur (sağ "Kontroller" sütunu yok). */
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--sf-space-6);
+  max-width: 744px;
 }
 
 /* Geniş ekranda iki, dar ekranda tek sütun; sütun en az 240 px. */
