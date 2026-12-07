@@ -8,8 +8,11 @@ import {
   fetchWorkOrder,
   type WorkOrderOut,
 } from "../../api/workorders";
+import { Button } from "../../components/Button/Button";
+import { Dialog } from "../../components/Dialog/Dialog";
 import { LicensePlate } from "../../components/LicensePlate/LicensePlate";
 import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
+import { Tabs } from "../../components/Tabs/Tabs";
 import {
   PHOTO_ANGLE_LABELS,
   STATUS_LABELS,
@@ -17,12 +20,14 @@ import {
 } from "../../labels";
 import { Findings } from "./Findings";
 import { LineItems } from "./LineItems";
+import { OrderStepper } from "./OrderStepper";
+import { OrderSummary } from "./OrderSummary";
 import type { StaffContext } from "./StaffLayout";
 import pageStyles from "./StaffPage.module.css";
 import { formatKm } from "./useVehicleCard";
 import { formatDateTime } from "./workOrderFormat";
 import styles from "./WorkOrderPage.module.css";
-import { StatusActions, WorkOrderPlan } from "./WorkOrderPlan";
+import { AssignCard, PlanForm, StatusActions } from "./WorkOrderPlan";
 
 type Loaded =
   | { kind: "loading"; id: string }
@@ -103,31 +108,154 @@ function DeskWorkOrder({ id }: { id: string }) {
   if (loaded.kind === "loading") {
     return <p className={pageStyles.muted}>İş emri yükleniyor…</p>;
   }
-  const { detail, record } = loaded;
+  return (
+    <WorkOrderView
+      detail={loaded.detail}
+      record={loaded.record}
+      apply={apply}
+    />
+  );
+}
+
+type TabId = "findings" | "lines" | "photos" | "history";
+
+/**
+ * İş emri sayfası (S5, S5b): başlık kartı, durum adımları, şikâyet ve özet,
+ * altında Bulgular, Kalemler, Fotoğraflar ve Geçmiş sekmeleri. "Durumu
+ * değiştir" ve "Planı değiştir" pencerede açılır; geçişler ve kurallar
+ * eskisiyle aynıdır (FR-06, FR-07, BR-12).
+ */
+function WorkOrderView({
+  detail,
+  record,
+  apply,
+}: {
+  detail: WorkOrderOut;
+  record: IntakeOut;
+  apply: (detail: WorkOrderOut) => void;
+}) {
+  const [tab, setTab] = useState<TabId>("lines");
+  const [dialog, setDialog] = useState<"status" | "plan">();
+  const assignable = detail.status === "open";
+  const planned = !CLOSED.has(detail.status) && !assignable;
+  const tabs = [
+    { id: "findings", label: "Bulgular", count: detail.findings.length },
+    { id: "lines", label: "Kalemler", count: detail.lines.length },
+    { id: "photos", label: "Fotoğraflar", count: record.photos.length },
+    { id: "history", label: "Geçmiş" },
+  ] as const;
   return (
     <>
-      <WorkOrderHeader detail={detail} />
-      {!CLOSED.has(detail.status) && (
-        <WorkOrderPlan detail={detail} onChange={apply} />
-      )}
-      {detail.transitions.length > 0 && (
-        <StatusActions
-          status={detail.status}
-          transitions={detail.transitions}
-          onMove={async (to, reason) =>
-            apply(await changeStatus(detail.id, { to_status: to, reason }))
-          }
-        />
-      )}
-      <Findings findings={detail.findings} lines={detail.lines} />
-      <LineItems detail={detail} onChange={apply} />
-      <StatusHistory history={detail.history} />
-      <IntakeDocument record={record} />
+      <WorkOrderHeader
+        detail={detail}
+        onStatus={
+          detail.transitions.length > 0 ? () => setDialog("status") : undefined
+        }
+        onPlan={planned ? () => setDialog("plan") : undefined}
+      />
+      <OrderStepper detail={detail} />
+      <div className={styles.overview}>
+        <div className={styles.overviewMain}>
+          {assignable && <AssignCard detail={detail} onChange={apply} />}
+          <ComplaintCard complaint={record.complaint} />
+        </div>
+        <OrderSummary detail={detail} />
+      </div>
+      <Tabs label="İş emri bölümleri" tabs={tabs} value={tab} onChange={setTab}>
+        <TabContent tab={tab} detail={detail} record={record} apply={apply} />
+      </Tabs>
+      <ChangeDialog
+        which={dialog}
+        detail={detail}
+        apply={apply}
+        onClose={() => setDialog(undefined)}
+      />
     </>
   );
 }
 
-function WorkOrderHeader({ detail }: { detail: WorkOrderOut }) {
+function TabContent({
+  tab,
+  detail,
+  record,
+  apply,
+}: {
+  tab: TabId;
+  detail: WorkOrderOut;
+  record: IntakeOut;
+  apply: (detail: WorkOrderOut) => void;
+}) {
+  switch (tab) {
+    case "findings":
+      return <Findings findings={detail.findings} lines={detail.lines} />;
+    case "lines":
+      return <LineItems detail={detail} onChange={apply} />;
+    case "photos":
+      return <IntakePhotosCard record={record} />;
+    case "history":
+      return (
+        <>
+          <StatusHistory history={detail.history} />
+          <IntakeDocument record={record} recordOnly />
+        </>
+      );
+  }
+}
+
+/** Durum ve plan pencereleri; her ikisi de kapalıyken hiç çizilmez. */
+function ChangeDialog({
+  which,
+  detail,
+  apply,
+  onClose,
+}: {
+  which: "status" | "plan" | undefined;
+  detail: WorkOrderOut;
+  apply: (detail: WorkOrderOut) => void;
+  onClose: () => void;
+}) {
+  if (which === "status") {
+    return (
+      <Dialog open title="Durumu değiştir" onClose={onClose}>
+        <StatusActions
+          plain
+          status={detail.status}
+          transitions={detail.transitions}
+          onMove={async (to, reason) => {
+            apply(await changeStatus(detail.id, { to_status: to, reason }));
+            onClose();
+          }}
+        />
+      </Dialog>
+    );
+  }
+  if (which === "plan") {
+    return (
+      <Dialog open title="Planı değiştir" onClose={onClose}>
+        <PlanForm
+          detail={detail}
+          assigning={false}
+          onSaved={(next) => {
+            apply(next);
+            onClose();
+          }}
+          onCancel={onClose}
+        />
+      </Dialog>
+    );
+  }
+  return null;
+}
+
+function WorkOrderHeader({
+  detail,
+  onStatus,
+  onPlan,
+}: {
+  detail: WorkOrderOut;
+  onStatus: (() => void) | undefined;
+  onPlan: (() => void) | undefined;
+}) {
   const vehicle = [detail.brand, detail.model, detail.model_year]
     .filter(Boolean)
     .join(" ");
@@ -169,21 +297,54 @@ function WorkOrderHeader({ detail }: { detail: WorkOrderOut }) {
               <Fact term="İptal gerekçesi" value={detail.cancel_reason} />
             )}
           </dl>
+          <div className={styles.headerLinks}>
+            <Link to="/" className={pageStyles.link}>
+              <LayoutGrid className={pageStyles.linkIcon} aria-hidden />
+              Atölye panosu
+            </Link>
+            <Link
+              to={`/araclar/${detail.vehicle_id}`}
+              className={pageStyles.link}
+            >
+              <ArrowLeft className={pageStyles.linkIcon} aria-hidden />
+              Araç kartı
+            </Link>
+          </div>
         </div>
-        <div className={styles.headerLinks}>
-          <Link to="/" className={pageStyles.linkButton}>
-            <LayoutGrid className={pageStyles.linkIcon} aria-hidden />
-            Atölye panosu
-          </Link>
-          <Link
-            to={`/araclar/${detail.vehicle_id}`}
-            className={pageStyles.linkButton}
-          >
-            <ArrowLeft className={pageStyles.linkIcon} aria-hidden />
-            Araç kartı
-          </Link>
+        <div className={styles.headerActions}>
+          {onPlan && (
+            <Button
+              variant="secondary"
+              label="Planı değiştir"
+              onClick={onPlan}
+            />
+          )}
+          {onStatus && (
+            <Button
+              variant="secondary"
+              label="Durumu değiştir"
+              onClick={onStatus}
+            />
+          )}
         </div>
       </div>
+    </section>
+  );
+}
+
+/** Müşterinin şikâyeti: kabul belgesindeki metin, değişmez (BR-08). */
+function ComplaintCard({ complaint }: { complaint: string }) {
+  return (
+    <section className={pageStyles.panel} aria-labelledby="complaint-title">
+      <div>
+        <h2 id="complaint-title" className={pageStyles.sectionTitle}>
+          Müşterinin şikâyeti
+        </h2>
+        <p className={pageStyles.muted}>
+          Kabulde müşterinin kendi sözleriyle kaydedildi
+        </p>
+      </div>
+      <p className={styles.complaintText}>{complaint}</p>
     </section>
   );
 }
@@ -221,8 +382,54 @@ export function StatusHistory({
   );
 }
 
-export function IntakeDocument({ record }: { record: IntakeOut }) {
+/** Kabul fotoğrafları; birden çok hasar fotoğrafı sırayla numaralanır. */
+function IntakePhotos({ record }: { record: IntakeOut }) {
   const labels = photoLabels(record.photos);
+  return (
+    <ul className={styles.photos} aria-label="Kabul fotoğrafları">
+      {record.photos.map((photo, index) => {
+        const label = labels[index];
+        return (
+          <li key={photo.id} className={styles.photo}>
+            <img
+              src={photoUrl(photo.id)}
+              alt={`${label} fotoğrafı`}
+              className={styles.image}
+            />
+            <span className={styles.caption}>{label}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Fotoğraflar sekmesi (S5). */
+function IntakePhotosCard({ record }: { record: IntakeOut }) {
+  return (
+    <section className={pageStyles.panel} aria-labelledby="photos-title">
+      <div>
+        <h2 id="photos-title" className={pageStyles.sectionTitle}>
+          Fotoğraflar
+        </h2>
+        <p className={pageStyles.muted}>Kabulde çekilen, değiştirilemez</p>
+      </div>
+      <IntakePhotos record={record} />
+    </section>
+  );
+}
+
+/**
+ * Kabul belgesi, salt okunur. `recordOnly` şikâyeti ve fotoğrafları yazmaz
+ * (iş emri sayfasında kendi kartları ve sekmeleri vardır).
+ */
+export function IntakeDocument({
+  record,
+  recordOnly = false,
+}: {
+  record: IntakeOut;
+  recordOnly?: boolean;
+}) {
   return (
     <section className={pageStyles.panel} aria-labelledby="intake-title">
       <div className={styles.header}>
@@ -247,28 +454,18 @@ export function IntakeDocument({ record }: { record: IntakeOut }) {
         <Fact term="Teslim alan" value={record.received_by} />
         <Fact term="Kabul beyanı" value="Onaylandı" />
       </dl>
-      <div className={styles.block}>
-        <h3 className={styles.subTitle}>Müşterinin şikâyeti</h3>
-        <p className={styles.complaintText}>{record.complaint}</p>
-      </div>
-      <div className={styles.block}>
-        <h3 className={styles.subTitle}>Fotoğraflar</h3>
-        <ul className={styles.photos} aria-label="Kabul fotoğrafları">
-          {record.photos.map((photo, index) => {
-            const label = labels[index];
-            return (
-              <li key={photo.id} className={styles.photo}>
-                <img
-                  src={photoUrl(photo.id)}
-                  alt={`${label} fotoğrafı`}
-                  className={styles.image}
-                />
-                <span className={styles.caption}>{label}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      {!recordOnly && (
+        <>
+          <div className={styles.block}>
+            <h3 className={styles.subTitle}>Müşterinin şikâyeti</h3>
+            <p className={styles.complaintText}>{record.complaint}</p>
+          </div>
+          <div className={styles.block}>
+            <h3 className={styles.subTitle}>Fotoğraflar</h3>
+            <IntakePhotos record={record} />
+          </div>
+        </>
+      )}
     </section>
   );
 }

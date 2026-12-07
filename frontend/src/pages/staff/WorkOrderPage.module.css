@@ -28,12 +28,6 @@
   font: var(--sf-font-heading-lg);
 }
 
-.headerLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sf-space-2);
-}
-
 .vehicleText {
   margin: 0;
   color: var(--sf-color-text-secondary);
@@ -211,4 +205,68 @@
 
 .factsInline .term {
   font: var(--sf-font-body-md);
+}
+
+/* Başlık kartının sağı: durum ve plan düğmeleri (Figma S5). */
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-2);
+  margin-left: auto;
+}
+
+.headerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-4);
+  margin-top: var(--sf-space-1);
+}
+
+/* Durum adımları kartı. */
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  padding: var(--sf-space-4) var(--sf-space-6);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.stepNote {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+.stepNote[data-tone="danger"] {
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-body-md-strong);
+}
+
+/* Şikâyet solda, özet 360 px sağ sütunda; dar ekranda alt alta. */
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sf-space-6);
+  align-items: start;
+}
+
+@media (width >= 1024px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.overviewMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+/* Durum penceresinin gövdesi: düğmeler ve iptal formu alt alta. */
+.statusBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
 }

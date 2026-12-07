@@ -43,6 +43,14 @@ function fact(term: string) {
   return screen.getByText(term, { selector: "dt" }).nextElementSibling;
 }
 
+/** Sayfanın bölümleri sekmelerdedir; sekme adı sayıyı da içerir ("Fotoğraflar 5"). */
+const openTab = (name: RegExp) =>
+  userEvent.click(screen.getByRole("tab", { name }));
+
+/** Başlık kartı; durum rozeti adımlarda da yazıldığı için yalnız kartta aranır. */
+const header = () =>
+  within(screen.getByRole("region", { name: /^İş emri \d{4}-\d{4}$/ }));
+
 describe("WorkOrderPage [FR-05]", () => {
   it("iş emri numarasını, durumu ve kilitli kabul belgesini gösterir", async () => {
     mockApi({
@@ -54,7 +62,8 @@ describe("WorkOrderPage [FR-05]", () => {
     expect(
       await screen.findByRole("heading", { name: "İş emri 2026-0001" }),
     ).toBeVisible();
-    expect(screen.getByText("Açık")).toBeVisible();
+    expect(header().getByText("Açık")).toBeVisible();
+    await openTab(/^Geçmiş/);
     expect(screen.getByText("Kilitli")).toBeVisible();
     expect(fact("Giriş km")).toHaveTextContent("84.300 km");
     expect(fact("Teslim eden")).toHaveTextContent("Elif Örnek");
@@ -63,6 +72,7 @@ describe("WorkOrderPage [FR-05]", () => {
     expect(fact("Teslim alan")).toHaveTextContent("Murat Kaya");
     expect(screen.queryByText("Düşük km gerekçesi")).not.toBeInTheDocument();
     expect(screen.getByText(/Klima soğutmuyor/)).toBeVisible();
+    await openTab(/^Fotoğraflar/);
     const photos = within(
       screen.getByRole("list", { name: "Kabul fotoğrafları" }),
     );
@@ -88,7 +98,9 @@ describe("WorkOrderPage [FR-05]", () => {
     });
     renderAt("/is-emirleri/7");
 
-    expect(await screen.findByText("Gösterge değişti")).toBeVisible();
+    await screen.findByRole("heading", { name: "İş emri 2026-0001" });
+    await openTab(/^Geçmiş/);
+    expect(screen.getByText("Gösterge değişti")).toBeVisible();
   });
 
   it("birden çok hasar fotoğrafı sırayla numaralanır", async () => {
@@ -103,6 +115,7 @@ describe("WorkOrderPage [FR-05]", () => {
     renderAt("/is-emirleri/7");
 
     await screen.findByRole("heading", { name: "İş emri 2026-0001" });
+    await openTab(/^Fotoğraflar/);
     expect(
       screen.getAllByRole("img").map((image) => image.getAttribute("alt")),
     ).toEqual([
@@ -165,6 +178,9 @@ describe("Başka iş emrine geçiş [FR-07]", () => {
     const router = renderAt("/is-emirleri/7");
 
     await userEvent.click(
+      await screen.findByRole("button", { name: "Durumu değiştir" }),
+    );
+    await userEvent.click(
       await screen.findByRole("button", { name: "Parça bekliyor" }),
     );
     await act(() => router.navigate("/is-emirleri/8"));
@@ -194,9 +210,78 @@ describe("Geçiş sürerken [FR-07]", () => {
     renderAt("/is-emirleri/7");
 
     await userEvent.click(
+      await screen.findByRole("button", { name: "Durumu değiştir" }),
+    );
+    await userEvent.click(
       await screen.findByRole("button", { name: "Parça bekliyor" }),
     );
 
     expect(screen.getByRole("button", { name: "İptal et" })).toBeDisabled();
+  });
+});
+
+describe("Durum adımları [FR-07]", () => {
+  const current = () =>
+    within(screen.getByRole("list", { name: "İş emri durumu" }))
+      .getAllByRole("listitem")
+      .find((step) => step.getAttribute("aria-current") === "step");
+
+  it("geçerli adım iş emrinin durumudur", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7": () =>
+        json(200, { ...DETAIL, status: "diagnosis" }),
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+    });
+    renderAt("/is-emirleri/7");
+
+    await screen.findByRole("heading", { name: "İş emri 2026-0001" });
+    expect(current()).toHaveTextContent("Teşhis");
+    expect(screen.queryByText(/adımında/)).not.toBeInTheDocument();
+  });
+
+  it("Parça bekliyor'da İşlemde geçerlidir ve durum metinle yazılır", async () => {
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7": () =>
+        json(200, { ...DETAIL, status: "awaiting_parts" }),
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+    });
+    renderAt("/is-emirleri/7");
+
+    await screen.findByRole("heading", { name: "İş emri 2026-0001" });
+    expect(current()).toHaveTextContent("İşlemde");
+    expect(
+      screen.getByText("Parça bekliyor · iş İşlemde adımında bekliyor"),
+    ).toBeVisible();
+  });
+
+  it("iptalde adımlar iptalden önceki adımda durur ve İptal metinle yazılır", async () => {
+    const entry = (to_status: WorkOrderOut["status"]) => ({
+      from_status: null,
+      to_status,
+      changed_at: "2026-10-22T07:00:00Z",
+      staff_name: "Murat Kaya",
+      reason: null,
+    });
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7": () =>
+        json(200, {
+          ...DETAIL,
+          status: "cancelled",
+          cancel_reason: "Müşteri vazgeçti.",
+          transitions: [],
+          history: [entry("open"), entry("diagnosis"), entry("cancelled")],
+        }),
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+    });
+    renderAt("/is-emirleri/7");
+
+    await screen.findByRole("heading", { name: "İş emri 2026-0001" });
+    expect(current()).toHaveTextContent("Teşhis");
+    expect(
+      screen.getByText("İptal edildi · Teşhis adımında durdu"),
+    ).toBeVisible();
   });
 });

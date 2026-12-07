@@ -1,0 +1,42 @@
+.totals {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+/* Satırlar ince çizgiyle ayrılır; vurgulu satır (toplamlar) kalın yazılır (Figma S5). */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-1) var(--sf-space-4);
+  padding: var(--sf-space-3) 0;
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  font: var(--sf-font-body-md);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row dt {
+  color: var(--sf-color-text-secondary);
+}
+
+.row dd {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+  white-space: nowrap;
+}
+
+.row[data-strong] dt {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.row[data-strong] dd {
+  font: var(--sf-font-body-lg-strong);
+}
