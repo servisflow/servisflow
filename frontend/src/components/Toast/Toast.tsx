@@ -68,7 +68,8 @@ export function Toast({
     }
     const timer = setTimeout(expire, duration);
     return () => clearTimeout(timer);
-  }, [paused, duration]);
+    // Aynı bildirim yeni mesajla çizilince süre baştan başlar.
+  }, [paused, duration, message, tone]);
 
   function onBlur(event: FocusEvent<HTMLLIElement>) {
     if (!event.currentTarget.contains(event.relatedTarget)) {

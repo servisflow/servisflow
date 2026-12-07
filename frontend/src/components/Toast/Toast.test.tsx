@@ -44,29 +44,26 @@ describe("Toast [NFR-10]", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it.fails(
-    "aynı bildirim yeni bir mesajla çizilince süre baştan başlar",
-    () => {
-      const onClose = vi.fn();
-      const toast = (message: string, tone: "neutral" | "danger") => (
-        <ToastRegion>
-          <Toast
-            message={message}
-            tone={tone}
-            onClose={onClose}
-            duration={6000}
-          />
-        </ToastRegion>
-      );
-      const { rerender } = render(toast("Kaydedildi.", "neutral"));
+  it("aynı bildirim yeni bir mesajla çizilince süre baştan başlar", () => {
+    const onClose = vi.fn();
+    const toast = (message: string, tone: "neutral" | "danger") => (
+      <ToastRegion>
+        <Toast
+          message={message}
+          tone={tone}
+          onClose={onClose}
+          duration={6000}
+        />
+      </ToastRegion>
+    );
+    const { rerender } = render(toast("Kaydedildi.", "neutral"));
 
-      act(() => vi.advanceTimersByTime(5800));
-      rerender(toast("SMS gönderilemedi.", "danger"));
-      act(() => vi.advanceTimersByTime(5999));
+    act(() => vi.advanceTimersByTime(5800));
+    rerender(toast("SMS gönderilemedi.", "danger"));
+    act(() => vi.advanceTimersByTime(5999));
 
-      expect(onClose).not.toHaveBeenCalled();
-    },
-  );
+    expect(onClose).not.toHaveBeenCalled();
+  });
 
   it("fare üstündeyken süre durur, çıkınca baştan başlar", () => {
     const onClose = renderToast();
