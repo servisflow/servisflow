@@ -721,6 +721,19 @@ CASES = (
         "FAILED tests/test_text.py::test_tek_satirli_alan_her_denetim_karakterini",
     ),
     Case(
+        "bicim-karakteri",
+        CONTROL,
+        (
+            replace(
+                "src/servisflow/services/text.py",
+                'HIDDEN = ("Cc", "Cf")',
+                'HIDDEN = ("Cc",)',
+            ),
+        ),
+        "pytest -q tests/test_text.py",
+        "FAILED tests/test_text.py::test_her_alan_gorunmeyen_bicim_karakterini",
+    ),
+    Case(
         "metni-once-degistirme",
         CONTROL,
         (
