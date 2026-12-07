@@ -354,6 +354,55 @@ def test_eski_sayfadan_karar_karisik_kalemlerle_reddedilir(shop):
         shop.submit(token, {shop.front.id: APPROVED, new.id: APPROVED})
 
 
+@pytest.mark.req("BR-10")
+def test_ikinci_turda_ilk_turun_karari_tekrar_sayilmaz(shop):
+    """2b: ilk turun sayfasından gelen eski gönderim, yeni tur açıkken
+    "Kararınız alındı" almaz; sayfa yenilenip yeni öneriye karar verilir."""
+    token = shop.token()
+    shop.submit(token, shop.decisions(APPROVED, APPROVED))
+    make_line(shop.session, shop.clock, shop.order)
+    shop.request()
+    for send in (lambda d: shop.submit(token, d), shop.phone):
+        with pytest.raises(ConflictError, match="yenileyip"):
+            send(shop.decisions(APPROVED, APPROVED))
+    assert shop.count(Approval) == 1
+
+
+@pytest.mark.req("BR-10")
+def test_kaydedilmis_kararin_bir_kismi_tekrar_sayilmaz(shop):
+    """6a yalnız aynı gönderimin tekrarıdır: kayıtlı kararın kalemlerinin bir
+    kısmı ya da iki ayrı kararın kalemleri tekrar değildir."""
+    token = shop.token()
+    shop.submit(token, shop.decisions(APPROVED, APPROVED))
+    with pytest.raises(ConflictError, match="yenileyip"):
+        shop.submit(token, {shop.front.id: APPROVED})
+
+
+@pytest.mark.req("BR-09")
+@pytest.mark.parametrize("decision", [APPROVED, DEFERRED])
+def test_kabulde_onaylanan_kalem_icin_karar_gonderilemez(session, clock, decision):
+    """Kabulde yüz yüze onaylanan iş linkten ya da telefondan karar almaz."""
+    shop = Shop(session, clock, accepted=True)
+    token = shop.token()
+    intake = session.scalar(
+        select(LineItem).where(LineItem.approval_channel == "in_person")
+    )
+    for send in (lambda d: shop.submit(token, d), shop.phone):
+        with pytest.raises(ValidationError, match="eşleşmiyor"):
+            send({intake.id: decision})
+    assert shop.count(Approval) == 0
+
+
+@pytest.mark.req("BR-11")
+@pytest.mark.parametrize("status", ["delivered", "cancelled"])
+def test_kapanmis_is_emrine_telefon_karari_yazilmaz(shop, status):
+    """Teslimden ve iptalden sonra onay eylemleri kapanır (BR-11, BR-14)."""
+    shop.submit(shop.token(), shop.decisions(APPROVED, APPROVED))
+    _status(shop.session, shop.order, status)
+    with pytest.raises(ConflictError, match="onay beklemiyor"):
+        shop.phone(shop.decisions(APPROVED, APPROVED))
+
+
 @pytest.mark.req("BR-22")
 @pytest.mark.parametrize(
     "kw, message",
