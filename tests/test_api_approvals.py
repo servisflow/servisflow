@@ -336,8 +336,8 @@ def test_eski_pencereden_telefon_karari_yeni_fiyata_yazilmaz_d6(
     [
         ({"decisions": "first-only"}, None),
         ({"approver_name": " "}, None),
-        ({"approver_name": "​"}, None),
-        ({"approver_name": "‮Elif"}, None),
+        ({"approver_name": "\u200b"}, None),
+        ({"approver_name": "\u202eElif"}, None),
         ({"declaration_accepted": False}, "declaration_accepted"),
         ({"signature_png_base64": "%%%"}, None),
         (

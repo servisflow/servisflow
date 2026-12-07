@@ -3,7 +3,7 @@
 Her metin alanı `clean_text`'ten geçer. Unicode `Cc` sınıfındaki 65 karakterin
 ve `Cf` sınıfındaki görünmeyen biçim karakterlerinin (sıfır genişlikli
 boşluk, BOM, yön değiştirme) her biri başta, ortada ve sonda denenir. Biçim
-karakteri boşluk sayılmaz; kırpmada kalır ve "​" gibi görünmez bir ad
+karakteri boşluk sayılmaz; kırpmada kalır ve "\\u200b" gibi görünmez bir ad
 ya da metni ters çeviren bir ad yazılırdı. Sekme, satır sonu ve `\\x1c`–`\\x1f`
 gibi karakterler Python'da boşluk sayılır; baştaki ve sondaki boşluk
 atılmadan önce denetlenmezlerse kaybolur ve metin geçer. Çok satırlı alanda
@@ -75,7 +75,7 @@ def test_tek_satirli_alanda_bosluklar_teke_iner():
 
 
 def test_bicim_karakteri_listesi_gorunmeyenleri_icerir():
-    assert {"​", "‍", "﻿", "‮", "­"} <= set(FORMAT)
+    assert {"\u200b", "\u200d", "\ufeff", "\u202e", "\xad"} <= set(FORMAT)
 
 
 @pytest.mark.req("FR-02")
