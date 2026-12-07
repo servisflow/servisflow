@@ -432,6 +432,45 @@ def test_ad_beyan_ve_imza_zorunludur(shop, kw, message):
     assert (shop.count(Approval), shop.count(Signature)) == (0, 0)
 
 
+def _png(image) -> bytes:
+    out = io.BytesIO()
+    image.save(out, format="PNG")
+    return out.getvalue()
+
+
+def invisible_png() -> bytes:
+    """Pikselleri farklı ama hepsi tam saydam: ekranda hiçbir şey yok."""
+    image = Image.new("RGBA", (2, 1), (0, 0, 0, 0))
+    image.putpixel((1, 0), (1, 0, 0, 0))
+    return _png(image)
+
+
+def faint_png() -> bytes:
+    """Tek pikselde %0,4 opaklık: gözle görülmez."""
+    image = Image.new("RGBA", (600, 200), (0, 0, 0, 0))
+    image.putpixel((300, 100), (0, 0, 0, 1))
+    return _png(image)
+
+
+def tap_png() -> bytes:
+    """İmza alanına tek dokunuş: 4 piksellik kalemin bıraktığı nokta."""
+    image = Image.new("RGBA", (840, 400), (0, 0, 0, 0))
+    ImageDraw.Draw(image).ellipse((418, 198, 422, 202), fill=(15, 23, 42, 255))
+    return _png(image)
+
+
+@pytest.mark.req("FR-19")
+@pytest.mark.parametrize(
+    "png", [invisible_png(), faint_png(), tap_png()], ids=["saydam", "soluk", "nokta"]
+)
+def test_gorunur_cizgisi_olmayan_imza_bos_sayilir(shop, png):
+    """UC-06 6b: imza, gözle görülen bir çizgi olmalıdır. Saydam, soluk ya da
+    tek dokunuşluk PNG imza olarak saklanmaz."""
+    with pytest.raises(ValidationError, match="İmza alanı boş"):
+        shop.submit(shop.token(), png=png)
+    assert (shop.count(Approval), shop.count(Signature)) == (0, 0)
+
+
 @pytest.mark.req("NFR-12")
 def test_imza_meta_verisiz_saklanir(shop):
     """ADR-021: PNG'deki metin parçası (ör. yazar adı) saklanan imzada yoktur."""

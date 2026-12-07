@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { drawStroke, SIGNATURE_PNG, stubCanvas } from "../../test/canvas";
@@ -39,6 +39,17 @@ describe("SignaturePad [UC-06 6]", () => {
     // Basılmadan gelen hareket ve kalkış çizim değildir.
     pad().dispatchEvent(new Event("pointermove", { bubbles: true }));
     pad().dispatchEvent(new Event("pointerup", { bubbles: true }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("tek dokunuş imza sayılmaz: çizgi çizilmez, gönder açılmaz [6b]", () => {
+    const context = stubCanvas();
+    const onChange = vi.fn();
+    render(<SignaturePad signer="Elif Örnek" onChange={onChange} />);
+
+    fireEvent.pointerDown(pad(), { pointerId: 1, clientX: 10, clientY: 20 });
+    fireEvent.pointerUp(pad(), { pointerId: 1, clientX: 10, clientY: 20 });
+    expect(context.stroke).not.toHaveBeenCalled();
     expect(onChange).not.toHaveBeenCalled();
   });
 
