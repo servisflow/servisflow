@@ -87,6 +87,12 @@ export async function fill(page: Page, label: string, value: string) {
   return { label, url: page.url() };
 }
 
+/** Etiketi verilen seçim kutusunda görünen adı `option` olan seçeneği seçer. */
+export async function select(page: Page, label: string, option: string) {
+  await page.getByLabel(label, { exact: true }).selectOption({ label: option });
+  return { label, option, url: page.url() };
+}
+
 export async function click(page: Page, role: string, name: string) {
   await page.getByRole(role as Role, { name, exact: true }).click();
   return { role, name, url: page.url() };

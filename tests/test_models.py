@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from servisflow.repository.models import (
     Approval,
     ApprovalLink,
+    CaptchaChallenge,
     Customer,
     Finding,
     Intake,
@@ -247,6 +248,17 @@ def settings_row(session, clock, **kw):
     )
 
 
+def captcha_row(session, clock, **kw):
+    return CaptchaChallenge(
+        **{
+            "token_hash": f"{next(_serial):064d}",
+            "answer": 8,
+            "expires_at": clock.now(),
+            **kw,
+        }
+    )
+
+
 def schema_version_row(session, clock, **kw):
     return SchemaVersion(**{"id": 2, "version": 1, **kw})
 
@@ -272,6 +284,7 @@ BUILDERS = [
     slip_row,
     status_change_row,
     settings_row,
+    captcha_row,
 ]
 
 
@@ -365,6 +378,17 @@ INVALID = [
     _case("FR-02", settings_row, id=2),
     _case("BR-02", settings_row, hourly_rate_kurus=150_050),
     _case("BR-03", settings_row, default_vat_rate=18),
+    _case("FR-02", settings_row, name=" "),
+    _case("FR-02", settings_row, name="x" * 101),
+    _case("FR-02", settings_row, address=""),
+    _case("FR-02", settings_row, address="x" * 201),
+    _case("FR-02", settings_row, phone="0212555000"),
+    _case("FR-02", settings_row, phone="212555000"),
+    _case("FR-02", settings_row, phone="21255500AB"),
+    _case("FR-01", captcha_row, token_hash="kisa"),
+    _case("FR-01", captcha_row, answer=-1),
+    _case("FR-01", captcha_row, answer=100),
+    _case("FR-01", captcha_row, answer=8.5),
     _case("NFR-13", schema_version_row),
 ]
 
@@ -395,6 +419,7 @@ UNIQUE = [
     _case("BR-11", link_row, token=None),
     _case("BR-11", link_row, work_order_id=None),
     _case("BR-14", slip_row, work_order_id=None),
+    _case("FR-01", captcha_row, token_hash=None),
 ]
 
 

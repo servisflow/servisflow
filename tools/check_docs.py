@@ -6,6 +6,7 @@ Bir belge klasöründeki Markdown dosyalarını denetler:
 - Değişiklik geçmişi dışında test senaryosu (TC-NN) atfı kaldı mı?
 - Durum satırındaki sürüm, değişiklik geçmişinin son satırıyla aynı mı?
 - README'deki belge tablosunda yazan sürüm, belgenin durum satırıyla aynı mı?
+  Durum satırı olan her faz belgesi (`faz*/`) tabloda bağlantıyla geçiyor mu?
 - Atıf yapılan karar tablosu (KT-N), değişmez (D1-D9) ve bulgu (B1-B99)
   kodları tanımlı mı?
 
@@ -91,11 +92,30 @@ def check_version(path, text):
     return []
 
 
+def is_phase_doc(root, path, text):
+    """`faz*/` klasöründe, durum satırı olan belge."""
+    return (
+        path.parent.parent == root.resolve()
+        and path.parent.name.startswith("faz")
+        and STATUS.search(text) is not None
+    )
+
+
 def check_readme(root, docs):
-    """README'deki belge tablosunun sürümlerini belgelerle karşılaştırır."""
+    """README'deki belge tablosunun sürümlerini belgelerle karşılaştırır.
+
+    Bağlantısı silinen satır sürüm denetiminden kaçar; bu yüzden her faz
+    belgesinin tabloda bağlantıyla geçtiği de denetlenir.
+    """
     readme = (root / "README.md").resolve()
-    errors = []
-    for match in README_ROW.finditer(docs.get(readme, "")):
+    rows = list(README_ROW.finditer(docs.get(readme, "")))
+    listed = {(root / match.group(1)).resolve() for match in rows}
+    errors = [
+        f"README'de yok: {show(path)} faz belgesi tabloda bağlantıyla geçmiyor"
+        for path, text in docs.items()
+        if is_phase_doc(root, path, text) and path not in listed
+    ]
+    for match in rows:
         target = (root / match.group(1)).resolve()
         status = STATUS.search(docs.get(target, ""))
         if status and status.group(1) != match.group(2):

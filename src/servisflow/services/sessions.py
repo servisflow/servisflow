@@ -3,6 +3,8 @@
 Oturum anahtarı ve CSRF değeri `secrets.token_urlsafe(32)` ile üretilir.
 Veritabanında anahtarın yalnız SHA-256 özeti durur. Personel her istekte
 yeniden okunur; pasifleştirilen personelin açık oturumu hemen geçersizdir.
+Geçici parolası olan personel parolasını değiştirene kadar iş yapamaz:
+`resolve_actor` onu reddeder, `resolve_staff` (parola değişimi, çıkış) kabul eder.
 """
 
 import hashlib
@@ -21,6 +23,7 @@ from servisflow.services.errors import AuthenticationError, PermissionDeniedErro
 SESSION_TTL = timedelta(hours=12)
 SESSION_ENDED = "Oturumunuz sona erdi. Lütfen yeniden giriş yapın."
 CSRF_FAILED = "İstek doğrulanamadı. Sayfayı yenileyip yeniden deneyin."
+PASSWORD_CHANGE_REQUIRED = "Devam etmek için önce geçici parolanızı değiştirin."
 
 
 def _digest(token: str) -> str:
@@ -66,7 +69,10 @@ def resolve_staff(session: Session, clock: Clock, token: str | None) -> Staff:
 
 
 def resolve_actor(session: Session, clock: Clock, token: str | None) -> Actor:
+    """İş yapacak personel; geçici parolası değişmemişse reddedilir (FR-02)."""
     staff = resolve_staff(session, clock, token)
+    if staff.must_change_password:
+        raise PermissionDeniedError(PASSWORD_CHANGE_REQUIRED)
     return Actor(staff_id=staff.id, role=Role(staff.role))
 
 

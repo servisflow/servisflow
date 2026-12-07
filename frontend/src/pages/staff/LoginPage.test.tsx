@@ -67,6 +67,81 @@ describe("LoginPage [FR-01]", () => {
     );
   });
 
+  it("CAPTCHA gerekiyorsa soru görünür; yanıt soru anahtarıyla gider ve yeni soru alınır", async () => {
+    let question = 0;
+    const fetchMock = mockApi({
+      "POST /api/auth/login": () =>
+        json(401, { message: "Robot doğrulaması gerekli." }),
+      "POST /api/auth/captcha": () => {
+        question += 1;
+        return json(200, {
+          required: true,
+          token: `anahtar-${question}`,
+          question: `${question} + 5 kaç eder?`,
+        });
+      },
+    });
+    renderAt("/giris");
+
+    await submitLogin("murat", "sentetik-parola-1");
+    expect(await screen.findByText("1 + 5 kaç eder?")).toBeVisible();
+    const sentCaptcha = sentRequest(fetchMock, "POST", "/api/auth/captcha");
+    expect(JSON.parse(String(sentCaptcha?.body))).toEqual({
+      username: "murat",
+    });
+
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Robot doğrulaması" }),
+      "6",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Giriş yap" }));
+
+    expect(await screen.findByText("2 + 5 kaç eder?")).toBeVisible();
+    const [, second] = fetchMock.mock.calls.filter(
+      ([input]) => String(input) === "/api/auth/login",
+    );
+    expect(JSON.parse(String(second?.[1]?.body))).toMatchObject({
+      captcha_token: "anahtar-1",
+      captcha_answer: "6",
+    });
+    expect(
+      screen.getByRole("textbox", { name: "Robot doğrulaması" }),
+    ).toHaveValue("");
+  });
+
+  it("CAPTCHA gerekmiyorsa soru alanı görünmez", async () => {
+    mockApi({
+      "POST /api/auth/login": () =>
+        json(401, { message: "Kullanıcı adı veya parola hatalı." }),
+      "POST /api/auth/captcha": () =>
+        json(200, { required: false, token: null, question: null }),
+    });
+    renderAt("/giris");
+
+    await submitLogin("murat", "yanlis-parola");
+
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(
+      screen.queryByRole("textbox", { name: "Robot doğrulaması" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("geçici parolayla giren personel parola ekranına gider [FR-02]", async () => {
+    const me = { ...SYNTHETIC_ME, must_change_password: true };
+    mockApi({
+      "POST /api/auth/login": () => json(200, me),
+      "GET /api/auth/me": () => json(200, me),
+    });
+    const router = renderAt("/giris");
+
+    await submitLogin("murat", "gecici-parola-1");
+
+    expect(
+      await screen.findByRole("heading", { name: "Parola değiştir" }),
+    ).toBeVisible();
+    expect(router.state.location.pathname).toBe("/parola");
+  });
+
   it("hata gövdesi JSON değilse genel mesaj görünür; ayrıntı gösterilmez (ADR-007)", async () => {
     mockApi({
       "POST /api/auth/login": async () =>
