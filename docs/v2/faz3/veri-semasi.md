@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.12 taslak · 07.12.2026 · UC-06: `approval_link` anahtarın özeti, tohumu ve açılma zamanlarıyla; `signature` tablosu ve tetikleyicileri; `approval.signature_id`; şema sürümü 7 · ekip incelemesi bekliyor
+> **Durum:** v0.13 taslak · 07.12.2026 · UC-07: `service_slip` teslim alanın imzası, kapatan personel ve sonraki bakımla; fiş değişmez; şema sürümü 8 · ekip incelemesi bekliyor
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -30,6 +30,7 @@ erDiagram
     work_order ||--o| approval_link : "müşteri linki"
     work_order ||--o{ approval : "onay kaydı"
     signature |o--o| approval : "linkten onayda imza"
+    signature ||--o| service_slip : "teslim alan imzası"
     approval |o--o{ line_item : "kapsar"
     work_order ||--o| service_slip : "kapanışta"
 
@@ -181,17 +182,21 @@ erDiagram
     service_slip {
         int id PK
         int work_order_id FK
+        int signature_id FK "teslim alan"
+        int delivered_by_id FK "kapatan personel"
         int km_out
         string received_by_name
         bool declaration_accepted
         int total_net_kurus "anlık kopya"
         int total_vat_kurus "anlık kopya"
         int total_kurus "anlık kopya"
+        int next_service_km "isteğe bağlı"
+        date next_service_date "isteğe bağlı"
         datetime delivered_at
     }
 ```
 
-Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'deki gibi), `captcha_challenge` (girişteki robot doğrulaması sorusu; tek kullanımlık, 10 dakika geçerli, ADR-006), `shop_settings` (tek satır: servis adı, telefon, il ve ilçe, adres, fatura bilgileri (unvan, VKN, vergi dairesi, seri öneki), varsayılan saat ücreti, varsayılan KDV oranı, teslim sözü varsayılanı, son kaydeden ve zamanı) ve `schema_version` (ADR-014). Şema sürümü 7'dir (UC-01: 2, UC-02: 3, UC-03: 4, UC-04: 5, UC-01'in Figma öğeleri: 6, UC-06: 7). Başka sürümdeki dosyayla uygulama açılmaz; yeni bir veritabanı dosyası kullanılır (ADR-014).
+Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'deki gibi), `captcha_challenge` (girişteki robot doğrulaması sorusu; tek kullanımlık, 10 dakika geçerli, ADR-006), `shop_settings` (tek satır: servis adı, telefon, il ve ilçe, adres, fatura bilgileri (unvan, VKN, vergi dairesi, seri öneki), varsayılan saat ücreti, varsayılan KDV oranı, teslim sözü varsayılanı, son kaydeden ve zamanı) ve `schema_version` (ADR-014). Şema sürümü 8'dir (UC-01: 2, UC-02: 3, UC-03: 4, UC-04: 5, UC-01'in Figma öğeleri: 6, UC-06: 7, UC-07: 8). Başka sürümdeki dosyayla uygulama açılmaz; yeni bir veritabanı dosyası kullanılır (ADR-014).
 
 ## Kısıtlar ve dayanakları
 
@@ -212,7 +217,7 @@ Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'de
 | `signature` | İmzalayanın rolü ve adı; boyut 1 bayt – 200 KB ve verinin uzunluğuna eşit; SHA-256 özeti 64 karakter. Güncelleme ve silme tetikleyiciyle reddedilir | BR-22, FR-19, ADR-021 |
 | `captcha_challenge` | Anahtar özetinin uzunluğu ve tekilliği; yanıtın 0–99 tamsayı olması | FR-01, ADR-006 |
 | `shop_settings` | Tek satır; ad ve adres uzunluğu; telefonun 0 ile başlamayan 10 hane olması; saat ücretinin tam TL ve aralıkta olması; KDV oranı; il ve ilçe, unvan ve vergi dairesi uzunluğu (isteğe bağlı); VKN 10 rakam (denetim basamağı serviste); seri öneki 3 karakter (A–Z, 0–9); teslim sözü kod değeri | FR-02, BR-02, BR-03, BR-20, BR-28, BR-29 |
-| `service_slip` | İş emri başına tek fiş; çıkış km'sinin aralığı; tutarların negatif olmayan tamsayı olması; toplamın matrah ile KDV'nin toplamı olması; beyan | BR-08, BR-14 |
+| `service_slip` | İş emri başına tek fiş ve fiş başına tek imza; çıkış km'sinin aralığı; tutarların negatif olmayan tamsayı olması; toplamın matrah ile KDV'nin toplamı olması; beyan; teslim alanın adı 1–100 karakter; sonraki bakım km'si çıkış km'sinden büyük ve en çok 2.000.000 (tarihin teslim gününden sonra olduğunu servis denetler, İstanbul günü). Güncelleme ve silme tetikleyiciyle reddedilir | BR-08, BR-14, BR-22, BR-26 |
 
 ## Kapsam genişlemesi: yeni tablolar (öneri)
 
@@ -225,7 +230,7 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 | `billing_party` | Müşterinin fatura bilgisi: TCKN ya da VKN, vergi dairesi, unvan. TCKN ve VKN'nin şemadaki tek yeri budur. | BR-20, NFR-17 |
 | `invoice` | İş emri (tekil), alıcı (`billing_party`), tür (`e_invoice` / `e_archive`), numara (tekil, 16 karakter), ETTN, durum (`draft` / `sent_test` / `error`), hata metni, UBL-TR belgesi, PDF, matrah, KDV ve toplam (anlık kopya), zamanlar. | BR-21, ADR-020 |
 | `invoice_counter` | Seri öneki ve yıl başına son sıra numarası. | ADR-020 |
-| `signature` | Tablo UC-06'da kodlandı (yukarıda). `intake` ve `service_slip` tablolarına `signature_id` eklenir (UC-03 eki, UC-07). | BR-22, ADR-021 |
+| `signature` | Tablo UC-06'da kodlandı (yukarıda); `service_slip.signature_id` UC-07'de kodlandı. `intake` tablosuna `signature_id` eklenir (UC-03 eki). | BR-22, ADR-021 |
 | `time_entry` | İş emri, teknisyen, başlangıç, bitiş (çalışıyorsa boş), telefondaki zaman. Teknisyen başına en çok 1 açık kayıt (kısmi tekil dizin). | BR-24 |
 | `sync_item` | Telefonun ürettiği anahtar (tekil), teknisyen, tür (bulgu, sayaç başlat, sayaç duraklat, yapıldı; durum geçişi yok), öğedeki atama kimliği, sonuç (`saved` / `rejected`), red nedeni, telefondaki zaman ve sıra numarası, alış zamanı. Reddedilmiş anahtar yeniden gelince satırın sonucu güncellenir; kaydedilmiş anahtarın sonucu değişmez. | BR-23, KT-5, ADR-019 |
 | `service_package`, `package_line` | Paket adı, aktiflik; paket kalemleri `line_item` ile aynı sınırlarla. | BR-25 |
@@ -233,7 +238,7 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 | `notification` | Olay türü (`decision_received` / `link_opened` / `appointment_arrived`), iş emri ya da randevu, zaman; personel başına okundu kaydı. | FR-31 |
 | `plate_record`, `ownership` | Plaka ve sahiplik geçmişi: değer, başlangıç ve bitiş. Güncel değer `vehicle`'da da kalır. | FR-26, ADR-014 güncellemesi |
 
-Var olan tablolara eklenecek sütunlar: `customer.marketing_consent` ve izin zamanları (BR-07); `intake.status` (taslak ya da kilitli), `intake.handed_over_by_kind` (BR-08); `photo.angle` değerlerine `odometer` ve `interior` (BR-08); `line_item.done_at` (FR-27); `approval_link.expires_at` (ADR-022; açılma zamanları UC-06'da kodlandı); `work_order.assignment_id` (teknisyen her değiştiğinde artar; KT-5 sütun 2); `service_slip.next_service_km` ve `next_service_date` (BR-26).
+Var olan tablolara eklenecek sütunlar: `customer.marketing_consent` ve izin zamanları (BR-07); `intake.status` (taslak ya da kilitli), `intake.handed_over_by_kind` (BR-08); `photo.angle` değerlerine `odometer` ve `interior` (BR-08); `line_item.done_at` (FR-27); `approval_link.expires_at` (ADR-022; açılma zamanları UC-06'da kodlandı); `work_order.assignment_id` (teknisyen her değiştiğinde artar; KT-5 sütun 2). `service_slip.next_service_km` ve `next_service_date` (BR-26) UC-07'de kodlandı.
 
 Çatışma: kural tablosundaki "Müşteri kaydında TCKN ve VKN alanı yoktur" kuralının testi (`tests/architecture/test_schema.py`) kurulan şemanın her sütununu tarar. `billing_party` gelince test bu tabloyu dışarıda bırakacak biçimde değişir; değişiklik UC-09'un PR'ında ve kural tablosunda yapılır.
 
@@ -255,3 +260,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.10 | 06.12.2026 | Çevrimdışı modelin bulgularına göre (ADR-019): `sync_item` atama kimliği ve sıra numarası taşır, reddedilmiş anahtarın sonucu güncellenir; `work_order.assignment_id` öneri sütunu eklendi |
 | v0.11 | 07.12.2026 | UC-01, K9 kararıyla: `shop_settings` için il ve ilçe, unvan, VKN, vergi dairesi, seri öneki (BR-29), teslim sözü varsayılanı (BR-28), son kaydeden ve zamanı; `staff.specialty` (yalnız teknisyen). Kısıt tablosunun iki satırı ve öneri sütunları listesi güncellendi. Şema sürümü 6 |
 | v0.12 | 07.12.2026 | UC-06: `approval_link` anahtarı düz metin saklamaz; `token_hash` (SHA-256) ve `token_seed` (HMAC tohumu), `first_opened_at` ve `last_opened_at` eklendi. `signature` tablosu ve `UPDATE`/`DELETE` tetikleyicileri, `approval.signature_id` ve onay kaydı kısıtları kodlandı. Şema sürümü 7 |
+| v0.13 | 07.12.2026 | UC-07: `service_slip.signature_id` (tekil), `delivered_by_id`, `next_service_km` ve `next_service_date`; teslim alanın adı ve sonraki bakım km'si kısıtları; fişin `UPDATE`/`DELETE` tetikleyicileri. Kapanış çıkış km'sini `odometer_reading`'e `delivery` kaynağıyla yazar. `approval_link.expires_at` UC-13'e kaldı (teslim zamanı fişte durur). Şema sürümü 8 |
