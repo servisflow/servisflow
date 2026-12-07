@@ -112,6 +112,14 @@ class ApprovalRequest:
 
 
 @dataclass(frozen=True)
+class SignedDecision:
+    """Denetlenmiş ad ve temizlenmiş imza PNG'si (BR-22)."""
+
+    name: str
+    png: bytes
+
+
+@dataclass(frozen=True)
 class CustomerLine:
     """Müşterinin gördüğü kalem; tutar KDV dahildir, birim fiyat gösterilmez."""
 
@@ -214,13 +222,22 @@ def _link_token(
     return token
 
 
-def _open_link(session: Session, token: str) -> WorkOrder:
+def open_link(session: Session, token: str) -> WorkOrder:
     """Anahtarın iş emri. Bilinmeyen anahtar ve kapanmış iş emri aynı hatayı
-    alır; hangisi olduğu sızmaz (NFR-05, BR-11)."""
+    alır; hangisi olduğu sızmaz (NFR-05, BR-11).
+
+    Yalnız okur. Müşteri yolları bunu yazma kilidinden önce de çağırır:
+    geçersiz link veritabanına yazmaz ve kilit istemez. Satırlar her çağrıda
+    veritabanından yeniden okunur; kilitten sonraki çağrı güncel durumu görür.
+    """
     link = session.scalar(
-        select(ApprovalLink).where(ApprovalLink.token_hash == token_hash(token))
+        select(ApprovalLink)
+        .where(ApprovalLink.token_hash == token_hash(token))
+        .execution_options(populate_existing=True)
     )
-    work_order = link and session.get(WorkOrder, link.work_order_id)
+    work_order = link and session.get(
+        WorkOrder, link.work_order_id, populate_existing=True
+    )
     if work_order is None or work_order.status in CLOSED_STATUSES:
         raise NotFoundError(LINK_INVALID)
     return work_order
@@ -420,40 +437,48 @@ def _decide(
     return DecisionOutcome.RECORDED
 
 
+def sign(
+    approver_name: str, declaration_accepted: bool, signature: bytes
+) -> SignedDecision:
+    """Ad, beyan ve imza denetlenir; imza meta verisiz PNG'ye çevrilir
+    (UC-06 6, 6b; BR-22). Veritabanına dokunmaz: API bunu yazma kilidinden
+    önce çağırır, PNG çözme kilidi bekletmez (NFR-07)."""
+    name = clean_text(approver_name, 1, NAME_MAX, NAME_INVALID, collapse=True)
+    if declaration_accepted is not True:
+        raise ValidationError(DECLARATION_REQUIRED, field="declaration_accepted")
+    return SignedDecision(name=name, png=sanitize_signature(signature))
+
+
 def submit_customer_decision(
     session: Session,
     clock: Clock,
     token: str,
     decisions: Mapping[int, ApprovalStatus],
     seen_round: int,
-    approver_name: str,
-    declaration_accepted: bool,
-    signature: bytes,
+    signed: SignedDecision,
 ) -> DecisionOutcome:
     """Araç sahibinin linkten kararı (UC-06 5–7, FR-12, BR-22).
 
-    Ad, beyan ve imza denetlenir; imza meta verisiz PNG olarak saklanır.
-    Aynı kararlar ikinci kez gelirse hiçbir şey yazılmaz (6a).
+    İmza ve onay kaydı kararlarla aynı işlemde yazılır. Aynı kararlar ikinci
+    kez gelirse hiçbir şey yazılmaz (6a).
     """
-    work_order = _open_link(session, token)
-    name = clean_text(approver_name, 1, NAME_MAX, NAME_INVALID, collapse=True)
-    if declaration_accepted is not True:
-        raise ValidationError(DECLARATION_REQUIRED, field="declaration_accepted")
-    png = sanitize_signature(signature)
-    signed = Signature(
-        signer_name=name,
+    work_order = open_link(session, token)
+    signature = Signature(
+        signer_name=signed.name,
         signer_role=SignerRole.VEHICLE_OWNER,
-        data=png,
-        size_bytes=len(png),
-        sha256=hashlib.sha256(png).hexdigest(),
+        data=signed.png,
+        size_bytes=len(signed.png),
+        sha256=hashlib.sha256(signed.png).hexdigest(),
         signed_at=clock.now(),
     )
     approval = Approval(
         channel=ApprovalChannel.LINK,
-        approver_name=name,
+        approver_name=signed.name,
         declaration_accepted=True,
     )
-    return _decide(session, clock, work_order, decisions, seen_round, approval, signed)
+    return _decide(
+        session, clock, work_order, decisions, seen_round, approval, signature
+    )
 
 
 def record_phone_decision(
@@ -498,12 +523,20 @@ def _customer_line(line: LineItem) -> CustomerLine:
 
 
 def _mark_opened(session: Session, clock: Clock, token: str) -> None:
-    """Açılma zamanlarını yazar (BR-11). İşlemin ilk deyimidir: okuma kilidi
-    alınmadan yazma kilidi istenir, eş zamanlı açılışlar birbirini kilitlemez."""
+    """Açılma zamanlarını yazar (BR-11); yalnız açık iş emrinin linkinde.
+
+    İşlemi açan deyimdir: önceki okuma işlemin dışındadır, okuma kilidi
+    tutulmadan yazma kilidi istenir ve eş zamanlı açılışlar birbirini
+    kilitlemez. Arada iş emri kapandıysa hiçbir satır değişmez."""
     now = clock.now()
     session.execute(
         update(ApprovalLink)
-        .where(ApprovalLink.token_hash == token_hash(token))
+        .where(
+            ApprovalLink.token_hash == token_hash(token),
+            ApprovalLink.work_order_id.in_(
+                select(WorkOrder.id).where(WorkOrder.status.not_in(CLOSED_STATUSES))
+            ),
+        )
         .values(
             first_opened_at=func.coalesce(ApprovalLink.first_opened_at, now),
             last_opened_at=now,
@@ -539,10 +572,13 @@ def _group(lines: list[LineItem]):
 def customer_view(session: Session, clock: Clock, token: str) -> CustomerView:
     """Linkin sayfası (S9): servis, araç, şikâyet, bulgular ve ek iş kalemleri.
 
-    Kapanmış iş emri ve bilinmeyen anahtar aynı hatayı alır (4a).
+    Kapanmış iş emri ve bilinmeyen anahtar aynı hatayı alır (4a) ve
+    veritabanına yazmaz: önce okunur, açılma zamanı yalnız geçerli linkte
+    yazılır, sonra iş emri kilit altında yeniden okunur.
     """
+    open_link(session, token)
     _mark_opened(session, clock, token)
-    work_order = _open_link(session, token)
+    work_order = open_link(session, token)
     vehicle = session.get(Vehicle, work_order.vehicle_id)
     contact = public_contact(session)
     settings = session.get(ShopSettings, 1)
@@ -586,7 +622,7 @@ def photo_bytes_for_link(session: Session, token: str, photo_id: int) -> bytes:
     fotoğrafı, başka iş emrinin fotoğrafı, bilinmeyen anahtar ve kapanmış iş
     emri aynı mesajı alır (NFR-05).
     """
-    work_order = _open_link(session, token)
+    work_order = open_link(session, token)
     owner = session.scalar(
         select(Finding.work_order_id)
         .join(Photo, Photo.finding_id == Finding.id)

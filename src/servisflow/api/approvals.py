@@ -21,6 +21,7 @@ from servisflow.api.deps import (
     CurrentActor,
     DbSession,
     RecordId,
+    begin_write,
     require_desk,
 )
 from servisflow.api.workorders import TEXT_LIMIT, WorkOrderOut, work_order_detail
@@ -213,15 +214,17 @@ def customer_view(token: str, session: DbSession, clock: ClockDep) -> CustomerVi
 def customer_decision(
     token: str, body: CustomerDecisionIn, session: DbSession, clock: ClockDep
 ) -> CustomerDecisionOut:
-    outcome = approvals.submit_customer_decision(
-        session,
-        clock,
-        token,
-        _decisions(body.decisions),
-        body.offer_round,
+    """Yazma kilidi yoldadır (`deps.LOCK_IN_ROUTE`): geçersiz link kilitsiz
+    reddedilir, imza kilitten önce temizlenir."""
+    approvals.open_link(session, token)
+    signed = approvals.sign(
         body.approver_name,
         body.declaration_accepted,
         _signature(body.signature_png_base64),
+    )
+    begin_write(session)
+    outcome = approvals.submit_customer_decision(
+        session, clock, token, _decisions(body.decisions), body.offer_round, signed
     )
     session.flush()
     return CustomerDecisionOut(

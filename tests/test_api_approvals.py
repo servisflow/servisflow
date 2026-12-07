@@ -441,14 +441,18 @@ def test_gecersiz_link_yazma_kilidi_almaz_4a(
 def test_imza_yazma_kilidinden_once_cozulur_ve_temizlenir(
     customer, factory, token, priced, monkeypatch  # noqa: F811
 ):
-    """PNG çözme ve yeniden kodlama yazma kilidi alınmadan yapılır; kilit
-    yalnız denetim ve yazma süresince tutulur (NFR-07)."""
+    """Yazma kilidini kendisi alan yolun kuralı (`deps.LOCK_IN_ROUTE`):
+    kilitten önce yalnız okuma (link) ve PNG çözme yapılır, ilk yazma
+    kilitten sonradır; kilit yalnız denetim ve yazma süresince tutulur
+    (NFR-07)."""
     events = []
     engine = factory.kw["bind"]
 
     def record(_conn, _cursor, statement, *_):
         if statement == "BEGIN IMMEDIATE":
             events.append("kilit")
+        elif "kilit" not in events and not statement.startswith("SELECT"):
+            events.append(statement)
 
     real = approvals_service.sanitize_signature
 

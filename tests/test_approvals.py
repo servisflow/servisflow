@@ -141,15 +141,18 @@ class Shop:
         return offer_round(self.session, self.order.id)
 
     def submit(self, token, decisions=None, png=None, **kw):
+        signed = approvals.sign(
+            kw.get("name", "Deneme Müşteri"),
+            kw.get("declaration", True),
+            png or signature_png(),
+        )
         return approvals.submit_customer_decision(
             self.session,
             self.clock,
             token,
             decisions or self.decisions(),
             kw.get("seen_round", self.round()),
-            kw.get("name", "Deneme Müşteri"),
-            kw.get("declaration", True),
-            png or signature_png(),
+            signed,
         )
 
     def phone(self, decisions=None, name="Deneme Müşteri"):
