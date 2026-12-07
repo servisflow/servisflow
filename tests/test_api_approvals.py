@@ -271,6 +271,56 @@ def test_onay_istegi_karardan_once_geri_cekilir_link_karari_kapanir(
     assert price(advisor, priced["lines"][0], "1600").is_success
 
 
+def reprice_and_request_again(advisor, order):
+    """Danışman isteği geri çeker, fiyatı düzeltir ve yeniden onay ister."""
+    assert withdraw(advisor, order).status_code == 200
+    assert price(advisor, order["lines"][0], "1600").is_success
+    again = advisor.post(f"{order['path']}/approval-request")
+    assert again.status_code == 200
+    return again.json()
+
+
+@pytest.mark.req("BR-10")
+def test_eski_sayfanin_karari_yeni_fiyata_yazilmaz_d6(
+    advisor, customer, factory, token, priced  # noqa: F811
+):
+    """Biçimsel modelde D6'nın 8 adımlık yolu: araç sahibi sayfayı açar;
+    danışman isteği geri çeker, fiyatı değiştirir, yeniden onay ister; eski
+    sayfadaki karar gelir. Müşterinin görmediği fiyat onaylanmış sayılmaz."""
+    path = f"/api/public/links/{token}"
+    seen = customer.get(path).json()
+    reprice_and_request_again(advisor, priced)
+    stale = decision_body(priced, "approved", "approved")
+    stale["offer_round"] = seen.get("offer_round")
+    response = customer.post(f"{path}/decision", json=stale)
+    assert response.status_code == 409
+    assert "yenileyip" in response.json()["message"]
+    assert count(factory, Approval) == 0
+    fresh = customer.get(path).json()
+    assert fresh["offer_round"] != seen["offer_round"]
+    body = {**stale, "offer_round": fresh["offer_round"]}
+    response = customer.post(f"{path}/decision", json=body)
+    assert response.status_code == 200
+    assert response.json()["view"]["approved_total_kurus"] == 192_000 + 288_000
+
+
+@pytest.mark.req("FR-13")
+def test_eski_pencereden_telefon_karari_yeni_fiyata_yazilmaz_d6(
+    advisor, factory, token, priced  # noqa: F811
+):
+    seen = advisor.get(priced["path"]).json()
+    reprice_and_request_again(advisor, priced)
+    body = decision_body(priced, "approved", "approved")
+    phone = {
+        "decisions": body["decisions"],
+        "approver_name": "Deneme Müşteri",
+        "offer_round": seen.get("offer_round"),
+    }
+    response = advisor.post(f"{priced['path']}/phone-decision", json=phone)
+    assert response.status_code == 409
+    assert count(factory, Approval) == 0
+
+
 @pytest.mark.req("BR-10")
 @pytest.mark.parametrize(
     "change, field",
