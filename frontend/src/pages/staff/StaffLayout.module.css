@@ -1,0 +1,107 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-3) var(--sf-space-6);
+  padding: var(--sf-space-3) var(--sf-space-6);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.brand {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+  text-decoration: none;
+}
+
+.brand:focus-visible {
+  border-radius: var(--sf-radius-sm);
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.searchTrigger {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sf-space-2);
+  min-width: 0;
+  max-width: 480px;
+  height: var(--sf-size-control-md);
+  padding: 0 var(--sf-space-3);
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+  cursor: pointer;
+}
+
+.searchTrigger:hover {
+  border-color: var(--sf-color-border-input-hover);
+}
+
+.searchTrigger:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.searchHint {
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-default);
+}
+
+.kbd {
+  flex: none;
+  font: var(--sf-font-body-sm);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  margin-left: auto;
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.name {
+  font: var(--sf-font-body-md-strong);
+}
+
+.role {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--sf-space-6);
+}

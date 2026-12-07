@@ -1,6 +1,9 @@
 """FastAPI uygulaması: hata gövdesi, güvenlik başlıkları, ön yüz (ADR-007, ADR-017).
 
-Her hata gövdesi tam olarak `{"message": "<Türkçe mesaj>"}`'dır. Beklenmeyen
+Her hata gövdesi `{"message": "<Türkçe mesaj>"}`'dır. Hata bir istek alanına
+aitse gövdede `field`, tekil değer zaten kayıtlıysa `existing_id` da yer alır;
+ikisi de istemcinin gönderdiği veriden ya da kendi erişebildiği kayıttan gelir,
+iç bilgi taşımaz. Beklenmeyen
 hatada kullanıcı genel mesajı görür; yığın izi yalnız sunucu günlüğüne gider
 (NFR-06). Her yanıta güvenlik başlıkları eklenir; CORS ara katmanı yoktur.
 """
@@ -17,14 +20,16 @@ from sqlalchemy.orm import Session, sessionmaker
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
 
-from servisflow.api import auth, shop, staff
+from servisflow.api import auth, shop, staff, vehicles
 from servisflow.api.deps import csrf_protect
 from servisflow.services.clock import Clock
 from servisflow.services.errors import (
     AuthenticationError,
     ConflictError,
+    DuplicateError,
     NotFoundError,
     PermissionDeniedError,
+    ServisFlowError,
     ValidationError,
 )
 
@@ -59,9 +64,14 @@ SECURITY_HEADERS = {
 
 
 class ErrorOut(BaseModel):
-    """Her hata yanıtının gövdesi (ADR-007)."""
+    """Her hata yanıtının gövdesi (ADR-007).
+
+    `field` ve `existing_id` yalnız ilgili hatada gövdeye girer.
+    """
 
     message: str
+    field: str | None = None
+    existing_id: int | None = None
 
 
 ERROR_RESPONSES = {code: {"model": ErrorOut} for code in (400, 401, 403, 404, 409, 500)}
@@ -93,9 +103,18 @@ def _message(status_code: int, message: str, headers=None) -> JSONResponse:
     return JSONResponse({"message": message}, status_code=status_code, headers=headers)
 
 
+def _error_body(exc: ServisFlowError) -> dict:
+    body: dict = {"message": str(exc)}
+    if exc.field is not None:
+        body["field"] = exc.field
+    if isinstance(exc, DuplicateError):
+        body["existing_id"] = exc.existing_id
+    return body
+
+
 def _servisflow_handler(status_code: int):
-    async def handle(request: Request, exc: Exception) -> JSONResponse:
-        return _message(status_code, str(exc))
+    async def handle(request: Request, exc: ServisFlowError) -> JSONResponse:
+        return JSONResponse(_error_body(exc), status_code=status_code)
 
     return handle
 
@@ -182,6 +201,7 @@ def build_app(
     app.include_router(auth.router)
     app.include_router(staff.router)
     app.include_router(shop.router)
+    app.include_router(vehicles.router)
     if frontend_dist is not None and (frontend_dist / "index.html").is_file():
         _serve_frontend(app, frontend_dist)
     return app

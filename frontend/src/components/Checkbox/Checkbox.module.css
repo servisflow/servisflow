@@ -1,0 +1,26 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  min-height: var(--sf-size-touch-target-min);
+}
+
+.box {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  margin: 0;
+  accent-color: var(--sf-color-bg-brand-default);
+  cursor: pointer;
+}
+
+.box:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.label {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  cursor: pointer;
+}

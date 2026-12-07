@@ -1,6 +1,6 @@
 # Faz 3 · Mimari seçenekler ve teknik kararlar
 
-> **Durum:** v0.3 taslak · 04.12.2026 · ekip incelemesi bekliyor
+> **Durum:** v0.4 taslak · 05.12.2026 · hata gövdesine alan ve var olan kayıt bilgisi eklendi · ekip incelemesi bekliyor
 >
 > Karar kayıtları v1'deki gibi Nygard'ın ADR biçiminin sadeleştirilmiş hâlidir: bağlam, karar, reddedilen seçenek, sonuç. v1'in ADR-001 – ADR-008'i ([v1 Faz 3 Raporu](../../Faz3_Raporu.md), Bölüm 2.2) iş kuralları için geçerlidir; v2'de değişenler aşağıda "güncelleme" olarak yazıldı, yeni kararlar ADR-009'dan devam eder. Fonksiyon imzaları ve API yolları [servis-arayuzleri.md](servis-arayuzleri.md)'de, tablolar [veri-semasi.md](veri-semasi.md)'de.
 
@@ -32,7 +32,7 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
 *Karar:* v1'in giriş kuralları korunur (Argon2id, 3 hatalı denemeden sonra kendi sunucumuzda üretilen CAPTCHA, `LoginAttempt` üzerinden sayım, sahte özetle sabit süre). `User` tablosu `staff` olur: ad, kullanıcı adı, rol, aktiflik, "parola değişmeli" bayrağı. İlk yönetici yerelde kurulum betiğiyle, yayında ortam değişkenlerinden oluşturulur. Oturumun nasıl taşındığı ADR-016'dadır. Personel her istekte veritabanından yeniden okunur; pasifse istek reddedilir (R-06).
 
 **ADR-007 güncellemesi · Hata gösterimi.**
-*Karar:* `ServisFlowError` türleri FastAPI hata işleyicisiyle JSON yanıta çevrilir: `ValidationError` → 400, `AuthenticationError` → 401, `PermissionDeniedError` → 403, `NotFoundError` → 404, `ConflictError` → 409; gövde `{"message": "<Türkçe mesaj>"}`. Diğer her hata 500 ve genel mesajla döner; ayrıntı yalnız sunucu günlüğüne yazılır; hata ayıklama modu yayında kapalıdır. Ön yüz mesajı olduğu gibi gösterir. *Sonuç:* API testleri hata yanıtının şemasını sabitler ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md), Bölüm 3.2).
+*Karar:* `ServisFlowError` türleri FastAPI hata işleyicisiyle JSON yanıta çevrilir: `ValidationError` → 400, `AuthenticationError` → 401, `PermissionDeniedError` → 403, `NotFoundError` → 404, `ConflictError` → 409; gövde `{"message": "<Türkçe mesaj>"}`. Hata bir istek alanına aitse gövdede `field` (ör. `plate`, `owner.phone`) de bulunur; ön yüz mesajı o alanın altında gösterir. Tekil bir değer zaten kayıtlıysa (`DuplicateError`, `ConflictError`'ın alt türü) gövdede var olan kaydın kimliği `existing_id` de bulunur; ön yüz o kayda bağlantı gösterir (FR-04). İki alan da istemcinin gönderdiği veriden ya da personelin zaten erişebildiği kayıttan gelir. Diğer her hata 500 ve genel mesajla döner; ayrıntı yalnız sunucu günlüğüne yazılır; hata ayıklama modu yayında kapalıdır. Ön yüz mesajı olduğu gibi gösterir. *Sonuç:* API testleri hata yanıtının şemasını sabitler ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md), Bölüm 3.2).
 
 **ADR-008 güncellemesi · Süreç.**
 *Karar:* İş dalları `v2`'den açılır ve PR'la `v2`'ye birleşir; kurallar [kalite kapıları](../faz2/kalite-kapilari.md) Bölüm 4'te. CI'da arka uç ve ön yüz için iki ayrı iş vardır.
@@ -88,3 +88,4 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
 | v0.1 | 25.11.2026 | İlk taslak: üç seçenek, A (Streamlit) seçili; ADR-009 – ADR-015 (commit edilmedi) |
 | v0.2 | 25.11.2026 | Ekip kararıyla C (FastAPI + React) seçildi: seçenek tablosu yeniden yazıldı; ADR-001 ve ADR-007 güncellemeleri eklendi; ADR-011 ve ADR-015 yeni yığına göre yeniden yazıldı; ADR-016 (oturum ve CSRF), ADR-017 (tek köken ve dağıtım), ADR-018 (API sözleşmesi) eklendi; kodlama planı güncellendi |
 | v0.3 | 04.12.2026 | Kararların "Sonuç" satırlarındaki test senaryosu (TC) atıfları [doğrulama çerçevesine](../faz2/dogrulama-cercevesi.md) göre test, model ve özellik dosyası atıflarıyla değiştirildi; kodlama planından `CLAUDE.md` atfı kaldırıldı (dosya artık depoda değil) |
+| v0.4 | 05.12.2026 | ADR-007 güncellemesi: alan hatasında gövdeye `field`, tekillik çakışmasında `existing_id` eklendi. Gerekçe: UC-02'de geçersiz plaka, şasi ve telefon alan bazında gösterilir; aynı plaka var olan araç kartına bağlantıyla reddedilir (FR-04). Kurallar ön yüzde ikinci kez yazılmaz |

@@ -168,6 +168,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search */
+        get: operations["search_api_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customers */
+        get: operations["customers_api_customers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register */
+        post: operations["register_api_vehicles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vehicles/{vehicle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vehicle Card */
+        get: operations["vehicle_card_api_vehicles__vehicle_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -189,14 +257,62 @@ export interface components {
             /** Question */
             question?: string | null;
         };
+        /** CreatedOut */
+        CreatedOut: {
+            /** Id */
+            id: number;
+        };
+        /**
+         * CustomerKind
+         * @enum {string}
+         */
+        CustomerKind: "person" | "company";
+        /** CustomerOut */
+        CustomerOut: {
+            /** Id */
+            id: number;
+            /** Full Name */
+            full_name: string;
+            /** Phone Masked */
+            phone_masked: string;
+            kind: components["schemas"]["CustomerKind"];
+        };
+        /** DeferredLineOut */
+        DeferredLineOut: {
+            /** Id */
+            id: number;
+            kind: components["schemas"]["LineKind"];
+            /** Description */
+            description: string;
+            /** Work Order Number */
+            work_order_number: string;
+            /** Deferred At */
+            deferred_at: string | null;
+        };
         /**
          * ErrorOut
          * @description Her hata yanıtının gövdesi (ADR-007).
+         *
+         *     `field` ve `existing_id` yalnız ilgili hatada gövdeye girer.
          */
         ErrorOut: {
             /** Message */
             message: string;
+            /** Field */
+            field?: string | null;
+            /** Existing Id */
+            existing_id?: number | null;
         };
+        /** ExistingOwnerIn */
+        ExistingOwnerIn: {
+            /** Customer Id */
+            customer_id: number;
+        };
+        /**
+         * LineKind
+         * @enum {string}
+         */
+        LineKind: "labor" | "part";
         /** LoginIn */
         LoginIn: {
             /** Username */
@@ -208,6 +324,12 @@ export interface components {
             /** Captcha Answer */
             captcha_answer?: string | null;
         };
+        /**
+         * MatchReason
+         * @description Aramada aracın neden listelendiği (FR-03).
+         * @enum {string}
+         */
+        MatchReason: "plate" | "vin" | "phone" | "name";
         /** MeOut */
         MeOut: {
             /** Id */
@@ -221,6 +343,28 @@ export interface components {
             must_change_password: boolean;
             /** Permissions */
             permissions: string[];
+        };
+        /** NewOwnerIn */
+        NewOwnerIn: {
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string;
+            kind: components["schemas"]["CustomerKind"];
+            /** Contact Consent */
+            contact_consent: boolean;
+        };
+        /** OwnerOut */
+        OwnerOut: {
+            /** Id */
+            id: number;
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string;
+            kind: components["schemas"]["CustomerKind"];
+            /** Contact Consent */
+            contact_consent: boolean;
         };
         /** PasswordIn */
         PasswordIn: {
@@ -237,6 +381,41 @@ export interface components {
         /** RoleIn */
         RoleIn: {
             role: components["schemas"]["Role"];
+        };
+        /** SearchHitOut */
+        SearchHitOut: {
+            /** Vehicle Id */
+            vehicle_id: number;
+            /** Plate */
+            plate: string;
+            /** Plate Foreign */
+            plate_foreign: boolean;
+            /** Brand */
+            brand: string;
+            /** Model */
+            model: string;
+            /** Model Year */
+            model_year: number | null;
+            /** Owner Name */
+            owner_name: string;
+            /** Owner Phone Masked */
+            owner_phone_masked: string;
+            /** Reasons */
+            reasons: components["schemas"]["MatchReason"][];
+        };
+        /**
+         * SearchOut
+         * @description `truncated`: sınırdan fazla araç eşleşti; ön yüz aramayı daraltmayı önerir.
+         */
+        SearchOut: {
+            /** Hits */
+            hits: components["schemas"]["SearchHitOut"][];
+            /** Plate Candidate */
+            plate_candidate: string | null;
+            /** Plate Candidate Foreign */
+            plate_candidate_foreign: boolean;
+            /** Truncated */
+            truncated: boolean;
         };
         /** SettingsIn */
         SettingsIn: {
@@ -287,6 +466,74 @@ export interface components {
             active: boolean;
             /** Must Change Password */
             must_change_password: boolean;
+        };
+        /**
+         * Status
+         * @enum {string}
+         */
+        Status: "open" | "diagnosis" | "awaiting_approval" | "in_progress" | "awaiting_parts" | "ready" | "delivered" | "cancelled";
+        /** VehicleCardOut */
+        VehicleCardOut: {
+            /** Id */
+            id: number;
+            /** Plate */
+            plate: string;
+            /** Plate Foreign */
+            plate_foreign: boolean;
+            /** Vin */
+            vin: string | null;
+            /** Brand */
+            brand: string;
+            /** Model */
+            model: string;
+            /** Model Year */
+            model_year: number | null;
+            /** Color */
+            color: string | null;
+            owner: components["schemas"]["OwnerOut"];
+            /** Work Orders */
+            work_orders: components["schemas"]["WorkOrderRowOut"][];
+            /** Deferred Lines */
+            deferred_lines: components["schemas"]["DeferredLineOut"][];
+        };
+        /** VehicleIn */
+        VehicleIn: {
+            /** Plate */
+            plate: string;
+            /**
+             * Plate Foreign
+             * @default false
+             */
+            plate_foreign: boolean;
+            /** Brand */
+            brand: string;
+            /** Model */
+            model: string;
+            /** Vin */
+            vin?: string | null;
+            /** Model Year */
+            model_year?: number | null;
+            /** Color */
+            color?: string | null;
+            /** Owner */
+            owner: components["schemas"]["ExistingOwnerIn"] | components["schemas"]["NewOwnerIn"];
+        };
+        /** WorkOrderRowOut */
+        WorkOrderRowOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            status: components["schemas"]["Status"];
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Km In */
+            km_in: number;
+            /** Complaint */
+            complaint: string;
         };
     };
     responses: never;
@@ -1079,6 +1326,312 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    search_api_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    customers_api_customers_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    register_api_vehicles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    vehicle_card_api_vehicles__vehicle_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicle_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleCardOut"];
                 };
             };
             /** @description Bad Request */

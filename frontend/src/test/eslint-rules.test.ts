@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 /**
  * Kural tablosunun ESLint satırları (doğrulama çerçevesi 3.2): ham HTML basma
@@ -17,6 +17,11 @@ async function restricted(code: string): Promise<string[]> {
 }
 
 describe("ESLint güvenli kod kuralları", () => {
+  // İlk lintText yapılandırmayı ve TypeScript ayrıştırıcısını yükler (yerelde
+  // 3–6 sn). Paralel test dosyaları çoğalınca ilk test 5 sn sınırını aşıyordu;
+  // yükleme burada, kendi süre sınırıyla yapılır.
+  beforeAll(() => eslint.lintText("", { filePath: "src/probe.tsx" }), 30_000);
+
   it.each([
     [
       "innerHTML",
