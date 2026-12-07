@@ -1,5 +1,5 @@
 import { KeyRound, LogOut } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import { Link } from "react-router";
 import { Button } from "../Button/Button";
 import styles from "./AccountMenu.module.css";
@@ -60,7 +60,7 @@ export function AccountActions({ account }: { account: ShellAccount }) {
 /**
  * Üst çubuktaki kullanıcı menüsü (Figma TopBar "initials"). Düğme açılır paneli
  * açar ve kapatır (aria-expanded). Esc paneli kapatır ve odağı düğmeye verir;
- * panelin dışına tıklamak da kapatır. Panel bir menü değil, bağlantı ve düğme
+ * panelin dışına tıklamak ya da odağın dışarı çıkması (Tab, Ctrl K) da kapatır. Panel bir menü değil, bağlantı ve düğme
  * listesidir; Tab ile gezilir.
  */
 export function AccountMenu({ account }: { account: ShellAccount }) {
@@ -92,9 +92,18 @@ export function AccountMenu({ account }: { account: ShellAccount }) {
     };
   }, [open]);
 
+  // Odak hiçbir öğeye geçmiyorsa (panelin yazısına tıklama) panel açık kalır;
+  // dışarı tıklamayı pointerdown dinleyicisi kapatır.
+  function onBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget;
+    if (next && !event.currentTarget.contains(next)) {
+      setOpen(false);
+    }
+  }
+
   const letters = initials(account.name);
   return (
-    <div ref={root} className={styles.root}>
+    <div ref={root} className={styles.root} onBlur={onBlur}>
       {/* Ad görünen baş harfleri de içerir; sesle kumanda eden kullanıcı "MK" diyebilir (WCAG 2.5.3). */}
       <button
         ref={trigger}

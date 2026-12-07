@@ -292,48 +292,42 @@ describe("StaffLayout kabuk [FR-01, FR-08, FR-09, NFR-10]", () => {
     ).not.toBeInTheDocument();
   });
 
-  it.fails(
-    "odak Tab ile hesap menüsünden çıkınca menü kapanır; sonraki Esc odağı geri çekmez",
-    async () => {
-      mockApi({
-        "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
-        ...EMPTY_BOARD,
-      });
-      renderAt("/");
-      await openAccountMenu();
-      const trigger = screen.getByRole("button", {
-        name: "Hesap: Murat Kaya, MK",
-      });
+  it("odak Tab ile hesap menüsünden çıkınca menü kapanır; sonraki Esc odağı geri çekmez", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+      ...EMPTY_BOARD,
+    });
+    renderAt("/");
+    await openAccountMenu();
+    const trigger = screen.getByRole("button", {
+      name: "Hesap: Murat Kaya, MK",
+    });
 
-      await userEvent.tab();
-      await userEvent.tab();
-      await userEvent.tab();
-      const outside = document.activeElement;
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    const outside = document.activeElement;
 
-      expect(trigger).toHaveAttribute("aria-expanded", "false");
-      await userEvent.keyboard("{Escape}");
-      expect(document.activeElement).toBe(outside);
-    },
-  );
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{Escape}");
+    expect(document.activeElement).toBe(outside);
+  });
 
-  it.fails(
-    "hesap menüsü açıkken Ctrl+K aramayı açar ve menüyü kapatır",
-    async () => {
-      mockApi({
-        "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
-        ...EMPTY_BOARD,
-      });
-      renderAt("/");
-      await openAccountMenu();
+  it("hesap menüsü açıkken Ctrl+K aramayı açar ve menüyü kapatır", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+      ...EMPTY_BOARD,
+    });
+    renderAt("/");
+    await openAccountMenu();
 
-      await userEvent.keyboard("{Control>}k{/Control}");
+    await userEvent.keyboard("{Control>}k{/Control}");
 
-      expect(screen.getByRole("searchbox", { name: "Araç ara" })).toHaveFocus();
-      expect(
-        screen.getByRole("button", { name: "Hesap: Murat Kaya, MK" }),
-      ).toHaveAttribute("aria-expanded", "false");
-    },
-  );
+    expect(screen.getByRole("searchbox", { name: "Araç ara" })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Hesap: Murat Kaya, MK" }),
+    ).toHaveAttribute("aria-expanded", "false");
+  });
 
   it("teknisyen mobil kabukta; Profil parola ve çıkışı alt sayfada açar", async () => {
     mockApi({
