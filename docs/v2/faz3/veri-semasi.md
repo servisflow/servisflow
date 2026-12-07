@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.10 taslak · 06.12.2026 · `sync_item` ve `work_order` öneri sütunları çevrimdışı modele göre düzeldi · ekip incelemesi bekliyor
+> **Durum:** v0.11 taslak · 07.12.2026 · UC-01 (K9): `shop_settings` fatura bilgileri, il ve ilçe, teslim sözü ve son kaydeden; `staff.specialty`; şema sürümü 6 · `sync_item` ve `work_order` öneri sütunları çevrimdışı modele göre düzeldi · ekip incelemesi bekliyor
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -41,6 +41,7 @@ erDiagram
         bool active
         bool must_change_password
         datetime last_login_at
+        string specialty "yalnız teknisyende"
     }
     staff_session {
         int id PK
@@ -176,13 +177,13 @@ erDiagram
     }
 ```
 
-Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'deki gibi), `captcha_challenge` (girişteki robot doğrulaması sorusu; tek kullanımlık, 10 dakika geçerli, ADR-006), `shop_settings` (tek satır: servis adı, telefon, adres, varsayılan saat ücreti, varsayılan KDV oranı) ve `schema_version` (ADR-014). Şema sürümü 5'tir (UC-01: 2, UC-02: 3, UC-03: 4, UC-04: 5). Başka sürümdeki dosyayla uygulama açılmaz; yeni bir veritabanı dosyası kullanılır (ADR-014).
+Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'deki gibi), `captcha_challenge` (girişteki robot doğrulaması sorusu; tek kullanımlık, 10 dakika geçerli, ADR-006), `shop_settings` (tek satır: servis adı, telefon, il ve ilçe, adres, fatura bilgileri (unvan, VKN, vergi dairesi, seri öneki), varsayılan saat ücreti, varsayılan KDV oranı, teslim sözü varsayılanı, son kaydeden ve zamanı) ve `schema_version` (ADR-014). Şema sürümü 6'dır (UC-01: 2, UC-02: 3, UC-03: 4, UC-04: 5, UC-01'in Figma öğeleri: 6). Başka sürümdeki dosyayla uygulama açılmaz; yeni bir veritabanı dosyası kullanılır (ADR-014).
 
 ## Kısıtlar ve dayanakları
 
 | Tablo | Kısıtlanan | Dayanak |
 |---|---|---|
-| `staff` | Rol değeri; kullanıcı adının tekilliği ve uzunluğu; ad uzunluğu | FR-02 |
+| `staff` | Rol değeri; kullanıcı adının tekilliği ve uzunluğu; ad uzunluğu; uzmanlık yalnız teknisyende ve 1–50 karakter | FR-02 |
 | `staff_session` | Anahtar özetinin tekilliği; bitiş zamanının başlangıçtan sonra olması | ADR-016, NFR-14 |
 | `customer` | Telefon biçimi; müşteri türü; ad uzunluğu | BR-06, BR-07 |
 | `vehicle` | Normalize plakanın tekilliği, uzunluğu ve karakterleri (Latin büyük harf ve rakam); şasi numarasının uzunluğu, karakterleri (I, O ve Q yok) ve tekilliği; marka, model ve renk uzunluğu; model yılı aralığı | BR-04, BR-05, FR-04 |
@@ -195,7 +196,7 @@ Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'de
 | `approval_link` | Anahtarın ve iş emrinin tekilliği | BR-11 |
 | `approval` | Onaylanan toplam; kanal; telefonda kaydeden personel | BR-10, FR-13 |
 | `captcha_challenge` | Anahtar özetinin uzunluğu ve tekilliği; yanıtın 0–99 tamsayı olması | FR-01, ADR-006 |
-| `shop_settings` | Tek satır; ad ve adres uzunluğu; telefonun 0 ile başlamayan 10 hane olması; saat ücretinin tam TL ve aralıkta olması; KDV oranı | FR-02, BR-02, BR-03 |
+| `shop_settings` | Tek satır; ad ve adres uzunluğu; telefonun 0 ile başlamayan 10 hane olması; saat ücretinin tam TL ve aralıkta olması; KDV oranı; il ve ilçe, unvan ve vergi dairesi uzunluğu (isteğe bağlı); VKN 10 rakam (denetim basamağı serviste); seri öneki 3 karakter (A–Z, 0–9); teslim sözü kod değeri | FR-02, BR-02, BR-03, BR-20, BR-28, BR-29 |
 | `service_slip` | İş emri başına tek fiş; çıkış km'sinin aralığı; tutarların negatif olmayan tamsayı olması; toplamın matrah ile KDV'nin toplamı olması; beyan | BR-08, BR-14 |
 
 ## Kapsam genişlemesi: yeni tablolar (öneri)
@@ -217,7 +218,7 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 | `notification` | Olay türü (`decision_received` / `link_opened` / `appointment_arrived`), iş emri ya da randevu, zaman; personel başına okundu kaydı. | FR-31 |
 | `plate_record`, `ownership` | Plaka ve sahiplik geçmişi: değer, başlangıç ve bitiş. Güncel değer `vehicle`'da da kalır. | FR-26, ADR-014 güncellemesi |
 
-Var olan tablolara eklenecek sütunlar: `customer.marketing_consent` ve izin zamanları (BR-07); `intake.status` (taslak ya da kilitli), `intake.handed_over_by_kind` (BR-08); `photo.angle` değerlerine `odometer` ve `interior` (BR-08); `line_item.done_at` (FR-27); `approval_link.expires_at`, `first_opened_at`, `last_opened_at` (ADR-022); `work_order.assignment_id` (teknisyen her değiştiğinde artar; KT-5 sütun 2); `service_slip.next_service_km` ve `next_service_date` (BR-26); `shop_settings` fatura bilgileri (FR-02).
+Var olan tablolara eklenecek sütunlar: `customer.marketing_consent` ve izin zamanları (BR-07); `intake.status` (taslak ya da kilitli), `intake.handed_over_by_kind` (BR-08); `photo.angle` değerlerine `odometer` ve `interior` (BR-08); `line_item.done_at` (FR-27); `approval_link.expires_at`, `first_opened_at`, `last_opened_at` (ADR-022); `work_order.assignment_id` (teknisyen her değiştiğinde artar; KT-5 sütun 2); `service_slip.next_service_km` ve `next_service_date` (BR-26).
 
 Çatışma: kural tablosundaki "Müşteri kaydında TCKN ve VKN alanı yoktur" kuralının testi (`tests/architecture/test_schema.py`) kurulan şemanın her sütununu tarar. `billing_party` gelince test bu tabloyu dışarıda bırakacak biçimde değişir; değişiklik UC-09'un PR'ında ve kural tablosunda yapılır.
 
@@ -237,3 +238,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.8 | 05.12.2026 | UC-04: `line_item` için işçilik süresi en çok 100 saat, açıklama 1–200 ve birim 1–20 karakter, onaylı kalemin fiyatı zorunlu (BR-10). Şema sürümü 5 |
 | v0.9 | 06.12.2026 | Kapsam genişlemesi ([gereksinimler](../faz1/gereksinimler.md), K9): yeni tablolar ve sütunlar öneri olarak eklendi (randevu, tahsilat ve ters kayıt, fatura alıcısı, fatura, imza, zaman kaydı, çevrimdışı öğe, paket, kontrol maddesi, bildirim, plaka ve sahiplik geçmişi). TCKN ve VKN kuralının testiyle çatışma yazıldı |
 | v0.10 | 06.12.2026 | Çevrimdışı modelin bulgularına göre (ADR-019): `sync_item` atama kimliği ve sıra numarası taşır, reddedilmiş anahtarın sonucu güncellenir; `work_order.assignment_id` öneri sütunu eklendi |
+| v0.11 | 07.12.2026 | UC-01, K9 kararıyla: `shop_settings` için il ve ilçe, unvan, VKN, vergi dairesi, seri öneki (BR-29), teslim sözü varsayılanı (BR-28), son kaydeden ve zamanı; `staff.specialty` (yalnız teknisyen). Kısıt tablosunun iki satırı ve öneri sütunları listesi güncellendi. Şema sürümü 6 |

@@ -33,6 +33,7 @@ from .codes import (
     LineKind,
     OdometerSource,
     PhotoAngle,
+    PromiseDefault,
     Role,
     Status,
 )
@@ -92,6 +93,12 @@ class Staff(Base):
         CheckConstraint(_in("role", Role), name="ck_staff_role"),
         CheckConstraint(_length("username", 3, 50), name="ck_staff_username"),
         CheckConstraint(_length("full_name", 1, 100), name="ck_staff_full_name"),
+        # Uzmanlık yalnız teknisyende vardır (FR-02).
+        CheckConstraint(
+            f"specialty IS NULL OR (role = '{Role.TECHNICIAN}'"
+            f" AND {_length('specialty', 1, 50)})",
+            name="ck_staff_specialty",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -102,6 +109,7 @@ class Staff(Base):
     active: Mapped[bool] = mapped_column(default=True)
     must_change_password: Mapped[bool] = mapped_column(default=False)
     last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    specialty: Mapped[str | None] = mapped_column(String(50))
 
 
 class StaffSession(Base):
@@ -517,10 +525,12 @@ class CaptchaChallenge(Base):
 
 
 class ShopSettings(Base):
-    """Servis bilgileri ve varsayılanlar; tek satırdır (K1).
+    """Servis bilgileri, fatura bilgileri ve varsayılanlar; tek satırdır (K1).
 
     Telefon 10 hanedir ve 0 ile başlamaz: sabit hat (2xx–4xx), 850 ve cep
-    numarası kabul edilir.
+    numarası kabul edilir. Fatura bilgileri isteğe bağlıdır; eksikse fatura
+    oluşturulamaz (UC-09, 4b). VKN'nin denetim basamağını servis denetler
+    (BR-20); şema yalnız 10 rakamı zorlar.
     """
 
     __tablename__ = "shop_settings"
@@ -537,6 +547,30 @@ class ShopSettings(Base):
         CheckConstraint(
             _in("default_vat_rate", sorted(VAT_RATES)), name="ck_settings_vat_rate"
         ),
+        CheckConstraint(
+            f"city_district IS NULL OR {_length('city_district', 1, 100)}",
+            name="ck_settings_city_district",
+        ),
+        CheckConstraint(
+            f"legal_name IS NULL OR {_length('legal_name', 1, 200)}",
+            name="ck_settings_legal_name",
+        ),
+        CheckConstraint(
+            f"tax_office IS NULL OR {_length('tax_office', 1, 100)}",
+            name="ck_settings_tax_office",
+        ),
+        CheckConstraint(
+            "vkn IS NULL OR (length(vkn) = 10 AND vkn NOT GLOB '*[^0-9]*')",
+            name="ck_settings_vkn",
+        ),
+        CheckConstraint(
+            "invoice_prefix IS NULL OR (length(invoice_prefix) = 3"
+            " AND invoice_prefix NOT GLOB '*[^A-Z0-9]*')",
+            name="ck_settings_invoice_prefix",
+        ),
+        CheckConstraint(
+            _in("promise_default", PromiseDefault), name="ck_settings_promise"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, default=1)
@@ -545,6 +579,17 @@ class ShopSettings(Base):
     address: Mapped[str] = mapped_column(String(200))
     hourly_rate_kurus: Mapped[int]
     default_vat_rate: Mapped[int]
+    city_district: Mapped[str | None] = mapped_column(String(100))
+    legal_name: Mapped[str | None] = mapped_column(String(200))
+    tax_office: Mapped[str | None] = mapped_column(String(100))
+    vkn: Mapped[str | None] = mapped_column(String(10))
+    invoice_prefix: Mapped[str | None] = mapped_column(String(3))
+    promise_default: Mapped[str] = mapped_column(
+        String(20), default=PromiseDefault.NONE
+    )
+    # Ayarları son kaydeden ve zamanı (FR-02); ekranda görünür.
+    updated_by_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    updated_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class SchemaVersion(Base):

@@ -12,8 +12,10 @@ DB_URL_ENV = "SERVISFLOW_DB_URL"
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 # 2: captcha_challenge, servis ayarı kısıtları (UC-01); 3: araç kısıtları (UC-02);
 # 4: iş emrinde araç ve araç başına tek açık iş emri, kabul kısıtları (UC-03);
-# 5: kalemde işçilik süresi, açıklama ve birim uzunluğu, onaylı kalemin fiyatı (UC-04)
-SCHEMA_VERSION = 5
+# 5: kalemde işçilik süresi, açıklama ve birim uzunluğu, onaylı kalemin fiyatı (UC-04);
+# 6: servis ayarında il ve ilçe, fatura bilgileri, teslim sözü, son kaydeden;
+#    personelde uzmanlık (UC-01, K9)
+SCHEMA_VERSION = 6
 SCHEMA_MISMATCH = (
     "Bu veritabanı dosyası ServisFlow v2 şemasına uymuyor (v1 dosyası ya da başka"
     " bir şema sürümü). Var olan dosyaya dokunulmadı. {env} ortam değişkenini yeni"

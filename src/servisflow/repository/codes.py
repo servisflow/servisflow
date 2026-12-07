@@ -15,6 +15,15 @@ class Role(StrEnum):
     TECHNICIAN = "technician"
 
 
+class PromiseDefault(StrEnum):
+    """Kabulde iş emrine yazılan teslim sözü (BR-28); İstanbul saatiyle."""
+
+    NONE = "none"
+    SAME_DAY_18 = "same_day_18"
+    NEXT_DAY_12 = "next_day_12"
+    NEXT_DAY_18 = "next_day_18"
+
+
 class Status(StrEnum):
     OPEN = "open"
     DIAGNOSIS = "diagnosis"

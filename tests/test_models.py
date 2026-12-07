@@ -306,6 +306,9 @@ INVALID = [
     _case("FR-02", staff_row, full_name="x" * 101),
     _case("FR-02", staff_row, username=" " * 48 + "abc"),
     _case("FR-02", staff_row, full_name=" " * 100 + "A"),
+    _case("FR-02", staff_row, role="technician", specialty=" "),
+    _case("FR-02", staff_row, role="technician", specialty="x" * 51),
+    _case("FR-02", staff_row, role="advisor", specialty="Fren"),
     _case("NFR-14", session_row, token_hash="a" * 63),
     _case("NFR-14", session_row, expires_at=CLOSED_AT - timedelta(days=1)),
     _case("BR-06", customer_row, phone="4550000001"),
@@ -414,6 +417,18 @@ INVALID = [
     _case("FR-02", settings_row, phone="0212555000"),
     _case("FR-02", settings_row, phone="212555000"),
     _case("FR-02", settings_row, phone="21255500AB"),
+    _case("FR-02", settings_row, city_district=" "),
+    _case("FR-02", settings_row, city_district="x" * 101),
+    _case("FR-02", settings_row, legal_name=" "),
+    _case("FR-02", settings_row, legal_name="x" * 201),
+    _case("FR-02", settings_row, tax_office=" "),
+    _case("FR-02", settings_row, tax_office="x" * 101),
+    _case("BR-20", settings_row, vkn="123456789"),
+    _case("BR-20", settings_row, vkn="12345678AB"),
+    _case("BR-29", settings_row, invoice_prefix="SF"),
+    _case("BR-29", settings_row, invoice_prefix="SFAB"),
+    _case("BR-29", settings_row, invoice_prefix="sfa"),
+    _case("BR-28", settings_row, promise_default="tomorrow"),
     _case("FR-01", captcha_row, token_hash="kisa"),
     _case("FR-01", captcha_row, answer=-1),
     _case("FR-01", captcha_row, answer=100),
@@ -445,6 +460,31 @@ def test_kisiti_bozan_kayit_reddedilir(session, clock, builder, overrides):
 def test_sinirdaki_kalem_kabul_edilir(session, clock, overrides):
     """1.000 birim parça, 100 saat işçilik ve fiyatsız öneri geçerlidir."""
     session.add(line_row(session, clock, **overrides))
+    session.flush()
+
+
+@pytest.mark.req("FR-02")
+def test_teknisyen_uzmanligi_ve_servisin_fatura_bilgileri_kabul_edilir(session, clock):
+    """Uzmanlık yalnız teknisyende; fatura bilgileri, il ve ilçe isteğe bağlıdır."""
+    technician = staff_row(
+        session, clock, role="technician", specialty="x" * 50, username="usta"
+    )
+    settings = settings_row(
+        session,
+        clock,
+        city_district="İstanbul / Kadıköy",
+        legal_name="x" * 200,
+        tax_office="Kadıköy",
+        vkn="1234567890",
+        invoice_prefix="SF1",
+        promise_default="next_day_18",
+        updated_by_id=None,
+        updated_at=clock.now(),
+    )
+    session.add(technician)
+    session.flush()
+    settings.updated_by_id = technician.id
+    session.add(settings)
     session.flush()
 
 
