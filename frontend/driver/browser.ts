@@ -107,6 +107,30 @@ export async function click(page: Page, role: string, name: string) {
   return { role, name, url: page.url() };
 }
 
+/**
+ * Öğenin üzerinde fareyle dalgalı bir çizgi çizer (ör. imza alanı, FR-19).
+ * Çizgi öğenin soldan sağa ortasından geçer; işaretçi olayları gerçek
+ * fareyle aynıdır.
+ */
+export async function draw(page: Page, role: string, name: string) {
+  const target = page.getByRole(role as Role, { name, exact: true });
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  if (box === null) {
+    throw new Error(`Öğe görünmüyor: ${role} "${name}"`);
+  }
+  const steps = 12;
+  await page.mouse.move(box.x + box.width * 0.1, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= steps; i += 1) {
+    const x = box.x + box.width * (0.1 + (0.8 * i) / steps);
+    const y = box.y + box.height * (i % 2 === 0 ? 0.35 : 0.65);
+    await page.mouse.move(x, y, { steps: 4 });
+  }
+  await page.mouse.up();
+  return { role, name, url: page.url() };
+}
+
 /** Klavye tuşu ya da kısayolu basar: `Enter`, `Escape`, `Control+K`. */
 export async function press(page: Page, key: string) {
   await page.keyboard.press(key);
