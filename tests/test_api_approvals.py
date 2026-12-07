@@ -336,6 +336,8 @@ def test_eski_pencereden_telefon_karari_yeni_fiyata_yazilmaz_d6(
     [
         ({"decisions": "first-only"}, None),
         ({"approver_name": " "}, None),
+        ({"approver_name": "​"}, None),
+        ({"approver_name": "‮Elif"}, None),
         ({"declaration_accepted": False}, "declaration_accepted"),
         ({"signature_png_base64": "%%%"}, None),
         (
@@ -347,7 +349,15 @@ def test_eski_pencereden_telefon_karari_yeni_fiyata_yazilmaz_d6(
             None,
         ),
     ],
-    ids=["5a-karar-eksik", "ad", "beyan", "imza-bozuk", "6b-imza-bos"],
+    ids=[
+        "5a-karar-eksik",
+        "ad",
+        "ad-gorunmez",
+        "ad-yon-degistiren",
+        "beyan",
+        "imza-bozuk",
+        "6b-imza-bos",
+    ],
 )
 def test_eksik_kararla_ya_da_imzasiz_gonderilemez(
     customer, factory, token, priced, change, field  # noqa: F811
