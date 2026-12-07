@@ -124,7 +124,8 @@ export function StaffSection() {
       {staff && <StaffTable staff={staff} actions={actions} />}
       <Banner tone="info">
         Personel silinmez, pasifleştirilir. Pasif personel giriş yapamaz; pasif
-        teknisyen atama listesinden çıkar. Son aktif yönetici pasifleştirilemez.
+        teknisyen atama listesinden çıkar. Son aktif servis sahibi
+        pasifleştirilemez.
       </Banner>
       <AddStaffDialog
         open={adding}
@@ -248,7 +249,7 @@ function RowActions({
         onClick={() => actions.onEditRole(row)}
       />
       {protectedRow ? (
-        <span className={styles.muted}>Son aktif yönetici</span>
+        <span className={styles.muted}>Son aktif servis sahibi</span>
       ) : (
         <Button
           variant="ghost"

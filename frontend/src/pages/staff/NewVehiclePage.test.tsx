@@ -289,7 +289,7 @@ describe("NewVehiclePage [FR-04]", () => {
     renderAt("/araclar/yeni");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Araç kaydını yalnız danışman ve yönetici açabilir.",
+      "Araç kaydını yalnız danışman ve servis sahibi açabilir.",
     );
     expect(screen.queryByRole("textbox", { name: "Plaka" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Kaydet" })).toBeNull();

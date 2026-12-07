@@ -41,7 +41,7 @@ export const findingLabel = (color: FindingColor) =>
 // Rol API'de var; tür OpenAPI'den gelir, arka uçta değişen bir rol burada tür hatası olur (ADR-018).
 export type Role = components["schemas"]["MeOut"]["role"];
 export const ROLE_LABELS: Record<Role, string> = {
-  manager: "Yönetici",
+  manager: "Servis sahibi",
   advisor: "Danışman",
   technician: "Teknisyen",
 };

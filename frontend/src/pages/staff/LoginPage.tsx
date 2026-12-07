@@ -100,7 +100,7 @@ export function LoginPage() {
         />
       </form>
       <p className={styles.note}>
-        Parolanızı unuttuysanız servis yöneticisine başvurun.
+        Parolanızı unuttuysanız servis sahibine başvurun.
       </p>
     </AuthLayout>
   );

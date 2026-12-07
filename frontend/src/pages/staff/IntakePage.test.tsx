@@ -295,7 +295,7 @@ describe("IntakePage [FR-05]", () => {
     renderAt("/araclar/5/kabul");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Araç kabulünü yalnız danışman ve yönetici yapabilir.",
+      "Araç kabulünü yalnız danışman ve servis sahibi yapabilir.",
     );
   });
 

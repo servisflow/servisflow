@@ -92,7 +92,7 @@ export function IntakePage() {
       <>
         <h1 className={pageStyles.title}>Araç kabulü</h1>
         <p role="alert" className={pageStyles.alert}>
-          Araç kabulünü yalnız danışman ve yönetici yapabilir.
+          Araç kabulünü yalnız danışman ve servis sahibi yapabilir.
         </p>
       </>
     );

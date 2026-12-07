@@ -68,7 +68,7 @@ export function NewVehiclePage() {
       <>
         <h1 className={pageStyles.title}>Yeni araç kaydı</h1>
         <p role="alert" className={pageStyles.alert}>
-          Araç kaydını yalnız danışman ve yönetici açabilir.
+          Araç kaydını yalnız danışman ve servis sahibi açabilir.
         </p>
       </>
     );

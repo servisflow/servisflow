@@ -20,7 +20,7 @@ from servisflow.services.text import clean_text
 
 NOT_FOUND = "Personel bulunamadı."
 USERNAME_TAKEN = "Bu kullanıcı adı zaten kullanılıyor."
-LAST_MANAGER = "Sistemde en az bir aktif yönetici kalmalıdır."
+LAST_MANAGER = "Sistemde en az bir aktif servis sahibi kalmalıdır."
 SPECIALTY_MAX = 50
 SPECIALTY_INVALID = f"Uzmanlık en çok {SPECIALTY_MAX} karakter olmalıdır."
 SPECIALTY_ROLE = "Uzmanlık yalnız teknisyende girilir."

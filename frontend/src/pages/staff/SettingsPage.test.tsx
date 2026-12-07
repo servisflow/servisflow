@@ -80,7 +80,7 @@ describe("SettingsPage [FR-02]", () => {
     renderAt("/ayarlar");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Bu sayfayı yalnız yönetici açabilir.",
+      "Bu sayfayı yalnız servis sahibi açabilir.",
     );
     expect(sentRequest(fetchMock, "GET", "/api/staff")).toBeUndefined();
   });
@@ -174,7 +174,7 @@ describe("SettingsPage [FR-02]", () => {
     const row = rowOf(
       await screen.findByRole("rowheader", { name: /Deniz Örnek/ }),
     );
-    expect(within(row).getByText("Son aktif yönetici")).toBeVisible();
+    expect(within(row).getByText("Son aktif servis sahibi")).toBeVisible();
     expect(
       within(row).queryByRole("button", { name: /Pasifleştir/ }),
     ).not.toBeInTheDocument();
@@ -297,7 +297,9 @@ describe("SettingsPage [FR-02]", () => {
   it("son yöneticinin rolü değişmezse mesaj görünür ve satır eski rolde kalır (BR-16)", async () => {
     managerApi({
       "PATCH /api/staff/1": () =>
-        json(409, { message: "Sistemde en az bir aktif yönetici kalmalıdır." }),
+        json(409, {
+          message: "Sistemde en az bir aktif servis sahibi kalmalıdır.",
+        }),
     });
     renderAt("/ayarlar");
     await openStaffTab();
@@ -316,10 +318,10 @@ describe("SettingsPage [FR-02]", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Sistemde en az bir aktif yönetici kalmalıdır.",
+      "Sistemde en az bir aktif servis sahibi kalmalıdır.",
     );
     const row = rowOf(screen.getByRole("rowheader", { name: /Deniz Örnek/ }));
-    expect(within(row).getByText("Yönetici")).toBeVisible();
+    expect(within(row).getByText("Servis sahibi")).toBeVisible();
   });
 
   it("rol penceresinde vazgeçince istek gitmez", async () => {

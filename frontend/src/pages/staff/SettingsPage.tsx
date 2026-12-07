@@ -51,7 +51,7 @@ export function SettingsPage() {
     <div className={styles.page}>
       <h1 className={styles.visuallyHidden}>Ayarlar</h1>
       {!allowed && (
-        <Banner tone="danger">Bu sayfayı yalnız yönetici açabilir.</Banner>
+        <Banner tone="danger">Bu sayfayı yalnız servis sahibi açabilir.</Banner>
       )}
       {allowed && (
         <Tabs label="Ayarlar" tabs={TABS} value={tab} onChange={setTab}>
@@ -193,7 +193,7 @@ function ShopSettingsForm({ initial }: { initial: SettingsOut | null }) {
           </Card>
         </div>
         <div className={styles.aside}>
-          <Banner tone="info" title="Bu sayfayı yalnız yönetici açar">
+          <Banner tone="info" title="Bu sayfayı yalnız servis sahibi açar">
             Danışman ve teknisyen ayarları göremez.
           </Banner>
         </div>
