@@ -8,14 +8,22 @@
   border: none;
 }
 
+/* lg (mobil): 40 px segment, 48 px kap. */
+.group[data-size="lg"] {
+  --segment-height: var(--sf-size-control-md);
+}
+
 .legend {
   padding: 0;
   color: var(--sf-color-text-primary);
   font: var(--sf-font-body-md-strong);
 }
 
+/* Izgara sütunları eşit genişliktedir: en uzun etiket hepsinin genişliğini belirler. */
 .options {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   align-self: flex-start;
   gap: var(--sf-space-1);
   padding: var(--sf-space-1);
@@ -23,15 +31,19 @@
   background-color: var(--sf-color-bg-muted);
 }
 
+/* Seçili segmentin 1 px kenarı yer değiştirmesin diye her segmentte saydam kenar var. */
 .option {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  height: var(--sf-size-control-sm);
+  justify-content: center;
+  height: var(--segment-height, var(--sf-size-control-sm));
   padding: 0 var(--sf-space-3);
+  border: var(--sf-border-width-default) solid transparent;
   border-radius: var(--sf-radius-sm);
   color: var(--sf-color-text-secondary);
   font: var(--sf-font-body-md-strong);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -44,12 +56,23 @@
   opacity: 0;
 }
 
+.option:hover {
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-text-primary);
+}
+
 .option:has(.input:checked) {
+  border-color: var(--sf-color-border-input-default);
   background-color: var(--sf-color-bg-surface-default);
   box-shadow: var(--sf-elevation-raised);
   color: var(--sf-color-text-primary);
 }
 
+/* Odakta seçili segment gölge yerine halka alır; seçili olmayan zemin rengine döner. */
 .option:has(.input:focus-visible) {
   box-shadow: var(--sf-focus-ring);
+}
+
+.option:not(:has(.input:checked)):has(.input:focus-visible) {
+  background-color: var(--sf-color-bg-muted);
 }

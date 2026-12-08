@@ -5,22 +5,89 @@
   min-height: var(--sf-size-touch-target-min);
 }
 
+/* 20 px kutu; yerel checkbox kutuyu doldurur, işaret onun üstünde durur. */
 .box {
+  position: relative;
+  display: flex;
   flex: none;
   width: var(--sf-size-icon-md);
   height: var(--sf-size-icon-md);
+}
+
+/*
+ * Durum kuralları :where() içindedir; özgüllükleri eşit kalır ve sıraları
+ * önceliği belirler: üzerine gelme < seçili < devre dışı < odak.
+ */
+.input {
+  width: 100%;
+  height: 100%;
   margin: 0;
-  accent-color: var(--sf-color-bg-brand-default);
+  border: var(--sf-border-width-strong) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--sf-color-bg-surface-default);
+  appearance: none;
   cursor: pointer;
 }
 
-.box:focus-visible {
+.input:where(:hover) {
+  border-color: var(--sf-color-border-input-hover);
+}
+
+/* Seçili ve kısmi seçili kutunun kenarı yoktur; dolgu marka rengidir. */
+.input:where(:checked, :indeterminate) {
+  border-color: transparent;
+  background-color: var(--sf-color-bg-brand-default);
+}
+
+.input:where(:hover):where(:checked, :indeterminate) {
+  background-color: var(--sf-color-bg-brand-hover);
+}
+
+.input:where(:disabled) {
+  border-color: var(--sf-color-border-input-disabled);
+  background-color: var(--sf-color-bg-disabled);
+  cursor: not-allowed;
+}
+
+.input:where(:disabled):where(:checked, :indeterminate) {
+  border-width: var(--sf-border-width-default);
+}
+
+.input:focus-visible {
   outline: none;
   box-shadow: var(--sf-focus-ring);
+}
+
+.check,
+.minus {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  margin: auto;
+  color: var(--sf-color-icon-on-color);
+  pointer-events: none;
+}
+
+.input:disabled ~ .check,
+.input:disabled ~ .minus {
+  color: var(--sf-color-icon-disabled);
+}
+
+.input:checked:not(:indeterminate) ~ .check,
+.input:indeterminate ~ .minus {
+  display: block;
 }
 
 .label {
   color: var(--sf-color-text-primary);
   font: var(--sf-font-body-md);
   cursor: pointer;
+}
+
+.field:has(.input:disabled) .label {
+  color: var(--sf-color-text-disabled);
+  cursor: not-allowed;
 }

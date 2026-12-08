@@ -1,6 +1,6 @@
 # Faz 3 · Servis ve API sözleşmesi
 
-> **Durum:** v0.13 taslak · 06.12.2026 · kapsam genişlemesi: UC-08 – UC-14 ve kodlanmış use case'lerin ekleri için öneri satırları · ekip incelemesi bekliyor
+> **Durum:** v0.14 taslak · 06.12.2026 · bileşen adı `FindingIndicator` · kapsam genişlemesi: UC-08 – UC-14 ve kodlanmış use case'lerin ekleri için öneri satırları · ekip incelemesi bekliyor
 >
 > Her use case sahibinin uygulayacağı servis fonksiyonları ve API yolları. v1'deki gibi bu bir **öneridir**; sahibi gerekçesini PR'a yazarak değiştirebilir, değişiklik bu belgeye de işlenir. Adlar İngilizce, açıklamalar Türkçe.
 
@@ -81,7 +81,7 @@ Bu satırlar öneridir. Bir use case kodlanınca satırı yukarıdaki tabloya k�
 
 ## Ön yüz modülleri
 
-Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler, `Select`, `Checkbox`, `SegmentedControl`, `TextArea`, `PhotoTile`, `labels.ts`, giriş, parola değişimi, ana sayfa, ayarlar, personel çerçevesi, genel arama, hızlı araç kaydı, araç kartı, kabul ve iş emri başlığıyla kabul belgesi, atölye panosu, iş emri detayı, `ApprovalBadge`, işlerim, iş detayı ve bulgu, `FindingBadge`) kaynağı koddur. Kalan satırlar öneridir.
+Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler, `Select`, `Checkbox`, `SegmentedControl`, `TextArea`, `PhotoTile`, `labels.ts`, giriş, parola değişimi, ana sayfa, ayarlar, personel çerçevesi, genel arama, hızlı araç kaydı, araç kartı, kabul ve iş emri başlığıyla kabul belgesi, atölye panosu, iş emri detayı, `ApprovalBadge`, işlerim, iş detayı ve bulgu, `FindingIndicator`) kaynağı koddur. Kalan satırlar öneridir.
 
 | Modül | İçerik |
 |---|---|
@@ -110,3 +110,4 @@ Kodlanan modüllerin (`api/`, `styles/tokens.css`, ilk bileşenler, `Select`, `C
 | v0.11 | 06.12.2026 | UC-05 kodlandı; satırı kodlananlar tablosuna taşındı. Öneriden sapmalar: `technician.py` yerine `findings.py` ve `workorders.py`, `job_view`, fiyatlı detay yalnız masaya, `POST /api/my-jobs/{id}/transitions` eklendi, öneri gövdesi fiyat alanını reddeder, bulgu ve öneri yalnız Teşhis ve İşlemde'de |
 | v0.12 | 06.12.2026 | Masa yolları (`api/workorders.py`) yetkiyi yönlendirici bağımlılığı `require_desk` ile, servis çağrısından önce denetler. Önceden masa geçiş yolu teknisyenin isteğini servise verip yanıtı sonra reddediyordu; teknisyen 403 yerine 404 ya da 409 alıyordu |
 | v0.13 | 06.12.2026 | Kapsam genişlemesi ([gereksinimler](../faz1/gereksinimler.md), K9): kodlanmayanlar tablosuna UC-08 – UC-14 ve UC-06 eki için öneri satırları, kodlanmış UC-01 – UC-05'in ekleri için tek satır eklendi; UC-07 satırı imza, sonraki bakım ve linkin 30 günlük süresini alır. Ön yüz modüllerine `sync/` eklendi |
+| v0.14 | 06.12.2026 | Tasarım PR'ı: bulgu göstergesinin bileşen adı `FindingBadge` yerine `FindingIndicator` oldu (tasarım sistemindeki ad); kodlanan modüller listesi güncellendi |

@@ -5,8 +5,10 @@
   padding: var(--sf-space-1) var(--sf-space-2);
   border-radius: var(--sf-radius-full);
   font: var(--sf-font-label-sm);
+  white-space: nowrap;
 }
 
+/* Nokta Figma ölçüsüdür (8 px); token karşılığı yok. Rengi etiket rengidir. */
 .dot {
   flex: none;
   width: 8px;

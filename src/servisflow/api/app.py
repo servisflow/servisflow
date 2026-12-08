@@ -71,6 +71,8 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
+# Derlenmiş ön yüz dosyalarının adı içerikten üretilir; önbellekte kalabilirler.
+ASSETS_PREFIX = "/assets/"
 
 
 class ErrorOut(BaseModel):
@@ -145,6 +147,10 @@ async def _http_error(request: Request, exc: HTTPException) -> JSONResponse:
 class GuardMiddleware:
     """Her yanıta güvenlik başlıkları; beklenmeyen hatada genel 500 yanıtı.
 
+    Ön yüz dosyaları dışındaki yanıtlar önbelleğe alınmaz
+    (`Cache-Control: no-store`): çıkıştan sonra Geri, personel sayfasını ve
+    verisini tarayıcı önbelleğinden açmaz. Yolun kendi başlığı varsa kalır.
+
     Starlette'in en dıştaki hata katmanının yanıtı kullanıcı ara katmanından
     geçmez; 500 yanıtı başlıksız kalmasın diye hata burada yakalanır.
     """
@@ -157,6 +163,7 @@ class GuardMiddleware:
             await self.app(scope, receive, send)
             return
         started = False
+        cacheable = scope["path"].startswith(ASSETS_PREFIX)
 
         async def send_secured(message):
             nonlocal started
@@ -165,6 +172,8 @@ class GuardMiddleware:
                 headers = MutableHeaders(scope=message)
                 for name, value in SECURITY_HEADERS.items():
                     headers[name] = value
+                if not cacheable:
+                    headers.setdefault("Cache-Control", "no-store")
             await send(message)
 
         try:

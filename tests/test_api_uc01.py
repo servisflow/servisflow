@@ -270,6 +270,14 @@ def test_ayarlar_once_bos_sonra_kaydedilen_deger(manager):
     }
 
 
+@pytest.mark.req("FR-02")
+def test_oturumdaki_personel_servis_adini_da_alir(manager):
+    """Kabuğun kenar çubuğu servis adını personelin üstünde yazar."""
+    assert manager.get("/api/auth/me").json()["shop_name"] is None
+    manager.put("/api/settings", json=AYARLAR, headers=csrf(manager))
+    assert manager.get("/api/auth/me").json()["shop_name"] == "Deneme Oto Servis"
+
+
 @pytest.mark.req("BR-02")
 @pytest.mark.parametrize(
     "field, value",

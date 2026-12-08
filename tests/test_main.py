@@ -122,6 +122,7 @@ def test_openapi_belgesi_yazilir(tmp_path):
         "role",
         "must_change_password",
         "permissions",
+        "shop_name",
     }
 
 

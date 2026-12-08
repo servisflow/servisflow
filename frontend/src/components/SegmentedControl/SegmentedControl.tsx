@@ -8,11 +8,15 @@ type SegmentedControlProps<T extends string> = {
   options: readonly Option<T>[];
   value: T;
   onChange: (value: T) => void;
+  size?: "md" | "lg";
 };
 
 /**
- * Birbirini dışlayan 2–4 seçenek. Yerel radyo düğmeleri üzerine kuruludur;
- * ok tuşlarıyla gezinme ve ekran okuyucu desteği tarayıcıdan gelir (ADR-015).
+ * Seçim grubu: 2–4 birbirini dışlayan seçenek ya da aynı içeriğin farklı
+ * görünümü (Liste / Pano). Yerel radyo düğmeleri üzerine kuruludur: grup
+ * başlığı (legend) grubun adıdır, ok tuşlarıyla gezinme ve ekran okuyucu
+ * desteği tarayıcıdan gelir (ADR-015). Segmentler eşit genişliktedir; odak
+ * halkası segmentte görünür. Masaüstünde md (32 px segment), mobilde lg (40 px).
  */
 export function SegmentedControl<T extends string>({
   legend,
@@ -20,9 +24,10 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
+  size = "md",
 }: SegmentedControlProps<T>) {
   return (
-    <fieldset className={styles.group}>
+    <fieldset className={styles.group} data-size={size}>
       <legend className={styles.legend}>{legend}</legend>
       <div className={styles.options}>
         {options.map((option) => (

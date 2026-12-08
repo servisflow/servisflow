@@ -1,4 +1,10 @@
-import { Camera, CircleCheck, CircleExclamationPoint } from "lucide-react";
+import {
+  Camera,
+  CircleCheck,
+  CircleX,
+  LoaderCircle,
+  TriangleAlert,
+} from "lucide-react";
 import { useCallback, useId } from "react";
 import styles from "./PhotoTile.module.css";
 
@@ -12,8 +18,30 @@ type PhotoTileProps = {
   required?: boolean;
   multiple?: boolean;
   errorText?: string;
+  /** Fotoğraf hasar kanıtıdır: önizlemede "Hasar" rozeti ve kırmızı kenar. */
+  damage?: boolean;
+  /** Fotoğraf sunucuya gidiyor: kutuda dönen ikon, durumda "Yükleniyor". */
+  uploading?: boolean;
   onSelect: (files: File[]) => void;
 };
+
+type TileState = "empty" | "uploading" | "taken" | "damage" | "error";
+
+function tileState(
+  props: Pick<PhotoTileProps, "errorText" | "uploading" | "damage">,
+  hasFile: boolean,
+): TileState {
+  if (props.errorText) {
+    return "error";
+  }
+  if (props.uploading) {
+    return "uploading";
+  }
+  if (!hasFile) {
+    return "empty";
+  }
+  return props.damage ? "damage" : "taken";
+}
 
 function statusText(count: number, required: boolean, multiple: boolean) {
   if (count === 0) {
@@ -41,10 +69,59 @@ function Preview({ file }: { file: File }) {
   return <img ref={attach} alt="" className={styles.preview} />;
 }
 
+/** Kutunun içi: Figma'daki beş durumun her biri için ikon, ipucu ya da önizleme. */
+function TileContent({ state, first }: { state: TileState; first?: File }) {
+  switch (state) {
+    case "uploading":
+      return (
+        <span className={styles.hint}>
+          <LoaderCircle className={styles.spinner} aria-hidden />
+          Yükleniyor
+        </span>
+      );
+    case "error":
+      return (
+        <span className={styles.hint}>
+          <TriangleAlert className={styles.alertIcon} aria-hidden />
+          <span className={styles.retry}>
+            {first ? "Tekrar dene" : "Fotoğraf çek"}
+          </span>
+        </span>
+      );
+    case "taken":
+    case "damage":
+      return (
+        <>
+          {first && <Preview file={first} />}
+          {state === "taken" ? (
+            <span className={styles.doneBadge}>
+              <CircleCheck className={styles.doneIcon} aria-hidden />
+            </span>
+          ) : (
+            <span className={styles.damageBadge}>
+              <TriangleAlert className={styles.damageIcon} aria-hidden />
+              Hasar
+            </span>
+          )}
+        </>
+      );
+    default:
+      return (
+        <span className={styles.hint}>
+          <Camera className={styles.icon} aria-hidden />
+          Fotoğraf çek
+        </span>
+      );
+  }
+}
+
 /**
- * Fotoğraf kutusu: dokununca tablette kamera açılır (`capture`), masaüstünde
- * dosya seçilir. Yalnız JPEG ve PNG önerilir; asıl tür denetimi sunucudadır
- * (ADR-012). Durum renk dışında metinle de yazılır (NFR-10).
+ * Fotoğraf kutusu: kabul formundaki zorunlu açılar ve bulgu kanıtı. Durumlar:
+ * boş, yükleniyor, çekildi, hasarlı, hata. Dokununca tablette kamera açılır
+ * (`capture`), masaüstünde dosya seçilir. Yalnız JPEG ve PNG önerilir; asıl tür
+ * denetimi sunucudadır (ADR-012). Dosya alanı görünmez ama odaklanabilir; odak
+ * halkası kutuda görünür. Durum renk dışında metinle de yazılır ve alanın
+ * açıklamasıdır; hata ikon ve metinle verilir, alan aria-invalid taşır (NFR-10).
  */
 export function PhotoTile({
   label,
@@ -53,12 +130,14 @@ export function PhotoTile({
   required = false,
   multiple = false,
   errorText,
+  damage = false,
+  uploading = false,
   onSelect,
 }: PhotoTileProps) {
   const id = useId();
   const statusId = `${id}-status`;
   const [first] = files;
-  const state = errorText ? "error" : first ? "done" : "empty";
+  const state = tileState({ errorText, uploading, damage }, Boolean(first));
   return (
     <div className={styles.tile} data-state={state}>
       <label className={styles.frame}>
@@ -77,27 +156,19 @@ export function PhotoTile({
             event.target.value = "";
           }}
         />
-        {first ? (
-          <Preview file={first} />
-        ) : (
-          <span className={styles.empty}>
-            <Camera className={styles.icon} aria-hidden />
-            Fotoğraf çek
-          </span>
-        )}
-        {state === "done" && (
-          <CircleCheck className={styles.check} aria-hidden />
-        )}
+        <TileContent state={state} first={first} />
       </label>
       <p className={styles.caption}>{label}</p>
       {errorText ? (
         <p id={statusId} className={styles.error}>
-          <CircleExclamationPoint className={styles.errorIcon} aria-hidden />
+          <CircleX className={styles.errorIcon} aria-hidden />
           {errorText}
         </p>
       ) : (
         <p id={statusId} className={styles.status}>
-          {statusText(files.length, required, multiple)}
+          {uploading
+            ? "Yükleniyor"
+            : statusText(files.length, required, multiple)}
         </p>
       )}
     </div>

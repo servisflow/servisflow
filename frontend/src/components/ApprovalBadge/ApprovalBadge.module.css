@@ -1,10 +1,20 @@
 .badge {
   display: inline-flex;
   align-items: center;
+  gap: var(--sf-space-1);
   padding: var(--sf-space-1) var(--sf-space-2);
   border-radius: var(--sf-radius-full);
   font: var(--sf-font-label-sm);
   white-space: nowrap;
+}
+
+/* StatusBadge ile aynı biçim: 8 px nokta, rengi etiket rengidir. */
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sf-radius-full);
+  background-color: currentcolor;
 }
 
 .badge[data-status="proposed"] {

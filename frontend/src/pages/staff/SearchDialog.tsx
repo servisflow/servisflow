@@ -130,7 +130,7 @@ export function SearchDialog({
           ))}
         </ul>
       )}
-      <footer className={styles.footer}>
+      <div className={styles.footer}>
         <span className={styles.hint} aria-hidden>
           ↑↓ gez · Enter aç · Esc kapat
         </span>
@@ -142,7 +142,7 @@ export function SearchDialog({
           <Plus className={styles.icon} aria-hidden />
           Yeni araç olarak kaydet
         </Link>
-      </footer>
+      </div>
     </dialog>
   );
 }

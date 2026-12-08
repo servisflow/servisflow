@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -13,6 +13,13 @@ import {
 } from "../../test/api";
 
 const CSRF_COOKIE = "sf_csrf=sentetik-csrf-degeri";
+
+/** Üst çubuktaki hesap menüsünü açar; parola ve çıkış bu menüdedir. */
+async function openAccountMenu() {
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Hesap: Murat Kaya, MK" }),
+  );
+}
 
 afterEach(() => {
   document.cookie = "sf_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
@@ -35,8 +42,14 @@ describe("StaffLayout oturum [FR-01]", () => {
     mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
     renderAt("/");
 
-    expect(await screen.findByText("Murat Kaya")).toBeVisible();
-    expect(screen.getByText("Danışman")).toBeVisible();
+    expect(await screen.findByText("Murat Kaya · Danışman")).toBeVisible();
+  });
+
+  it("kenar çubuğu servis adını personelin üstünde yazar [FR-02]", async () => {
+    mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
+    renderAt("/");
+
+    expect(await screen.findByText("Örnek Oto Servis")).toBeVisible();
   });
 
   it("geçici parolası olan personeli parola ekranına yönlendirir [FR-02]", async () => {
@@ -60,6 +73,7 @@ describe("StaffLayout oturum [FR-01]", () => {
     renderAt("/");
 
     expect(await screen.findByRole("link", { name: "Ayarlar" })).toBeVisible();
+    await openAccountMenu();
     expect(
       screen.getByRole("link", { name: "Parolayı değiştir" }),
     ).toBeVisible();
@@ -69,8 +83,9 @@ describe("StaffLayout oturum [FR-01]", () => {
     mockApi({ "GET /api/auth/me": () => json(200, SYNTHETIC_ME) });
     renderAt("/");
 
+    await openAccountMenu();
     expect(
-      await screen.findByRole("link", { name: "Parolayı değiştir" }),
+      screen.getByRole("link", { name: "Parolayı değiştir" }),
     ).toBeVisible();
     expect(
       screen.queryByRole("link", { name: "Ayarlar" }),
@@ -100,9 +115,8 @@ describe("StaffLayout çıkış [FR-01, NFR-14]", () => {
     });
     const router = renderAt("/");
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Çıkış yap" }),
-    );
+    await openAccountMenu();
+    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
 
     expect(
       await screen.findByRole("button", { name: "Giriş yap" }),
@@ -121,9 +135,8 @@ describe("StaffLayout çıkış [FR-01, NFR-14]", () => {
     });
     const router = renderAt("/");
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Çıkış yap" }),
-    );
+    await openAccountMenu();
+    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
 
     expect(
       await screen.findByRole("button", { name: "Giriş yap" }),
@@ -140,15 +153,36 @@ describe("StaffLayout çıkış [FR-01, NFR-14]", () => {
     });
     const router = renderAt("/");
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Çıkış yap" }),
-    );
+    await openAccountMenu();
+    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Bu işlem için yetkiniz yok.",
     );
     expect(router.state.location.pathname).toBe("/");
     expect(screen.getByRole("button", { name: "Çıkış yap" })).toBeEnabled();
+  });
+
+  it("teknisyende çıkış hatası açık Profil penceresinin içinde görünür", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_TECHNICIAN),
+      "GET /api/my-jobs": () => json(200, []),
+      "POST /api/auth/logout": () =>
+        json(403, { message: "Bu işlem için yetkiniz yok." }),
+    });
+    renderAt("/");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Profil" }),
+    );
+    const sheet = screen.getByRole("dialog", { name: "Profil" });
+    await userEvent.click(
+      within(sheet).getByRole("button", { name: "Çıkış yap" }),
+    );
+
+    expect(await within(sheet).findByRole("alert")).toHaveTextContent(
+      "Bu işlem için yetkiniz yok.",
+    );
   });
 });
 
@@ -199,5 +233,130 @@ describe("StaffLayout genel arama [FR-03, ADR-009]", () => {
     expect(
       screen.queryByRole("link", { name: "Yeni araç kaydı" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("StaffLayout kabuk [FR-01, FR-08, FR-09, NFR-10]", () => {
+  it("danışman masaüstü kabukta; ana menüde seçili bölüm sayfa olarak okunur", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+      ...EMPTY_BOARD,
+    });
+    renderAt("/");
+
+    const menu = await screen.findByRole("navigation", { name: "Ana menü" });
+    expect(
+      within(menu).getByRole("link", { name: "Atölye panosu" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      screen.queryByRole("navigation", { name: "Alt menü" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("Yeni kabul aracı buldurmak için genel aramayı açar [FR-03]", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+      ...EMPTY_BOARD,
+    });
+    renderAt("/");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Yeni kabul" }),
+    );
+
+    expect(screen.getByRole("dialog", { name: "Genel arama" })).toBeVisible();
+  });
+
+  it("hesap menüsü Esc ile kapanır ve odak menü düğmesine döner", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+      ...EMPTY_BOARD,
+    });
+    renderAt("/");
+    await openAccountMenu();
+    const trigger = screen.getByRole("button", {
+      name: "Hesap: Murat Kaya, MK",
+    });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await userEvent.tab();
+    expect(
+      screen.getByRole("link", { name: "Parolayı değiştir" }),
+    ).toHaveFocus();
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+    expect(
+      screen.queryByRole("link", { name: "Parolayı değiştir" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("odak Tab ile hesap menüsünden çıkınca menü kapanır; sonraki Esc odağı geri çekmez", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+      ...EMPTY_BOARD,
+    });
+    renderAt("/");
+    await openAccountMenu();
+    const trigger = screen.getByRole("button", {
+      name: "Hesap: Murat Kaya, MK",
+    });
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    const outside = document.activeElement;
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{Escape}");
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("hesap menüsü açıkken Ctrl+K aramayı açar ve menüyü kapatır", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_ME),
+      ...EMPTY_BOARD,
+    });
+    renderAt("/");
+    await openAccountMenu();
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+
+    expect(screen.getByRole("searchbox", { name: "Araç ara" })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Hesap: Murat Kaya, MK" }),
+    ).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("teknisyen mobil kabukta; Profil parola ve çıkışı alt sayfada açar", async () => {
+    mockApi({
+      "GET /api/auth/me": () => json(200, SYNTHETIC_TECHNICIAN),
+      "GET /api/my-jobs": () => json(200, []),
+    });
+    renderAt("/");
+
+    const menu = await screen.findByRole("navigation", { name: "Alt menü" });
+    expect(within(menu).getByRole("link", { name: "İşlerim" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      screen.queryByRole("navigation", { name: "Ana menü" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: SEARCH_BUTTON }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(within(menu).getByRole("button", { name: "Profil" }));
+
+    const sheet = screen.getByRole("dialog", { name: "Profil" });
+    expect(within(sheet).getByText("Hasan Usta")).toBeVisible();
+    expect(
+      within(sheet).getByRole("link", { name: "Parolayı değiştir" }),
+    ).toHaveAttribute("href", "/parola");
+    expect(
+      within(sheet).getByRole("button", { name: "Çıkış yap" }),
+    ).toBeEnabled();
   });
 });

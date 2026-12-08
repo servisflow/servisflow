@@ -133,10 +133,26 @@ export async function snapshot(page: Page, instance: Instance, out: string) {
   return { path, url: page.url() };
 }
 
-export async function screenshot(page: Page, instance: Instance, out: string) {
+/**
+ * Tam sayfa ekran görüntüsü. Genişlik verilirse görüntü o genişlikte alınır
+ * (ör. 360 px telefon); her komut sayfaya yeniden bağlandığı için önceki
+ * `audit`'in genişliği burada geçerli değildir.
+ */
+export async function screenshot(
+  page: Page,
+  instance: Instance,
+  out: string,
+  width?: number,
+) {
+  if (width !== undefined) {
+    await page.setViewportSize({ width, height: WINDOW.height });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+  }
   const path = artifactPath(instance, out);
   await page.screenshot({ path, fullPage: true });
-  return { path, url: page.url() };
+  return { path, url: page.url(), width: page.viewportSize()?.width };
 }
 
 /** axe-core WCAG 2.2 AA (kontrast dahil) ve verilen genişlikte yatay taşma (NFR-10). */

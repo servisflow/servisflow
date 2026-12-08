@@ -410,6 +410,27 @@ def test_on_yuz_dosyalari_ve_api_404(spa_client):
     assert spa_client.get("/api").status_code == 404
 
 
+@pytest.mark.req("NFR-14")
+@pytest.mark.parametrize("path", ["/", "/ayarlar", "/api/auth/me", "/api/yok"])
+def test_sayfa_ve_api_yanitlari_onbellege_alinmaz(spa_client, path):
+    """Çıkıştan sonra Geri, personel sayfasını tarayıcı önbelleğinden açmasın."""
+    assert spa_client.get(path).headers["cache-control"] == "no-store"
+
+
+@pytest.mark.req("NFR-14")
+def test_oturumdaki_api_yaniti_da_onbellege_alinmaz(client):
+    login(client)
+    response = client.get("/api/auth/me")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.req("NFR-13")
+def test_on_yuz_dosyalari_onbellege_alinabilir(spa_client):
+    """Derlenmiş dosyaların adı içerikten üretilir; önbellek onları tutabilir."""
+    assert "cache-control" not in spa_client.get("/assets/app.js").headers
+
+
 @pytest.mark.req("NFR-13")
 def test_derleme_yoksa_on_yuz_sunulmaz(factory, clock, tmp_path):
     client = TestClient(

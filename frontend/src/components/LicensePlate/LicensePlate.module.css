@@ -13,20 +13,31 @@
   border-width: var(--sf-border-width-strong);
 }
 
-/* Şerit genişliği bileşenin Figma ölçüsüdür (md 16 px, lg 22 px); token karşılığı yok. */
+/*
+ * Şerit genişliği ve "TR" yazısı bileşenin Figma ölçüsüdür (md 16 px ve Inter
+ * Bold 8 px, lg 22 px ve Inter Bold 10 px; satır yüksekliği otomatik). Figma
+ * bunları metin stiline bağlamaz; token karşılığı yok.
+ */
 .strip {
   display: flex;
+  flex: none;
   align-items: flex-end;
   justify-content: center;
   width: 16px;
   padding-bottom: var(--sf-space-1);
   background-color: var(--sf-color-plate-strip);
   color: var(--sf-color-text-on-color);
-  font: var(--sf-font-label-sm);
+  font: 700 8px / normal var(--sf-font-family-base);
 }
 
+/*
+ * lg alt boşluğu 6 px: 4 px boşluk + 2 px saydam kenar. 6 px'lik boşluk
+ * token'ı yok; şerit rengi saydam kenarın altında da görünür.
+ */
 .plate[data-size="lg"] .strip {
   width: 22px;
+  border-bottom: var(--sf-border-width-strong) solid transparent;
+  font: 700 10px / normal var(--sf-font-family-base);
 }
 
 .text {

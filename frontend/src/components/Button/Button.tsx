@@ -13,7 +13,12 @@ type ButtonProps = Omit<
   loading?: boolean;
 };
 
-/** Bir eylemi başlatır; ekranda tek primary. Yüklenirken tıklanamaz ve aria-busy taşır. */
+/**
+ * Buton: bir eylemi başlatır; ekranda tek primary. Masaüstünde md (40 px),
+ * mobilde lg (48 px). İkon etiket rengini izler ve ekran okuyucudan gizlidir;
+ * erişilebilir ad etikettir. Yüklenirken dönen ikon gösterilir, düğme
+ * tıklanamaz ve aria-busy taşır. Odak halkası klavye odağında görünür.
+ */
 export function Button({
   label,
   variant = "primary",

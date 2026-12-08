@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { FindingOut, JobLineOut } from "../../api/jobs";
 import { photoUrl } from "../../api/intake";
 import { ApprovalBadge } from "../../components/ApprovalBadge/ApprovalBadge";
-import { FindingBadge } from "../../components/FindingBadge/FindingBadge";
+import { FindingIndicator } from "../../components/FindingIndicator/FindingIndicator";
 import { findingLabel, LINE_KIND_LABELS } from "../../labels";
 import styles from "./Findings.module.css";
 import pageStyles from "./StaffPage.module.css";
@@ -62,7 +62,7 @@ function FindingItem({
     <li className={styles.finding} aria-label={title}>
       <div className={styles.header}>
         <h3 className={styles.title}>{title}</h3>
-        <FindingBadge color={finding.color} />
+        <FindingIndicator level={finding.color} />
       </div>
       {finding.note && <p className={styles.note}>{finding.note}</p>}
       <p className={pageStyles.muted}>

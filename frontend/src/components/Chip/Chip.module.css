@@ -1,0 +1,75 @@
+.chip {
+  --sf-color-icon-current: var(--sf-color-icon-default);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sf-space-1);
+  border-radius: var(--sf-radius-full);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-current);
+}
+
+/* Bilgi çipi: 24 px yükseklik dolgu ve satır yüksekliğinden gelir (4 + 16 + 4). */
+.chip[data-kind="info"] {
+  padding: var(--sf-space-1) var(--sf-space-3);
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-label-sm);
+}
+
+.chip[data-tone="info"] {
+  background-color: var(--sf-color-feedback-info-bg);
+  color: var(--sf-color-feedback-info-fg);
+}
+
+.chip[data-tone="success"] {
+  background-color: var(--sf-color-feedback-success-bg);
+  color: var(--sf-color-feedback-success-fg);
+}
+
+.chip[data-tone="warning"] {
+  background-color: var(--sf-color-feedback-warning-bg);
+  color: var(--sf-color-feedback-warning-fg);
+}
+
+.chip[data-tone="danger"] {
+  --sf-color-icon-current: var(--sf-color-icon-danger);
+
+  background-color: var(--sf-color-feedback-danger-bg);
+  color: var(--sf-color-feedback-danger-fg);
+}
+
+.chip[data-kind="filter"],
+.chip[data-kind="action"] {
+  height: var(--sf-size-control-sm);
+  padding: 0 var(--sf-space-3);
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+  cursor: pointer;
+}
+
+.chip[data-kind="action"] {
+  border-style: dashed;
+}
+
+.chip[data-kind="filter"]:focus-visible,
+.chip[data-kind="action"]:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--sf-color-border-selected);
+  background-color: var(--sf-color-bg-selected);
+  color: var(--sf-color-text-brand);
+}

@@ -1,9 +1,14 @@
-import { LogOut, Search } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, Outlet, useNavigate } from "react-router";
+import { ClipboardCheck, SlidersVertical, SquareKanban } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Navigate, Outlet, useMatches, useNavigate } from "react-router";
 import { logout, type MeOut } from "../../api/auth";
 import { errorMessage } from "../../api/client";
-import { Button } from "../../components/Button/Button";
+import {
+  DesktopShell,
+  type NavItem,
+  type ShellAccount,
+} from "../../components/DesktopShell/DesktopShell";
+import { StaffMobileShell } from "../../components/StaffMobileShell/StaffMobileShell";
 import { ROLE_LABELS } from "../../labels";
 import { SearchDialog } from "./SearchDialog";
 import styles from "./StaffLayout.module.css";
@@ -17,9 +22,42 @@ import {
 /** Personel sayfalarının ortak bağlamı: oturumdaki personel ve aramayı açma. */
 export type StaffContext = { me: MeOut; openSearch: () => void };
 
+/** Personel rotasının kabuktaki adı; ana sayfanın adı role göre değişir. */
+export type StaffRouteHandle = { title: string | ((me: MeOut) => string) };
+
 /** Arama, araç kaydı ve araç kartı bu izinle açılır (ADR-009; yalnız görünüm). */
 export const canManageVehicles = (me: MeOut) =>
   me.permissions.includes("manage_vehicles");
+
+/** Panoyu gören personelin ilk ekranı pano, diğerlerinin İşlerim'dir (FR-08, FR-09). */
+export const canViewBoard = (me: MeOut) =>
+  me.permissions.includes("view_board");
+
+/**
+ * Masaüstü menüsü: her bölüm, sayfası uygulamada olduğunda ve personelin izni
+ * varsa görünür (rol ve yetki matrisi, gereksinimler Bölüm 3). Sonraki use
+ * case'ler kendi satırlarını ekler.
+ */
+const DESKTOP_NAV: readonly (NavItem & { permission: string })[] = [
+  {
+    to: "/",
+    end: true,
+    label: "Atölye panosu",
+    icon: SquareKanban,
+    permission: "view_board",
+  },
+  {
+    to: "/ayarlar",
+    label: "Ayarlar",
+    icon: SlidersVertical,
+    permission: "manage_settings",
+  },
+];
+
+/** Teknisyenin alt menüsü (Figma S7). "Pano" teknisyene açık değildir; "Profil" kabukta. */
+const MOBILE_NAV: readonly NavItem[] = [
+  { to: "/", end: true, label: "İşlerim", icon: ClipboardCheck },
+];
 
 /** Oturum yoksa giriş, geçici parolada parola ekranı (FR-01, FR-02). */
 function redirectFor(session: StaffSession) {
@@ -32,115 +70,140 @@ function redirectFor(session: StaffSession) {
   return undefined;
 }
 
-/**
- * Personel sayfalarının çerçevesi. Oturum yoksa girişe, geçici parolada parola
- * ekranına yönlendirir (FR-01, FR-02).
- * Üst çubukta genel arama (Ctrl K, FR-03), personelin adı ve çıkış vardır.
- */
-export function StaffLayout() {
-  const navigate = useNavigate();
-  const session = useStaffSession();
-  const [logoutError, setLogoutError] = useState<string>();
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const openSearch = useCallback(() => setSearchOpen(true), []);
-  const searchAllowed =
-    session.kind === "signedIn" && canManageVehicles(session.me);
-
+/** Ctrl K (Mac'te Cmd K) genel aramayı açar (FR-03). */
+function useSearchShortcut(enabled: boolean, open: () => void) {
   useEffect(() => {
-    if (!searchAllowed) {
+    if (!enabled) {
       return;
     }
     function onKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setSearchOpen(true);
+        open();
       }
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [searchAllowed]);
+  }, [enabled, open]);
+}
 
-  async function handleLogout() {
+/** Çıkış: oturum zaten bittiyse (401) de girişe döner; diğer hatada mesaj kalır. */
+function useLogout() {
+  const navigate = useNavigate();
+  const [error, setError] = useState<string>();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function run() {
     setLoggingOut(true);
-    setLogoutError(undefined);
+    setError(undefined);
     try {
       await logout();
       await navigate("/giris", { replace: true });
-    } catch (error) {
-      if (isSignedOut(error)) {
+    } catch (caught) {
+      if (isSignedOut(caught)) {
         await navigate("/giris", { replace: true });
         return;
       }
-      setLogoutError(errorMessage(error));
+      setError(errorMessage(caught));
       setLoggingOut(false);
     }
   }
+
+  return { run, error, loggingOut };
+}
+
+/**
+ * Personel sayfalarının çerçevesi. Oturum yoksa girişe, geçici parolada parola
+ * ekranına yönlendirir (FR-01, FR-02). Teknisyen mobil kabukta (alt menü),
+ * diğer personel masaüstü kabukta (yan menü ve üst çubuk) çalışır. Üst çubukta
+ * genel arama (Ctrl K, FR-03) ve "Yeni kabul" aramayı açar.
+ */
+export function StaffLayout() {
+  const session = useStaffSession();
+  const signOut = useLogout();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  const searchAllowed =
+    session.kind === "signedIn" && canManageVehicles(session.me);
+  useSearchShortcut(searchAllowed, openSearch);
 
   const redirect = redirectFor(session);
   if (redirect) {
     return <Navigate to={redirect} replace />;
   }
-  return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>
-          ServisFlow
-        </Link>
-        {searchAllowed && (
-          <button
-            type="button"
-            className={styles.searchTrigger}
-            aria-keyshortcuts="Control+K"
-            onClick={openSearch}
-          >
-            <Search className={styles.icon} aria-hidden />
-            <span className={styles.searchHint}>
-              Plaka, şasi, telefon veya müşteri ara
-            </span>
-            <kbd className={styles.kbd} aria-hidden>
-              Ctrl K
-            </kbd>
-          </button>
-        )}
-        {session.kind === "signedIn" && (
-          <div className={styles.user}>
-            <span className={styles.userText}>
-              <span className={styles.name}>{session.me.full_name}</span>
-              <span className={styles.role}>
-                {ROLE_LABELS[session.me.role]}
-              </span>
-            </span>
-            <Button
-              variant="ghost"
-              icon={LogOut}
-              label="Çıkış yap"
-              loading={loggingOut}
-              onClick={handleLogout}
-            />
-          </div>
-        )}
-      </header>
-      <main className={styles.main} aria-busy={session.kind === "loading"}>
+  if (session.kind !== "signedIn") {
+    return (
+      <main className={styles.bare} aria-busy={session.kind === "loading"}>
         {session.kind === "failed" && (
           <p role="alert" className={pageStyles.alert}>
             {session.message}
           </p>
         )}
-        {logoutError && (
-          <p role="alert" className={pageStyles.alert}>
-            {logoutError}
-          </p>
-        )}
-        {session.kind === "signedIn" && (
-          <Outlet
-            context={{ me: session.me, openSearch } satisfies StaffContext}
-          />
-        )}
       </main>
+    );
+  }
+  const me = session.me;
+  const account: ShellAccount = {
+    name: me.full_name,
+    role: ROLE_LABELS[me.role],
+    passwordHref: "/parola",
+    onLogout: () => void signOut.run(),
+    loggingOut: signOut.loggingOut,
+    logoutError: signOut.error,
+  };
+  return (
+    <>
+      <StaffShell
+        me={me}
+        account={account}
+        onSearch={searchAllowed ? openSearch : undefined}
+      >
+        <Outlet context={{ me, openSearch } satisfies StaffContext} />
+      </StaffShell>
       {searchAllowed && (
         <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
       )}
-    </div>
+    </>
+  );
+}
+
+/** Sayfanın kabuktaki adı: eşleşen en içteki rotanın `handle.title` değeri. */
+function usePageTitle(me: MeOut) {
+  const handle = useMatches().at(-1)?.handle as StaffRouteHandle | undefined;
+  const title = handle?.title ?? "ServisFlow";
+  return typeof title === "function" ? title(me) : title;
+}
+
+function StaffShell({
+  me,
+  account,
+  onSearch,
+  children,
+}: {
+  me: MeOut;
+  account: ShellAccount;
+  onSearch: (() => void) | undefined;
+  children: ReactNode;
+}) {
+  const title = usePageTitle(me);
+  if (me.role === "technician") {
+    return (
+      <StaffMobileShell title={title} nav={MOBILE_NAV} account={account}>
+        {children}
+      </StaffMobileShell>
+    );
+  }
+  return (
+    <DesktopShell
+      title={title}
+      nav={DESKTOP_NAV.filter((item) =>
+        me.permissions.includes(item.permission),
+      )}
+      account={account}
+      shopName={me.shop_name ?? undefined}
+      onSearch={onSearch}
+    >
+      {children}
+    </DesktopShell>
   );
 }

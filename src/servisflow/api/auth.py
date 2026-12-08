@@ -14,6 +14,7 @@ from servisflow.api.deps import (
     DbSession,
     current_staff,
 )
+from servisflow.services import shop
 from servisflow.services.access import Role, permissions_for
 from servisflow.services.auth import (
     CAPTCHA_ANSWER_MAX,
@@ -59,15 +60,18 @@ class PasswordIn(BaseModel):
 
 
 class MeOut(BaseModel):
+    """Oturumdaki personel; `shop_name` ayarlar kaydedilmediyse boştur."""
+
     id: int
     full_name: str
     username: str
     role: Role
     must_change_password: bool
     permissions: list[str]
+    shop_name: str | None
 
 
-def _me(staff) -> MeOut:
+def _me(session, staff) -> MeOut:
     role = Role(staff.role)
     return MeOut(
         id=staff.id,
@@ -76,6 +80,7 @@ def _me(staff) -> MeOut:
         role=role,
         must_change_password=staff.must_change_password,
         permissions=[action.value for action in permissions_for(role)],
+        shop_name=shop.shop_name(session),
     )
 
 
@@ -113,7 +118,7 @@ def login(
         session.commit()
         raise
     _open_session(session, clock, staff, response)
-    return _me(staff)
+    return _me(session, staff)
 
 
 @router.post("/captcha")
@@ -138,7 +143,7 @@ def password(
         session, clock, staff.id, body.current_password, body.new_password
     )
     _open_session(session, clock, changed, response)
-    return _me(changed)
+    return _me(session, changed)
 
 
 @router.post(
@@ -156,5 +161,5 @@ def logout(request: Request, session: DbSession, clock: ClockDep) -> Response:
 
 
 @router.get("/me")
-def me(staff: CurrentStaff) -> MeOut:
-    return _me(staff)
+def me(staff: CurrentStaff, session: DbSession) -> MeOut:
+    return _me(session, staff)

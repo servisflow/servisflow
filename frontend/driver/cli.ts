@@ -167,7 +167,12 @@ const COMMANDS: Record<string, Command> = {
     ),
   screenshot: (values) =>
     onPage(values, (page, instance) =>
-      browser.screenshot(page, instance, values.out ?? "screenshot.png"),
+      browser.screenshot(
+        page,
+        instance,
+        values.out ?? "screenshot.png",
+        values.width === undefined ? undefined : Number(values.width),
+      ),
     ),
   audit: (values) =>
     onPage(values, (page, instance) => {

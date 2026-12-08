@@ -37,6 +37,12 @@ def normalize_shop_phone(raw: str) -> str:
     return digits
 
 
+def shop_name(session: Session) -> str | None:
+    """Servisin adı; ayarlar kaydedilmediyse None. Her personelin kabuğu yazar."""
+    settings = session.get(ShopSettings, 1)
+    return None if settings is None else settings.name
+
+
 def get_settings(session: Session, actor: Actor) -> ShopSettings | None:
     """Kayıtlı ayarlar; henüz kaydedilmediyse None."""
     require(actor, Action.MANAGE_SETTINGS)

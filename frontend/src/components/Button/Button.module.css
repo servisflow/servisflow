@@ -1,3 +1,7 @@
+/*
+ * İkon rengi Figma'daki Icon context modunu izler: her varyant
+ * --sf-color-icon-current değerini kendi etiket rengine bağlar, ikon onu okur.
+ */
 .button {
   display: inline-flex;
   align-items: center;
@@ -10,8 +14,9 @@
   background: none;
   font: var(--sf-font-body-md-strong);
   cursor: pointer;
-  transition: background-color var(--sf-duration-fast)
-    var(--sf-easing-standard);
+  transition:
+    background-color var(--sf-duration-fast) var(--sf-easing-standard),
+    border-color var(--sf-duration-fast) var(--sf-easing-standard);
 }
 
 .button:focus-visible {
@@ -26,6 +31,8 @@
 }
 
 .button[data-variant="primary"] {
+  --sf-color-icon-current: var(--sf-color-icon-on-color);
+
   background-color: var(--sf-color-bg-brand-default);
   color: var(--sf-color-text-on-color);
 }
@@ -39,27 +46,46 @@
 }
 
 .button[data-variant="secondary"] {
+  --sf-color-icon-current: var(--sf-color-icon-default);
+
   border: var(--sf-border-width-default) solid
     var(--sf-color-border-input-default);
   background-color: var(--sf-color-bg-surface-default);
   color: var(--sf-color-text-primary);
 }
 
-.button[data-variant="ghost"] {
-  color: var(--sf-color-text-brand);
-}
-
-.button[data-variant="secondary"]:hover:enabled,
-.button[data-variant="ghost"]:hover:enabled {
+.button[data-variant="secondary"]:hover:enabled {
+  border-color: var(--sf-color-border-input-hover);
   background-color: var(--sf-color-bg-surface-hover);
 }
 
-.button[data-variant="secondary"]:active:enabled,
-.button[data-variant="ghost"]:active:enabled {
+.button[data-variant="secondary"]:active:enabled {
+  border-color: var(--sf-color-border-input-hover);
   background-color: var(--sf-color-bg-surface-pressed);
 }
 
+.button[data-variant="ghost"] {
+  --sf-color-icon-current: var(--sf-color-icon-brand);
+
+  color: var(--sf-color-text-brand);
+}
+
+/* Odakta hayalet düğme yüzey dolgusu alır; halka zemin üstünde okunur. */
+.button[data-variant="ghost"]:focus-visible {
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.button[data-variant="ghost"]:hover:enabled {
+  background-color: var(--sf-color-bg-subtle);
+}
+
+.button[data-variant="ghost"]:active:enabled {
+  background-color: var(--sf-color-bg-muted);
+}
+
 .button[data-variant="danger"] {
+  --sf-color-icon-current: var(--sf-color-icon-on-color);
+
   background-color: var(--sf-color-bg-danger-default);
   color: var(--sf-color-text-on-color);
 }
@@ -74,10 +100,17 @@
 
 /* Yüklenirken düğme kilitlidir ama görünümü varsayılan dolgusunda kalır. */
 .button:disabled:not([aria-busy="true"]) {
+  --sf-color-icon-current: var(--sf-color-icon-disabled);
+
   border-color: var(--sf-color-border-input-disabled);
   background-color: var(--sf-color-bg-disabled);
   color: var(--sf-color-text-disabled);
   cursor: not-allowed;
+}
+
+/* Devre dışı hayalet düğmenin dolgusu yoktur; yalnız etiket soluklaşır. */
+.button[data-variant="ghost"]:disabled:not([aria-busy="true"]) {
+  background: none;
 }
 
 .button[aria-busy="true"] {
@@ -88,6 +121,12 @@
   flex: none;
   width: var(--sf-size-icon-sm);
   height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-current);
+}
+
+.button[data-size="lg"] .icon {
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
 }
 
 .button[aria-busy="true"] .icon {
