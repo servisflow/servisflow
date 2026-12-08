@@ -1,6 +1,6 @@
 # Faz 1 · Ekip, roller ve katkılar
 
-> **Durum:** v0.1 taslak · 25.11.2026 · ekip incelemesi bekliyor
+> **Durum:** v0.2 taslak · 06.12.2026 · kapsam genişlemesiyle gelen UC-08 – UC-14 sahipsiz eklendi · ekip incelemesi bekliyor
 >
 > Öğrenci numaraları bu belgede yer almaz; `teslim/` klasöründe tutulur. Ekip v1 ile aynıdır; roller ve use case sahiplikleri v1'den devam edecek biçimde önerilmiştir.
 
@@ -31,7 +31,19 @@ Her üye, v1'de sahibi olduğu use case'in v2'deki karşılığını alır. v1'i
 | UC-07 Geçmiş ve dönemsel rapor | UC-07 Teslim ve kapanış; araç geçmişi UC-02'de | Üye 7 |
 | — | UC-05 Teknisyen: işlerim ve bulgu kaydı (yeni) | Üye 3 |
 
-v1'deki dönemsel brüt iş bedeli raporunun v2 karşılığı yönetici panosudur (S5); Should hikâyesi olduğu için MVP dışındadır.
+v1'deki dönemsel brüt iş bedeli raporunun v2 karşılığı raporlar ve yönetici panosudur (UC-10). Kapsam Figma tasarımına genişleyince ([gereksinimler](gereksinimler.md), K9) bu use case kapsama girdi.
+
+Kapsam genişlemesiyle gelen use case'lerin sahibi ekip toplantısında atanır:
+
+| v2 use case | Önerilen sahip |
+|---|---|
+| UC-08 Randevu takvimi | — |
+| UC-09 Tahsilat ve fatura | — |
+| UC-10 Raporlar ve yönetici panosu | — |
+| UC-11 Listeler ve müşteri kartı | — |
+| UC-12 Hazır paketler ve kontrol maddeleri | — |
+| UC-13 Müşteri durum sayfası ve teslim özeti | — |
+| UC-14 Teknisyen: çevrimdışı çalışma | — |
 
 ## 3. Katkı ilkeleri
 
@@ -54,3 +66,4 @@ v1'deki dönemsel brüt iş bedeli raporunun v2 karşılığı yönetici panosud
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 25.11.2026 | İlk taslak: v1 ekibi, v2 rol ve use case sahipliği önerisi |
+| v0.2 | 06.12.2026 | Yönetici panosunun MVP dışı olduğu cümlesi kaldırıldı (K8 kalktı). UC-08 – UC-14 sahipsiz olarak listelendi. |

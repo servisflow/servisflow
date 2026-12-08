@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.9 taslak · 05.12.2026 · durumu değiştiren isteğin yazma kilidi kural tablosuna yazıldı (Bölüm 3.2) · ekip incelemesi bekliyor
+> **Durum:** v0.14 taslak · 06.12.2026 · ikinci biçimsel hedef: çevrimdışı kuyruk (ADR-019); kuralları Ç1 – Ç6, Y1 ve onları zorlayacak testler (Bölüm 3.7) · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -165,6 +165,8 @@ Her kuralın yanında onu zorlayan araç yazar. Zorlayanı olmayan kural yumuşa
 | Fotoğraf türü içerikten denetlenir; boyut sınırı vardır | ADR-012 | 2 | `tests/test_photos.py`: `test_turu_icerikten_denetlenir`, `test_sinirdaki_dosya_kabul_edilir`, `test_sinirdan_1_bayt_buyuk_dosya_reddedilir`, `test_acilinca_buyuyen_dosya_reddedilir`. `sanitize_image` dosya adını almaz; bu yüzden test, uzantı yerine JPEG ya da PNG olmayan içerik verir (PDF, GIF, BMP, yarım JPEG, boş dosya). Veritabanında `ck_photo_size` kısıtı da vardır (`tests/test_models.py`). |
 | Bir aracın en fazla 1 açık iş emri olur | BR-08 · FR-05 | 1, 2 | Katman 1: `repository/models.py` içindeki kısmi tekil dizin `uq_work_order_open_vehicle`; iş emri teslim edilmemiş ve iptal edilmemişken `vehicle_id` tekildir. Servisteki denetim eş zamanlı iki kabulü durduramaz; dizin durdurur. Katman 2: `tests/test_models.py`: `test_aracin_ikinci_acik_is_emri_reddedilir`, `test_kapanmis_is_emrinin_aracina_yeni_is_emri_acilir`. `tests/test_intake.py::test_es_zamanli_ikinci_kabul_veritabaninda_durur`, ikinci kabulün dizine takıldığını gösterir. |
 | Durumu değiştiren her istek SQLite'ın yazma kilidini işlemin başında alır | NFR-07 · ADR-010 | 1, 2 | Katman 1: `api/deps.py` içindeki `db_session`, POST, PUT, PATCH ve DELETE isteğinin işlemini `BEGIN IMMEDIATE` ile açar. Servis bir koşulu okur ve sonra yazar; kilit commit'e kadar durduğu için bu iki adım arasına başka istek giremez. Koşullu güncellemeler (ADR-010) yerinde kalır. Katman 2: `tests/test_api.py::test_durumu_degistiren_her_istek_yazma_kilidiyle_baslar` bu yolların hepsini gezer; isteğin kullandığı her bağlantının ilk deyimi `BEGIN IMMEDIATE` olmazsa kalır. `tests/test_api_concurrency.py`, ikinci isteği ilk isteğin denetimi ile yazması arasında başlatır ve iş kurallarının bozulmadığını denetler. Kural, aynı hata sınıfı 2. kez görülünce eklendi (UC-01'de CAPTCHA, UC-04'te kalem, durum ve atama). |
+| İstek gövdesinin üst sınırı vardır; sınırı aşan gövde okunmaz ve 413 alır | ADR-012 · YN-05 | 1, 2 | Katman 1: `api/app.py` içindeki `BodyLimitMiddleware`. Fotoğraf yolunun sınırı `UPLOAD_BODY_MAX`'tadır: en çok fotoğraf sayısı × fotoğraf başına sınır ve 1 MiB pay. Diğer yollar `BODY_MAX` (1 MiB) alır. `Content-Length` sınırdan büyükse gövde hiç okunmaz; başlık yoksa ya da yanlışsa okunan bayt sayılır. Katman 2: `tests/test_api_body_limit.py`, her POST, PUT, PATCH ve DELETE yolunu `Content-Length` gerçek, yok ve yanlışken gezer. Yol sınırdan 1 parça fazlasını okursa ya da 413 ve Türkçe mesaj dönmezse test kalır. Kural, aynı eksik UC-03 kabul ve UC-05 bulgu yollarında görülünce eklendi. |
+| Metin alanında denetim karakteri yoktur; çok satırlı alanda yalnız satır sonu vardır | FR-02 · FR-05 · FR-10 | 1, 2 | Katman 1: `services/text.py` içindeki `clean_text`, Unicode `Cc` karakterini boşluk atılmadan önce arar. Boşluğu teke indirme de `clean_text`'tedir (`collapse=True`). Katman 2: `tests/test_text.py`, 65 `Cc` karakterinin her birini başta, ortada ve sonda dener. `tests/architecture/test_text_inputs.py`, `services` altında `clean_text`'e giden metin `strip()`, `split()`, `replace()` ya da `join()` ile değiştirilmişse kalır. Kural, aynı hata UC-01, UC-03, UC-04 ve UC-05 alanlarında görülünce eklendi. |
 | Müşteri kaydında TCKN ve VKN alanı yoktur | BR-07 | 2 | `tests/architecture/test_schema.py`: kurulan şemanın her sütun adını kimlik ve vergi numarası kalıplarıyla karşılaştırır. |
 | Durum geçişinin zamanı ve yapanı kaydedilir | FR-07 | 2 | `tests/test_workflow.py`: `test_gecisin_zamani_ve_yapani_kaydedilir`, `test_sistem_gecisinde_yapan_bos_kalir`. |
 | Lint mesajı doğru yolu söyler | B14 | 2 | `tests/test_check_forbidden_api.py`, yasak API mesajlarında kullanılacak fonksiyonun adını arar (`services.clock.Clock`, `services.money.to_kurus`, `line_net_kurus`). import-linter sözleşme adları, mimari testler, ESLint ve stylelint mesajları da kullanılacak yolu yazar; bu mesajları bir test denetlemez. |
@@ -219,7 +221,7 @@ Kapsama bir ölçüdür, hedef değildir. NFR-02 eşikleri CI'da kalır. Kapsama
 2. Keşif turu yap. Her bulgu için 1 issue aç. Issue'ya önem derecesini ve "yeni" ya da "önceden var" etiketini yaz.
 3. `/pstack:maintain-verification-skill` ile haritayı uygulamayla karşılaştır.
 4. McCabe ve kapsama raporlarını al.
-5. Biçimsel modeli yeniden çalıştır. Model koda uymuyorsa önce modeli güncelle.
+5. Depo dışındaki biçimsel modeli yeniden çalıştır. Model koda uymuyorsa önce modeli güncelle.
 
 **Her düzeltmede (insan bir ajan ya da ekip hatasını düzeltince):**
 
@@ -253,7 +255,16 @@ Harita `docs/v2/ozellik-haritasi/` klasöründedir (A1). Klasörü iskelet PR'ı
 | `teknisyen-islerim` | UC-05 | İşlerim, bulgu (renk, not, fotoğraf), kalem önerisi | Bulgu ve önerilen kalem danışman ekranında görünür; 360 px'te çalışır |
 | `ek-is-onayi` | UC-06 | Onay isteme, müşteri sayfası, kalem kararı, telefonla karar, geçersiz link | Müşteri kararı danışman ekranında görünür; geçersiz link genel mesaj verir |
 | `teslim-ve-kapanis` | UC-07 | Kontrol listesi, kapanış, servis fişi | Fiş toplamı onaylı kalemlerin toplamıdır; ertelenen kalem araç kartında görünür |
+| `randevu-takvimi` | UC-08 | Gün ve hafta görünümü, yeni randevu, Gecikti ve Gelmedi, "Geldi · Kabul başlat" | Randevudan açılan kabul randevuya bağlıdır; :15 başlangıç reddedilir |
+| `tahsilat-ve-fatura` | UC-09 | Tahsilat al, kısmi tahsilat, ters kayıt, fatura oluştur, test modunda gönder, Hata ve yeniden gönderim | Bakiye ve ödeme durumu KT-4'e uyar; fatura toplamı fiş toplamına eşittir; ekranda "test" yazar |
+| `raporlar` | UC-10 | Tarih aralığı, ciro, açık ve geciken işler, onay oranı, teknisyen yükü, açık bakiye; telefon görünümü | Senaryo verisiyle ciro 4.680,00 TL; danışman raporu açamaz |
+| `listeler-ve-musteri-karti` | UC-11 | İş emri, araç ve müşteri listeleri, süzgeç ve sayfalama, müşteri kartı, izinler | Müşteri bakiyesi iş emri bakiyelerinin toplamıdır; TCKN ve VKN maskelidir |
+| `paketler-ve-kontrol-maddeleri` | UC-12 | Paket ve kontrol maddesi ekleme ve pasifleştirme, paketi iş emrine ekleme | Paket Açık'ta onaylı, sonra önerildi kalemlere açılır |
+| `musteri-durum-ve-teslim-ozeti` | UC-13 | Durum sayfası, teslim özeti, fatura PDF'i, süresi geçmiş ve iptal edilmiş link | Teslimden sonra onay düğmesi yoktur; 30 gün sonra genel mesaj görünür |
+| `cevrimdisi-calisma` | UC-14 | Çevrimdışı göstergesi, kuyruğa alma, gönderim, red ve üç eylem, yeniden açılışta kuyruk | Ağ kesikken eklenen bulgu bağlantı gelince 1 kez kaydedilir; başka teknisyene geçen işin öğesi nedeniyle reddedilir ve telefonda kalır |
 | `ortak-akislar` | Tümü | [Ana akış](../03-yapi/ana-akis.md): kabulden teslime | Örnek senaryonun her adımı; fiş toplamı 4.680,00 TL |
+
+UC-08 – UC-14 satırları plandır. Her özellik dosyası, use case kodlandıktan sonra çalışan uygulamadan yazılır; henüz olmayan bir özellik için dosya yazılmaz.
 
 Haritadaki her kayıt davranış düzeyindedir. Kayıt, kodu okumadan sürülebilecek kadar kısadır.
 
@@ -261,7 +272,7 @@ Haritadaki her kayıt davranış düzeyindedir. Kayıt, kodu okumadan sürülebi
 
 Hedef: iş emri durumları ve ek iş onayı. Bu kısımda 2 kanal (müşteri linki ve danışmanın telefonla girdiği karar) aynı kalemi değiştirebilir. Testler bu sıralamaları seyrek yakalar.
 
-Tasarım düzeyindeki model [`docs/v2/bicimsel-dogrulama/is-emri/`](../bicimsel-dogrulama/is-emri/README.md) klasöründedir (05.12.2026). ADR-013'teki tasarımda D1 – D5 tutar. Önce okuyup sonra yazan saf yöntemde D3 ve D4 kalır. UC-04 ve UC-06 kodlanınca model koda bağlanır; modelin her adımı koddaki bir fonksiyona bağlanır. Değişmezler:
+Tasarım düzeyindeki TLA+ modeli ve statechart'ı teslim edilen ürünün parçası değildir. Model depo dışında, ekibin teslim klasöründe durur (05.12.2026). Depoya yalnız kuralların kendisi, yani kod ve testler girer. Modelin sonucu: ADR-013'teki tasarımda D1 – D5 tutar. Önce okuyup sonra yazan saf yöntemde D3 ve D4 kalır. Değişmezleri depoda testler zorlar. Değişmezler:
 
 | Değişmez | Kaynak |
 |---|---|
@@ -271,7 +282,34 @@ Tasarım düzeyindeki model [`docs/v2/bicimsel-dogrulama/is-emri/`](../bicimsel-
 | D4. Linkten ve telefondan aynı kalem için gelen 2 karardan yalnız 1'i kaydedilir. | NFR-07 |
 | D5. Bir iş emrinin en çok 1 müşteri linki vardır. | BR-11 |
 
-`/pstack:create-formal-verification-skill` modeli ve denetim komutunu üretir. Her değişmezin bozuk bir kod örneğinde kaldığını göster. `/pstack:statechart` modeli danışmanın ve müşterinin gördüğü durumlarla çizer. Model bir hata yolu bulursa yolu gerçek kodda test olarak yeniden üret.
+Modelin saf yöntemde bulduğu 2 hata yolu UC-06'da test olarak yeniden üretilir. Planlanan testler `tests/test_approvals.py` dosyasındadır:
+
+- `test_linkten_onaydan_sonra_telefon_karari_kaydedilmez` (D4): araç sahibi linkte Onayla der; sonra danışman telefondaki kararı girer. Yalnız 1 karar kaydedilir.
+- `test_telefon_kararindan_sonra_link_karari_degistirmez` (D3): danışman telefondaki Onayla kararını girer; sonra araç sahibi linkte "Şimdilik değil" der. Kalem onaylandı kalır.
+
+İki test, ikinci isteği ilk isteğin okuması ile yazması arasında başlatan eş zamanlı biçimiyle de yazılır (`tests/test_api_concurrency.py`). D1'i ve D2'yi `tests/test_workflow.py`'deki geçiş tablosu ve koruma testleri zorlar. D5'i `approval_link.work_order_id` sütununun tekillik kısıtı zorlar; kısıtın testi UC-06'da yazılır. Model bir hata yolu bulursa yolu gerçek kodda test olarak yeniden üret. Her değişmezin bozuk bir kod örneğinde kaldığını göster.
+
+**İkinci hedef: çevrimdışı kuyruk (ADR-019).** Teknisyen telefonundaki kuyruk ile danışmanın atama, durum geçişi ve iptal adımları aynı iş emrini değiştirir; istek ve yanıt kaybolabilir. Bu model de depo dışında durur (06.12.2026). Model, belgelerin önceki metninde Ç3, Ç5 ve Ç6'nın kaldığını gösterdi; düzeltmeler KT-5, KT-5a, BR-24 ve ADR-019'dadır. Kurallar:
+
+| Kural | Kaynak |
+|---|---|
+| Ç1. Bir öğe sunucuda en çok 1 kez etki eder. | BR-23, NFR-15 |
+| Ç2. Öğe yalnız teknisyenin kendi iş emrine ve izin veren durumda kaydedilir. | KT-5, KT-5a |
+| Ç3. Hiçbir öğe sessizce kaybolmaz: kuyruktan yalnız kaydedilince ya da onaylı silmeyle çıkar. | BR-23 |
+| Ç4. Durum geçişi kuyruğa girmez. | BR-12, BR-23 |
+| Ç5. Kaybedilmiş bir atamanın öğesi iş emrine düşmez; iş aynı teknisyene dönse de. | KT-5, R-32 |
+| Ç6. Sayaç yalnız atanan teknisyende ve izin veren durumda çalışır. | BR-24 |
+| Y1. Bağlantı sürdükçe her bekleyen öğe sonunda kaydedilir ya da nedeniyle reddedilir (canlılık). | FR-28 |
+
+UC-14'te kuralları zorlayacak testler (öneri):
+
+- `test_apply_item_same_key_twice_one_effect` (Ç1): aynı anahtar 2 kez gelir; 1 bulgu kaydedilir.
+- `test_apply_item_rejected_key_resent_is_not_success` (Ç3): reddedilen anahtar yeniden gelir; sonuç yine reddir, "kaydedildi" değildir.
+- `test_apply_item_uses_server_state_not_client_view` (Ç2): öğe eski atamayı ve eski durumu taşır; sunucu kendi kaydına göre reddeder.
+- `test_apply_item_from_previous_assignment_rejected` (Ç5): iş başka teknisyene geçer ve geri döner; eski atama kimlikli öğe reddedilir.
+- `test_reassign_and_cancel_pause_running_timer` (Ç6): atama değişince ve iptalde çalışan sayaç durur.
+- `test_sync_item_kind_has_no_status_change` (Ç4): durum geçişi türünde öğe 422 ile reddedilir.
+- Ön yüzde `syncQueue.test.ts` (Ç3, Y1): yalnız "kaydedildi" yanıtı öğeyi kuyruktan çıkarır; "Yeniden dene" öğeyi kuyruğun sonuna alır; "Telefondan sil" onaysız silmez.
 
 ### 3.8. İnsanın görevi
 
@@ -347,3 +385,8 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.7 | 05.12.2026 | Bölüm 3.2: hata gövdesi satırına ADR-007 güncellemesi işlendi. Alan hatası `field`, tekillik çakışması `field` ve `existing_id` taşır; bunu bir API testi denetler (UC-02) |
 | v0.8 | 05.12.2026 | Bölüm 3.2: araç başına en fazla 1 açık iş emri kuralı eklendi; zorlayanı kısmi tekil dizin ve testleridir. Fotoğraf satırı bütün meta veriyi kapsar: JPEG yorumu yeniden kodlamada kalıyordu (UC-03). `tools/prove_rules.py` iki kuralı da bozuk örnekte çalıştırır |
 | v0.9 | 05.12.2026 | Bölüm 3.2: durumu değiştiren her isteğin işlemi SQLite'ın yazma kilidini başında alır. Servislerde önce okuyup sonra yazan denetimler eş zamanlı istekte iş kuralını bozuyordu (UC-01 CAPTCHA, UC-04). Zorlayanı bir API testidir; `tools/prove_rules.py` kuralı bozuk örnekte çalıştırır |
+| v0.10 | 06.12.2026 | Bölüm 3.2: istek gövdesinin üst sınırı eklendi. Gövde, yetki ve alan denetiminden önce bütünüyle okunuyordu (UC-03, UC-05). Zorlayanı bir ara katman ve bütün yolları gezen bir API testidir; `tools/prove_rules.py` kuralı bozuk örnekte çalıştırır |
+| v0.11 | 06.12.2026 | Bölüm 3.2: metin alanında denetim karakteri kuralı eklendi. Sekme ve satır sonu gibi boşluk sayılan karakterler, denetimden önce kırpılıyor ya da boşluğa dönüyordu (UC-01 – UC-05). Zorlayanları bir birim testi ve bir mimari testtir; `tools/prove_rules.py` iki zorlayanı da bozuk örnekte çalıştırır |
+| v0.12 | 06.12.2026 | Bölüm 3.7: proje sorumlusunun kuralıyla TLA+ modeli ve statechart depodan çıktı; teslim klasöründe durur. Depoya yalnız kod ve testler girer. D3 ve D4 hata yollarını yeniden üreten planlı testler ve D1, D2, D5'in zorlayanları yazıldı. Faz sonu adımı modelin depo dışında olduğunu söyler |
+| v0.13 | 06.12.2026 | Bölüm 3.6: kapsam genişlemesiyle gelen UC-08 – UC-14 için özellik dosyası planı satırları eklendi ([gereksinimler](../faz1/gereksinimler.md), K9). Dosyalar use case kodlanınca çalışan uygulamadan yazılır |
+| v0.14 | 06.12.2026 | Bölüm 3.7: ikinci biçimsel hedef olarak ADR-019'un çevrimdışı kuyruğu eklendi. Model depo dışındadır; kuralları Ç1 – Ç6 ve Y1, onları UC-14'te zorlayacak 6 arka uç testi ve 1 ön yüz testi yazıldı |

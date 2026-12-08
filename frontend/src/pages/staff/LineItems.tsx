@@ -19,10 +19,10 @@ import { LINE_KIND_LABELS } from "../../labels";
 import styles from "./LineItems.module.css";
 import pageStyles from "./StaffPage.module.css";
 import {
-  formatDecimal,
   formatKurus,
   formatQuantity,
   parseNumber,
+  readBack,
 } from "./workOrderFormat";
 
 type Kind = LineIn["kind"];
@@ -291,14 +291,6 @@ function toBody(state: FormState): Parsed {
   };
 }
 
-/** Okunan tutar kaydetmeden önce alanın altında görünür: "1.000" -> 1.000 TL. */
-function readBack(price: string) {
-  const parsed = parseNumber(price);
-  return parsed.ok && parsed.value !== ""
-    ? `Okunan tutar: ${formatDecimal(parsed.value)} TL`
-    : undefined;
-}
-
 /** Kalem ekleme ya da önerilen kalemi düzenleme formu. */
 function LineForm({
   detail,
@@ -425,6 +417,11 @@ function LineFields({
           label={labor ? "Süre (saat)" : "Miktar"}
           inputMode="decimal"
           value={state.quantity}
+          helper={
+            labor
+              ? readBack("süre", state.quantity, "saat")
+              : readBack("miktar", state.quantity)
+          }
           errorText={errors.quantity}
           onChange={(event) => set({ quantity: event.target.value })}
         />
@@ -442,7 +439,7 @@ function LineFields({
           label={labor ? "Saat ücreti (TL)" : "Birim fiyat (TL)"}
           inputMode="numeric"
           value={state.price}
-          helper={readBack(state.price)}
+          helper={readBack("tutar", state.price, "TL")}
           errorText={errors.unit_price_try}
           onChange={(event) => set({ price: event.target.value })}
         />

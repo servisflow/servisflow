@@ -1,6 +1,6 @@
 # İş emri ve atölye panosu
 
-> **Durum:** v0.1 taslak · 05.12.2026 · UC-04 PR'ı: pano, gecikme, atama, plan, kalemler, tutarlar, önerilen kalemi düzenleme ve silme, parça bekleme, iptal ve teknisyen görünümü sürülür; onaylı kalemi değiştirme denemesi ve eş zamanlı iki sekme erişilemedi
+> **Durum:** v0.3 taslak · 06.12.2026 · UC-05 PR'ı: teknisyen iş ekranına gider, danışman bulguları görür; teknisyenin düğme listesi fotoğraf dosya alanını sayar. UC-04 PR'ı: pano, gecikme, atama, plan, kalemler, tutarlar, önerilen kalemi düzenleme ve silme, parça bekleme, iptal ve teknisyen görünümü sürülür; onaylı kalemi değiştirme denemesi ve eş zamanlı iki sekme erişilemedi
 >
 > Yönetici ve danışman girişten sonra atölye panosunu görür (FR-01, FR-08). Pano kapanmamış iş emirlerini altı durum kolonunda gösterir. Kartta plaka, araç, iş emri numarası, teknisyen ve söz verilen saat yazar. Söz verilen zaman geçince kart kırmızı kenarla ve "gecikti" metniyle yazılır (BR-15, NFR-10). Teslim edilen ve iptal edilen iş emri panoda yoktur. İş emri sayfasında danışman teknisyen atar ve söz verilen zamanı girer; iş emri Teşhis'e, "teşhis gerekmiyor" seçilirse İşlemde'ye geçer (BR-12). Danışman işçilik ve parça kalemi ekler. Açık iş emrine eklenen kalem onaylıdır (yüz yüze); sonra eklenen kalem önerildi başlar (BR-09). Yalnız önerilen kalem düzenlenir ve silinir (BR-10, BR-16). Ekran kalem tutarını, onaylı matrahı, KDV'yi ve iş emri toplamını gösterir; önerilen tutar toplama girmez (BR-03). Durum düğmeleri yalnız personelin yapabildiği geçişleri gösterir. Her geçiş zamanı ve yapanıyla "Durum geçmişi"nde görünür (FR-07).
 
@@ -23,7 +23,8 @@
 - `parca-bekliyor`: İşlemde iş emrinde "Parça bekliyor"; Parça bekliyor'da "Parça geldi".
 - `iptal`: "İptal et" gerekçe alanını açar. Gerekçesiz "İptali onayla" reddedilir: "İptal için 1–200 karakter arası bir gerekçe yazın." Gerekçeyle iptal edilen iş emrinde "İptal gerekçesi" görünür; plan, durum ve kalem formu kalkar.
 - `gecmis`: "Durum geçmişi" her geçişi zaman (İstanbul saati), "<kaynak> → <hedef>", yapan ve gerekçeyle yazar. İlk satır "Açık (iş emri açıldı)"dır.
-- `teknisyen`: teknisyenin ilk ekranı "Hoş geldiniz, <ad>" yazar; pano yoktur. Kendisine atanmış iş emrinde plan ve kalem formu yoktur; kendi geçişlerini görür ("Parça bekliyor", "İşler bitti"). Atanmamış iş emri "Bu işlem için yetkiniz yok." yazar.
+- `teknisyen`: teknisyenin ilk ekranı "İşlerim"dir; pano yoktur. Teknisyen `/is-emirleri/<kimlik>` adresini açınca ekran fiyatsız iş ekranı `/islerim/<kimlik>` olur; plan, kalem formu, fiyat ve tutar yoktur. Başkasının iş emri "Bu işlem için yetkiniz yok." yazar. Ayrıntı: [teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md).
+- `bulgular`: iş emri sayfasında "Bulgular" bölümü teknisyenin bulgularını (renk, not, fotoğraf) ve bulguya bağlı önerileri gösterir. Öneri "Kalem listesi"nde "× fiyatsız" yazar; danışman onu düzenleyip fiyatlar ya da siler. Bulgu yoksa "Bu iş emrinde bulgu yok." yazar.
 
 ## Kullanıcı nasıl ulaşır
 
@@ -61,7 +62,7 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - **Plan değişimi.** Komutlar: `open /is-emirleri/2`, `click --role button --name "Planı değiştir"`, `fill --label "Söz verilen teslim zamanı" --value <yarın 12:00>`, `click --role button --name "Planı kaydet"`, `wait-for --role button --name "Planı değiştir"`, `text --role definition`. Söz verilen teslim yeni saattir; durum "İşlemde" kalır. `db --sql "SELECT status, promised_at FROM work_order WHERE id = 2"` `in_progress` ve yeni zamanın UTC'sini verir.
 - **Dolu pano ve gecikme.** 2026-0001'in planını birkaç dakika sonraya al ve o zaman geçince: `open /`, `wait-for --role link --name "İş emri 2026-0001"`, `text --role paragraph`, `text --role region --name "Teşhis 1"`, `snapshot --out pano-gecikti.aria.yml`, `screenshot --out pano-gecikti.png`, `audit --width 1280 --out pano-dolu-1280.json`, `audit --width 360 --out pano-dolu-360.json`. Başlık "3 açık iş · 1 gecikmede" yazar. Teşhis kolonu "34 ABC 123", "Fiat Egea 2019", "İş emri 2026-0001", "Deneme Teknisyen" ve "Söz: <zaman> · gecikti" verir. Açık kolonunda "İş emri 2026-0004" ("Teknisyen atanmadı", "Söz verilen zaman yok"), İşlemde kolonunda "İş emri 2026-0002" vardır. İptal edilen 2026-0003 yoktur. İki `audit` ihlal ve taşma vermez.
 - **Geciken iş emri.** Komutlar: `click --role link --name "İş emri 2026-0001"`, `text --role definition`, `snapshot --out is-emri-gecikti.aria.yml`. "Söz verilen teslim" "<zaman> · gecikti" yazar; başlıkta "Gecikti" vardır.
-- **Teknisyen.** `click --role button --name "Çıkış yap"`, `teknisyen` ile gir ve geçici parolayı değiştir. Komutlar: `wait-for --role heading --name "Hoş geldiniz, Deneme Teknisyen"`, `text --role link`, `open /is-emirleri/2`, `text --role button`, `audit --width 360 --out is-emri-teknisyen-360.json`, `open /is-emirleri/4`, `text --role alert`. Bağlantılar `["ServisFlow", "Parolayı değiştir"]`, düğmeler `["Çıkış yap", "Parça bekliyor", "İşler bitti"]` verir. Atanmamış 2026-0004 "Bu işlem için yetkiniz yok." yazar.
+- **Teknisyen.** `click --role button --name "Çıkış yap"`, `teknisyen` ile gir ve geçici parolayı değiştir. Komutlar: `wait-for --role heading --name "İşlerim"`, `open /is-emirleri/2`, `wait-for --role heading --name "Bulgu ekle"`, `text --role button`. Adres `/islerim/2` olur; düğmeler `["Çıkış yap", "Parça bekliyor", "İşler bitti", "", "Bulguyu kaydet"]` verir. Boş öğe fotoğraf dosya alanıdır: ARIA çıktısında `button "Bulgu fotoğrafı"` adını taşır. Teknisyenin ekranları ve başkasının iş emri [teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md) dosyasındadır.
 - **Temizlik.** Komut: `stop`.
 
 ## Tuzaklar
@@ -73,7 +74,7 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - `text --role definition` iş emri alanlarını, tutarları ve kabul belgesini sırayla verir. Kayıt zamanları sürücüde sabit değildir; zamanı iki görünümün eşitliğiyle karşılaştır.
 - `audit` görünüm genişliğini değiştirir. Ekran görüntüsünü `audit`'ten önce al.
 - Erişilemedi: onaylı kalemi değiştirme isteği. Neden: ekran onaylı ve ertelenen kalemde düzenleme ve silme düğmesi göstermez. API ve servis testleri onaylı ve ertelenen kalemi değiştirme ve silme isteğinin 409 aldığını gösterir.
-- Erişilemedi: Onay bekliyor, Teslime hazır ve ertelenen kalem. Neden: onay isteme UC-06, "İşler bitti" teknisyen ekranıyla UC-05'tedir. Bu durumlar ve kolonlar servis, API ve bileşen testlerinde denetlenir. BR-12 tablosunun her hücresi üç rolle API testindedir.
+- Erişilemedi: Onay bekliyor ve ertelenen kalem. Neden: onay isteme UC-06'dadır. Teslime hazır'a teknisyen "İşler bitti" ile geçirir ([teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md)). Bu durumlar ve kolonlar servis, API ve bileşen testlerinde denetlenir. BR-12 tablosunun her hücresi üç rolle API testindedir.
 - Erişilemedi: iki sekmeden aynı anda geçiş. Neden: sürücü tek sekme sürer. Servis testi iki oturumla tek koşullu güncellemeyi gösterir.
 
 ## Değişiklik geçmişi
@@ -81,3 +82,5 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 05.12.2026 | İlk sürüm: 18 alt özellik, giriş yolları ve sürme adımları çalışan uygulamadan yazıldı; erişilemeyen 3 yol |
+| v0.2 | 06.12.2026 | UC-05: `teknisyen` alt özelliği ve "Teknisyen" adımı çalışan uygulamadan yeniden yazıldı (ilk ekran İşlerim; fiyatlı detay yerine iş ekranı); `bulgular` alt özelliği eklendi; Teslime hazır erişilemeyenlerden çıktı |
+| v0.3 | 06.12.2026 | "Teknisyen" adımının düğme listesi fotoğraf dosya alanını (`text` çıktısında boş öğe) sayar. Çalışan uygulamada sürüldü |

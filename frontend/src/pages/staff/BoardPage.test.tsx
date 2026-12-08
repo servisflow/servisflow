@@ -127,15 +127,17 @@ describe("BoardPage [FR-08]", () => {
     );
   });
 
-  it("teknisyen panoyu görmez; karşılama ekranını görür [FR-01]", async () => {
+  it("teknisyen panoyu görmez; İşlerim'i görür [FR-01, FR-09]", async () => {
     const fetchMock = mockApi({
       "GET /api/auth/me": () => json(200, SYNTHETIC_TECHNICIAN),
+      "GET /api/my-jobs": () => json(200, []),
     });
     renderAt("/");
 
     expect(
-      await screen.findByRole("heading", { name: "Hoş geldiniz, Hasan Usta" }),
+      await screen.findByRole("heading", { name: "İşlerim" }),
     ).toBeVisible();
+    expect(await screen.findByText("Size atanmış açık iş yok.")).toBeVisible();
     expect(
       screen.queryByRole("heading", { name: "Atölye panosu" }),
     ).not.toBeInTheDocument();

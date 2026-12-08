@@ -17,21 +17,20 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 
 | Faz | Belge | İçerik | Durum |
 |---|---|---|---|
-| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları, roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-3), FR, NFR, MVP veri kapsamı, terimler | v0.5 taslak |
-| Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 7 use case ve diyagram | v0.2 taslak |
-| Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → özellik dosyası, karar tablosu ve değişmez | v0.4 |
-| Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.1 taslak |
-| Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, kalite araçları, mimari ön kabul, süreç, kalite kapıları, bitti tanımı, ortam, plan | v0.3 taslak |
+| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları (K1 – K9), roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-5, KT-5a), FR, NFR, veri kapsamı, terimler | v0.7 taslak |
+| Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 14 use case ve diyagram | v0.4 taslak |
+| Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → özellik dosyası, karar tablosu ve değişmez | v0.5 |
+| Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.2 taslak |
+| Faz 1 | [surec-ve-araclar.md](faz1/surec-ve-araclar.md) | Teknoloji yığını, kalite araçları, mimari ön kabul, süreç, kalite kapıları, bitti tanımı, ortam, plan | v0.4 taslak |
 | Faz 2 | [faz1-incelemesi.md](faz2/faz1-incelemesi.md) | Faz 1'in gözden geçirilmesi: yöntem, otomatik denetimler, açık noktalar, bulgu kaydı | v0.1 · inceleme yapılmadı |
 | Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri (arka uç ve ön yüz), yargı maddelerinden oluşan kontrol listeleri, dal koruma | v0.4 taslak |
-| Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.3 taslak |
-| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.9 taslak |
-| Faz 3 | [bicimsel-dogrulama/is-emri/README.md](bicimsel-dogrulama/is-emri/README.md) | İş emri ve ek iş onayının TLA+ modeli, sonuçları ve statechart'ı | v0.1 |
-| Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 29 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.3 taslak |
+| Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.4 taslak |
+| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.14 taslak |
+| Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 32 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.5 taslak |
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
-| Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-018, kodlama planı | v0.5 taslak |
-| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.8 taslak |
-| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.10 taslak |
+| Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-022, kodlama planı | v0.7 taslak |
+| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.10 taslak |
+| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.13 taslak |
 | Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.2 · kayıt yok |
 
 Henüz yazılmayanlar: Faz 4–5 belgeleri.
@@ -42,11 +41,12 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 
 | Belge | İçerik | Durum |
 |---|---|---|
-| [README.md](ozellik-haritasi/README.md) | 8 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.7 taslak |
-| [giris-ve-personel.md](ozellik-haritasi/giris-ve-personel.md) | UC-01: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları ve personel yönetimi; erişilemeyen yollar | v0.4 taslak |
+| [README.md](ozellik-haritasi/README.md) | 8 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.10 taslak |
+| [giris-ve-personel.md](ozellik-haritasi/giris-ve-personel.md) | UC-01: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları ve personel yönetimi; erişilemeyen yollar | v0.5 taslak |
 | [arac-bulma-ve-kayit.md](ozellik-haritasi/arac-bulma-ve-kayit.md) | UC-02: genel arama, boş sonuç, sınırda kesilen sonuç, hızlı kayıt ve ardından kabul formu, tireli plaka, alan hataları, aynı plaka, araç kartı, danışman ve teknisyen hesabı; erişilemeyen yollar | v0.4 taslak |
 | [arac-kabulu.md](ozellik-haritasi/arac-kabulu.md) | UC-03: kayıttan ve karttan kabul, eksik açı, fotoğraf olmayan dosya, beyan, kabul ve iş emri sayfası, açık iş emri, teknisyen; erişilemeyen yollar | v0.2 taslak |
-| [is-emri-ve-pano.md](ozellik-haritasi/is-emri-ve-pano.md) | UC-04: atölye panosu ve gecikme, atama ve plan, kalemler ve tutarlar, önerilen kalemi düzenleme ve silme, durum değiştirme, iptal, geçmiş, teknisyen görünümü; erişilemeyen yollar | v0.1 taslak |
+| [is-emri-ve-pano.md](ozellik-haritasi/is-emri-ve-pano.md) | UC-04: atölye panosu ve gecikme, atama ve plan, kalemler ve tutarlar, önerilen kalemi düzenleme ve silme, durum değiştirme, iptal, geçmiş, bulgular, teknisyenin yönlendirilmesi; erişilemeyen yollar | v0.3 taslak |
+| [teknisyen-isler-ve-bulgu.md](ozellik-haritasi/teknisyen-isler-ve-bulgu.md) | UC-05: İşlerim, iş detayı, bulgu ve KT-2, fiyatsız kalem önerisi, teknisyenin geçişleri, başka teknisyenin işi; erişilemeyen yollar | v0.3 taslak |
 
 ## UX süreci belgeleri
 
@@ -56,21 +56,22 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 | 2. Tanımlama | [yolculuk-haritasi.md](02-tanimlama/yolculuk-haritasi.md) | Araç sahibinin 7 aşamalı yolculuğu | 2. Tanımlama (21:1230) | Faz 1 · gereksinim |
 | 2. Tanımlama | [problem-ve-deger.md](02-tanimlama/problem-ve-deger.md) | Problem, değer önerisi, "Nasıl sağlarız?", başarı ölçütleri | 2. Tanımlama (21:1230) | Faz 1 · kapsam |
 | 2. Tanımlama | [kullanici-hikayeleri.md](02-tanimlama/kullanici-hikayeleri.md) | MoSCoW önceliklendirmeli MVP hikâyeleri | 2. Tanımlama (21:1230) | Faz 1 · gereksinim |
-| 3. Yapı | [veri-modeli.md](03-yapi/veri-modeli.md) | 24 varlıklı ERD ve iki revizyon | Veri modeli + Revizyon 1 ve 2 notları | Faz 1 · gereksinim, Faz 3 · tasarım |
+| 3. Yapı | [veri-modeli.md](03-yapi/veri-modeli.md) | 30 varlıklı ERD ve üç revizyon | Veri modeli + Revizyon 1 ve 2 notları | Faz 1 · gereksinim, Faz 3 · tasarım |
 | 3. Yapı | [is-emri-durumlari.md](03-yapi/is-emri-durumlari.md) | İş emri durum diyagramı | İş Emri Durumları (19:1209) | Faz 3 · tasarım |
 | 3. Yapı | [ana-akis.md](03-yapi/ana-akis.md) | Araç kabulden teslime kulvarlı akış | Ana Akış (19:1210) | Faz 1 · gereksinim |
-| 3. Yapı | [ekran-envanteri.md](03-yapi/ekran-envanteri.md) | 3 yüzey, 18 ekran, hikâye eşlemesi | 3. Yapı devam (21:1251) | Faz 3 · tasarım |
+| 3. Yapı | [ekran-envanteri.md](03-yapi/ekran-envanteri.md) | 3 yüzey, 25 ekran, hikâye ve Figma ekranı eşlemesi | 3. Yapı devam (21:1251) | Faz 3 · tasarım |
 | 3. Yapı | [site-haritasi.md](03-yapi/site-haritasi.md) | Yüzeyler ve ekranlar arası geçişler | 3. Yapı devam (21:1251) | Faz 3 · tasarım |
 | 3. Yapı | [ek-akislar.md](03-yapi/ek-akislar.md) | Müşteri onayı, randevu, yeni servis kaydı akışları | 3. Yapı devam (21:1251) | Faz 1 · gereksinim |
-| 4. Tasarım | [tasarim-ozeti.md](04-tasarim/tasarim-ozeti.md) | Tasarım sistemi özeti, prototip akışları, kararlar, 10 ekran | 4. Tasarım (37:2835) | Faz 3 · tasarım |
+| 4. Tasarım | [tasarim-ozeti.md](04-tasarim/tasarim-ozeti.md) | Tasarım sistemi özeti, prototip akışları, kararlar, 22 ekran | 4. Tasarım (37:2835) | Faz 3 · tasarım |
 | 5. Doğrulama | [sezgisel-degerlendirme.md](05-dogrulama/sezgisel-degerlendirme.md) | Nielsen ilkelerine göre 13 bulgu ve v0.1'deki karşılıkları | 5. Doğrulama (39:2835) | Faz 2 · inceleme |
 | 5. Doğrulama | [erisilebilirlik-denetimi.md](05-dogrulama/erisilebilirlik-denetimi.md) | WCAG 2.2 kontrolleri | 5. Doğrulama (39:2835) | Faz 2 · inceleme |
 | 5. Doğrulama | [bilissel-gozden-gecirme.md](05-dogrulama/bilissel-gozden-gecirme.md) | Persona görevleriyle gözden geçirme | 5. Doğrulama (39:2835) | Faz 2 · inceleme |
 | 5. Doğrulama | [kullanilabilirlik-testi-plani.md](05-dogrulama/kullanilabilirlik-testi-plani.md) | Amaç, katılımcı, görev, ölçüt ve sonuç şablonu | 5. Doğrulama (39:2835) | Faz 2 · test planı, Faz 4 · kullanıcı testi |
-| Tasarım sistemi | [envanter-ve-kapsam.md](06-tasarim-sistemi/envanter-ve-kapsam.md) | Arayüz envanteri, v0.1 kapsamı, isimlendirme, ad eşlemesi, durum değerleri | Tasarım sistemi · Aşama 0 (40:3275) | Faz 3 · tasarım |
+| Tasarım sistemi | [envanter-ve-kapsam.md](06-tasarim-sistemi/envanter-ve-kapsam.md) | Arayüz envanteri, v0.1 kapsamı, v0.2'de kapanacak boşluklar, isimlendirme, ad eşlemesi, durum değerleri | Tasarım sistemi · Aşama 0 (40:3275) | Faz 3 · tasarım |
 
 ## Notlar
 
 - Görüşme yapılamadığı için personalar proto-persona'dır; gerçek kullanıcı testi henüz yapılmadı.
 - Keşif aşamasının rakip analizi ve rakip ekran örnekleri telif nedeniyle depoya eklenmedi.
 - İsim, plaka ve tutarlar örnek veridir.
+- İş emri ve ek iş onayının TLA+ modeli ve statechart'ı teslim edilen ürünün parçası değildir; depo dışında, ekibin teslim klasöründe durur. Değişmezlerini (D1 – D5) depodaki testler zorlar ([doğrulama çerçevesi](faz2/dogrulama-cercevesi.md), Bölüm 3.7).

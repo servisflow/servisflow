@@ -34,6 +34,7 @@ from servisflow.services.workorders import (
     board,
     change_status,
     delete_line,
+    job_view,
     reschedule,
     technicians,
     totals,
@@ -250,6 +251,23 @@ def test_sinir_disi_kalem_reddedilir(session, clock, advisor, work_order, line, 
         add_line(session, clock, advisor, work_order.id, line)
     assert error.value.field == field
     assert work_order_view(session, clock, advisor, work_order.id).lines == []
+
+
+@pytest.mark.req("FR-06")
+@pytest.mark.parametrize("char", ["\n", "\t", "\x1f", "\x85"])
+@pytest.mark.parametrize(
+    "make, field",
+    [
+        (lambda c: part(name=f"Ön{c}balata"), "description"),
+        (lambda c: part(unit=f"{c}takım"), "unit"),
+    ],
+)
+def test_kalem_metni_bosluk_turu_denetim_karakteri_tasimaz(
+    session, clock, advisor, work_order, make, field, char
+):
+    with pytest.raises(ValidationError) as error:
+        add_line(session, clock, advisor, work_order.id, make(char))
+    assert error.value.field == field
 
 
 @pytest.mark.req("BR-02")
@@ -601,8 +619,10 @@ def test_detayda_personelin_yapabildigi_gecisler(
 ):
     work_order.technician_id = people["technician"].id
     put_in(session, clock, work_order, status)
-    view = work_order_view(session, clock, actor(people, role), work_order.id)
-    assert view.transitions == expected
+    view = job_view if role == "technician" else work_order_view
+    assert view(session, clock, actor(people, role), work_order.id).transitions == (
+        expected
+    )
 
 
 # --- Detay ve pano (FR-07, FR-08, BR-15) ---------------------------------------
@@ -611,16 +631,18 @@ def test_detayda_personelin_yapabildigi_gecisler(
 @pytest.mark.req("NFR-04")
 def test_teknisyen_baskasinin_is_emrini_goremez(session, clock, tech, work_order):
     with pytest.raises(PermissionDeniedError):
-        work_order_view(session, clock, tech, work_order.id)
+        job_view(session, clock, tech, work_order.id)
 
 
-@pytest.mark.req("NFR-04")
-def test_teknisyen_kalem_duzenleyemez_gorunumu(
+@pytest.mark.req("FR-10")
+def test_fiyatli_detay_atanan_teknisyene_de_kapalidir(
     session, clock, advisor, tech, people, work_order
 ):
     assigned(session, clock, advisor, people, work_order)
     assert work_order_view(session, clock, advisor, work_order.id).lines_open
-    assert not work_order_view(session, clock, tech, work_order.id).lines_open
+    with pytest.raises(PermissionDeniedError):
+        work_order_view(session, clock, tech, work_order.id)
+    assert job_view(session, clock, tech, work_order.id).work_order is work_order
 
 
 def test_olmayan_is_emri(session, clock, advisor):

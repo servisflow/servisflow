@@ -1,6 +1,8 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { IntakeOut } from "../../api/intake";
+import type { WorkOrderOut } from "../../api/workorders";
 import { json, mockApi, renderAt, SYNTHETIC_ME } from "../../test/api";
 import { DETAIL } from "../../test/workOrders";
 
@@ -124,5 +126,77 @@ describe("WorkOrderPage [FR-05]", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Bu işlem için yetkiniz yok.",
     );
+  });
+});
+
+const IN_PROGRESS: WorkOrderOut = {
+  ...DETAIL,
+  status: "in_progress",
+  transitions: ["awaiting_parts", "cancelled"],
+};
+
+/** Yanıtı testin elinde tutan istek: `answer` çağrılana kadar bekler. */
+function held() {
+  let answer: (response: Response) => void = () => undefined;
+  const handler = () =>
+    new Promise<Response>((resolve) => {
+      answer = resolve;
+    });
+  return { handler, answer: (response: Response) => answer(response) };
+}
+
+describe("Başka iş emrine geçiş [FR-07]", () => {
+  it("eski iş emrinin geç gelen yanıtı açık olanın yerine geçmez", async () => {
+    const move = held();
+    const other: WorkOrderOut = {
+      ...IN_PROGRESS,
+      id: 8,
+      number: "2026-0008",
+    };
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7": () => json(200, IN_PROGRESS),
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+      "POST /api/work-orders/7/transitions": move.handler,
+      "GET /api/work-orders/8": () => json(200, other),
+      "GET /api/work-orders/8/intake": () =>
+        json(200, { ...RECORD, work_order_id: 8, number: "2026-0008" }),
+    });
+    const router = renderAt("/is-emirleri/7");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Parça bekliyor" }),
+    );
+    await act(() => router.navigate("/is-emirleri/8"));
+    expect(
+      await screen.findByRole("heading", { name: "İş emri 2026-0008" }),
+    ).toBeVisible();
+    move.answer(await json(200, { ...IN_PROGRESS, status: "awaiting_parts" }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+
+    expect(
+      screen.getByRole("heading", { name: "İş emri 2026-0008" }),
+    ).toBeVisible();
+  });
+});
+
+describe("Geçiş sürerken [FR-07]", () => {
+  it("diğer geçiş ve iptal düğmeleri kapalıdır", async () => {
+    const move = held();
+    mockApi({
+      ...ME,
+      "GET /api/work-orders/7": () => json(200, IN_PROGRESS),
+      "GET /api/work-orders/7/intake": () => json(200, RECORD),
+      "POST /api/work-orders/7/transitions": move.handler,
+    });
+    renderAt("/is-emirleri/7");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Parça bekliyor" }),
+    );
+
+    expect(screen.getByRole("button", { name: "İptal et" })).toBeDisabled();
   });
 });

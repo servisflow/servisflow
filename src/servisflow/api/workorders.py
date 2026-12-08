@@ -8,11 +8,18 @@ TL'dir (ADR-003). Söz verilen zaman saat dilimsiz gelirse İstanbul saatidir.
 from datetime import datetime
 from decimal import Decimal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, StrictBool, StrictInt
 
-from servisflow.api.deps import ClockDep, CurrentActor, DbSession, RecordId
+from servisflow.api.deps import (
+    ClockDep,
+    CurrentActor,
+    DbSession,
+    RecordId,
+    require_desk,
+)
 from servisflow.services import workorders
+from servisflow.services.findings import FindingColor, FindingView
 from servisflow.services.money import Amounts
 from servisflow.services.vehicles import format_plate
 from servisflow.services.workorders import (
@@ -23,7 +30,10 @@ from servisflow.services.workorders import (
     Status,
 )
 
-router = APIRouter(prefix="/api", tags=["work-orders"])
+# Bu dosyadaki her yol masa yoludur; teknisyenin yolları `api/jobs.py`dedir.
+router = APIRouter(
+    prefix="/api", tags=["work-orders"], dependencies=[Depends(require_desk)]
+)
 
 # Asıl uzunluk kuralları servis katmanındadır; bu sınırlar aşırı büyük alanı keser.
 TEXT_LIMIT = 400
@@ -37,6 +47,7 @@ class AmountsOut(BaseModel):
 
 class LineOut(BaseModel):
     id: int
+    finding_id: int | None  # teknisyenin bulguya bağlı önerisi
     kind: LineKind
     description: str
     quantity_x100: int
@@ -53,6 +64,17 @@ class TotalsOut(BaseModel):
     proposed: AmountsOut
     deferred: AmountsOut
     unpriced: int
+
+
+class FindingOut(BaseModel):
+    """Bulgu: renk, not, kaydeden ve fotoğraf kimlikleri (FR-10, BR-13)."""
+
+    id: int
+    color: FindingColor
+    note: str | None
+    staff_name: str
+    created_at: datetime
+    photo_ids: list[int]
 
 
 class HistoryOut(BaseModel):
@@ -89,6 +111,7 @@ class WorkOrderOut(BaseModel):
     advisor_name: str
     technician_id: int | None
     technician_name: str | None
+    findings: list[FindingOut]
     lines: list[LineOut]
     totals: TotalsOut
     history: list[HistoryOut]
@@ -169,10 +192,15 @@ def _amounts(amounts: Amounts | None) -> AmountsOut | None:
     )
 
 
+def finding_out(view: FindingView) -> FindingOut:
+    return FindingOut(**vars(view))
+
+
 def _line(view: workorders.LineView) -> LineOut:
     line = view.line
     return LineOut(
         id=line.id,
+        finding_id=line.finding_id,
         kind=LineKind(line.kind),
         description=line.description,
         quantity_x100=line.quantity_x100,
@@ -215,6 +243,7 @@ def _out(view: workorders.WorkOrderView) -> WorkOrderOut:
         advisor_name=view.advisor_name,
         technician_id=work_order.technician_id,
         technician_name=view.technician_name,
+        findings=[finding_out(finding) for finding in view.findings],
         lines=[_line(line) for line in view.lines],
         totals=TotalsOut(
             approved=_amounts(totals.approved),

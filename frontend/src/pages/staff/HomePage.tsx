@@ -1,14 +1,14 @@
 import { KeyRound, Settings } from "lucide-react";
 import { Link, useOutletContext } from "react-router";
 import { BoardPage } from "./BoardPage";
+import { MyJobsPage } from "./MyJobsPage";
 import type { StaffContext } from "./StaffLayout";
 import styles from "./StaffPage.module.css";
 
 /**
  * Personelin ilk ekranı (FR-01). Yönetici ve danışman atölye panosunu görür
- * (FR-08). Panoyu göremeyen personel (teknisyen) karşılama ekranını görür;
- * teknisyenin "İşlerim" ekranı UC-05 ile gelir. Ayar yetkisi olan ayarlara,
- * herkes parola ekranına gider (FR-02).
+ * (FR-08); panoyu göremeyen personel (teknisyen) "İşlerim"i görür (FR-09).
+ * Ayar yetkisi olan ayarlara, herkes parola ekranına gider (FR-02).
  */
 export function HomePage() {
   const { me, openSearch } = useOutletContext<StaffContext>();
@@ -17,7 +17,7 @@ export function HomePage() {
       {me.permissions.includes("view_board") ? (
         <BoardPage openSearch={openSearch} />
       ) : (
-        <Welcome name={me.full_name} />
+        <MyJobsPage />
       )}
       <nav aria-label="Hesap" className={styles.links}>
         {me.permissions.includes("manage_settings") && (
@@ -32,15 +32,5 @@ export function HomePage() {
         </Link>
       </nav>
     </>
-  );
-}
-
-function Welcome({ name }: { name: string }) {
-  return (
-    <section className={styles.panel} aria-labelledby="home-title">
-      <h1 id="home-title" className={styles.title}>
-        Hoş geldiniz, {name}
-      </h1>
-    </section>
   );
 }

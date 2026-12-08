@@ -21,6 +21,14 @@ describe("parseNumber: Türkçe sayı yazımı [BR-02]", () => {
     },
   );
 
+  // "0.500" bin değil yarımdır; grup 0 ile başlarsa nokta binlik ayırıcı değildir.
+  it.each(["0.500", "0.050", "0.001", "00.500", "000.100"])(
+    "%j: grup 0 ile başlar; belirsizdir, alan hatası alır",
+    (text) => {
+      expect(parseNumber(text)).toEqual({ ok: false, error: NUMBER_INVALID });
+    },
+  );
+
   it("okunan değer Türkçe yazılır", () => {
     expect(formatDecimal("1000")).toBe("1.000");
     expect(formatDecimal("1250.5")).toBe("1.250,5");
