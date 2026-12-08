@@ -1,7 +1,9 @@
-"""Veritabanında TCKN ve VKN alanı yoktur (BR-07, K6, NFR-12).
+"""Kimlik ve vergi numarası yalnız fatura bilgisindedir (BR-07, BR-20, NFR-17).
 
 Kurulan gerçek şema SQLAlchemy `inspect` ile okunur; her tablonun her
-sütun adı kimlik ve vergi numarası kalıplarıyla karşılaştırılır.
+sütun adı kimlik ve vergi numarası kalıplarıyla karşılaştırılır. İzin listesi
+yalnız fatura bilgisini taşıyan sütunlardır: servisin kendi VKN'si ve vergi
+dairesi (FR-02). Fatura alıcısı tablosu UC-09 ile bu listeye girer.
 """
 
 import re
@@ -12,20 +14,32 @@ from sqlalchemy import inspect
 pytestmark = pytest.mark.req("BR-07")
 
 IDENTITY = re.compile(r"tckn|tc_?kimlik|kimlik_?no|vkn|vergi|tax|national_?id", re.I)
+INVOICE_COLUMNS = {"shop_settings.vkn", "shop_settings.tax_office"}
 
 
-def test_hicbir_tabloda_kimlik_ya_da_vergi_numarasi_yok(engine):
+def _identity_columns(engine) -> set[str]:
     schema = inspect(engine)
-    found = [
+    return {
         f"{table}.{column['name']}"
         for table in schema.get_table_names()
         for column in schema.get_columns(table)
         if IDENTITY.search(column["name"])
-    ]
+    }
+
+
+def test_kimlik_ve_vergi_numarasi_yalniz_fatura_bilgisinde(engine):
+    found = sorted(_identity_columns(engine) - INVOICE_COLUMNS)
     assert not found, (
-        "Müşteriden yalnız ad, telefon, tür ve iletişim izni alınır; TCKN ve VKN"
-        f" tutulmaz (BR-07). Kaldırılacak sütunlar: {', '.join(found)}"
+        "Müşteriden yalnız ad, telefon, tür ve iletişim izni alınır; fatura dışında"
+        " TCKN ve VKN tutulmaz (BR-07). Kimlik ve vergi numarası yalnız fatura"
+        f" bilgisinde durur (BR-20). Kaldırılacak sütunlar: {', '.join(found)}"
     )
+
+
+@pytest.mark.req("BR-20")
+def test_izin_listesi_gercek_sutunlardir(engine):
+    """Liste eskimesin: izin verilen her sütun şemada vardır."""
+    assert INVOICE_COLUMNS <= _identity_columns(engine)
 
 
 def test_musteri_tablosu_taraniyor(engine):

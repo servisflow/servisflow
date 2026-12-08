@@ -1,13 +1,14 @@
-"""Fotoğraf temizleme ve okuma (ADR-012, NFR-05, NFR-12, YN-05, FR-09)."""
+"""Fotoğraf temizleme ve okuma (ADR-012, NFR-12, YN-05, FR-09). Müşteri linkinden
+fotoğraf okuma `test_approvals.py`dedir."""
 
 import io
 
 import pytest
 from factories import make_staff, make_work_order
 from PIL import ExifTags, Image, PngImagePlugin
-from sqlalchemy import delete, update
+from sqlalchemy import delete
 
-from servisflow.repository.models import ApprovalLink, Finding, Photo, WorkOrder
+from servisflow.repository.models import Finding, Photo, WorkOrder
 from servisflow.services.access import Actor, Role
 from servisflow.services.errors import (
     NotFoundError,
@@ -17,7 +18,6 @@ from servisflow.services.errors import (
 from servisflow.services.photos import (
     MAX_UPLOAD_BYTES,
     photo_bytes,
-    photo_bytes_for_link,
     sanitize_image,
 )
 
@@ -214,17 +214,13 @@ def setup(session, clock):
         size_bytes=5,
         created_at=clock.now(),
     )
-    link = ApprovalLink(
-        work_order_id=work_order.id, token="a" * 43, created_at=clock.now()
-    )
-    session.add_all([intake_photo, finding_photo, link])
+    session.add_all([intake_photo, finding_photo])
     session.flush()
     return {
         "advisor": Actor(advisor.id, Role.ADVISOR),
         "tech": Actor(tech.id, Role.TECHNICIAN),
         "work_order": work_order,
         "photos": (intake_photo, finding_photo),
-        "token": link.token,
     }
 
 
@@ -266,51 +262,3 @@ def test_is_emri_acilmamis_kabulun_fotografi_bulunamaz(session, clock, setup):
     session.flush()
     with pytest.raises(NotFoundError):
         photo_bytes(session, setup["advisor"], photo.id)
-
-
-@pytest.mark.req("NFR-12")
-@pytest.mark.parametrize("index", [0, 1], ids=["kabul", "bulgu"])
-def test_link_kendi_is_emrinin_fotografini_okur(session, setup, index):
-    photo = setup["photos"][index]
-    assert photo_bytes_for_link(session, setup["token"], photo.id) == photo.data
-
-
-def _close(session, clock, work_order):
-    session.execute(
-        update(WorkOrder)
-        .where(WorkOrder.id == work_order.id)
-        .values(status="delivered", closed_at=clock.now())
-    )
-
-
-@pytest.mark.req("NFR-05")
-def test_gecersiz_kapanmis_ve_baska_is_emrine_ait_link_ayni_yaniti_alir(
-    session, clock, setup
-):
-    photo_id = setup["photos"][0].id
-    other_photo = Photo(
-        intake_id=make_work_order(session, clock).intake_id,
-        angle="front",
-        data=b"baska",
-        size_bytes=5,
-        created_at=clock.now(),
-    )
-    session.add(other_photo)
-    session.flush()
-
-    messages = []
-    attempts = [
-        ("b" * 43, photo_id),
-        (setup["token"], 999),
-        (setup["token"], other_photo.id),
-    ]
-    for token, pid in attempts:
-        with pytest.raises(NotFoundError) as info:
-            photo_bytes_for_link(session, token, pid)
-        messages.append(str(info.value))
-    _close(session, clock, setup["work_order"])
-    with pytest.raises(NotFoundError) as info:
-        photo_bytes_for_link(session, setup["token"], photo_id)
-    messages.append(str(info.value))
-
-    assert len(set(messages)) == 1

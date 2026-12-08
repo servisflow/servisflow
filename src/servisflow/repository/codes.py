@@ -15,6 +15,15 @@ class Role(StrEnum):
     TECHNICIAN = "technician"
 
 
+class PromiseDefault(StrEnum):
+    """Kabulde iş emrine yazılan teslim sözü (BR-28); İstanbul saatiyle."""
+
+    NONE = "none"
+    SAME_DAY_18 = "same_day_18"
+    NEXT_DAY_12 = "next_day_12"
+    NEXT_DAY_18 = "next_day_18"
+
+
 class Status(StrEnum):
     OPEN = "open"
     DIAGNOSIS = "diagnosis"
@@ -36,6 +45,15 @@ class ApprovalChannel(StrEnum):
     IN_PERSON = "in_person"
     LINK = "link"
     PHONE = "phone"
+
+
+class SignerRole(StrEnum):
+    """İmzayı atan kişinin rolü (BR-22, ADR-021): kabulde teslim eden, link
+    onayında araç sahibi, teslimde teslim alan."""
+
+    HANDED_OVER_BY = "handed_over_by"
+    VEHICLE_OWNER = "vehicle_owner"
+    RECEIVED_BY = "received_by"
 
 
 class FindingColor(StrEnum):

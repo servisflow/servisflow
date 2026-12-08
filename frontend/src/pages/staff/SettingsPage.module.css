@@ -1,48 +1,59 @@
-/* Ayarlar ekranının Figma tasarımı yok; masaüstü yönetim ekranı olarak
-   tasarım sistemi token'larıyla kuruldu. Sayfa personel kabuğunun içeriğidir;
-   dış boşluk kabuktan gelir. */
+/* Figma S17 ve S17b: sekmeler, altında kartlar. Sayfa personel kabuğunun
+   içeriğidir; dış boşluk kabuktan gelir. */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--sf-space-6);
   width: 100%;
-  max-width: var(--sf-breakpoint-desktop);
 }
 
-.title {
-  margin: 0;
-  color: var(--sf-color-text-primary);
-  font: var(--sf-font-heading-lg);
-}
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sf-space-4);
-  padding: var(--sf-space-6);
-  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
-  border-radius: var(--sf-radius-lg);
-  background-color: var(--sf-color-bg-surface-default);
-  box-shadow: var(--sf-elevation-raised);
-}
-
-.sectionTitle {
-  margin: 0;
-  font: var(--sf-font-heading-md);
-}
-
-.subTitle {
-  margin: 0;
-  font: var(--sf-font-heading-sm);
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .form {
   display: flex;
   flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+/* Sol sütun kartlar, sağ sütun 400 px; dar ekranda alt alta. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sf-space-6);
+}
+
+.column {
+  display: flex;
+  flex: 1 1 28rem;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  min-width: 0;
+}
+
+.aside {
+  display: flex;
+  flex: 0 1 400px;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  min-width: 0;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
   gap: var(--sf-space-4);
 }
 
-.grid {
+/* Kartta yan yana iki alan (Figma "iki alan"); dar ekranda alt alta. */
+.pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: var(--sf-space-4);
@@ -50,63 +61,54 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: var(--sf-space-3);
 }
 
-.alert,
-.success {
-  margin: 0;
-  padding: var(--sf-space-3);
-  border-radius: var(--sf-radius-md);
-  font: var(--sf-font-body-md);
+/* Personel sekmesi (Figma S17b): sayaç ve "Personel ekle", tablo, bilgi bandı. */
+.staff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
 }
 
-.alert {
-  border: var(--sf-border-width-default) solid
-    var(--sf-color-feedback-danger-border);
-  background-color: var(--sf-color-feedback-danger-bg);
-  color: var(--sf-color-feedback-danger-fg);
-}
-
-.success {
-  border: var(--sf-border-width-default) solid
-    var(--sf-color-feedback-success-border);
-  background-color: var(--sf-color-feedback-success-bg);
-  color: var(--sf-color-feedback-success-fg);
-}
-
-/* Dar ekranda tablo kendi kabında kayar; sayfa yatay kaymaz (NFR-10). */
-.tableScroll {
-  overflow-x: auto;
-}
-
-.table {
-  min-width: 40rem;
-  width: 100%;
-  border-collapse: collapse;
-  font: var(--sf-font-body-md);
-}
-
-.table th,
-.table td {
-  padding: var(--sf-space-2) var(--sf-space-3);
-  border-bottom: var(--sf-border-width-default) solid
-    var(--sf-color-border-default);
-  text-align: left;
-  vertical-align: middle;
-}
-
-.table thead th {
-  color: var(--sf-color-text-secondary);
-  font: var(--sf-font-label-sm);
-}
-
-.rowName {
-  font: var(--sf-font-body-md-strong);
-}
-
-.confirm {
+.toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-3);
+}
+
+.count {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+.muted {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--sf-space-2);
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+/* Pencerede iki alan yan yana; 480 px pencereye sığsın diye sütun daha dar. */
+.dialogPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sf-space-4);
 }

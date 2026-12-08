@@ -213,6 +213,7 @@ Bu adımlar uygulamayı yerel makinede çalıştırır. Yayın ortamı Faz 4 kar
 | :--- | :--- | :--- |
 | `SERVISFLOW_DB_URL` | Depo kökündeki `servisflow.db` (SQLite) | Veritabanı adresi, SQLAlchemy biçiminde. Örnek: `sqlite:///servisflow-v2.db` |
 | `SERVISFLOW_FRONTEND_DIST` | `frontend/dist` (depo kökünde) | FastAPI'nin sunduğu ön yüz derlemesinin klasörü |
+| `SERVISFLOW_LINK_KEY_FILE` | `servisflow-link.key` (depo kökünde; yoksa ilk açılışta oluşur) | Müşteri linki anahtarlarını türeten gizli anahtarın dosyası (ADR-011). Veritabanının dışında tutulur ve commit edilmez; silinirse danışmanın sonraki "Onay iste"si linki yeniler |
 
 `create_manager`, `demo_data` ve `uvicorn` aynı `SERVISFLOW_DB_URL` değerini okur. Değişkeni bu komutlardan önce aynı terminalde ayarla:
 

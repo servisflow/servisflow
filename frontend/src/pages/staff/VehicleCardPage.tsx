@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import type { VehicleCard } from "../../api/vehicles";
 import { LicensePlate } from "../../components/LicensePlate/LicensePlate";
 import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
+import { Table, TableCell } from "../../components/Table/Table";
 import { CUSTOMER_KIND_LABELS, LINE_KIND_LABELS } from "../../labels";
 import pageStyles from "./StaffPage.module.css";
 import { formatDate, formatKm, useVehicleCard } from "./useVehicleCard";
@@ -52,30 +53,35 @@ function CardHeader({ card }: { card: VehicleCard }) {
           size="lg"
           region={card.plate_foreign ? "foreign" : "tr"}
         />
-        <h1 id="vehicle-card-title" className={pageStyles.title}>
-          {title}
-        </h1>
+        <div className={styles.headerText}>
+          <h1 id="vehicle-card-title" className={styles.title}>
+            {title}
+          </h1>
+          <dl className={styles.facts}>
+            <Fact term="Sahibi" value={owner.full_name} />
+            <Fact term="Telefon" value={owner.phone} />
+            <Fact
+              term="Müşteri türü"
+              value={CUSTOMER_KIND_LABELS[owner.kind]}
+            />
+            <Fact
+              term="İletişim izni"
+              value={owner.contact_consent ? "Var" : "Yok"}
+            />
+            <Fact term="Şasi numarası" value={card.vin ?? "Girilmedi"} />
+            <Fact term="Renk" value={card.color ?? "Girilmedi"} />
+            <Fact
+              term="Son km"
+              value={
+                card.last_reading
+                  ? `${formatKm(card.last_reading.km)} (${formatDate(card.last_reading.read_at)})`
+                  : "Kayıt yok"
+              }
+            />
+          </dl>
+        </div>
         <IntakeAction card={card} />
       </div>
-      <dl className={styles.facts}>
-        <Fact term="Sahibi" value={owner.full_name} />
-        <Fact term="Telefon" value={owner.phone} />
-        <Fact term="Müşteri türü" value={CUSTOMER_KIND_LABELS[owner.kind]} />
-        <Fact
-          term="İletişim izni"
-          value={owner.contact_consent ? "Var" : "Yok"}
-        />
-        <Fact term="Şasi numarası" value={card.vin ?? "Girilmedi"} />
-        <Fact term="Renk" value={card.color ?? "Girilmedi"} />
-        <Fact
-          term="Son km"
-          value={
-            card.last_reading
-              ? `${formatKm(card.last_reading.km)} (${formatDate(card.last_reading.read_at)})`
-              : "Kayıt yok"
-          }
-        />
-      </dl>
     </section>
   );
 }
@@ -120,46 +126,46 @@ function Fact({ term, value }: { term: string; value: string }) {
 
 function WorkOrderHistory({ card }: { card: VehicleCard }) {
   return (
-    <section className={pageStyles.panel} aria-labelledby="history-title">
-      <h2 id="history-title" className={pageStyles.sectionTitle}>
+    <section className={styles.history} aria-labelledby="history-title">
+      <h2 id="history-title" className={pageStyles.heading}>
         Servis geçmişi
       </h2>
       {card.work_orders.length === 0 ? (
         <p className={pageStyles.muted}>Bu aracın servis kaydı yok.</p>
       ) : (
-        <div className={styles.tableScroll}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">Tarih</th>
-                <th scope="col">İş emri</th>
-                <th scope="col">Km</th>
-                <th scope="col">Şikâyet</th>
-                <th scope="col">Durum</th>
+        <Table caption="Aracın iş emirleri" hideCaption>
+          <thead>
+            <tr>
+              <TableCell kind="header">Tarih</TableCell>
+              <TableCell kind="header">İş emri</TableCell>
+              <TableCell kind="header" align="end">
+                Km
+              </TableCell>
+              <TableCell kind="header">Şikâyet</TableCell>
+              <TableCell kind="header">Durum</TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {card.work_orders.map((row) => (
+              <tr key={row.id}>
+                <TableCell>{formatDate(row.opened_at)}</TableCell>
+                <TableCell>
+                  <Link
+                    to={`/is-emirleri/${row.id}`}
+                    className={pageStyles.link}
+                  >
+                    {row.number}
+                  </Link>
+                </TableCell>
+                <TableCell align="end">{formatKm(row.km_in)}</TableCell>
+                <TableCell>{row.complaint}</TableCell>
+                <TableCell>
+                  <StatusBadge status={row.status} />
+                </TableCell>
               </tr>
-            </thead>
-            <tbody>
-              {card.work_orders.map((row) => (
-                <tr key={row.id}>
-                  <td>{formatDate(row.opened_at)}</td>
-                  <td className={styles.nowrap}>
-                    <Link
-                      to={`/is-emirleri/${row.id}`}
-                      className={pageStyles.link}
-                    >
-                      {row.number}
-                    </Link>
-                  </td>
-                  <td className={styles.nowrap}>{formatKm(row.km_in)}</td>
-                  <td>{row.complaint}</td>
-                  <td>
-                    <StatusBadge status={row.status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </Table>
       )}
     </section>
   );
@@ -168,7 +174,7 @@ function WorkOrderHistory({ card }: { card: VehicleCard }) {
 function DeferredLines({ card }: { card: VehicleCard }) {
   return (
     <section className={pageStyles.panel} aria-labelledby="deferred-title">
-      <h2 id="deferred-title" className={pageStyles.sectionTitle}>
+      <h2 id="deferred-title" className={pageStyles.heading}>
         Ertelenen işler
       </h2>
       {card.deferred_lines.length === 0 ? (

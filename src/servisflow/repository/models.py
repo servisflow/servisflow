@@ -1,4 +1,4 @@
-"""v2 veri modeli (veri-semasi.md, ADR-012, ADR-014).
+"""v2 veri modeli (veri-semasi.md, ADR-012, ADR-014, ADR-021).
 
 Kayıtlar silinmez (BR-16), bu yüzden ilişkilerde silme zinciri yoktur.
 Asıl denetim servis katmanındadır; buradaki CHECK kısıtları son savunma
@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    DDL,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -20,6 +21,7 @@ from sqlalchemy import (
     String,
     TypeDecorator,
     UniqueConstraint,
+    event,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -33,13 +35,16 @@ from .codes import (
     LineKind,
     OdometerSource,
     PhotoAngle,
+    PromiseDefault,
     Role,
+    SignerRole,
     Status,
 )
 from .db import Base
 
 MAX_KM = 2_000_000  # BR-08
 PHOTO_MAX_BYTES = 10 * 1024 * 1024  # YN-05
+SIGNATURE_MAX_BYTES = 200 * 1024  # ADR-021
 MIN_PRICE_KURUS = 100  # 1 TL, tam TL (BR-02)
 MAX_PRICE_KURUS = 100_000_000  # 1.000.000 TL (BR-02)
 MAX_QUANTITY_X100 = 100_000  # 1.000 birim (BR-02)
@@ -92,6 +97,12 @@ class Staff(Base):
         CheckConstraint(_in("role", Role), name="ck_staff_role"),
         CheckConstraint(_length("username", 3, 50), name="ck_staff_username"),
         CheckConstraint(_length("full_name", 1, 100), name="ck_staff_full_name"),
+        # Uzmanlık yalnız teknisyende vardır (FR-02).
+        CheckConstraint(
+            f"specialty IS NULL OR (role = '{Role.TECHNICIAN}'"
+            f" AND {_length('specialty', 1, 50)})",
+            name="ck_staff_specialty",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -102,6 +113,7 @@ class Staff(Base):
     active: Mapped[bool] = mapped_column(default=True)
     must_change_password: Mapped[bool] = mapped_column(default=False)
     last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    specialty: Mapped[str | None] = mapped_column(String(50))
 
 
 class StaffSession(Base):
@@ -406,18 +418,81 @@ class LineItem(Base):
 
 
 class ApprovalLink(Base):
-    """İş emri başına tek müşteri linki (BR-11); anahtar düz metindir (ADR-011)."""
+    """İş emri başına tek müşteri linki (BR-11, ADR-011).
+
+    Anahtarın kendisi saklanmaz. Anahtar, sunucunun link anahtarıyla
+    `token_seed`'den türetilir (HMAC-SHA256); veritabanında yalnız tohum ve
+    anahtarın SHA-256 özeti durur. Veritabanını okuyan kişi linki kuramaz;
+    danışman aynı linki yeniden görür (FR-11). Açılma zamanlarını müşteri
+    sayfası yazar (BR-11).
+    """
 
     __tablename__ = "approval_link"
+    __table_args__ = (
+        CheckConstraint("length(token_hash) = 64", name="ck_link_token_hash"),
+        CheckConstraint(
+            "length(token_seed) >= 43 AND length(token_seed) <= 64",
+            name="ck_link_token_seed",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"), unique=True)
-    token: Mapped[str] = mapped_column(String(64), unique=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    token_seed: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    first_opened_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_opened_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Signature(Base):
+    """Çizilen imza: meta verisiz PNG ve özeti (BR-22, ADR-021).
+
+    İmza değiştirilemez ve silinemez; iki tetikleyici `UPDATE` ve `DELETE`
+    deyimini reddeder (`_SIGNATURE_TRIGGERS`).
+    """
+
+    __tablename__ = "signature"
+    __table_args__ = (
+        CheckConstraint(_in("signer_role", SignerRole), name="ck_signature_role"),
+        CheckConstraint(_length("signer_name", 1, 100), name="ck_signature_name"),
+        CheckConstraint(
+            f"size_bytes BETWEEN 1 AND {SIGNATURE_MAX_BYTES}"
+            " AND size_bytes = length(data)",
+            name="ck_signature_size",
+        ),
+        CheckConstraint("length(sha256) = 64", name="ck_signature_sha256"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    signer_name: Mapped[str] = mapped_column(String(100))
+    signer_role: Mapped[str] = mapped_column(String(20))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    size_bytes: Mapped[int]
+    sha256: Mapped[str] = mapped_column(String(64))
+    signed_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+_SIGNATURE_TRIGGERS = [
+    DDL(
+        f"CREATE TRIGGER signature_no_{verb.lower()} BEFORE {verb} ON signature"
+        " BEGIN SELECT RAISE(ABORT, 'signature is immutable'); END"
+    )
+    for verb in ("UPDATE", "DELETE")
+]
+for _trigger in _SIGNATURE_TRIGGERS:
+    event.listen(Signature.__table__, "after_create", _trigger)
 
 
 class Approval(Base):
-    """Müşteri kararı kaydı; onaylanan toplam o anın kopyasıdır (BR-10)."""
+    """Müşteri kararı kaydı (BR-10, FR-12, FR-13).
+
+    `approved_total_kurus` karar anında iş emrinin onaylı toplamının (KDV
+    dahil) anlık kopyasıdır: müşterinin sayfada "Onaylanan toplam" olarak
+    gördüğü ve imzaladığı tutar. Linkten gelen kararda beyan ve imza
+    zorunludur; telefonla işlenen kararda imza yoktur, kaydeden danışman
+    saklanır (BR-22).
+    """
 
     __tablename__ = "approval"
     __table_args__ = (
@@ -433,6 +508,17 @@ class Approval(Base):
             f"channel <> '{ApprovalChannel.PHONE}' OR recorded_by_id IS NOT NULL",
             name="ck_approval_phone_recorder",
         ),
+        CheckConstraint(
+            _length("approver_name", 1, 100), name="ck_approval_approver_name"
+        ),
+        CheckConstraint(
+            f"(channel = '{ApprovalChannel.LINK}') = (signature_id IS NOT NULL)",
+            name="ck_approval_signature",
+        ),
+        CheckConstraint(
+            f"channel <> '{ApprovalChannel.LINK}' OR declaration_accepted = 1",
+            name="ck_approval_declaration",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -442,6 +528,9 @@ class Approval(Base):
     declaration_accepted: Mapped[bool]
     approved_total_kurus: Mapped[int]
     recorded_by_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    signature_id: Mapped[int | None] = mapped_column(
+        ForeignKey("signature.id"), unique=True
+    )
     decided_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
@@ -517,10 +606,12 @@ class CaptchaChallenge(Base):
 
 
 class ShopSettings(Base):
-    """Servis bilgileri ve varsayılanlar; tek satırdır (K1).
+    """Servis bilgileri, fatura bilgileri ve varsayılanlar; tek satırdır (K1).
 
     Telefon 10 hanedir ve 0 ile başlamaz: sabit hat (2xx–4xx), 850 ve cep
-    numarası kabul edilir.
+    numarası kabul edilir. Fatura bilgileri isteğe bağlıdır; eksikse fatura
+    oluşturulamaz (UC-09, 4b). VKN'nin denetim basamağını servis denetler
+    (BR-20); şema yalnız 10 rakamı zorlar.
     """
 
     __tablename__ = "shop_settings"
@@ -537,6 +628,30 @@ class ShopSettings(Base):
         CheckConstraint(
             _in("default_vat_rate", sorted(VAT_RATES)), name="ck_settings_vat_rate"
         ),
+        CheckConstraint(
+            f"city_district IS NULL OR {_length('city_district', 1, 100)}",
+            name="ck_settings_city_district",
+        ),
+        CheckConstraint(
+            f"legal_name IS NULL OR {_length('legal_name', 1, 200)}",
+            name="ck_settings_legal_name",
+        ),
+        CheckConstraint(
+            f"tax_office IS NULL OR {_length('tax_office', 1, 100)}",
+            name="ck_settings_tax_office",
+        ),
+        CheckConstraint(
+            "vkn IS NULL OR (length(vkn) = 10 AND vkn NOT GLOB '*[^0-9]*')",
+            name="ck_settings_vkn",
+        ),
+        CheckConstraint(
+            "invoice_prefix IS NULL OR (length(invoice_prefix) = 3"
+            " AND invoice_prefix NOT GLOB '*[^A-Z0-9]*')",
+            name="ck_settings_invoice_prefix",
+        ),
+        CheckConstraint(
+            _in("promise_default", PromiseDefault), name="ck_settings_promise"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, default=1)
@@ -545,6 +660,17 @@ class ShopSettings(Base):
     address: Mapped[str] = mapped_column(String(200))
     hourly_rate_kurus: Mapped[int]
     default_vat_rate: Mapped[int]
+    city_district: Mapped[str | None] = mapped_column(String(100))
+    legal_name: Mapped[str | None] = mapped_column(String(200))
+    tax_office: Mapped[str | None] = mapped_column(String(100))
+    vkn: Mapped[str | None] = mapped_column(String(10))
+    invoice_prefix: Mapped[str | None] = mapped_column(String(3))
+    promise_default: Mapped[str] = mapped_column(
+        String(20), default=PromiseDefault.NONE
+    )
+    # Ayarları son kaydeden ve zamanı (FR-02); ekranda görünür.
+    updated_by_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    updated_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class SchemaVersion(Base):

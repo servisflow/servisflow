@@ -10,14 +10,19 @@ eş zamanlı iki kabulü de durdurur.
 
 from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, time, timedelta
 from typing import BinaryIO
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from servisflow.repository.codes import OdometerSource, PhotoAngle, Status
+from servisflow.repository.codes import (
+    OdometerSource,
+    PhotoAngle,
+    PromiseDefault,
+    Status,
+)
 from servisflow.repository.models import (
     CLOSED_STATUSES,
     MAX_KM,
@@ -25,6 +30,7 @@ from servisflow.repository.models import (
     Intake,
     OdometerReading,
     Photo,
+    ShopSettings,
     Staff,
     StatusChange,
     Vehicle,
@@ -191,7 +197,7 @@ def _clean_photos(photos: list[PhotoUpload]) -> list[PhotoUpload]:
     ]
 
 
-def _next_number(session: Session, now: datetime) -> str:
+def next_work_order_number(session: Session, now: datetime) -> str:
     """Yıl ve yıl içindeki sıra: `2026-0001`. İş emri silinmediği için sayı
     sırayı verir (BR-16). Kabul satırı yazıldıktan sonra çağrılır; SQLite yazma
     kilidi o andan sonra bu işlemdedir, iki kabul aynı numarayı alamaz."""
@@ -200,6 +206,29 @@ def _next_number(session: Session, now: datetime) -> str:
         select(func.count()).where(WorkOrder.number.startswith(f"{year}-"))
     )
     return f"{year}-{taken + 1:04d}"
+
+
+# Teslim sözü varsayılanı: (gün farkı, saat) İstanbul saatiyle (BR-28).
+_PROMISES = {
+    PromiseDefault.SAME_DAY_18: (0, time(18)),
+    PromiseDefault.NEXT_DAY_12: (1, time(12)),
+    PromiseDefault.NEXT_DAY_18: (1, time(18)),
+}
+
+
+def default_promise(session: Session, now: datetime) -> datetime | None:
+    """Ayardaki teslim sözü varsayılanından söz verilen zaman (BR-28).
+
+    Hesaplanan zaman kabul anından önce ya da ona eşitse bir gün sonrası
+    alınır. Ayar yoksa ya da "Yok" seçildiyse söz boş kalır."""
+    settings = session.get(ShopSettings, 1)
+    rule = None if settings is None else _PROMISES.get(settings.promise_default)
+    if rule is None:
+        return None
+    days, at = rule
+    local = now.astimezone(ISTANBUL)
+    promised = datetime.combine(local.date() + timedelta(days=days), at, ISTANBUL)
+    return promised if promised > local else promised + timedelta(days=1)
 
 
 # --- Kabul (FR-05) -----------------------------------------------------------
@@ -220,11 +249,12 @@ def _write(
     # temizlenirken araya giren kabulün okumasını da görerek yinelenir (BR-08).
     intake.km_reason = _km_reason(session, intake.vehicle_id, intake.km_in, km_reason)
     work_order = WorkOrder(
-        number=_next_number(session, now),
+        number=next_work_order_number(session, now),
         intake_id=intake.id,
         vehicle_id=intake.vehicle_id,
         advisor_id=actor.staff_id,
         opened_at=now,
+        promised_at=default_promise(session, now),
     )
     session.add(work_order)
     session.flush()

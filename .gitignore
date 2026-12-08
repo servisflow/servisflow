@@ -16,6 +16,8 @@ htmlcov/
 *.db
 *.sqlite3
 .env
+# Müşteri linki anahtarlarının gizli anahtarı (ADR-011)
+servisflow-link.key
 
 # Editör / işletim sistemi
 .vscode/

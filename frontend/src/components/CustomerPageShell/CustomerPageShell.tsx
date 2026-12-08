@@ -15,7 +15,7 @@ type CustomerPageShellProps = {
 };
 
 /** Telefon bağlantısı için yalnız rakam ve baştaki +: "0212 555 00 00" -> "02125550000". */
-const dialable = (phone: string) => phone.replace(/[^\d+]/g, "");
+export const dialable = (phone: string) => phone.replace(/[^\d+]/g, "");
 
 /**
  * Müşteri sayfası (Figma Template/CustomerPageShell): SMS ya da WhatsApp

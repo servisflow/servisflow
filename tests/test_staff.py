@@ -153,6 +153,7 @@ def test_baska_yonetici_varken_yonetici_kendini_pasiflestirebilir(
     [
         lambda s, c, a: staff.change_role(s, a, 9999, Role.ADVISOR),
         lambda s, c, a: staff.deactivate(s, c, a, 9999),
+        lambda s, c, a: staff.activate(s, a, 9999),
     ],
 )
 def test_olmayan_personel(session, clock, actor, call):
@@ -165,6 +166,7 @@ CALLS = {
     "add_staff": lambda s, c, a, t: add(s, a, username="yeni"),
     "change_role": lambda s, c, a, t: staff.change_role(s, a, t, Role.MANAGER),
     "deactivate": lambda s, c, a, t: staff.deactivate(s, c, a, t),
+    "activate": lambda s, c, a, t: staff.activate(s, a, t),
 }
 
 
@@ -177,3 +179,72 @@ def test_yalniz_yonetici_personel_yonetir(session, clock, role, name):
     with pytest.raises(PermissionDeniedError):
         CALLS[name](session, clock, Actor(staff_id=caller.id, role=role), target.id)
     assert session.get(Staff, target.id).active is True
+
+
+# --- Uzmanlık ve yeniden etkinleştirme (FR-02, BR-16) ------------------------
+
+
+def add_technician(session, actor, specialty="Fren ve süspansiyon"):
+    return staff.add_staff(
+        session, actor, "Deneme Usta", "usta", Role.TECHNICIAN, GECICI, specialty
+    )
+
+
+def test_teknisyen_uzmanligiyla_eklenir_bos_uzmanlik_saklanmaz(session, actor):
+    assert add_technician(session, actor).specialty == "Fren ve süspansiyon"
+    other = staff.add_staff(
+        session, actor, "Deneme Usta 2", "usta2", Role.TECHNICIAN, GECICI, "  "
+    )
+    assert other.specialty is None
+
+
+@pytest.mark.parametrize(
+    "role, specialty",
+    [(Role.ADVISOR, "Fren"), (Role.MANAGER, "Fren"), (Role.TECHNICIAN, "x" * 51)],
+)
+def test_uzmanlik_yalniz_teknisyende_ve_en_cok_50_karakter(
+    session, actor, role, specialty
+):
+    with pytest.raises(ValidationError):
+        staff.add_staff(session, actor, "Deneme", "deneme", role, GECICI, specialty)
+
+
+def test_teknisyen_olmayan_rol_uzmanligi_siler(session, actor):
+    added = add_technician(session, actor)
+    assert staff.change_role(session, actor, added.id, Role.ADVISOR).specialty is None
+
+
+def test_rol_degisiminde_uzmanlik_verilir_verilmezse_kalir(session, actor):
+    added = add_technician(session, actor)
+    kept = staff.change_role(session, actor, added.id, Role.TECHNICIAN)
+    assert kept.specialty == "Fren ve süspansiyon"
+    changed = staff.change_role(
+        session, actor, added.id, Role.TECHNICIAN, "Motor ve elektrik"
+    )
+    assert changed.specialty == "Motor ve elektrik"
+    assert (
+        staff.change_role(session, actor, added.id, Role.TECHNICIAN, "").specialty
+        is None
+    )
+
+
+def test_danismana_rol_degisiminde_uzmanlik_verilemez(session, actor):
+    added = add(session, actor)
+    with pytest.raises(ValidationError):
+        staff.change_role(session, actor, added.id, Role.ADVISOR, "Fren")
+
+
+@pytest.mark.req("BR-16")
+def test_pasif_personel_etkinlestirilir_ve_yeniden_girer(session, clock, actor):
+    added = add(session, actor)
+    staff.deactivate(session, clock, actor, added.id)
+    assert staff.activate(session, actor, added.id).active is True
+    assert staff.activate(session, actor, added.id).active is True
+    assert auth.authenticate(session, clock, "danisman", GECICI).id == added.id
+
+
+def test_son_giris_zamani_girisle_yazilir(session, clock, actor):
+    added = add(session, actor)
+    assert added.last_login_at is None
+    auth.authenticate(session, clock, "danisman", GECICI)
+    assert session.get(Staff, added.id).last_login_at == clock.now()

@@ -1,9 +1,11 @@
-"""Fotoğraf temizleme ve okuma (ADR-012, NFR-12, YN-05).
+"""Fotoğraf ve imza temizleme, personel için fotoğraf okuma (ADR-012, ADR-021).
 
 Yüklenen dosyanın türü içerikten denetlenir; uzantıya bakılmaz. Pillow yalnız
 JPEG ve PNG çözücüsüyle açar. Fotoğraf EXIF yönüne göre döndürülür, en uzun
 kenarı 2048 piksele küçültülür ve hiç meta veri olmadan (konum dahil) JPEG
-olarak yeniden kodlanır.
+olarak yeniden kodlanır. İmza yalnız PNG olur, boyutu sınırlıdır ve meta
+verisiz PNG olarak yeniden kodlanır (NFR-12). Müşteri linkinden fotoğraf
+okuma `services.approvals`'tadır.
 """
 
 import io
@@ -14,9 +16,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from servisflow.repository.models import (
-    CLOSED_STATUSES,
     PHOTO_MAX_BYTES,
-    ApprovalLink,
+    SIGNATURE_MAX_BYTES,
     Finding,
     Photo,
     WorkOrder,
@@ -30,7 +31,18 @@ JPEG_QUALITY = 85
 TOO_LARGE = "Fotoğraf en fazla 10 MB olabilir."
 NOT_AN_IMAGE = "Dosya bir JPEG ya da PNG fotoğraf değil."
 PHOTO_NOT_FOUND = "Fotoğraf bulunamadı."
-LINK_NOT_FOUND = "Bu bağlantı geçerli değil."
+SIGNATURE_MAX_WIDTH = 1200
+SIGNATURE_MAX_HEIGHT = 400
+SIGNATURE_INVALID = (
+    "İmza okunamadı. İmzanızı yeniden çizin"
+    f" (PNG, en fazla {SIGNATURE_MAX_WIDTH} × {SIGNATURE_MAX_HEIGHT} piksel,"
+    f" {SIGNATURE_MAX_BYTES // 1024} KB)."
+)
+SIGNATURE_EMPTY = "İmza alanı boş. İmzanızı çizin."
+# Görünür mürekkep: beyaz zemine konunca koyu (parlaklık < 128) olan piksel.
+# 4 piksellik kalemle ~25 piksellik bir çizgi; tek dokunuşun noktası ~20 pikseldir.
+INK_MIN_PIXELS = 100
+INK_DARK_BELOW = 128
 
 _DECODE_ERRORS = (
     UnidentifiedImageError,
@@ -68,6 +80,42 @@ def sanitize_image(data: bytes | BinaryIO) -> bytes:
     return out.getvalue()
 
 
+def sanitize_signature(data: bytes) -> bytes:
+    """İmzayı doğrular ve meta verisiz PNG olarak döndürür (ADR-021).
+
+    Yalnız PNG kabul edilir; dosya en çok 200 KB, görüntü en çok 1200 × 400
+    pikseldir. Görünür mürekkebi `INK_MIN_PIXELS`'ten az olan imza boştur
+    (UC-06 6b): saydam, soluk ya da tek dokunuşluk PNG imza değildir. Saydamlık
+    korunur; PNG metin parçaları, renk profili ve diğer bilgiler atılır.
+    """
+    if not 0 < len(data) <= SIGNATURE_MAX_BYTES:
+        raise ValidationError(SIGNATURE_INVALID)
+    try:
+        with Image.open(io.BytesIO(data), formats=["PNG"]) as image:
+            if image.width > SIGNATURE_MAX_WIDTH or image.height > SIGNATURE_MAX_HEIGHT:
+                raise ValidationError(SIGNATURE_INVALID)
+            pixels = image.convert("RGBA")
+    except _DECODE_ERRORS as exc:
+        raise ValidationError(SIGNATURE_INVALID) from exc
+    if _ink_pixels(pixels) < INK_MIN_PIXELS:
+        raise ValidationError(SIGNATURE_EMPTY)
+    pixels.info = {}
+    out = io.BytesIO()
+    pixels.save(out, format="PNG", optimize=True)
+    clean = out.getvalue()
+    # Yeniden kodlanan dosya nadiren girdiden büyük olur; sınır saklanana da uyar.
+    if len(clean) > SIGNATURE_MAX_BYTES:
+        raise ValidationError(SIGNATURE_INVALID)
+    return clean
+
+
+def _ink_pixels(pixels: Image.Image) -> int:
+    """Beyaz kâğıda basılınca koyu görünen piksel sayısı."""
+    paper = Image.new("RGBA", pixels.size, (255, 255, 255, 255))
+    gray = Image.alpha_composite(paper, pixels).convert("L")
+    return sum(gray.histogram()[:INK_DARK_BELOW])
+
+
 def _work_order_id(session: Session, photo: Photo) -> int | None:
     if photo.intake_id is not None:
         query = select(WorkOrder.id).where(WorkOrder.intake_id == photo.intake_id)
@@ -85,23 +133,4 @@ def photo_bytes(session: Session, actor: Actor, photo_id: int) -> bytes:
         raise NotFoundError(PHOTO_NOT_FOUND)
     work_order = session.get(WorkOrder, work_order_id)
     require_assigned(actor, work_order.technician_id)
-    return photo.data
-
-
-def photo_bytes_for_link(session: Session, token: str, photo_id: int) -> bytes:
-    """Müşteri linkinden fotoğraf (ADR-011).
-
-    Bilinmeyen anahtar, kapanmış iş emrinin linki ve başka iş emrinin
-    fotoğrafı aynı mesajı alır; hangisi olduğu sızmaz (NFR-05).
-    """
-    link = session.scalar(select(ApprovalLink).where(ApprovalLink.token == token))
-    photo = session.get(Photo, photo_id)
-    if link is None or photo is None:
-        raise NotFoundError(LINK_NOT_FOUND)
-    work_order = session.get(WorkOrder, link.work_order_id)
-    if (
-        work_order.status in CLOSED_STATUSES
-        or _work_order_id(session, photo) != work_order.id
-    ):
-        raise NotFoundError(LINK_NOT_FOUND)
     return photo.data

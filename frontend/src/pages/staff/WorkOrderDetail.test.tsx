@@ -92,6 +92,15 @@ async function chooseTechnician() {
 
 const section = (name: string) => within(screen.getByRole("region", { name }));
 
+/** Sayfanın bölümleri sekmelerdedir; sekme adı sayıyı da içerir ("Kalemler 2"). */
+const openTab = (name: RegExp) =>
+  userEvent.click(screen.getByRole("tab", { name }));
+
+/** Durum geçişleri başlıktaki "Durumu değiştir" penceresindedir. */
+async function openStatusDialog() {
+  await userEvent.click(await findOnce("button", "Durumu değiştir"));
+}
+
 describe("WorkOrderPage atama ve plan [FR-06, BR-12]", () => {
   it("Açık iş emrinde teknisyen atanır; iş emri Teşhis'e geçer ve geçmişte görünür", async () => {
     const fetchMock = page(DETAIL, {
@@ -116,6 +125,7 @@ describe("WorkOrderPage atama ve plan [FR-06, BR-12]", () => {
       needs_diagnosis: true,
     });
     expect(fact("Söz verilen teslim")).toHaveTextContent("22.10.2026 17:30");
+    await openTab(/^Geçmiş/);
     expect(section("Durum geçmişi").getByText("Açık → Teşhis")).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Planı değiştir" }),
@@ -239,10 +249,11 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
     await userEvent.click(screen.getByRole("button", { name: "Kalemi ekle" }));
 
     const list = within(
-      await findOnce("list", "Kalem listesi", "Fren bakımı işçiliği"),
+      await findOnce("table", "Kalem listesi", "Fren bakımı işçiliği"),
     );
     expect(list.getByText("Fren bakımı işçiliği")).toBeVisible();
-    expect(list.getByText(/1,5 saat × 1\.500,00 ₺/)).toBeVisible();
+    expect(list.getByText("1,5 saat")).toBeVisible();
+    expect(list.getByText("1.500,00 ₺")).toBeVisible();
     expect(list.getByText("Onaylandı")).toBeVisible();
     expect(fact("İş emri toplamı")).toHaveTextContent("2.700,00 ₺");
     expect(sentJson(fetchMock, "POST", "/api/work-orders/7/lines")).toEqual({
@@ -409,7 +420,7 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
         json(200, { ...detail, lines: [PART_LINE] }),
     });
 
-    await findOnce("list", "Kalem listesi", "Fren bakımı işçiliği");
+    await findOnce("table", "Kalem listesi", "Fren bakımı işçiliği");
     expect(
       screen.queryByRole("button", { name: "Düzenle: Ön balata takımı" }),
     ).not.toBeInTheDocument();
@@ -450,7 +461,7 @@ describe("WorkOrderPage kalemler [FR-06, BR-03, BR-09, BR-10]", () => {
       transitions: ["cancelled"],
     });
 
-    await findOnce("list", "Kalem listesi", "Fren bakımı işçiliği");
+    await findOnce("table", "Kalem listesi", "Fren bakımı işçiliği");
     expect(
       screen.queryByRole("button", { name: "Kalemi ekle" }),
     ).not.toBeInTheDocument();
@@ -486,12 +497,16 @@ describe("WorkOrderPage durum [FR-07, BR-12]", () => {
         }),
     });
 
+    await openStatusDialog();
     await userEvent.click(await findOnce("button", "Parça bekliyor"));
 
+    // Geçiş sonrası pencere kapanır; yeniden açılınca yeni geçişler görünür.
+    await openStatusDialog();
     expect(await findOnce("button", "Parça geldi")).toBeVisible();
     expect(
       sentJson(fetchMock, "POST", "/api/work-orders/7/transitions"),
     ).toEqual({ to_status: "awaiting_parts" });
+    await openTab(/^Geçmiş/);
     const history = section("Durum geçmişi");
     expect(history.getByText("İşlemde → Parça bekliyor")).toBeVisible();
     expect(history.getByText("22.10.2026 11:00")).toBeVisible();
@@ -505,6 +520,7 @@ describe("WorkOrderPage durum [FR-07, BR-12]", () => {
         }),
     });
 
+    await openStatusDialog();
     await userEvent.click(await findOnce("button", "İptal et"));
     await userEvent.type(
       screen.getByLabelText("İptal gerekçesi"),
@@ -556,14 +572,17 @@ describe("WorkOrderPage bulgular [FR-10, BR-13]", () => {
     };
     page({ ...ASSIGNED, findings: [URGENT], lines: [proposal] });
 
+    await screen.findByRole("heading", { name: "İş emri 2026-0001" });
+    await openTab(/^Bulgular/);
     const finding = within(
       await findOnce("listitem", "Bulgu 1", "Kırmızı · hemen"),
     );
     expect(finding.getByText("Kırmızı · hemen")).toBeVisible();
     expect(finding.getByText("Ön balatalar 2 mm kaldı.")).toBeVisible();
     expect(finding.getByText("Fren diski değişimi")).toBeVisible();
-    const lines = within(screen.getByRole("list", { name: "Kalem listesi" }));
-    expect(lines.getByText(/× fiyatsız/)).toBeVisible();
+    await openTab(/^Kalemler/);
+    const lines = within(screen.getByRole("table", { name: "Kalem listesi" }));
+    expect(lines.getByText("fiyatsız")).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Düzenle: Fren diski değişimi" }),
     ).toBeVisible();

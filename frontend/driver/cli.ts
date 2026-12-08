@@ -151,6 +151,10 @@ const COMMANDS: Record<string, Command> = {
     onPage(values, (page) =>
       browser.click(page, need(values, "role"), need(values, "name")),
     ),
+  draw: (values) =>
+    onPage(values, (page) =>
+      browser.draw(page, need(values, "role"), need(values, "name")),
+    ),
   press: (values) =>
     onPage(values, (page) => browser.press(page, need(values, "key"))),
   "wait-for": (values) =>

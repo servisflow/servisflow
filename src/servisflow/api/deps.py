@@ -25,8 +25,23 @@ CSRF_EXEMPT = frozenset(
         # Girişte henüz oturum ve CSRF değeri yoktur.
         ("POST", "/api/auth/login"),
         ("POST", "/api/auth/captcha"),
+        # Müşteri oturum açmaz; yetkinin tek dayanağı adresteki link
+        # anahtarıdır, tarayıcının kendiliğinden gönderdiği bir çerez yoktur
+        # (ADR-011, ADR-016).
+        ("POST", "/api/public/links/{token}/decision"),
     }
 )
+
+
+# Yazma kilidini kendisi alan yollar. Müşterinin karar isteği önce link
+# anahtarını işlem dışında okur ve imzayı temizler; geçersiz link ve PNG çözme
+# kilidi bekletmez. Kilitten sonra servis koşulu yeniden okur (ADR-011, NFR-07).
+LOCK_IN_ROUTE = frozenset({("POST", "/api/public/links/{token}/decision")})
+
+
+def begin_write(session: Session) -> None:
+    """İşlemi `BEGIN IMMEDIATE` ile açar: yazma kilidi commit'e kadar tutulur."""
+    session.connection().exec_driver_sql("BEGIN IMMEDIATE")
 
 
 def db_session(request: Request) -> Iterator[Session]:
@@ -38,12 +53,15 @@ def db_session(request: Request) -> Iterator[Session]:
     diğer yazan istekler sırayla bekler (NFR-07). Kilit olmadan sürücü işlemi
     ilk yazmada açar ve öncesindeki okumalar işlemin dışında kalır.
 
+    `LOCK_IN_ROUTE`'taki yol kilidi kendisi alır (`begin_write`).
+
     `scope="function"` ile commit yanıt gönderilmeden önce yapılır; commit
     hatası istemciye başarı olarak dönmez.
     """
+    route = (request.method, getattr(request.scope.get("route"), "path", None))
     with request.app.state.session_factory() as session:
-        if request.method in UNSAFE_METHODS:
-            session.connection().exec_driver_sql("BEGIN IMMEDIATE")
+        if request.method in UNSAFE_METHODS and route not in LOCK_IN_ROUTE:
+            begin_write(session)
         yield session
         session.commit()
 

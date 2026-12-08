@@ -91,7 +91,7 @@ describe("LoginPage [FR-01]", () => {
     });
 
     await userEvent.type(
-      screen.getByRole("textbox", { name: "Robot doğrulaması" }),
+      screen.getByRole("textbox", { name: "Sorunun cevabı" }),
       "6",
     );
     await userEvent.click(screen.getByRole("button", { name: "Giriş yap" }));
@@ -104,9 +104,43 @@ describe("LoginPage [FR-01]", () => {
       captcha_token: "anahtar-1",
       captcha_answer: "6",
     });
-    expect(
-      screen.getByRole("textbox", { name: "Robot doğrulaması" }),
-    ).toHaveValue("");
+    expect(screen.getByRole("textbox", { name: "Sorunun cevabı" })).toHaveValue(
+      "",
+    );
+  });
+
+  it("'Yeni soru' aynı kullanıcı adı için yeni soru getirir; hata bandı soruyu ister", async () => {
+    let question = 0;
+    const fetchMock = mockApi({
+      "POST /api/auth/login": () =>
+        json(401, { message: "Robot doğrulaması gerekli." }),
+      "POST /api/auth/captcha": () => {
+        question += 1;
+        return json(200, {
+          required: true,
+          token: `anahtar-${question}`,
+          question: `${question} + 5 kaç eder?`,
+        });
+      },
+    });
+    renderAt("/giris");
+
+    await submitLogin("murat", "sentetik-parola-1");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Robot doğrulaması gerekli.");
+    expect(alert).toHaveTextContent("güvenlik sorusunu da yanıtlayın");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Yeni soru" }),
+    );
+
+    expect(await screen.findByText("2 + 5 kaç eder?")).toBeVisible();
+    const asked = fetchMock.mock.calls.filter(
+      ([input]) => String(input) === "/api/auth/captcha",
+    );
+    expect(asked).toHaveLength(2);
+    expect(JSON.parse(String(asked[1]?.[1]?.body))).toEqual({
+      username: "murat",
+    });
   });
 
   it("CAPTCHA gerekmiyorsa soru alanı görünmez", async () => {
@@ -122,7 +156,7 @@ describe("LoginPage [FR-01]", () => {
 
     expect(await screen.findByRole("alert")).toBeVisible();
     expect(
-      screen.queryByRole("textbox", { name: "Robot doğrulaması" }),
+      screen.queryByRole("textbox", { name: "Sorunun cevabı" }),
     ).not.toBeInTheDocument();
   });
 
@@ -137,7 +171,7 @@ describe("LoginPage [FR-01]", () => {
     await submitLogin("murat", "gecici-parola-1");
 
     expect(
-      await screen.findByRole("heading", { name: "Parola değiştir" }),
+      await screen.findByRole("heading", { name: "Yeni parola belirleyin" }),
     ).toBeVisible();
     expect(router.state.location.pathname).toBe("/parola");
   });

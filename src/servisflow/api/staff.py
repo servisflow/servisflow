@@ -1,5 +1,7 @@
 """Personel yönetimi yolları (UC-01; FR-02). Yetkiyi servis denetler (ADR-009)."""
 
+from datetime import datetime
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
@@ -18,6 +20,8 @@ class StaffOut(BaseModel):
     role: Role
     active: bool
     must_change_password: bool
+    specialty: str | None
+    last_login_at: datetime | None
 
 
 class StaffIn(BaseModel):
@@ -25,10 +29,13 @@ class StaffIn(BaseModel):
     username: str = Field(max_length=USERNAME_MAX)
     role: Role
     temp_password: str = Field(max_length=PASSWORD_MAX)
+    specialty: str | None = Field(default=None, max_length=staff_service.SPECIALTY_MAX)
 
 
 class RoleIn(BaseModel):
     role: Role
+    # null: teknisyenin uzmanlığı kalır; boş metin siler (FR-02).
+    specialty: str | None = Field(default=None, max_length=staff_service.SPECIALTY_MAX)
 
 
 def _out(staff) -> StaffOut:
@@ -39,6 +46,8 @@ def _out(staff) -> StaffOut:
         role=Role(staff.role),
         active=staff.active,
         must_change_password=staff.must_change_password,
+        specialty=staff.specialty,
+        last_login_at=staff.last_login_at,
     )
 
 
@@ -50,7 +59,13 @@ def list_staff(actor: CurrentActor, session: DbSession) -> list[StaffOut]:
 @router.post("", status_code=201)
 def add_staff(body: StaffIn, actor: CurrentActor, session: DbSession) -> StaffOut:
     staff = staff_service.add_staff(
-        session, actor, body.full_name, body.username, body.role, body.temp_password
+        session,
+        actor,
+        body.full_name,
+        body.username,
+        body.role,
+        body.temp_password,
+        body.specialty,
     )
     return _out(staff)
 
@@ -59,7 +74,9 @@ def add_staff(body: StaffIn, actor: CurrentActor, session: DbSession) -> StaffOu
 def change_role(
     staff_id: RecordId, body: RoleIn, actor: CurrentActor, session: DbSession
 ) -> StaffOut:
-    return _out(staff_service.change_role(session, actor, staff_id, body.role))
+    return _out(
+        staff_service.change_role(session, actor, staff_id, body.role, body.specialty)
+    )
 
 
 @router.post("/{staff_id}/deactivate")
@@ -67,3 +84,9 @@ def deactivate(
     staff_id: RecordId, actor: CurrentActor, session: DbSession, clock: ClockDep
 ) -> StaffOut:
     return _out(staff_service.deactivate(session, clock, actor, staff_id))
+
+
+@router.post("/{staff_id}/activate")
+def activate(staff_id: RecordId, actor: CurrentActor, session: DbSession) -> StaffOut:
+    """Pasif personeli yeniden etkinleştirir (BR-16)."""
+    return _out(staff_service.activate(session, actor, staff_id))

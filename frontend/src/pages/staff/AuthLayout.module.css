@@ -1,0 +1,134 @@
+/* Figma S18 · Giriş: canvas zemin, ortada logo ve kart, aralarında 24 px. */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sf-space-6);
+  min-height: 100dvh;
+  padding: var(--sf-space-4);
+  background-color: var(--sf-color-bg-canvas);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+}
+
+/* Marka kutusu 40 px, anahtar ikonu 22 px (Figma "marka"). */
+.mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-size-control-md);
+  height: var(--sf-size-control-md);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-brand-default);
+}
+
+.markIcon {
+  width: 22px;
+  height: 22px;
+  color: var(--sf-color-icon-on-color);
+}
+
+/* Giriş kartı: 440 px, 32 px iç boşluk, öğeler arası 20 px; gölge yok. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-5);
+  width: 100%;
+  max-width: 440px;
+  padding: var(--sf-space-8);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+/* Dar ekranda kart kenara yaklaşır; alanlar daralmasın diye iç boşluk azalır. */
+@media (width < 600px) {
+  .card {
+    padding: var(--sf-space-5);
+  }
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-lg);
+}
+
+.subtitle,
+.note {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+}
+
+.subtitle {
+  font: var(--sf-font-body-md);
+}
+
+.note {
+  font: var(--sf-font-body-sm);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-5);
+}
+
+.link {
+  align-self: flex-start;
+  border-radius: var(--sf-radius-sm);
+  color: var(--sf-color-text-link);
+  font: var(--sf-font-body-md-strong);
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+/* Parola kuralları: 16 px ikon ve 12 px metin; karşılanan kural yeşil. */
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.rule[data-met] {
+  color: var(--sf-color-text-success);
+}
+
+.ruleIcon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

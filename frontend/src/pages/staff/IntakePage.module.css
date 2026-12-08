@@ -6,12 +6,18 @@
   gap: var(--sf-space-6);
 }
 
-/* Geniş ekranda iki sütun (S4): solda km ve şikâyet, sağda fotoğraflar ve teslim. */
+/* Geniş ekranda iki sütun (S4): solda km ve şikâyet (geniş), sağda fotoğraflar ve teslim. */
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sf-space-6);
   align-items: start;
+}
+
+@media (width >= 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr);
+  }
 }
 
 .vehicle {

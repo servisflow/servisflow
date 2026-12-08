@@ -245,6 +245,40 @@ def test_son_aktif_yonetici_409(manager):
 @pytest.mark.req("FR-02")
 def test_olmayan_personel_404(manager):
     assert post(manager, "/api/staff/9999/deactivate").status_code == 404
+    assert post(manager, "/api/staff/9999/activate").status_code == 404
+
+
+@pytest.mark.req("BR-16")
+def test_pasif_personel_etkinlestirilir_ve_yeniden_girer(app, manager):
+    added = add_staff(manager).json()
+    post(manager, f"/api/staff/{added['id']}/deactivate")
+    response = post(manager, f"/api/staff/{added['id']}/activate")
+    assert response.json()["active"] is True
+    assert login(new_client(app), "danisman", GECICI).status_code == 200
+
+
+@pytest.mark.req("FR-02")
+def test_teknisyen_uzmanligi_ve_son_giris_listede(app, manager, clock):
+    body = {
+        "full_name": "Deneme Usta",
+        "username": "usta",
+        "role": "technician",
+        "temp_password": GECICI,
+        "specialty": "Fren ve süspansiyon",
+    }
+    added = post(manager, "/api/staff", body).json()
+    assert added["specialty"] == "Fren ve süspansiyon"
+    assert added["last_login_at"] is None
+    listed = {s["username"]: s for s in manager.get("/api/staff").json()}
+    assert listed["yonetici"]["last_login_at"] == "2026-10-22T07:00:00Z"
+    changed = manager.patch(
+        f"/api/staff/{added['id']}",
+        json={"role": "technician", "specialty": "Motor ve elektrik"},
+        headers=csrf(manager),
+    )
+    assert changed.json()["specialty"] == "Motor ve elektrik"
+    body = {**body, "username": "danisman2", "role": "advisor"}
+    assert post(manager, "/api/staff", body).status_code == 400
 
 
 @pytest.mark.req("FR-02")
@@ -267,7 +301,49 @@ def test_ayarlar_once_bos_sonra_kaydedilen_deger(manager):
     assert manager.get("/api/settings").json() == {
         **AYARLAR,
         "phone": "2125550000",
+        "city_district": None,
+        "legal_name": None,
+        "tax_office": None,
+        "vkn_masked": None,
+        "invoice_prefix": None,
+        "promise_default": "none",
+        "updated_by_name": "Deneme Yönetici",
+        "updated_at": "2026-10-22T07:00:00Z",
+        "next_work_order_number": "2026-0001",
     }
+
+
+FATURA = {
+    "city_district": "İstanbul / Kadıköy",
+    "legal_name": "Deneme Otomotiv Ltd. Şti.",
+    "tax_office": "Kadıköy",
+    "vkn": "4540536920",
+    "invoice_prefix": "SFA",
+    "promise_default": "same_day_18",
+}
+
+
+@pytest.mark.req("BR-20")
+def test_fatura_bilgileri_kaydedilir_vkn_yanitta_maskelidir(manager):
+    body = {**AYARLAR, **FATURA}
+    saved = manager.put("/api/settings", json=body, headers=csrf(manager))
+    assert saved.status_code == 200
+    read = manager.get("/api/settings")
+    assert "4540536920" not in saved.text + read.text
+    assert read.json()["vkn_masked"] == "4•••••••20"
+    assert read.json()["invoice_prefix"] == "SFA"
+    # Maskeli değeri bilen ekran VKN'yi göndermezse kayıtlı VKN kalır.
+    body = {**body, "vkn": None, "legal_name": "Yeni Unvan"}
+    manager.put("/api/settings", json=body, headers=csrf(manager))
+    assert manager.get("/api/settings").json()["vkn_masked"] == "4•••••••20"
+
+
+@pytest.mark.req("BR-20")
+def test_gecersiz_vkn_400_mesajda_numara_yok(manager):
+    body = {**AYARLAR, **FATURA, "vkn": "4540536921"}
+    response = manager.put("/api/settings", json=body, headers=csrf(manager))
+    assert response.status_code == 400
+    assert "4540536921" not in response.text
 
 
 @pytest.mark.req("FR-02")
@@ -345,6 +421,7 @@ def test_denetim_karakterli_servis_bilgisi_400(manager, field, char):
         ("POST", "/api/staff"),
         ("PATCH", "/api/staff/1"),
         ("POST", "/api/staff/1/deactivate"),
+        ("POST", "/api/staff/1/activate"),
         ("GET", "/api/settings"),
         ("PUT", "/api/settings"),
     ],

@@ -90,9 +90,9 @@ export function IntakePage() {
   if (!canCreateIntake(me)) {
     return (
       <>
-        <h1 className={pageStyles.title}>Araç kabulü</h1>
+        <h1 className={pageStyles.pageTitle}>Araç kabulü</h1>
         <p role="alert" className={pageStyles.alert}>
-          Araç kabulünü yalnız danışman ve yönetici yapabilir.
+          Araç kabulünü yalnız danışman ve servis sahibi yapabilir.
         </p>
       </>
     );
@@ -116,7 +116,7 @@ function IntakeLoader({ id }: { id: string }) {
   const open = card.open_work_order;
   return (
     <div className={styles.page}>
-      <h1 className={pageStyles.title}>Araç kabulü</h1>
+      <h1 className={pageStyles.pageTitle}>Araç kabulü</h1>
       <VehicleSummary card={card} />
       {open ? (
         <div role="alert" className={pageStyles.alert}>
@@ -143,6 +143,7 @@ function VehicleSummary({ card }: { card: VehicleCard }) {
       <div className={styles.vehicle}>
         <LicensePlate
           plate={card.plate}
+          size="lg"
           region={card.plate_foreign ? "foreign" : "tr"}
         />
         <div>

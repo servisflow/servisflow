@@ -9,6 +9,8 @@ type SegmentedControlProps<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   size?: "md" | "lg";
+  /** Kabın tam genişliği (ör. pencerede rol seçimi); varsayılan içerik kadar. */
+  fullWidth?: boolean;
 };
 
 /**
@@ -25,9 +27,14 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   size = "md",
+  fullWidth = false,
 }: SegmentedControlProps<T>) {
   return (
-    <fieldset className={styles.group} data-size={size}>
+    <fieldset
+      className={styles.group}
+      data-size={size}
+      data-full-width={fullWidth || undefined}
+    >
       <legend className={styles.legend}>{legend}</legend>
       <div className={styles.options}>
         {options.map((option) => (

@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import event, func, select
 
 from servisflow.api.app import build_app
-from servisflow.api.deps import CSRF_EXEMPT, UNSAFE_METHODS, DbSession
+from servisflow.api.deps import CSRF_EXEMPT, LOCK_IN_ROUTE, UNSAFE_METHODS, DbSession
 from servisflow.repository.db import make_engine, make_session_factory, prepare_database
 from servisflow.repository.models import LoginAttempt, Staff
 from servisflow.services import auth
@@ -225,6 +225,8 @@ def test_durumu_degistiren_her_istek_yazma_kilidiyle_baslar(app, client, factory
         assert "BEGIN IMMEDIATE" not in first_statements("GET", "/api/auth/me")
         wrong = []
         for _, method, path_format in routes:
+            if (method, path_format) in LOCK_IN_ROUTE:
+                continue
             path = re.sub(r"{[^}]+}", "1", path_format)
             opened = first_statements(method, path)
             if set(opened) != {"BEGIN IMMEDIATE"}:
@@ -233,6 +235,9 @@ def test_durumu_degistiren_her_istek_yazma_kilidiyle_baslar(app, client, factory
     finally:
         event.remove(engine, "before_cursor_execute", record)
     assert len(routes) > 10
+    # Kilidi kendisi alan tek yol müşterinin kararıdır; kendi testi
+    # test_api_approvals.py'dedir (imza ve link okuması kilitten önce).
+    assert LOCK_IN_ROUTE == {("POST", "/api/public/links/{token}/decision")}
 
 
 ERRORS = {
