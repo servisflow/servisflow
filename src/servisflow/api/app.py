@@ -31,6 +31,7 @@ from servisflow.api import (
     delivery,
     intake,
     jobs,
+    payments,
     shop,
     staff,
     vehicles,
@@ -347,6 +348,7 @@ def build_app(
     app.include_router(jobs.router)
     app.include_router(approvals.desk)
     app.include_router(approvals.public)
+    app.include_router(payments.router)
     app.include_router(delivery.router)
     if frontend_dist is not None and (frontend_dist / "index.html").is_file():
         _serve_frontend(app, frontend_dist)

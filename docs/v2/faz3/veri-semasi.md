@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.13 taslak · 07.12.2026 · UC-07: `service_slip` teslim alanın imzası, kapatan personel ve sonraki bakımla; fiş değişmez; şema sürümü 8 · ekip incelemesi bekliyor
+> **Durum:** v0.14 taslak · 09.12.2026 · UC-09: `payment` tablosu kodlandı (değişmez, ters kayıt kuralları tetikleyicide); şema sürümü 9
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -261,3 +261,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.11 | 07.12.2026 | UC-01, K9 kararıyla: `shop_settings` için il ve ilçe, unvan, VKN, vergi dairesi, seri öneki (BR-29), teslim sözü varsayılanı (BR-28), son kaydeden ve zamanı; `staff.specialty` (yalnız teknisyen). Kısıt tablosunun iki satırı ve öneri sütunları listesi güncellendi. Şema sürümü 6 |
 | v0.12 | 07.12.2026 | UC-06: `approval_link` anahtarı düz metin saklamaz; `token_hash` (SHA-256) ve `token_seed` (HMAC tohumu), `first_opened_at` ve `last_opened_at` eklendi. `signature` tablosu ve `UPDATE`/`DELETE` tetikleyicileri, `approval.signature_id` ve onay kaydı kısıtları kodlandı. Şema sürümü 7 |
 | v0.13 | 07.12.2026 | UC-07: `service_slip.signature_id` (tekil), `delivered_by_id`, `next_service_km` ve `next_service_date`; teslim alanın adı ve sonraki bakım km'si kısıtları; fişin `UPDATE`/`DELETE` tetikleyicileri. Kapanış çıkış km'sini `odometer_reading`'e `delivery` kaynağıyla yazar. `approval_link.expires_at` UC-13'e kaldı (teslim zamanı fişte durur). Şema sürümü 8 |
+| v0.14 | 09.12.2026 | UC-09: `payment` tablosu kodlandı: yöntem, pozitif kuruş tutar, çek/senette vade, `reverses_id` (tekil) ve zorunlu gerekçe; `UPDATE`/`DELETE` tetikleyicileri; ters kaydın ilk kayıtla aynı iş emri, tutar ve yöntemde olmasını ve ters kaydın ters kaydı yapılmamasını bir `BEFORE INSERT` tetikleyicisi zorlar. Şema sürümü 9 |

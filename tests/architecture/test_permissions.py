@@ -41,6 +41,10 @@ EXPECTED = {
     "close_work_order": {M, A},
     # Matriste satır değil; FR-09: teknisyen kendi iş emrini açar
     "view_work_order": {M, A, T},
+    # Tahsilat alma
+    "record_payment": {M, A},
+    # Tahsilatın ters kaydı
+    "reverse_payment": {M},
 }
 
 

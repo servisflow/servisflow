@@ -27,6 +27,8 @@ class Action(StrEnum):
     VIEW_BOARD = "view_board"
     CLOSE_WORK_ORDER = "close_work_order"
     VIEW_WORK_ORDER = "view_work_order"
+    RECORD_PAYMENT = "record_payment"
+    REVERSE_PAYMENT = "reverse_payment"
 
 
 _ALL = frozenset(Role)
@@ -47,6 +49,10 @@ PERMISSIONS: dict[Action, frozenset[Role]] = {
     # Matriste satır değildir: FR-09'a göre teknisyen kendi iş emrini açar;
     # yönetici ve danışman iş emrini zaten yönetir.
     Action.VIEW_WORK_ORDER: _ALL,
+    # Tahsilatı danışman alır; yanlış tahsilatın ters kaydını yalnız servis
+    # sahibi yapar (BR-18, UC-09 3a).
+    Action.RECORD_PAYMENT: _DESK,
+    Action.REVERSE_PAYMENT: _MANAGER,
 }
 
 

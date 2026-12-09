@@ -52,6 +52,17 @@ def to_kurus(try_amount: Decimal) -> int:
     return _scaled(try_amount, 0, MAX_PRICE_TRY, PRICE_INVALID) * 100
 
 
+MAX_PAYMENT_TRY = 10_000_000
+PAYMENT_INVALID = (
+    "Tahsilat tutarı 0'dan büyük olmalı ve en fazla 2 ondalık içermelidir."
+)
+
+
+def payment_kurus(try_amount: Decimal) -> int:
+    """Tahsilat tutarını kuruşa çevirir; tam kuruş ve 0'dan büyük (BR-17)."""
+    return _scaled(try_amount, 2, MAX_PAYMENT_TRY, PAYMENT_INVALID)
+
+
 def to_x100(value: Decimal) -> int:
     """Miktarı yüzde birlik tamsayıya çevirir (1,5 -> 150); 0,01–1.000 (BR-02)."""
     return _scaled(value, 2, MAX_QUANTITY, QUANTITY_INVALID)
