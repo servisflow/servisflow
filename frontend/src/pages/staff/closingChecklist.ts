@@ -1,6 +1,7 @@
 import type { DeliveryOut } from "../../api/delivery";
 import { STATUS_LABELS } from "../../labels";
 import { formatKm } from "./useVehicleCard";
+import { parseNumber } from "./workOrderFormat";
 
 /**
  * Kapanış kontrolü (KT-3): maddeler tablonun sırasıyla. Ekran yalnız gösterir;
@@ -27,17 +28,24 @@ export const MISSING_LABELS: Record<ChecklistItem, string> = {
   receiver: "teslim alan imzası",
 };
 
-// Türkçe yazım: nokta binlikleri ayırır ("84.270"); başka işaret yoktur.
-const KM_PATTERN = /^(\d{1,3}(\.\d{3})+|\d+)$/;
 export const KM_MAX = 2_000_000;
 
-/** Km alanının değeri; boşsa null, yazım yanlışsa NaN. */
+/**
+ * Km alanının değeri; boşsa null, yazım yanlışsa NaN. Okuma ortak Türkçe sayı
+ * okuyucusundadır (`parseNumber`): "0.500" gibi belirsiz yazım reddedilir.
+ * Km tam sayıdır; ondalık ya da güvenli tam sayı sınırını aşan değer NaN olur
+ * (aşırı uzun sayı JSON'da null'a dönüşmesin diye).
+ */
 export function parseKm(text: string): number | null {
-  const value = text.trim();
-  if (value === "") {
+  const parsed = parseNumber(text);
+  if (!parsed.ok || parsed.value.includes(".")) {
+    return NaN;
+  }
+  if (parsed.value === "") {
     return null;
   }
-  return KM_PATTERN.test(value) ? Number(value.replaceAll(".", "")) : NaN;
+  const km = Number(parsed.value);
+  return Number.isSafeInteger(km) ? km : NaN;
 }
 
 export function closingChecklist(

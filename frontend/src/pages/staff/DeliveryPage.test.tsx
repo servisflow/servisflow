@@ -318,3 +318,60 @@ describe("Teslim bağlantıları [FR-14, FR-15, FR-32]", () => {
     ).toHaveTextContent("99.200 km ya da 12.03.2027");
   });
 });
+
+describe("Kapanış inceleme bulguları [BR-14, KT-3]", () => {
+  it("imza penceresinde Enter kapanışı göndermez", async () => {
+    stubCanvas();
+    const user = userEvent.setup();
+    const fetchMock = mockApi({
+      ...ME,
+      [`GET ${PATH}`]: () => json(200, READY),
+      [`POST ${CLOSE}`]: () => json(200, DELIVERED),
+    });
+    renderAt("/is-emirleri/7/teslim");
+    await user.type(
+      await screen.findByLabelText(/^Çıkış km/, { selector: "input" }),
+      "84.270",
+    );
+    await sign(user);
+    await user.click(screen.getByRole("button", { name: "Yeniden imzala" }));
+    const dialog = screen.getByRole("dialog", { name: "Teslim alan imzası" });
+    await user.type(
+      within(dialog).getByLabelText(/Teslim alanın adı soyadı/),
+      "x{Enter}",
+    );
+    expect(sentRequest(fetchMock, "POST", CLOSE)).toBeUndefined();
+  });
+
+  it("yazım hatalı km yazarken hata görünür kalır", async () => {
+    const user = userEvent.setup();
+    mockApi({ ...ME, [`GET ${PATH}`]: () => json(200, READY) });
+    renderAt("/is-emirleri/7/teslim");
+    const next = await screen.findByLabelText(/^Sonraki bakım km/, {
+      selector: "input",
+    });
+    await user.type(next, "99,200");
+    expect(next).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Km'yi rakamla yazın (ör. 84.270).")).toBeVisible();
+  });
+
+  it("adresteki kimlik 07 olsa da kapanıştan sonra fiş görünür", async () => {
+    stubCanvas();
+    const user = userEvent.setup();
+    mockApi({
+      ...ME,
+      ["GET /api/work-orders/07/delivery"]: () => json(200, READY),
+      [`POST ${CLOSE}`]: () => json(200, DELIVERED),
+    });
+    renderAt("/is-emirleri/07/teslim");
+    await user.type(
+      await screen.findByLabelText(/^Çıkış km/, { selector: "input" }),
+      "84.270",
+    );
+    await sign(user);
+    await user.click(closeButton());
+    expect(
+      await screen.findByRole("heading", { name: "Servis fişi · 2026-0412" }),
+    ).toBeVisible();
+  });
+});

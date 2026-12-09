@@ -61,8 +61,14 @@ function useDelivery(id: string) {
       active = false;
     };
   }, [id, attempt]);
+  // Yanıt yalnız hâlâ açık olan iş emrine yazılır; adresteki kimlik ("07")
+  // korunur. Başka iş emrine geçildiyse geç gelen yanıt yok sayılır.
   const apply = (view: DeliveryOut) =>
-    setLoaded({ kind: "loaded", id: String(view.work_order_id), view });
+    setLoaded((previous) =>
+      previous.id === id && Number(id) === view.work_order_id
+        ? { kind: "loaded", id, view }
+        : previous,
+    );
   const current: Loaded = loaded.id === id ? loaded : { kind: "loading", id };
   return { loaded: current, apply, reload: () => setAttempt((n) => n + 1) };
 }
@@ -248,80 +254,83 @@ function ClosingForm({
   }
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate>
-      <Columns view={view}>
-        <Card
-          padding="lg"
-          title="Kapanış kontrolü"
-          subtitle="Hepsi tamamlanmadan iş kapatılamaz"
-        >
-          <ul className={styles.checklist}>
-            {rows.map((row) => (
-              <ChecklistItem
-                key={row.item}
-                row={row}
-                view={view}
-                onSign={() => setSigning(true)}
+    <>
+      <form className={styles.form} onSubmit={submit} noValidate>
+        <Columns view={view}>
+          <Card
+            padding="lg"
+            title="Kapanış kontrolü"
+            subtitle="Hepsi tamamlanmadan iş kapatılamaz"
+          >
+            <ul className={styles.checklist}>
+              {rows.map((row) => (
+                <ChecklistItem
+                  key={row.item}
+                  row={row}
+                  view={view}
+                  onSign={() => setSigning(true)}
+                />
+              ))}
+            </ul>
+          </Card>
+          <Card
+            padding="lg"
+            title="Servis fişi"
+            subtitle="Onaylı kalemlerden üretilir; teslimde kilitlenir"
+          >
+            <SlipLines view={view} totals={view.totals} />
+          </Card>
+          <Card
+            padding="lg"
+            title="Çıkış km ve sonraki bakım"
+            subtitle="Sonraki bakım isteğe bağlıdır; fişte ve araç kartında görünür"
+          >
+            <div className={styles.fields}>
+              <TextField
+                label="Çıkış km"
+                inputMode="numeric"
+                required
+                value={kmText}
+                onChange={(event) => setKmText(event.target.value)}
+                helper={`Giriş km: ${formatKm(view.km_in)}`}
+                liveErrorText={
+                  Number.isNaN(kmOut) ? KM_TEXT_INVALID : undefined
+                }
+                errorText={errors.fields.km_out}
               />
-            ))}
-          </ul>
-        </Card>
-        <Card
-          padding="lg"
-          title="Servis fişi"
-          subtitle="Onaylı kalemlerden üretilir; teslimde kilitlenir"
-        >
-          <SlipLines view={view} totals={view.totals} />
-        </Card>
-        <Card
-          padding="lg"
-          title="Çıkış km ve sonraki bakım"
-          subtitle="Sonraki bakım isteğe bağlıdır; fişte ve araç kartında görünür"
-        >
-          <div className={styles.fields}>
-            <TextField
-              label="Çıkış km"
-              inputMode="numeric"
-              required
-              value={kmText}
-              onChange={(event) => setKmText(event.target.value)}
-              helper={`Giriş km: ${formatKm(view.km_in)}`}
-              errorText={
-                Number.isNaN(kmOut) ? KM_TEXT_INVALID : errors.fields.km_out
-              }
-            />
-            <TextField
-              label="Sonraki bakım km"
-              inputMode="numeric"
-              value={nextKmText}
-              onChange={(event) => setNextKmText(event.target.value)}
-              helper="Çıkış km'sinden büyük olmalı"
-              errorText={
-                Number.isNaN(nextKm)
-                  ? KM_TEXT_INVALID
-                  : errors.fields.next_service_km
-              }
-            />
-            <DateTimeField
-              kind="date"
-              label="Sonraki bakım tarihi"
-              value={nextDate}
-              onChange={(event) => setNextDate(event.target.value)}
-              helper="Teslim gününden sonra olmalı"
-              errorText={errors.fields.next_service_date}
-            />
-          </div>
-        </Card>
-      </Columns>
-      <div className={styles.actionBar}>
-        <ActionMessage missing={missing} general={errors.general} />
-        <Button
-          type="submit"
-          label="İşi kapat ve teslim et"
-          loading={sending}
-          disabled={missing.length > 0 || formInvalid}
-        />
-      </div>
+              <TextField
+                label="Sonraki bakım km"
+                inputMode="numeric"
+                value={nextKmText}
+                onChange={(event) => setNextKmText(event.target.value)}
+                helper="Çıkış km'sinden büyük olmalı"
+                liveErrorText={
+                  Number.isNaN(nextKm) ? KM_TEXT_INVALID : undefined
+                }
+                errorText={errors.fields.next_service_km}
+              />
+              <DateTimeField
+                kind="date"
+                label="Sonraki bakım tarihi"
+                value={nextDate}
+                onChange={(event) => setNextDate(event.target.value)}
+                helper="Teslim gününden sonra olmalı"
+                errorText={errors.fields.next_service_date}
+              />
+            </div>
+          </Card>
+        </Columns>
+        <div className={styles.actionBar}>
+          <ActionMessage missing={missing} general={errors.general} />
+          <Button
+            type="submit"
+            label="İşi kapat ve teslim et"
+            loading={sending}
+            disabled={missing.length > 0 || formInvalid}
+          />
+        </div>
+      </form>
+      {/* Pencere formun dışındadır: içindeki Enter kapanışı göndermez. */}
       {signing && (
         <ReceiverDialog
           initialName={receiver?.name ?? ""}
@@ -332,7 +341,7 @@ function ClosingForm({
           }}
         />
       )}
-    </form>
+    </>
   );
 }
 
