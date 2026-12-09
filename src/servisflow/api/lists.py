@@ -18,9 +18,14 @@ from servisflow.api.deps import (
     require_desk,
 )
 from servisflow.api.workorders import TEXT_LIMIT
-from servisflow.repository.codes import CustomerKind, PaymentStatus
 from servisflow.services import lists
-from servisflow.services.vehicles import format_phone, format_plate, mask_phone
+from servisflow.services.lists import PaymentStatus
+from servisflow.services.vehicles import (
+    CustomerKind,
+    format_phone,
+    format_plate,
+    mask_phone,
+)
 from servisflow.services.workflow import Status
 
 router = APIRouter(
