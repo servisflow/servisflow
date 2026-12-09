@@ -18,8 +18,8 @@ from servisflow.api.deps import (
     require_desk,
 )
 from servisflow.api.workorders import TEXT_LIMIT
-from servisflow.repository.codes import PaymentMethod, PaymentStatus
 from servisflow.services import payments
+from servisflow.services.payments import PaymentMethod, PaymentStatus
 
 router = APIRouter(
     prefix="/api", tags=["payments"], dependencies=[Depends(require_desk)]
