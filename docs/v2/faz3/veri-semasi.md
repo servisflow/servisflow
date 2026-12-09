@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.14 taslak · 09.12.2026 · UC-09: `payment` tablosu kodlandı (değişmez, ters kayıt kuralları tetikleyicide); şema sürümü 9
+> **Durum:** v0.15 taslak · 10.12.2026 · UC-11: müşteri izinlerinin zamanı, kampanya izni ve `consent_change`; şema sürümü 10
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -204,7 +204,8 @@ Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'de
 |---|---|---|
 | `staff` | Rol değeri; kullanıcı adının tekilliği ve uzunluğu; ad uzunluğu; uzmanlık yalnız teknisyende ve 1–50 karakter | FR-02 |
 | `staff_session` | Anahtar özetinin tekilliği; bitiş zamanının başlangıçtan sonra olması | ADR-016, NFR-14 |
-| `customer` | Telefon biçimi; müşteri türü; ad uzunluğu | BR-06, BR-07 |
+| `customer` | Telefon biçimi; müşteri türü; ad uzunluğu. İletişim izninin zamanı (`contact_consent_at`), kampanya izni ve zamanı (`campaign_consent`, `campaign_consent_at`) | BR-06, BR-07 |
+| `consent_change` | İzin değişim geçmişi: tür (`contact` / `campaign`), yeni değer, değiştiren, zaman (UC-11 4a) | BR-06 |
 | `vehicle` | Normalize plakanın tekilliği, uzunluğu ve karakterleri (Latin büyük harf ve rakam); şasi numarasının uzunluğu, karakterleri (I, O ve Q yok) ve tekilliği; marka, model ve renk uzunluğu; model yılı aralığı | BR-04, BR-05, FR-04 |
 | `odometer_reading`, `intake` | Km aralığı | BR-08 |
 | `intake` | Beyan; şikâyet, teslim edenin adı ve km gerekçesi uzunluğu | BR-08, FR-05 |
@@ -262,3 +263,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.12 | 07.12.2026 | UC-06: `approval_link` anahtarı düz metin saklamaz; `token_hash` (SHA-256) ve `token_seed` (HMAC tohumu), `first_opened_at` ve `last_opened_at` eklendi. `signature` tablosu ve `UPDATE`/`DELETE` tetikleyicileri, `approval.signature_id` ve onay kaydı kısıtları kodlandı. Şema sürümü 7 |
 | v0.13 | 07.12.2026 | UC-07: `service_slip.signature_id` (tekil), `delivered_by_id`, `next_service_km` ve `next_service_date`; teslim alanın adı ve sonraki bakım km'si kısıtları; fişin `UPDATE`/`DELETE` tetikleyicileri. Kapanış çıkış km'sini `odometer_reading`'e `delivery` kaynağıyla yazar. `approval_link.expires_at` UC-13'e kaldı (teslim zamanı fişte durur). Şema sürümü 8 |
 | v0.14 | 09.12.2026 | UC-09: `payment` tablosu kodlandı: yöntem, pozitif kuruş tutar, çek/senette vade, `reverses_id` (tekil) ve zorunlu gerekçe; `UPDATE`/`DELETE` tetikleyicileri; ters kaydın ilk kayıtla aynı iş emri, tutar ve yöntemde olmasını ve ters kaydın ters kaydı yapılmamasını bir `BEFORE INSERT` tetikleyicisi zorlar. Şema sürümü 9 |
+| v0.15 | 10.12.2026 | UC-11: `customer`'a izin zamanları ve kampanya izni; `consent_change` tablosu. Şema sürümü 10 |
