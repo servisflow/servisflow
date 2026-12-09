@@ -56,6 +56,8 @@ export const SYNTHETIC_CARD: VehicleCard = {
   deferred_lines: [],
   last_reading: null,
   open_work_order: null,
+  next_service_km: null,
+  next_service_date: null,
 };
 /** Boş atölye panosu: kolonlarda iş yok (FR-08). Danışmanın ilk ekranı panodur. */
 export const EMPTY_BOARD = {

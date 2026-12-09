@@ -78,12 +78,23 @@ function CardHeader({ card }: { card: VehicleCard }) {
                   : "Kayıt yok"
               }
             />
+            <Fact term="Sonraki bakım" value={nextService(card)} />
           </dl>
         </div>
         <IntakeAction card={card} />
       </div>
     </section>
   );
+}
+
+/** Son teslimde girilen sonraki bakım km'si ve tarihi (BR-26, FR-32). */
+function nextService(card: VehicleCard) {
+  const parts = [
+    card.next_service_km !== null && formatKm(card.next_service_km),
+    card.next_service_date !== null &&
+      card.next_service_date.split("-").reverse().join("."),
+  ].filter((part) => part !== false);
+  return parts.length > 0 ? parts.join(" ya da ") : "Girilmedi";
 }
 
 /** Kabul başlatma; açık iş emri varken ikinci kabul açılmaz (BR-08). */

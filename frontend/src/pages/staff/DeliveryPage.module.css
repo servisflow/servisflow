@@ -1,0 +1,208 @@
+/* Teslim ve kapanış (Figma S6 31:2533, İmza penceresi 31:3065). */
+
+.page,
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+/* Pattern/WorkOrderHeader, compact: plaka, araç ve sahibi, durum. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-3) var(--sf-space-4);
+  padding: var(--sf-space-3) var(--sf-space-5);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.headerTitle {
+  flex: 1;
+  min-width: 200px;
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-sm);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sf-space-6);
+  align-items: start;
+}
+
+@media (width >= 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+  min-width: 0;
+}
+
+/* Pattern/ClosingChecklist ve Pattern/ChecklistItem. */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-3);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-feedback-warning-bg);
+}
+
+.item[data-done] {
+  background-color: transparent;
+}
+
+.marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-size-icon-lg);
+  height: var(--sf-size-icon-lg);
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-feedback-warning-fg);
+  color: var(--sf-color-text-on-color);
+}
+
+.item[data-done] .marker {
+  background-color: var(--sf-color-bg-success-default);
+}
+
+.markerIcon {
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+}
+
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 160px;
+}
+
+.itemTitle {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.itemMeta {
+  color: var(--sf-color-feedback-warning-fg);
+  font: var(--sf-font-body-sm);
+}
+
+.item[data-done] .itemMeta {
+  color: var(--sf-color-text-secondary);
+}
+
+.note {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sf-space-4);
+  align-items: start;
+}
+
+/* ActionBar: neden kapatılamadığını söyleyen mesaj ve ana eylem. */
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-4) var(--sf-space-5);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.actionError,
+.actionReady {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sf-space-2);
+  min-width: 200px;
+  margin: 0;
+  font: var(--sf-font-body-md-strong);
+}
+
+.actionError {
+  color: var(--sf-color-text-danger);
+}
+
+.actionReady {
+  color: var(--sf-color-text-secondary);
+}
+
+.actionIcon {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.dialogText {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}
+
+.hint {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.signature {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  margin: 0;
+}
+
+.signatureImage {
+  width: 100%;
+  max-width: 360px;
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+/* Fiş yazdırılırken yan sütun ve düğmeler kâğıda çıkmaz. */
+@media print {
+  .side,
+  .printAction {
+    display: none;
+  }
+}

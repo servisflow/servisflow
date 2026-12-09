@@ -8,11 +8,12 @@ açık CHECK kısıtıyla yazılır. Kod değerlerinin listesi `codes.py`'den ge
 """
 
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from sqlalchemy import (
     DDL,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -473,13 +474,18 @@ class Signature(Base):
     signed_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
-_SIGNATURE_TRIGGERS = [
-    DDL(
-        f"CREATE TRIGGER signature_no_{verb.lower()} BEFORE {verb} ON signature"
-        " BEGIN SELECT RAISE(ABORT, 'signature is immutable'); END"
-    )
-    for verb in ("UPDATE", "DELETE")
-]
+def _immutable(table: str) -> list[DDL]:
+    """Tablodaki `UPDATE` ve `DELETE` deyimini reddeden iki tetikleyici."""
+    return [
+        DDL(
+            f"CREATE TRIGGER {table}_no_{verb.lower()} BEFORE {verb} ON {table}"
+            f" BEGIN SELECT RAISE(ABORT, '{table} is immutable'); END"
+        )
+        for verb in ("UPDATE", "DELETE")
+    ]
+
+
+_SIGNATURE_TRIGGERS = _immutable("signature")
 for _trigger in _SIGNATURE_TRIGGERS:
     event.listen(Signature.__table__, "after_create", _trigger)
 
@@ -535,7 +541,15 @@ class Approval(Base):
 
 
 class ServiceSlip(Base):
-    """Kapanışta üretilen servis fişi; toplamlar anlık kopyadır (BR-14)."""
+    """Kapanışta üretilen servis fişi (BR-14, BR-26, FR-14).
+
+    Toplamlar kapanış anındaki onaylı kalemlerin anlık kopyasıdır; kalemler
+    kapanıştan sonra değişmez, fiş onları okur. Teslim alanın imzası fişe
+    bağlıdır (BR-22, ADR-021). Fiş değiştirilemez ve silinemez; iki
+    tetikleyici `UPDATE` ve `DELETE` deyimini reddeder (`_SLIP_TRIGGERS`).
+    Sonraki bakım isteğe bağlıdır; km'si çıkış km'sinden büyüktür (BR-26).
+    Tarihin teslim gününden sonra olduğunu servis denetler (İstanbul günü).
+    """
 
     __tablename__ = "service_slip"
     __table_args__ = (
@@ -553,17 +567,34 @@ class ServiceSlip(Base):
             " AND typeof(total_kurus) = 'integer'",
             name="ck_slip_amounts",
         ),
+        CheckConstraint(
+            _length("received_by_name", 1, 100), name="ck_slip_received_by_name"
+        ),
+        CheckConstraint(
+            "next_service_km IS NULL OR (typeof(next_service_km) = 'integer'"
+            f" AND next_service_km > km_out AND next_service_km <= {MAX_KM})",
+            name="ck_slip_next_service_km",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"), unique=True)
+    signature_id: Mapped[int] = mapped_column(ForeignKey("signature.id"), unique=True)
+    delivered_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
     km_out: Mapped[int]
     received_by_name: Mapped[str] = mapped_column(String(100))
     declaration_accepted: Mapped[bool]
     total_net_kurus: Mapped[int]
     total_vat_kurus: Mapped[int]
     total_kurus: Mapped[int]
+    next_service_km: Mapped[int | None]
+    next_service_date: Mapped[date | None] = mapped_column(Date)
     delivered_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+_SLIP_TRIGGERS = _immutable("service_slip")
+for _trigger in _SLIP_TRIGGERS:
+    event.listen(ServiceSlip.__table__, "after_create", _trigger)
 
 
 class LoginAttempt(Base):

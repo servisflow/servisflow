@@ -11,6 +11,12 @@ type TextFieldProps = Omit<
   label: string;
   helper?: string;
   errorText?: string;
+  /**
+   * Formun o anki değerden hesapladığı hata (ör. yazım). Alan değişince
+   * gizlenmez; değer düzelince form onu kaldırır. Gönderimden gelen hata
+   * `errorText`'tedir ve alan değişince gizlenir.
+   */
+  liveErrorText?: string;
   size?: "md" | "lg";
   leadingIcon?: LucideIcon;
   trailingIcon?: LucideIcon;
@@ -29,6 +35,7 @@ export function TextField({
   label,
   helper,
   errorText,
+  liveErrorText,
   size = "md",
   leadingIcon: LeadingIcon,
   trailingIcon: TrailingIcon,
@@ -38,7 +45,12 @@ export function TextField({
   onChange,
   ...rest
 }: TextFieldProps) {
-  const { ref, error, dismiss } = useFieldError<HTMLInputElement>(errorText);
+  const {
+    ref,
+    error: submitError,
+    dismiss,
+  } = useFieldError<HTMLInputElement>(errorText);
+  const error = liveErrorText ?? submitError;
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-message`;

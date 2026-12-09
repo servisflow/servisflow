@@ -212,7 +212,7 @@ def finding_out(view: FindingView) -> FindingOut:
     return FindingOut(**vars(view))
 
 
-def _line(view: workorders.LineView) -> LineOut:
+def line_out(view: workorders.LineView) -> LineOut:
     line = view.line
     return LineOut(
         id=line.id,
@@ -260,7 +260,7 @@ def _out(view: workorders.WorkOrderView, records) -> WorkOrderOut:
         technician_id=work_order.technician_id,
         technician_name=view.technician_name,
         findings=[finding_out(finding) for finding in view.findings],
-        lines=[_line(line) for line in view.lines],
+        lines=[line_out(line) for line in view.lines],
         totals=TotalsOut(
             approved=_amounts(totals.approved),
             proposed=_amounts(totals.proposed),

@@ -1,6 +1,6 @@
 # Faz 3 · Mimari seçenekler ve teknik kararlar
 
-> **Durum:** v0.9 taslak · 07.12.2026 · UC-06: ADR-011'e anahtar değişimi, "Linki göster", kilitsiz red ve istek sınırı; ADR-013'e onay isteğini geri çekme ve karar turu (D6) · ekip incelemesi bekliyor
+> **Durum:** v0.10 taslak · 07.12.2026 · UC-07: ADR-021'de teslim imzası kodlandı, servis fişi de değişmez; ADR-022'ye `expires_at` notu · ekip incelemesi bekliyor
 >
 > Karar kayıtları v1'deki gibi Nygard'ın ADR biçiminin sadeleştirilmiş hâlidir: bağlam, karar, reddedilen seçenek, sonuç. v1'in ADR-001 – ADR-008'i ([v1 Faz 3 Raporu](../../Faz3_Raporu.md), Bölüm 2.2) iş kuralları için geçerlidir; v2'de değişenler aşağıda "güncelleme" olarak yazıldı, yeni kararlar ADR-009'dan devam eder. Fonksiyon imzaları ve API yolları [servis-arayuzleri.md](servis-arayuzleri.md)'de, tablolar [veri-semasi.md](veri-semasi.md)'de.
 
@@ -110,7 +110,7 @@ Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a
 *Reddedilen seçenekler:* (1) Yalnız PDF üretmek: UBL-TR olmadan fatura e-Fatura ya da e-Arşiv sayılmaz. (2) Bir entegratörün test ortamına bağlanmak: hesap ve sözleşme ister, testler dış ağa bağımlı olur. (3) GİB portalına doğrudan bağlanmak: özel entegrasyon izni ister. (4) Numarayı gönderimde atamak: Hata'dan sonra numara değişir ve taslak ile PDF numarasız kalır.
 *Sonuç:* UBL-TR belgesini GİB şemasıyla doğrulayan test (NFR-16); `TestModeProvider`'ın ağa çıkmadığını denetleyen test; gerçek bir entegratör sonradan yalnız yeni bir `InvoiceProvider` uygulamasıdır. Varsayımlar gereksinimler Bölüm 8'dedir.
 
-**ADR-021 · İmzanın alınması ve saklanması.** *Durum:* Link onayında kodlandı (UC-06); kabul ve teslim imzası öneri.
+**ADR-021 · İmzanın alınması ve saklanması.** *Durum:* Link onayında (UC-06) ve teslimde (UC-07) kodlandı; kabul imzası öneri.
 *Bağlam:* Kabulde, link onayında ve teslimde çizilen imza zorunlu (BR-22). İmza kanıttır; değişmemeli ve gizli bilgi taşımamalı. *Karar:*
 - **Alma:** `SignaturePad` bileşeni `canvas` üzerinde parmak, kalem ve fareyle çizer; "Temizle" vardır. Boş alanla gönderim kapalıdır. Klavye kullanıcısı için alanın yanında ad ve beyan metni vardır (NFR-10).
 - **Biçim ve sınır:** istemci PNG gönderir. Sunucu Pillow ile açar, gerçek biçimi içerikten PNG değilse reddeder. En büyük boyut 1200 × 400 piksel ve 200 KB'tır. Sunucu görüntüyü bütün meta veriyi atarak yeniden kodlar (ADR-012 ile aynı yol).
@@ -118,7 +118,7 @@ Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a
 - **Değişmezlik:** imzanın güncelleme ya da silme yolu yoktur. SQLite tetikleyicisi `signature` tablosundaki `UPDATE` ve `DELETE` deyimini reddeder. İmza yalnız yetkili personele ve ilgili link anahtarına açılır.
 
 *Reddedilen seçenekler:* (1) SVG: içinde betik taşıyabilir; temizlemesi PNG'den zor. (2) Çizgi noktalarını JSON saklamak: gösterim için ayrı çizici ister; kanıt değeri PNG'den yüksek değil. (3) Nitelikli elektronik imza: imza cihazı ve sertifika sağlayıcısı ister; kapsam dışı. (4) Dosya sisteminde saklamak: ADR-012'deki gerekçelerle.
-*Sonuç:* Meta verinin silindiğini, boyut sınırını ve tetikleyiciyi denetleyen testler. Kalan risk: çizilen imzanın hukuki kanıt değeri ıslak ya da elektronik imzayla aynı değildir.
+*Güncelleme (UC-07, 07.12.2026):* teslim imzası `service_slip.signature_id` ile fişe bağlıdır ve fiş, geçiş ve km okumasıyla aynı işlemde yazılır. Teslim imzası personel yolundan gelir; PNG temizliği istek başında alınan yazma kilidi altındadır (link onayındaki gibi kilitten önce değil), çünkü yol oturum ve CSRF ister. Servis fişi de değişmez: `service_slip` tablosundaki `UPDATE` ve `DELETE` tetikleyiciyle reddedilir (BR-14, BR-16). *Sonuç:* Meta verinin silindiğini, boyut sınırını ve tetikleyiciyi denetleyen testler. Kalan risk: çizilen imzanın hukuki kanıt değeri ıslak ya da elektronik imzayla aynı değildir.
 
 **ADR-022 · Teslimden sonra müşteri linki.** *Durum:* Öneri.
 *Bağlam:* Araç sahibi teslimden sonra özeti ve faturayı linkten görmeli (S22). Onay eylemleri teslimde kapanmalı. ADR-011'de link teslimde geçersizleşiyordu (BR-11 değişti). *Karar:*
@@ -129,7 +129,7 @@ Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a
 - Her okuma `last_opened_at` değerini, ilk okuma `first_opened_at` değerini yazar. Personel ekranı aynı yolu çağırmaz; böylece açılma zamanı yalnız müşteriyi gösterir.
 
 *Reddedilen seçenekler:* (1) Teslimde yeni bir özet linki üretmek: iki link araç sahibini karıştırır, BR-11'in tek link kuralıyla çelişir. (2) Linki süresiz açık tutmak: fatura ve kişisel veri süresiz açıkta kalır. (3) Linki teslimde kapatmak: S22 ekranı kullanılamaz.
-*Sonuç:* Süre sınırını (29 gün 23 saat, 30 gün 1 saniye) ve iptalde hemen kapanmayı denetleyen API testleri. Kalan risk: link anahtarına sahip kişi 30 gün boyunca maskesiz numaralı PDF'i açar. Güvenlik risk değerlendirmesine bu risk eklenmeli.
+*Not (UC-07, 07.12.2026):* kapanış `expires_at` yazmaz. Teslim zamanı servis fişinde (`delivered_at`) durur ve değişmez; 30 günlük süre UC-13'te bu zamandan hesaplanır, böylece aynı bilgi iki yerde tutulmaz. UC-13 kodlanana kadar teslim edilmiş iş emrinin linki genel mesajı verir (UC-06'daki `open_link`). İptalde hemen kapanma zaten `open_link`'tedir. *Sonuç:* Süre sınırını (29 gün 23 saat, 30 gün 1 saniye) ve iptalde hemen kapanmayı denetleyen API testleri. Kalan risk: link anahtarına sahip kişi 30 gün boyunca maskesiz numaralı PDF'i açar. Güvenlik risk değerlendirmesine bu risk eklenmeli.
 
 ## 5. Kodlama planı
 
@@ -157,3 +157,4 @@ Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a
 | v0.7 | 06.12.2026 | ADR-019, depo dışındaki biçimsel modelin bulgularına göre düzeldi. "İlk sonucu döner" yalnız kaydedilmiş anahtar içindir; reddedilmiş anahtar yeniden değerlendirilir, yoksa "Yeniden dene" hiç başarılı olamazdı. Öğe atama kimliği taşır. Sunucu çalışan sayacı duraklatır. "Yeniden dene" öğeyi kuyruğun sonuna alır. Sayaç öğelerinin sırası açık karar olarak yazıldı. Modelin kuralları (Ç1 – Ç6, Y1) ve onları zorlayacak testler eklendi |
 | v0.8 | 07.12.2026 | UC-06: ADR-011 güncellendi; link anahtarı düz metin saklanmaz, sunucunun gizli anahtarıyla tohumdan türetilir ve veritabanında özeti durur (görev tanımındaki güvenlik kuralı; eski metin FR-11 için düz metni seçmişti). ADR-021'in imza tablosu, tetikleyicileri ve PNG temizliği link onayında kodlandı |
 | v0.9 | 07.12.2026 | UC-06 incelemesinin bulgularıyla: ADR-010'da geçiş sayısı 17 oldu (Onay bekliyor → Teşhis). ADR-011: link sunucunun bugünkü gizli anahtarına bağlıdır, anahtar değişince eski linkler hemen kapanır; "Linki göster" eklendi; anahtar dosyası tek adımda ve 0600 izinle oluşur; geçersiz link kilitsiz reddedilir; müşteri yollarında istek sınırı vardır (eski metin anahtarı yalnız sonraki "Onay iste"de yeniliyordu). ADR-013: kararlar önerilen kalemlerle tam eşleşir; onay isteği geri çekilebilir; karar tura bağlıdır (D6) |
+| v0.10 | 07.12.2026 | UC-07: ADR-021 teslim imzasında kodlandı ve servis fişinin değişmezlik tetikleyicileri eklendi. ADR-022'ye not: kapanış `approval_link.expires_at` yazmaz; süre UC-13'te fişteki teslim zamanından hesaplanır (aynı bilgi iki yerde tutulmaz) |
