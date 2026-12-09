@@ -11,6 +11,7 @@ maskelenir (`main._MaskLinkTokens`).
 
 import binascii
 from base64 import b64decode
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -34,7 +35,9 @@ from servisflow.services.approvals import (
     LineKind,
 )
 from servisflow.services.errors import ValidationError
+from servisflow.services.payments import PaymentStatus
 from servisflow.services.photos import SIGNATURE_INVALID
+from servisflow.services.workflow import Status
 
 desk = APIRouter(
     prefix="/api", tags=["approvals"], dependencies=[Depends(require_desk)]
@@ -113,6 +116,14 @@ class CustomerViewOut(BaseModel):
     decision_open: bool
     approved_total_kurus: int
     offer_round: int | None
+    status: Status
+    promised_at: datetime | None
+    delivered_at: datetime | None
+    next_service_km: int | None
+    next_service_date: date | None
+    paid_kurus: int
+    balance_kurus: int
+    payment_status: PaymentStatus
 
 
 class CustomerDecisionOut(BaseModel):
@@ -188,7 +199,7 @@ def show_link(
     actor: CurrentActor,
     link_key: LinkKeyDep,
 ) -> ApprovalRequestOut:
-    """ "Linki göster": durum değişmez; anahtar değiştiyse link yenilenir."""
+    """ "Durum linki": link yoksa üretilir; durum değişmez (FR-29)."""
     prepared = approvals.show_link(
         session, clock, actor, work_order_id, link_key, str(request.base_url)
     )
@@ -272,10 +283,16 @@ def customer_decision(
     responses={200: {"content": {"image/jpeg": {}}}},
 )
 def customer_photo(
-    token: str, photo_id: RecordId, session: DbSession, link_key: LinkKeyDep
+    token: str,
+    photo_id: RecordId,
+    session: DbSession,
+    clock: ClockDep,
+    link_key: LinkKeyDep,
 ) -> Response:
     return Response(
-        content=approvals.photo_bytes_for_link(session, link_key, token, photo_id),
+        content=approvals.photo_bytes_for_link(
+            session, link_key, token, photo_id, clock.now()
+        ),
         media_type="image/jpeg",
         headers={"Cache-Control": "private, no-store"},
     )
