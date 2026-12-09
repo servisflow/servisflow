@@ -438,6 +438,7 @@ def _new_customer(clock: Clock, owner: NewCustomer) -> Customer:
         phone=_for_field("owner.phone", normalize_phone, owner.phone),
         kind=CustomerKind(owner.kind),
         contact_consent=owner.contact_consent,
+        contact_consent_at=clock.now(),
         created_at=clock.now(),
     )
 

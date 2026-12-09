@@ -31,7 +31,7 @@ export const METHOD_LABELS: Record<PaymentMethod, string> = {
 };
 
 /** KT-4 sonucu; renk tek bilgi değildir, durum metinle de yazılır. */
-const STATUS: Record<
+export const PAYMENT_STATUS: Record<
   PaymentStatus,
   { label: string; tone: "neutral" | "success" | "warning" | "danger" }
 > = {
@@ -117,7 +117,7 @@ function PaymentDetails({
   canReverse: boolean;
 }) {
   const { balance } = data;
-  const status = STATUS[balance.status];
+  const status = PAYMENT_STATUS[balance.status];
   return (
     <Card padding="lg" title="Tahsilat">
       <KeyValueList>

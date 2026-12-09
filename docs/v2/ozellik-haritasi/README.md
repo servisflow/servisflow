@@ -1,6 +1,6 @@
 # Özellik haritası
 
-> **Durum:** v0.18 taslak · 07.12.2026 · UC-07 PR'ı: `teslim-ve-kapanis` v0.1; `is-emri-ve-pano` v0.8, `arac-bulma-ve-kayit` v0.8, `ek-is-onayi` v0.3; diğer özellik dosyalarını use case PR'ları yazar
+> **Durum:** v0.19 taslak · 10.12.2026 · UC-11 PR'ı: `listeler-ve-musteri-karti` v0.1 çalışan uygulamadan
 >
 > Bu klasör, ServisFlow'un kullanıcıya görünen davranışını doğrulamanın kaynağıdır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#36-özellik-haritası), Bölüm 3.6). Uygulamayı sürmeden önce bu dizini oku. Sonra ilgili özellik dosyasını tarif olarak kullan.
 
@@ -15,6 +15,7 @@
 | [teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md) | UC-05 | v0.5: işlerim, iş detayı, KT-2 hataları, fotoğraf olmayan dosya, kırmızı ve yeşil bulgu, fiyatsız işçilik ve parça önerisi, danışmanın görünümü, önerili "Ek iş yok" ve "İşler bitti" reddi, parça bekleme, işler bitti ve başka teknisyenin işi sürülür. Gerçek telefon kamerası, Onay bekliyor'da bulgu ve fiyat gönderme denemesi erişilemedi. |
 | [ek-is-onayi](ek-is-onayi.md) | UC-06 | v0.2: geri çekme, eski tur, Linki göster, istek sınırı; fiyatsız öneride kapalı Onay iste, hazır mesaj ve Metni kopyala, müşteri sayfası, kalem kararları ve onaylanan toplam, imza alt sayfası, Kararınız alındı, onay kayıtları, telefonla karar, hepsi ertelenince Onay bekliyor, iptal edilmiş ve bilinmeyen link sürülür. Erişilemedi: WhatsApp bağlantısını açmak, arayüzden ikinci gönderim (API ile sürüldü). Teslim edilmiş iş emrinin linki [teslim-ve-kapanis](teslim-ve-kapanis.md)'te sürülür. |
 | [teslim-ve-kapanis](teslim-ve-kapanis.md) | UC-07 | v0.3: "Teslim et", tahsilat kartı ve ters kayıt (UC-09 tahsilat kısmı), kapanış kontrolü (KT-3) ve eksik maddeler, çıkış km sınırı, sonraki bakım reddi, teslim alan imzası penceresi, kapanış ve veritabanı okuması, servis fişi ve imzası, iş emri sayfasında "Servis fişi", araç kartında ertelenen işler ve sonraki bakım, teslimden sonra link, ikinci kapanış ve teknisyen sürülür. Erişilemedi: eş zamanlı iki kapanış ve yarıda kalan kapanış (API testleriyle), Teslime hazır olmayan iş emrinde ekran, kâğıda yazdırma. |
+| [listeler-ve-musteri-karti](listeler-ve-musteri-karti.md) | UC-11 | v0.1: menü, iş emri, araç ve müşteri listeleri, süzgeçler, sayfalama, boş durum, müşteri kartı, izin değişimi ve geçmişi, teknisyenin erişimi. Erişilemedi: ikinci sayfa (demo verisi az), TCKN/VKN (fatura kısmı). |
 | `ortak-akislar` | Tümü | Yazılmadı. Ana akışın bütün adımları kodlanınca yazılır. |
 
 ## Temel ön koşullar
@@ -103,3 +104,4 @@ Dosyanın sonunda `Değişiklik geçmişi` tablosu vardır. Haritaya kod ayrınt
 | v0.16 | 07.12.2026 | UC-06 PR'ı: `ek-is-onayi` v0.1 çalışan uygulamadan yazıldı; `is-emri-ve-pano` v0.6 (Özet kartında Onay iste, Onay bekliyor artık erişilebilir, şema sürümü 7) |
 | v0.17 | 07.12.2026 | `ek-is-onayi` v0.2 (geri çekme ve Teşhis'e dönüş, eski sayfanın kararı, Linki göster, tek dokunuşluk imza, istek sınırı, tek kalemli bulgu, geçersiz link sayfası), `is-emri-ve-pano` v0.7 |
 | v0.18 | 07.12.2026 | UC-07 PR'ı: `teslim-ve-kapanis` v0.1 çalışan uygulamadan yazıldı; `is-emri-ve-pano` v0.8 (Teslim et ve Servis fişi bağlantısı, şema sürümü 8), `arac-bulma-ve-kayit` v0.8 (kartta Sonraki bakım; ertelenen kalem satırı sürüldü), `ek-is-onayi` v0.3 (teslim edilmiş iş emrinin linki sürüldü) |
+| v0.19 | 10.12.2026 | UC-11 PR'ı: `listeler-ve-musteri-karti` v0.1 çalışan uygulamadan yazıldı |
