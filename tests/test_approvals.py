@@ -560,24 +560,46 @@ def _attempts(shop, token):
 
 
 @pytest.mark.req("NFR-05")
-@pytest.mark.parametrize("case", ["bilinmeyen", "iptal", "teslim"])
-def test_gecersiz_iptal_ve_teslim_edilmis_link_ayni_yaniti_alir(shop, case):
-    """Teslimden sonra onay eylemleri kapanır (BR-11); iptalde link hemen
-    geçersizleşir. Her durumda yalnız genel mesaj döner."""
+@pytest.mark.parametrize("case", ["bilinmeyen", "iptal", "teslim-31-gun"])
+def test_gecersiz_iptal_ve_suresi_gecmis_link_ayni_yaniti_alir(shop, case):
+    """İptalde link hemen, teslimden 30 gün sonra geçersizleşir (BR-11).
+    Her durumda yalnız genel mesaj döner."""
     token = shop.token()
     if case == "bilinmeyen":
         token = "b" * 43
     else:
-        status = {"iptal": "cancelled", "teslim": "delivered"}[case]
+        status = {"iptal": "cancelled", "teslim-31-gun": "delivered"}[case]
+        closed = shop.clock.now() - timedelta(days=31 if status == "delivered" else 0)
         shop.session.execute(
             update(WorkOrder)
             .where(WorkOrder.id == shop.order.id)
-            .values(status=status, closed_at=shop.clock.now(), cancel_reason="x")
+            .values(status=status, closed_at=closed, cancel_reason="x")
         )
     for attempt in _attempts(shop, token):
         with pytest.raises(NotFoundError) as info:
             attempt()
         assert str(info.value) == approvals.LINK_INVALID
+
+
+@pytest.mark.req("FR-30")
+@pytest.mark.req("BR-11")
+@pytest.mark.parametrize(("days", "readable"), [(29, True), (30, True), (31, False)])
+def test_teslimden_sonra_30_gun_ozet_acik_karar_kapali(shop, days, readable):
+    token = shop.token()
+    shop.session.execute(
+        update(WorkOrder)
+        .where(WorkOrder.id == shop.order.id)
+        .values(status="delivered", closed_at=shop.clock.now() - timedelta(days=days))
+    )
+    if not readable:
+        with pytest.raises(NotFoundError):
+            approvals.customer_view(shop.session, shop.clock, KEY, token)
+        return
+    view = approvals.customer_view(shop.session, shop.clock, KEY, token)
+    assert (view.status, view.decision_open) == ("delivered", False)
+    assert view.delivered_at is not None
+    with pytest.raises(NotFoundError):
+        shop.submit(token)
     assert shop.count(Approval) == 0
 
 
@@ -667,10 +689,13 @@ def test_ilk_ve_son_acilma_zamani_kaydedilir(shop):
 @pytest.mark.req("BR-11")
 @pytest.mark.parametrize("status", ["cancelled", "delivered"])
 def test_kapanmis_is_emrinin_linki_acilinca_hicbir_sey_yazilmaz(shop, status):
-    """4a: kapanmış iş emrinin linki açılma zamanı da yazmaz; aynı işlemde
-    devam eden çağıran da değişiklik görmez."""
+    """4a: iptal edilmiş ya da teslimden 30 günden çok geçmiş iş emrinin linki
+    açılma zamanı da yazmaz; aynı işlemde devam eden çağıran da değişiklik
+    görmez (BR-11)."""
     token = shop.token()
     _status(shop.session, shop.order, status)
+    shop.order.closed_at = shop.clock.now() - timedelta(days=31)
+    shop.session.flush()
     with pytest.raises(NotFoundError):
         approvals.customer_view(shop.session, shop.clock, KEY, token)
     link = shop.session.scalar(select(ApprovalLink))

@@ -121,12 +121,12 @@ export function ApprovalActions({
   );
 }
 
-/** Onay istenecek kalem varsa "Onay iste"; yoksa linki olan açık iş emrinde "Linki göster". */
+/** Onay istenecek kalem varsa "Onay iste"; yoksa açık iş emrinde "Durum linki" (FR-29). */
 function approvalMode(detail: WorkOrderOut, proposedCount: number) {
   if (proposedCount > 0 && REQUEST_STATUSES.has(detail.status)) {
     return "request";
   }
-  if (detail.has_approval_link && !CLOSED_STATUSES.has(detail.status)) {
+  if (!CLOSED_STATUSES.has(detail.status)) {
     return "link";
   }
   return undefined;
@@ -224,7 +224,7 @@ function ShowLinkButton({
       <Button
         variant="secondary"
         icon={Link2}
-        label="Linki göster"
+        label={detail.has_approval_link ? "Linki göster" : "Durum linki"}
         loading={busy}
         onClick={show}
       />

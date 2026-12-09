@@ -26,6 +26,7 @@ import type { Decision } from "../../labels";
 import { formatKurus } from "../staff/workOrderFormat";
 import styles from "./ApprovalPage.module.css";
 import { SignatureSheet } from "./SignatureSheet";
+import { DeliverySummary, StatusPage } from "./StatusPages";
 
 /** Sayfanın üstündeki duyuru: gönderimden sonra teşekkür ya da çakışma mesajı. */
 type Notice = { kind: "thanks" } | { kind: "conflict"; message: string };
@@ -129,6 +130,13 @@ export function ApprovalPage() {
     case "invalid":
       return <InvalidLink message={screen.message} shop={screen.shop} />;
     case "ready":
+      // Teslimden sonra özet (S22); karar yoksa durum sayfası (S10).
+      if (screen.view.status === "delivered") {
+        return <DeliverySummary view={screen.view} />;
+      }
+      if (!screen.view.decision_open && !screen.notice) {
+        return <StatusPage view={screen.view} />;
+      }
       return (
         <CustomerApproval
           token={token}

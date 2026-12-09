@@ -74,6 +74,14 @@ const VIEW: CustomerView = {
   decision_open: true,
   approved_total_kurus: 54_000,
   offer_round: 3,
+  status: "awaiting_approval",
+  promised_at: "2026-12-10T13:00:00Z",
+  delivered_at: null,
+  next_service_km: null,
+  next_service_date: null,
+  paid_kurus: 0,
+  balance_kurus: 54_000,
+  payment_status: "unpaid",
 };
 
 /** Kararlardan sonraki görünüm: ön balata onaylı, arka ertelendi. */
@@ -318,19 +326,60 @@ describe("Müşteri onay sayfası [UC-06, FR-12]", () => {
     expect(send).toBeEnabled();
   });
 
-  it("karar bekleyen iş yoksa kayıtlı kararlar salt okunur görünür", async () => {
-    mockApi({ [`GET ${VIEW_PATH}`]: () => json(200, DECIDED) });
-    await openPage();
+  it("karar bekleyen iş yoksa durum sayfası gelir [UC-13, FR-29]", async () => {
+    mockApi({
+      [`GET ${VIEW_PATH}`]: () =>
+        json(200, { ...DECIDED, status: "in_progress" }),
+    });
+    renderAt("/l/tok-1");
+    await screen.findByRole("heading", { name: "Aracınız işlemde" });
 
     expect(
-      screen.getByText(/Şu anda karar vermeniz gereken bir iş yok/),
+      screen.getByRole("heading", { name: "Aracınız işlemde" }),
     ).toBeVisible();
-    expect(card("Bulgu 2").getByText("Ertelendi")).toBeVisible();
+    expect(screen.getByText(/Tahmini teslim:/)).toBeVisible();
+    expect(
+      screen.getByRole("group", { name: "Aracınızın durumu" }),
+    ).toBeVisible();
+    expect(screen.getByText("Ertelediğiniz işler")).toBeVisible();
     expect(
       screen.queryByRole("button", { name: /^Onayla:/ }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Onayla ve imzala" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("teslimden sonra özet gelir; onay düğmesi yok [UC-13, FR-30]", async () => {
+    mockApi({
+      [`GET ${VIEW_PATH}`]: () =>
+        json(200, {
+          ...DECIDED,
+          status: "delivered",
+          delivered_at: "2026-12-10T15:00:00Z",
+          next_service_km: 99_200,
+          next_service_date: "2027-03-12",
+          paid_kurus: 54_000,
+          balance_kurus: 0,
+          payment_status: "paid",
+        }),
+    });
+    renderAt("/l/tok-1");
+    await screen.findByRole("heading", { name: "Aracınız teslim edildi" });
+
+    expect(
+      screen.getByRole("heading", { name: "Aracınız teslim edildi" }),
+    ).toBeVisible();
+    expect(screen.getByText("Yapılan işler")).toBeVisible();
+    expect(screen.getByText("Ödendi")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Sonraki bakım: 99.200 km ya da 12.03.2027, hangisi önce gelirse.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByText(/Faturanız hazırlanıyor/)).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: /^Onayla/ }),
     ).not.toBeInTheDocument();
   });
 });
