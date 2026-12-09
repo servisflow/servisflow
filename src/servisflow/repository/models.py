@@ -35,6 +35,7 @@ from .codes import (
     FindingColor,
     LineKind,
     OdometerSource,
+    PaymentMethod,
     PhotoAngle,
     PromiseDefault,
     Role,
@@ -595,6 +596,64 @@ class ServiceSlip(Base):
 _SLIP_TRIGGERS = _immutable("service_slip")
 for _trigger in _SLIP_TRIGGERS:
     event.listen(ServiceSlip.__table__, "after_create", _trigger)
+
+
+class Payment(Base):
+    """Tahsilat ve ters kaydı (BR-17, BR-18, KT-4).
+
+    Kayıt değiştirilemez ve silinemez (`_PAYMENT_TRIGGERS`). Yanlış tahsilat
+    ters kayıtla düzeltilir: ters kayıt aynı tablodadır, `reverses_id` ilk
+    kayda bağlıdır ve tekildir (bir tahsilatın en çok bir ters kaydı). Ters
+    kaydın tutarı, yöntemi ve iş emri ilk kaydınkiyle aynıdır; ters kaydın ters
+    kaydı yapılmaz. Bu iki kural `_PAYMENT_REVERSAL_TRIGGER`'dadır.
+    """
+
+    __tablename__ = "payment"
+    __table_args__ = (
+        CheckConstraint(_in("method", PaymentMethod), name="ck_payment_method"),
+        CheckConstraint(
+            "typeof(amount_kurus) = 'integer' AND amount_kurus > 0",
+            name="ck_payment_amount",
+        ),
+        CheckConstraint(
+            f"method <> '{PaymentMethod.CHEQUE_BOND}' OR due_date IS NOT NULL",
+            name="ck_payment_due_date",
+        ),
+        CheckConstraint(
+            "(reverses_id IS NULL) = (reason IS NULL)", name="ck_payment_reason"
+        ),
+        CheckConstraint(
+            "reason IS NULL OR " + _length("reason", 1, 200),
+            name="ck_payment_reason_length",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"))
+    method: Mapped[str] = mapped_column(String(20))
+    amount_kurus: Mapped[int]
+    due_date: Mapped[date | None] = mapped_column(Date)
+    reverses_id: Mapped[int | None] = mapped_column(
+        ForeignKey("payment.id"), unique=True
+    )
+    reason: Mapped[str | None] = mapped_column(String(200))
+    recorded_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    recorded_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+_PAYMENT_TRIGGERS = _immutable("payment")
+_PAYMENT_REVERSAL_TRIGGER = DDL(
+    "CREATE TRIGGER payment_reversal_rules BEFORE INSERT ON payment"
+    " WHEN NEW.reverses_id IS NOT NULL BEGIN"
+    " SELECT RAISE(ABORT, 'payment reversal mismatch') WHERE NOT EXISTS ("
+    " SELECT 1 FROM payment AS original WHERE original.id = NEW.reverses_id"
+    " AND original.reverses_id IS NULL"
+    " AND original.work_order_id = NEW.work_order_id"
+    " AND original.amount_kurus = NEW.amount_kurus"
+    " AND original.method = NEW.method); END"
+)
+for _trigger in (*_PAYMENT_TRIGGERS, _PAYMENT_REVERSAL_TRIGGER):
+    event.listen(Payment.__table__, "after_create", _trigger)
 
 
 class LoginAttempt(Base):
