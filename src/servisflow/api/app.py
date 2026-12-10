@@ -26,6 +26,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
 
 from servisflow.api import (
+    appointments,
     approvals,
     auth,
     delivery,
@@ -353,6 +354,7 @@ def build_app(
     app.include_router(payments.router)
     app.include_router(invoices.router)
     app.include_router(invoices.public)
+    app.include_router(appointments.router)
     app.include_router(lists.router)
     app.include_router(lists.customers)
     app.include_router(delivery.router)

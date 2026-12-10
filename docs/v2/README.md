@@ -17,7 +17,7 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 
 | Faz | Belge | İçerik | Durum |
 |---|---|---|---|
-| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları (K1 – K9), roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-5, KT-5a), FR, NFR, veri kapsamı, terimler | v0.9 taslak |
+| Faz 1 | [gereksinimler.md](faz1/gereksinimler.md) | Problem ve senaryo, kapsam kararları (K1 – K9), roller ve yetkiler, iş kuralları ve karar tabloları (KT-1 – KT-5, KT-5a), FR, NFR, veri kapsamı, terimler | v0.10 taslak |
 | Faz 1 | [use-case-ler.md](faz1/use-case-ler.md) | 14 use case ve diyagram | v0.6 taslak |
 | Faz 1 | [izlenebilirlik.md](faz1/izlenebilirlik.md) | Hikâye → UC → FR → BR → NFR → ekran → özellik dosyası, karar tablosu ve değişmez | v0.5 |
 | Faz 1 | [ekip-ve-roller.md](faz1/ekip-ve-roller.md) | Ekip, roller, v1'den devam eden use case sahipliği, katkı ilkeleri | v0.2 taslak |
@@ -29,8 +29,8 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 32 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.6 taslak |
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
 | Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-022, kodlama planı | v0.11 taslak |
-| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.16 taslak |
-| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.22 taslak |
+| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.17 taslak |
+| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.23 taslak |
 | Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.4 · 6 kayıt |
 
 Henüz yazılmayanlar: Faz 4–5 belgeleri.
@@ -41,7 +41,7 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 
 | Belge | İçerik | Durum |
 |---|---|---|
-| [README.md](ozellik-haritasi/README.md) | 10 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.21 taslak |
+| [README.md](ozellik-haritasi/README.md) | 11 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.22 taslak |
 | [giris-ve-personel.md](ozellik-haritasi/giris-ve-personel.md) | UC-01: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları ve personel yönetimi; erişilemeyen yollar | v0.9 taslak |
 | [arac-bulma-ve-kayit.md](ozellik-haritasi/arac-bulma-ve-kayit.md) | UC-02: genel arama, boş sonuç, sınırda kesilen sonuç, hızlı kayıt ve ardından kabul formu, tireli plaka, alan hataları, aynı plaka, araç kartı ve sonraki bakım, danışman ve teknisyen hesabı; erişilemeyen yollar | v0.8 taslak |
 | [arac-kabulu.md](ozellik-haritasi/arac-kabulu.md) | UC-03: kayıttan ve karttan kabul, eksik açı, fotoğraf olmayan dosya, beyan, kabul ve iş emri sayfası, açık iş emri, teknisyen; erişilemeyen yollar | v0.5 taslak |
@@ -52,6 +52,7 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 | [listeler-ve-musteri-karti.md](ozellik-haritasi/listeler-ve-musteri-karti.md) | UC-11: iş emri, araç ve müşteri listeleri, süzgeçler, sayfalama, müşteri kartı ve izinler; erişilemeyen yollar | v0.1 taslak |
 | [musteri-durum-sayfasi.md](ozellik-haritasi/musteri-durum-sayfasi.md) | UC-13: Durum linki, durum sayfası, teslim özeti ve fatura bağlantısı, linkin 30 günü; erişilemeyen yollar | v0.2 taslak |
 | [fatura.md](ozellik-haritasi/fatura.md) | UC-09: fatura kartı, alıcı ve TCKN/VKN denetimi, taslak, test modunda gönderim, Hata ve düzeltme, Faturalar listesi ve detayı, PDF ve UBL-TR, müşteri linkinde fatura; erişilemeyen yollar | v0.1 taslak |
+| [randevular.md](ozellik-haritasi/randevular.md) | UC-08: gün ve hafta görünümü, yeni randevu, aynı gün ikinci randevu, Gelmedi, Geldi · Kabul başlat, açık iş emri, hazır mesaj; erişilemeyen yollar | v0.1 taslak |
 
 ## UX süreci belgeleri
 
