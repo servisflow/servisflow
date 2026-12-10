@@ -114,3 +114,26 @@ class AppointmentStatus(StrEnum):
     EXPECTED = "expected"
     ARRIVED = "arrived"
     NO_SHOW = "no_show"
+
+
+class SyncKind(StrEnum):
+    """Telefon kuyruğundaki öğe türleri (BR-23, ADR-019). Durum geçişi bu
+    türlerden biri değildir: geçiş çevrimdışı yapılamaz (Ç4)."""
+
+    FINDING = "finding"
+    TIMER_START = "timer_start"
+    TIMER_PAUSE = "timer_pause"
+    DONE = "done"
+
+
+class SyncResult(StrEnum):
+    SAVED = "saved"
+    REJECTED = "rejected"
+
+
+class SyncReason(StrEnum):
+    """Red nedeni (KT-5): atama değişti, durum izin vermiyor, iş kuralı."""
+
+    REASSIGNED = "reassigned"
+    STATUS = "status"
+    RULE = "rule"

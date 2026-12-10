@@ -263,6 +263,7 @@ def _upload_max(photo_count: int) -> int:
 UPLOAD_BODY_MAX = {
     intake.create_intake: _upload_max(INTAKE_MAX_PHOTOS),
     jobs.add_finding: _upload_max(findings.MAX_PHOTOS),
+    jobs.apply_sync_item: _upload_max(findings.MAX_PHOTOS),
 }
 
 
@@ -308,10 +309,15 @@ def _serve_frontend(app: FastAPI, dist: Path) -> None:
     if (dist / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
+    worker = dist / "sw.js"
+
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str) -> FileResponse:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(404)
+        # Uygulama kabuğunun service worker'ı (ADR-019): kökten sunulur.
+        if path == "sw.js" and worker.is_file():
+            return FileResponse(worker, media_type="text/javascript")
         return FileResponse(index)
 
 

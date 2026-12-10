@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { fetchCheckItems, type CheckItemOut } from "../../api/catalog";
+import { syncManager } from "../../sync/manager";
 import { ApiError, errorMessage } from "../../api/client";
 import {
   addFinding,
@@ -58,6 +59,7 @@ export function FindingForm({ job, onSaved }: { job: JobOut; onSaved: Apply }) {
   );
   const [formError, setFormError] = useState<string>();
   const [saved, setSaved] = useState(false);
+  const [queued, setQueued] = useState(false);
   const [saving, setSaving] = useState(false);
   const required = color !== undefined && NEEDS_EVIDENCE.has(color);
 
@@ -66,21 +68,33 @@ export function FindingForm({ job, onSaved }: { job: JobOut; onSaved: Apply }) {
     setErrors({});
     setFormError(undefined);
     setSaved(false);
+    setQueued(false);
     const data = new FormData();
     data.set("color", color ?? "");
     data.set("note", note);
     if (checkItem) data.set("check_item_id", checkItem);
     photos.forEach((photo) => data.append("photos", photo));
     setSaving(true);
-    try {
-      const next = await addFinding(job.id, data);
+    const reset = () => {
       setColor(undefined);
       setNote("");
       setCheckItem("");
       setPhotos([]);
+    };
+    try {
+      if (!navigator.onLine) throw new ApiError(0, "Çevrimdışı");
+      const next = await addFinding(job.id, data);
+      reset();
       setSaved(true);
       onSaved(next);
     } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 0) {
+        // Çevrimdışı: bulgu fotoğraflarıyla kuyruğa girer (BR-23, UC-14).
+        await queueFinding(job, color, note, checkItem, photos);
+        reset();
+        setQueued(true);
+        return;
+      }
       const error = splitError(failure, FINDING_FIELDS);
       if (error.field) {
         setErrors({ [error.field]: error.message });
@@ -157,6 +171,11 @@ export function FindingForm({ job, onSaved }: { job: JobOut; onSaved: Apply }) {
         {saved && (
           <p role="status" className={pageStyles.muted}>
             Bulgu kaydedildi.
+          </p>
+        )}
+        {queued && (
+          <p role="status" className={pageStyles.muted}>
+            Bulgu telefonda saklandı; bağlantı gelince gönderilecek.
           </p>
         )}
         <div className={pageStyles.actions}>
@@ -437,4 +456,25 @@ function CheckItemPicker({
       )}
     </div>
   );
+}
+
+/** Kuyruğa giren bulgu; sunucu KT-2'yi gönderimde denetler (KT-5 sütun 4). */
+function queueFinding(
+  job: JobOut,
+  color: FindingColor | undefined,
+  note: string,
+  checkItem: string,
+  photos: File[],
+) {
+  const fields: Record<string, string> = { color: color ?? "", note };
+  if (checkItem) fields.check_item_id = checkItem;
+  const summary = note.trim() || (color ? FINDING_COLOR_LABELS[color] : "");
+  return syncManager.enqueue({
+    workOrderId: job.id,
+    assignmentId: job.assignment_id,
+    kind: "finding",
+    label: `Bulgu: ${summary}${photos.length ? ` · ${photos.length} fotoğraf` : ""}`,
+    fields,
+    photos,
+  });
 }

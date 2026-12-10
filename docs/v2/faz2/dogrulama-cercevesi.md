@@ -1,6 +1,6 @@
 # Faz 2 · Doğrulama çerçevesi
 
-> **Durum:** v0.18 taslak · 10.12.2026 · UC-09: TCKN ve VKN satırının izin listesi fatura tablolarıyla genişledi · ekip incelemesi bekliyor
+> **Durum:** v0.19 taslak · 10.12.2026 · UC-14: Bölüm 3.7'deki çevrimdışı kuyruk testleri kodlandı · ekip incelemesi bekliyor
 >
 > Bu belge ServisFlow v2'nin test ve doğrulama çerçevesini tanımlar. Çerçeveyi kodlamadan önce belirleriz. Tek tek test senaryolarını bu belgeye yazmayız. Çerçeve, Lauren Tan'ın (poteto) yaklaşımına ve pstack'e dayanır (Bölüm 2). [test-plani.md](test-plani.md) ve [kalite-kapilari.md](kalite-kapilari.md) bu belgeye göre sadeleşti (Bölüm 5).
 
@@ -304,15 +304,15 @@ Modelin saf yöntemde bulduğu 2 hata yolu UC-06'da test olarak yeniden üretili
 | Ç6. Sayaç yalnız atanan teknisyende ve izin veren durumda çalışır. | BR-24 |
 | Y1. Bağlantı sürdükçe her bekleyen öğe sonunda kaydedilir ya da nedeniyle reddedilir (canlılık). | FR-28 |
 
-UC-14'te kuralları zorlayacak testler (öneri):
+UC-14'te kuralları zorlayan testler (kodlandı: `tests/test_sync.py`, `frontend/src/sync/syncQueue.test.ts`, `frontend/src/pages/staff/JobSync.test.tsx`):
 
 - `test_apply_item_same_key_twice_one_effect` (Ç1): aynı anahtar 2 kez gelir; 1 bulgu kaydedilir.
 - `test_apply_item_rejected_key_resent_is_not_success` (Ç3): reddedilen anahtar yeniden gelir; sonuç yine reddir, "kaydedildi" değildir.
 - `test_apply_item_uses_server_state_not_client_view` (Ç2): öğe eski atamayı ve eski durumu taşır; sunucu kendi kaydına göre reddeder.
 - `test_apply_item_from_previous_assignment_rejected` (Ç5): iş başka teknisyene geçer ve geri döner; eski atama kimlikli öğe reddedilir.
 - `test_reassign_and_cancel_pause_running_timer` (Ç6): atama değişince ve iptalde çalışan sayaç durur.
-- `test_sync_item_kind_has_no_status_change` (Ç4): durum geçişi türünde öğe 422 ile reddedilir.
-- Ön yüzde `syncQueue.test.ts` (Ç3, Y1): yalnız "kaydedildi" yanıtı öğeyi kuyruktan çıkarır; "Yeniden dene" öğeyi kuyruğun sonuna alır; "Telefondan sil" onaysız silmez.
+- `test_sync_item_kind_has_no_status_change` (Ç4): öğe türlerinde durum geçişi yoktur; durum geçişi türünde öğe API'de alan hatası (400) alır (`test_api_ogesi_ve_is_yaniti`).
+- Ön yüzde `syncQueue.test.ts` (Ç3, Y1): yalnız "kaydedildi" yanıtı öğeyi kuyruktan çıkarır; reddedilen öğe kuyruğu durdurmaz; ağ hatasında öğe kalır ve aynı anahtarla yeniden gider; "Yeniden dene" öğeyi güncel atamayla kuyruğun sonuna alır. `JobSync.test.tsx`: "Telefondan sil" onaysız silmez.
 
 ### 3.8. İnsanın görevi
 
@@ -397,3 +397,4 @@ Aşağıdaki değişiklikler 04.12.2026'da uygulandı.
 | v0.16 | 07.12.2026 | UC-06: link yanıtı kuralının zorlayanı onay servisi ve API testleri oldu (`photo_bytes_for_link` `approvals.py`'ye taşındı). D3 ve D4 için kural satırı ve `prove_rules` bozuk örneği (koşulsuz yazma) eklendi. Bölüm 3.7'deki iki test sıralı ve eş zamanlı biçimiyle yazıldı; D5'in testleri adlandırıldı |
 | v0.17 | 07.12.2026 | UC-06 incelemesinin bulgularıyla: kural tablosuna D6 satırı eklendi (karar gördüğü teklif içindir; Onay bekliyor'da kalem değişmez; `prove_rules` `fiyat-dondurma` ve `karar-turu`). Denetim karakteri satırı Unicode `Cf`'yi de kapsar (`bicim-karakteri`). Yazma kilidi satırı kilidi kendisi alan linkten karar yolunu ve testini yazar. Bölüm 3.7: model onay isteğini geri çekme ve fiyat değiştirmeyle genişledi; D6 ve TLC sonucu eklendi |
 | v0.18 | 10.12.2026 | UC-09: kural tablosundaki TCKN ve VKN satırının izin listesine `billing_party` ve `invoice`'taki satıcı ve alıcı kopyası girdi (gönderilen fatura değişmez; kimlik üretim anının kopyasıdır) |
+| v0.19 | 10.12.2026 | UC-14: Bölüm 3.7'de ADR-019'un testleri öneriden kodlanan testlere geçti; Ç4'ün API sonucu 400 (uygulamanın doğrulama hatası) olarak düzeldi; "Telefondan sil" onayı ön yüz bileşen testindedir |

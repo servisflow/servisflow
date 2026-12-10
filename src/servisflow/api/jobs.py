@@ -23,7 +23,8 @@ from servisflow.api.workorders import (
     TransitionIn,
     finding_out,
 )
-from servisflow.services import findings, workorders
+from servisflow.services import findings, sync, workorders
+from servisflow.services.sync import SyncKind, SyncReason, SyncResult
 from servisflow.services.vehicles import format_plate
 from servisflow.services.workorders import (
     ApprovalStatus,
@@ -63,6 +64,7 @@ class JobLineOut(BaseModel):
     quantity_x100: int
     unit: str
     approval_status: ApprovalStatus
+    done: bool
 
 
 class JobOut(BaseModel):
@@ -82,6 +84,9 @@ class JobOut(BaseModel):
     history: list[HistoryOut]
     transitions: list[Status]
     findings_open: bool
+    assignment_id: int
+    timer_running_since: datetime | None
+    timer_seconds: int
 
 
 class ProposalIn(BaseModel):
@@ -121,12 +126,16 @@ def _job(session, clock, actor, work_order_id: int) -> JobOut:
                 quantity_x100=line.quantity_x100,
                 unit=line.unit,
                 approval_status=ApprovalStatus(line.approval_status),
+                done=line.done_at is not None,
             )
             for line in view.lines
         ],
         history=[HistoryOut(**vars(entry)) for entry in view.history],
         transitions=view.transitions,
         findings_open=view.findings_open,
+        assignment_id=work_order.assignment_id,
+        timer_running_since=view.timer.running_since,
+        timer_seconds=view.timer.seconds,
     )
 
 
@@ -217,3 +226,50 @@ def propose_line(
         ),
     )
     return _job(session, clock, actor, line.work_order_id)
+
+
+class SyncOutcomeOut(BaseModel):
+    key: str
+    result: SyncResult
+    reason: SyncReason | None
+    message: str | None
+
+
+@router.post("/sync-items")
+def apply_sync_item(
+    session: DbSession,
+    clock: ClockDep,
+    actor: CurrentActor,
+    key: Annotated[str, Form(min_length=8, max_length=36)],
+    kind: Annotated[SyncKind, Form()],
+    work_order_id: Annotated[int, Form(ge=1)],
+    assignment_id: Annotated[int, Form(ge=0)],
+    sequence: Annotated[int, Form(ge=0)],
+    client_time: Annotated[datetime, Form()],
+    color: Annotated[str | None, Form(max_length=COLOR_LIMIT)] = None,
+    note: Annotated[str | None, Form(max_length=NOTE_LIMIT)] = None,
+    check_item_id: Annotated[int | None, Form(ge=1)] = None,
+    line_id: Annotated[int | None, Form(ge=1)] = None,
+    photos: Annotated[list[UploadFile] | None, File()] = None,
+) -> SyncOutcomeOut:
+    """Telefon kuyruğunun öğesi (UC-14, KT-5). Yanıt her zaman 200'dür;
+    sonuç gövdededir: kaydedildi ya da nedeniyle reddedildi."""
+    outcome = sync.apply_item(
+        session,
+        clock,
+        actor,
+        sync.SyncInput(
+            key=key,
+            kind=kind,
+            work_order_id=work_order_id,
+            assignment_id=assignment_id,
+            sequence=sequence,
+            client_time=client_time,
+            color=color,
+            note=note,
+            check_item_id=check_item_id,
+            photos=tuple(upload.file for upload in photos or []),
+            line_id=line_id,
+        ),
+    )
+    return SyncOutcomeOut(**vars(outcome))

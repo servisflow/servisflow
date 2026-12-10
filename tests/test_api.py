@@ -397,6 +397,7 @@ def spa_client(factory, clock, tmp_path):
     (dist / "assets").mkdir(parents=True)
     (dist / "index.html").write_text("<!doctype html><title>SF</title>", "utf-8")
     (dist / "assets" / "app.js").write_text("console.log(1)", "utf-8")
+    (dist / "sw.js").write_text("self.addEventListener('fetch', () => {})", "utf-8")
     return TestClient(build_app(factory, clock, dist), base_url="https://testserver")
 
 
@@ -413,6 +414,14 @@ def test_on_yuz_dosyalari_ve_api_404(spa_client):
     response = spa_client.get("/api/yok")
     assert response.status_code == 404 and response.json().keys() == {"message"}
     assert spa_client.get("/api").status_code == 404
+
+
+@pytest.mark.req("BR-23")
+def test_service_worker_kokten_javascript_olarak_sunulur(spa_client):
+    response = spa_client.get("/sw.js")
+    assert response.headers["content-type"].startswith("text/javascript")
+    assert "addEventListener" in response.text
+    assert response.headers["cache-control"] == "no-store"
 
 
 @pytest.mark.req("NFR-14")

@@ -42,6 +42,9 @@ from .codes import (
     Role,
     SignerRole,
     Status,
+    SyncKind,
+    SyncReason,
+    SyncResult,
 )
 from .db import Base
 
@@ -370,6 +373,9 @@ class WorkOrder(Base):
     opened_at: Mapped[datetime] = mapped_column(UTCDateTime)
     closed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     cancel_reason: Mapped[str | None] = mapped_column(String(200))
+    # Teknisyen her değiştiğinde artar; çevrimdışı öğe gördüğü atamayı taşır
+    # ve güncel atama değilse reddedilir (KT-5 sütun 2, ADR-019 Ç5).
+    assignment_id: Mapped[int] = mapped_column(default=0)
 
 
 class StatusChange(Base):
@@ -474,6 +480,9 @@ class LineItem(Base):
     approval_channel: Mapped[str | None] = mapped_column(String(10))
     created_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    # Teknisyenin "yapıldı" işareti (FR-27); yalnız onaylı kalemde.
+    done_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    done_by_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
 
 
 class ApprovalLink(Base):
@@ -893,6 +902,64 @@ class CheckItem(Base):
     notes: Mapped[str | None] = mapped_column(String(1000))
     active: Mapped[bool] = mapped_column(default=True)
     position: Mapped[int]
+
+
+class TimeEntry(Base):
+    """İş sayacı aralığı (BR-24). Teknisyen başına en çok bir açık aralık
+    (kısmi tekil dizin). Başlangıç ve bitiş telefonun zamanıdır; sunucunun
+    kendi duraklatması sunucu zamanıdır."""
+
+    __tablename__ = "time_entry"
+    __table_args__ = (
+        CheckConstraint(
+            "ended_at IS NULL OR ended_at >= started_at", name="ck_time_entry_range"
+        ),
+        Index(
+            "uq_time_entry_running",
+            "technician_id",
+            unique=True,
+            sqlite_where=text("ended_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"))
+    technician_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    ended_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class SyncItem(Base):
+    """Telefondan gelen öğenin kaydı (ADR-019): anahtar tekildir. Kaydedilmiş
+    anahtar ikinci kez etki etmez (Ç1); reddedilmiş anahtar yeniden gelirse
+    sonucu güncellenir."""
+
+    __tablename__ = "sync_item"
+    __table_args__ = (
+        CheckConstraint(_in("kind", SyncKind), name="ck_sync_item_kind"),
+        CheckConstraint(_in("result", SyncResult), name="ck_sync_item_result"),
+        CheckConstraint(
+            f"(result = '{SyncResult.REJECTED}') = (reason IS NOT NULL)",
+            name="ck_sync_item_reason",
+        ),
+        CheckConstraint(
+            "reason IS NULL OR " + _in("reason", SyncReason),
+            name="ck_sync_item_reason_value",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(36), unique=True)
+    technician_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"))
+    kind: Mapped[str] = mapped_column(String(20))
+    assignment_id: Mapped[int]
+    sequence: Mapped[int]
+    client_time: Mapped[datetime] = mapped_column(UTCDateTime)
+    result: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str | None] = mapped_column(String(20))
+    message: Mapped[str | None] = mapped_column(String(300))
+    received_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
 class LoginAttempt(Base):
