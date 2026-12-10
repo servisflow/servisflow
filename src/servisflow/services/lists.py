@@ -15,10 +15,11 @@ from typing import Generic, TypeVar
 from sqlalchemy import Select, String, func, or_, select
 from sqlalchemy.orm import Session
 
-from servisflow.repository.codes import PaymentStatus
+from servisflow.repository.codes import ApprovalStatus, PaymentStatus
 from servisflow.repository.db import search_fold
 from servisflow.repository.models import (
     CLOSED_STATUSES,
+    ApprovalLink,
     ConsentChange,
     Customer,
     LineItem,
@@ -384,3 +385,58 @@ __all__ = [
     "vehicle_list",
     "work_order_list",
 ]
+
+
+@dataclass(frozen=True)
+class BoardExtra:
+    """Danışman panosundaki kartın ekleri (FR-24): müşteri, onaylı toplam,
+    ödeme durumu, onay bekleyen kalem sayısı ve müşteri linkinin durumu."""
+
+    customer_name: str
+    approved_total_kurus: int
+    payment_status: PaymentStatus
+    proposed_count: int
+    link_sent: bool
+    link_opened_at: datetime | None
+
+
+def board_extras(
+    session: Session, actor: Actor, ids: list[int]
+) -> dict[int, BoardExtra]:
+    require(actor, Action.VIEW_BOARD)
+    money = order_money(session, ids)
+    proposed: dict[int, int] = defaultdict(int)
+    for work_order_id in session.scalars(
+        select(LineItem.work_order_id).where(
+            LineItem.work_order_id.in_(ids),
+            LineItem.approval_status == ApprovalStatus.PROPOSED,
+        )
+    ):
+        proposed[work_order_id] += 1
+    links = {
+        link.work_order_id: link
+        for link in session.scalars(
+            select(ApprovalLink).where(ApprovalLink.work_order_id.in_(ids))
+        )
+    }
+    names = dict(
+        session.execute(
+            select(WorkOrder.id, Customer.full_name)
+            .join(Vehicle, Vehicle.id == WorkOrder.vehicle_id)
+            .join(Customer, Customer.id == Vehicle.customer_id)
+            .where(WorkOrder.id.in_(ids))
+        ).all()
+    )
+    return {
+        work_order_id: BoardExtra(
+            customer_name=names[work_order_id],
+            approved_total_kurus=money[work_order_id].total_kurus,
+            payment_status=money[work_order_id].status,
+            proposed_count=proposed[work_order_id],
+            link_sent=work_order_id in links,
+            link_opened_at=(
+                links[work_order_id].last_opened_at if work_order_id in links else None
+            ),
+        )
+        for work_order_id in ids
+    }

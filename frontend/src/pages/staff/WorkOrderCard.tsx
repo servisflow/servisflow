@@ -6,7 +6,18 @@ import { LicensePlate } from "../../components/LicensePlate/LicensePlate";
 import styles from "./BoardPage.module.css";
 import { formatDateTime } from "./workOrderFormat";
 
-export type CardData = Omit<BoardCardOut, "technician_name">;
+export type CardData = Pick<
+  BoardCardOut,
+  | "work_order_id"
+  | "number"
+  | "plate"
+  | "plate_foreign"
+  | "brand"
+  | "model"
+  | "model_year"
+  | "promised_at"
+  | "late"
+>;
 
 /**
  * İş kartı (S1, S7). Kartın tamamı tıklanır, ama bağlantının adı yalnız iş

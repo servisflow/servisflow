@@ -101,9 +101,13 @@ const DESKTOP_NAV: readonly (NavItem & { permission: string })[] = [
   },
 ];
 
-/** Teknisyenin alt menüsü (Figma S7). "Pano" teknisyene açık değildir; "Profil" kabukta. */
+/**
+ * Teknisyenin alt menüsü (Figma S7, S21): İşlerim ve salt okunur, fiyatsız
+ * Pano (kullanıcı kararı, 07.12.2026); "Profil" kabukta.
+ */
 const MOBILE_NAV: readonly NavItem[] = [
   { to: "/", end: true, label: "İşlerim", icon: ClipboardCheck },
+  { to: "/pano", label: "Pano", icon: SquareKanban },
 ];
 
 /** Oturum yoksa giriş, geçici parolada parola ekranı (FR-01, FR-02). */

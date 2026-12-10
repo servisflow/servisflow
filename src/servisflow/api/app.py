@@ -41,6 +41,7 @@ from servisflow.api import (
     staff,
     vehicles,
     workorders,
+    workshop,
 )
 from servisflow.api.deps import csrf_protect
 from servisflow.services import findings, photos
@@ -356,6 +357,7 @@ def build_app(
     app.include_router(vehicles.router)
     app.include_router(intake.router)
     app.include_router(workorders.router)
+    app.include_router(workshop.router)
     app.include_router(jobs.router)
     app.include_router(approvals.desk)
     app.include_router(approvals.public)

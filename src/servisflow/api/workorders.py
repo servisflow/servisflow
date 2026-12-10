@@ -18,7 +18,8 @@ from servisflow.api.deps import (
     RecordId,
     require_desk,
 )
-from servisflow.services import approvals, workorders
+from servisflow.services import approvals, lists, workorders
+from servisflow.services.payments import PaymentStatus
 from servisflow.services.findings import FindingColor, FindingView
 from servisflow.services.money import Amounts
 from servisflow.services.vehicles import format_plate
@@ -148,6 +149,13 @@ class BoardCardOut(BaseModel):
     technician_name: str | None
     promised_at: datetime | None
     late: bool
+    # Danışman panosunun ekleri (FR-24); fiyatsız panoda yoktur.
+    customer_name: str
+    approved_total_kurus: int
+    payment_status: PaymentStatus
+    proposed_count: int
+    link_sent: bool
+    link_opened_at: datetime | None
 
 
 class BoardColumnOut(BaseModel):
@@ -288,6 +296,8 @@ def work_order_detail(session, clock, actor, work_order_id: int) -> WorkOrderOut
 @router.get("/board")
 def board(session: DbSession, clock: ClockDep, actor: CurrentActor) -> BoardOut:
     columns = workorders.board(session, clock, actor)
+    ids = [card.work_order_id for cards in columns.values() for card in cards]
+    extras = lists.board_extras(session, actor, ids)
     return BoardOut(
         columns=[
             BoardColumnOut(
@@ -304,6 +314,7 @@ def board(session: DbSession, clock: ClockDep, actor: CurrentActor) -> BoardOut:
                         technician_name=card.technician_name,
                         promised_at=card.promised_at,
                         late=card.late,
+                        **vars(extras[card.work_order_id]),
                     )
                     for card in cards
                 ],
