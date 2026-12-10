@@ -104,13 +104,120 @@ def _toyota_delivered(m: _Api, h: _Api, toyota: int) -> None:
         "signature_png_base64": _signature(), "next_service_km": 99300, "next_service_date": "2027-06-10"})
 
 
+TR = dt.timezone(dt.timedelta(hours=3))
+# Panonun boş sütunları için: plaka, marka, model, yıl, sahibi, şikâyet, km,
+# usta, söz (saat), kalemler (tür, açıklama, miktar, birim, fiyat)
+MORE = [
+    ("34KRC481", "Renault", "Clio", 2017, "Gizem Tan", "Triger kayışı değişim zamanı geldi.", 112400, "hasan", 6,
+     [("labor", "Triger seti değişimi", "3", "saat", "1500"), ("part", "Triger seti", "1", "takım", "6200")]),
+    ("06PGT308", "Peugeot", "308", 2019, "Burak Öz", "Debriyaj kaçırıyor.", 96500, "ayse", 30,
+     [("labor", "Debriyaj değişimi", "4", "saat", "1500"), ("part", "Debriyaj seti", "1", "takım", "8900")]),
+    ("35HYN120", "Hyundai", "i20", 2021, "Ece Yıldız", "Frenlerde titreme var.", 41200, "hasan", 2,
+     [("labor", "Ön fren diski değişimi", "2", "saat", "1500"), ("part", "Ön fren diski", "2", "adet", "1800")]),
+]
+
+
+def _line(m: _Api, wid: int, kind: str, text: str, qty: str, unit: str, price: str) -> None:
+    m("POST", f"/api/work-orders/{wid}/lines", json={
+        "kind": kind, "description": text, "quantity": qty, "unit": unit,
+        "unit_price_try": price, "vat_rate": 20})
+
+
+def _intake(m: _Api, vehicle_id: int, km: int, complaint: str, owner: str) -> int:
+    files = [(f"photo_{a}", (f"{a}.jpg", _jpeg(c), "image/jpeg")) for a, c in ANGLES]
+    created = m("POST", f"/api/vehicles/{vehicle_id}/intakes", data={
+        "km_in": str(km), "complaint": complaint, "handed_over_by": owner,
+        "declaration_accepted": "true"}, files=files)
+    return created["work_order_id"]
+
+
+def _more_orders(m: _Api, h: _Api, a: _Api, techs: dict, now) -> dict:
+    """İşlemde (Clio), Parça bekliyor (Peugeot), Teslime hazır (i20, kısmi ödeme)."""
+    orders = {}
+    for plate, brand, model, year, owner, complaint, km, tech, hours, lines in MORE:
+        vehicle = m("POST", "/api/vehicles", json={
+            "plate": plate, "brand": brand, "model": model, "model_year": year,
+            "owner": {"full_name": owner, "phone": "05320000000", "kind": "person", "contact_consent": True},
+        })
+        wid = orders[plate] = _intake(m, vehicle["id"], km, complaint, owner)
+        for line in lines:
+            _line(m, wid, *line)
+        m("POST", f"/api/work-orders/{wid}/assign", json={
+            "technician_id": techs[tech], "promised_at": (now + dt.timedelta(hours=hours)).isoformat(),
+            "needs_diagnosis": False})
+    a("POST", f"/api/my-jobs/{orders['06PGT308']}/transitions", json={"to_status": "awaiting_parts"})
+    h("POST", f"/api/my-jobs/{orders['35HYN120']}/transitions", json={"to_status": "ready"})
+    m("POST", f"/api/work-orders/{orders['35HYN120']}/payments", json={"method": "cash", "amount_try": "1000"})
+    return orders
+
+
+def _fiat_history(m: _Api, h: _Api, techs: dict, now) -> None:
+    """Fiat Egea'nın geçmiş ziyareti: lastik önerisi ertelendi, ödendi, teslim
+    edildi. Araç kartında geçmiş, son km ve ertelenen iş görünür."""
+    wid = _intake(m, 1, 48750, "Periyodik bakım; lastikler kontrol edilsin.", "Elif Örnek")
+    _line(m, wid, "labor", "Periyodik bakım işçiliği", "1", "saat", "1500")
+    _line(m, wid, "part", "Yağ ve filtre seti", "1", "takım", "2400")
+    m("POST", f"/api/work-orders/{wid}/assign", json={
+        "technician_id": techs["hasan"], "promised_at": (now + dt.timedelta(hours=3)).isoformat(),
+        "needs_diagnosis": True})
+    job = h("POST", f"/api/work-orders/{wid}/findings",
+            data={"color": "soon", "note": "Arka lastiklerde diş derinliği 2,5 mm."},
+            files=[("photos", ("lastik.jpg", _jpeg((200, 150, 40)), "image/jpeg"))])
+    fid = job["findings"][-1]["id"]
+    h("POST", f"/api/findings/{fid}/lines", json={
+        "kind": "part", "description": "Arka lastik", "quantity": "2", "unit": "adet"})
+    for line in m("GET", f"/api/work-orders/{wid}")["lines"]:
+        if line["approval_status"] == "proposed" and line["unit_price_kurus"] is None:
+            m("PUT", f"/api/lines/{line['id']}", json={
+                "kind": line["kind"], "description": line["description"], "quantity": "2",
+                "unit": line["unit"], "unit_price_try": "3250", "vat_rate": 20})
+    m("POST", f"/api/work-orders/{wid}/approval-request")
+    detail = m("GET", f"/api/work-orders/{wid}")
+    proposed = [x["id"] for x in detail["lines"] if x["approval_status"] == "proposed"]
+    m("POST", f"/api/work-orders/{wid}/phone-decision", json={
+        "decisions": [{"line_id": i, "decision": "deferred"} for i in proposed],
+        "approver_name": "Elif Örnek", "offer_round": detail["offer_round"]})
+    if m("GET", f"/api/work-orders/{wid}")["status"] != "in_progress":
+        h("POST", f"/api/my-jobs/{wid}/transitions", json={"to_status": "in_progress"})
+    h("POST", f"/api/my-jobs/{wid}/transitions", json={"to_status": "ready"})
+    m("POST", f"/api/work-orders/{wid}/payments", json={"method": "card", "amount_try": "4680"})
+    m("POST", f"/api/work-orders/{wid}/close", json={
+        "km_out": 48800, "received_by_name": "Elif Örnek", "declaration_accepted": True,
+        "signature_png_base64": _signature(), "next_service_km": 63800, "next_service_date": "2027-12-01"})
+
+
+def _appointments(m: _Api) -> None:
+    """Takvimde bugün (saat uygunsa), yarın ve iki gün sonra randevular."""
+    now = dt.datetime.now(TR)
+    today = now.replace(minute=0, second=0, microsecond=0)
+    plans = [(2, 1, 10, "Periyodik bakım"), (1, 1, 14, "Klima gazı kontrolü"), (2, 2, 11, "Lastik değişimi")]
+    if now.hour + 2 <= 17:
+        plans.append((3, 0, now.hour + 2, "Lastik değişimi"))
+    for vehicle_id, days, hour, note in plans:
+        start = (today + dt.timedelta(days=days)).replace(hour=hour)
+        _step("randevu", lambda: m("POST", "/api/appointments", json={
+            "vehicle_id": vehicle_id, "starts_at": start.isoformat(), "note": note}))
+
+
+def _step(name: str, action) -> None:
+    """Bir senaryo yüklenemezse diğerleri yine yüklenir."""
+    try:
+        action()
+    except Exception as exc:  # Demo verisi; hata yazılır, açılış sürer.
+        print("Demo verisi yüklenemedi:", name, exc)
+
+
 def seed(app) -> None:
-    """Toyota teslim edildi, Ford onay bekliyor, Honda teşhiste, Golf açık."""
-    m, owner, h = _Api(app, "murat"), _Api(app, "yonetici"), _Api(app, "hasan")
+    """Panonun her sütununda iş, geçmişi olan bir araç kartı ve randevular."""
+    m, owner, h, a = (_Api(app, u) for u in ("murat", "yonetici", "hasan", "ayse"))
     staff = owner("GET", "/api/staff")
     techs = {"hasan": next(s["id"] for s in staff if s["full_name"].startswith("Hasan")),
              "ayse": next(s["id"] for s in staff if s["full_name"].startswith("Ayşe"))}
-    orders = _open_orders(m, techs, dt.datetime.now(dt.timezone.utc))
-    _ford_proposal(m, h, orders["16TNS554"])
-    _toyota_delivered(m, h, orders["06KLM913"])
-    print("Demo iş emirleri yüklendi:", ", ".join(f"{p} → {w}" for p, w in orders.items()))
+    now = dt.datetime.now(dt.timezone.utc)
+    _step("geçmiş ziyaret", lambda: _fiat_history(m, h, techs, now))
+    orders = _open_orders(m, techs, now)
+    _step("Ford önerisi", lambda: _ford_proposal(m, h, orders["16TNS554"]))
+    _step("Toyota teslimi", lambda: _toyota_delivered(m, h, orders["06KLM913"]))
+    _step("diğer sütunlar", lambda: _more_orders(m, h, a, techs, now))
+    _appointments(m)
+    print("Demo iş emirleri yüklendi.")
