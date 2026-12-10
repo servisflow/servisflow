@@ -64,6 +64,11 @@ function FindingItem({
         <h3 className={styles.title}>{title}</h3>
         <FindingIndicator level={finding.color} />
       </div>
+      {finding.check_item_name && (
+        <p className={pageStyles.muted}>
+          {`Kontrol maddesi: ${finding.check_item_name}`}
+        </p>
+      )}
       {finding.note && <p className={styles.note}>{finding.note}</p>}
       <p className={pageStyles.muted}>
         {`${finding.staff_name} · ${formatDateTime(finding.created_at)}`}
