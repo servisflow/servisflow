@@ -15,6 +15,7 @@ import {
 import { LoginPage } from "./pages/staff/LoginPage";
 import { NewVehiclePage } from "./pages/staff/NewVehiclePage";
 import { PasswordPage } from "./pages/staff/PasswordPage";
+import { ReportsPage } from "./pages/staff/ReportsPage";
 import { SettingsPage } from "./pages/staff/SettingsPage";
 import {
   canViewBoard,
@@ -60,6 +61,11 @@ export const routes: RouteObject[] = [
         path: "/randevular",
         element: <AppointmentsPage />,
         handle: title("Randevular"),
+      },
+      {
+        path: "/raporlar",
+        element: <ReportsPage />,
+        handle: title("Raporlar"),
       },
       {
         path: "/faturalar",
