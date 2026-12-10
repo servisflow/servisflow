@@ -676,6 +676,118 @@ for _trigger in (*_PAYMENT_TRIGGERS, _PAYMENT_REVERSAL_TRIGGER):
     event.listen(Payment.__table__, "after_create", _trigger)
 
 
+class BillingParty(Base):
+    """Müşterinin fatura kimliği (BR-07, BR-20, K6): TCKN (11) ya da VKN (10).
+
+    Yalnız fatura için saklanır; ekranlarda maskelidir. Müşteri başına bir
+    satır; fatura anındaki değer faturaya kopyalanır.
+    """
+
+    __tablename__ = "billing_party"
+    __table_args__ = (
+        CheckConstraint(
+            "length(tax_id) IN (10, 11) AND tax_id NOT GLOB '*[^0-9]*'",
+            name="ck_billing_tax_id",
+        ),
+        CheckConstraint(_length("title", 1, 200), name="ck_billing_title"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customer.id"), unique=True)
+    tax_id: Mapped[str] = mapped_column(String(11))
+    tax_office: Mapped[str | None] = mapped_column(String(100))
+    title: Mapped[str] = mapped_column(String(200))
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class Invoice(Base):
+    """Fatura (BR-21, ADR-020): teslim edilen iş emrinin servis fişinden.
+
+    Satıcı, alıcı ve tutarlar üretim anının kopyasıdır. Numara GİB biçimidir:
+    3 karakter seri öneki, yıl, 9 haneli sıra. Gönderilmeden önce yalnız durum,
+    gönderim zamanı, hata metni, alıcı ve tür değişir; gönderilmiş fatura hiç
+    değişmez; fatura silinmez (`_INVOICE_TRIGGERS`).
+    """
+
+    __tablename__ = "invoice"
+    __table_args__ = (
+        CheckConstraint("kind IN ('e_fatura', 'e_arsiv')", name="ck_invoice_kind"),
+        CheckConstraint(
+            "send_status IN ('draft', 'sent', 'error')", name="ck_invoice_status"
+        ),
+        CheckConstraint("length(number) = 16", name="ck_invoice_number"),
+        CheckConstraint(
+            "total_kurus = total_net_kurus + total_vat_kurus",
+            name="ck_invoice_total",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    work_order_id: Mapped[int] = mapped_column(ForeignKey("work_order.id"), unique=True)
+    number: Mapped[str] = mapped_column(String(16), unique=True)
+    ettn: Mapped[str] = mapped_column(String(36), unique=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    send_status: Mapped[str] = mapped_column(String(10), default="draft")
+    seller_name: Mapped[str] = mapped_column(String(200))
+    seller_vkn: Mapped[str] = mapped_column(String(10))
+    seller_tax_office: Mapped[str] = mapped_column(String(100))
+    seller_address: Mapped[str] = mapped_column(String(300))
+    buyer_name: Mapped[str] = mapped_column(String(200))
+    buyer_tax_id: Mapped[str] = mapped_column(String(11))
+    buyer_tax_office: Mapped[str | None] = mapped_column(String(100))
+    total_net_kurus: Mapped[int]
+    total_vat_kurus: Mapped[int]
+    total_kurus: Mapped[int]
+    issued_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    error_message: Mapped[str | None] = mapped_column(String(500))
+
+
+class InvoiceLine(Base):
+    """Fatura kalemi: fişteki onaylı kalemin kopyası; değişmez."""
+
+    __tablename__ = "invoice_line"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("invoice.id"))
+    description: Mapped[str] = mapped_column(String(200))
+    quantity_x100: Mapped[int]
+    unit: Mapped[str] = mapped_column(String(20))
+    unit_price_kurus: Mapped[int]
+    vat_rate: Mapped[int]
+    net_kurus: Mapped[int]
+    vat_kurus: Mapped[int]
+
+
+# Hata'daki faturada yalnız alıcı ve tür düzeltilir (UC-09 7a); geri kalanı
+# taslak oluşurken sabitlenir.
+_INVOICE_FIXED = (
+    "work_order_id, number, ettn, seller_name, seller_vkn, seller_tax_office,"
+    " seller_address, total_net_kurus, total_vat_kurus, total_kurus, issued_at,"
+    " created_by_id"
+)
+_INVOICE_TRIGGERS = [
+    DDL(
+        "CREATE TRIGGER invoice_no_delete BEFORE DELETE ON invoice"
+        " BEGIN SELECT RAISE(ABORT, 'invoice is immutable'); END"
+    ),
+    DDL(
+        f"CREATE TRIGGER invoice_fixed BEFORE UPDATE OF {_INVOICE_FIXED} ON invoice"
+        " BEGIN SELECT RAISE(ABORT, 'invoice is immutable'); END"
+    ),
+    DDL(
+        "CREATE TRIGGER invoice_sent_locked BEFORE UPDATE ON invoice"
+        " WHEN OLD.send_status = 'sent'"
+        " BEGIN SELECT RAISE(ABORT, 'sent invoice is immutable'); END"
+    ),
+]
+for _trigger in _INVOICE_TRIGGERS:
+    event.listen(Invoice.__table__, "after_create", _trigger)
+for _trigger in _immutable("invoice_line"):
+    event.listen(InvoiceLine.__table__, "after_create", _trigger)
+
+
 class LoginAttempt(Base):
     """Giriş denemeleri (ADR-006).
 

@@ -132,7 +132,7 @@ export function ApprovalPage() {
     case "ready":
       // Teslimden sonra özet (S22); karar yoksa durum sayfası (S10).
       if (screen.view.status === "delivered") {
-        return <DeliverySummary view={screen.view} />;
+        return <DeliverySummary view={screen.view} token={token} />;
       }
       if (!screen.view.decision_open && !screen.notice) {
         return <StatusPage view={screen.view} />;

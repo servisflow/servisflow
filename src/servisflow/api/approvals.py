@@ -124,6 +124,7 @@ class CustomerViewOut(BaseModel):
     paid_kurus: int
     balance_kurus: int
     payment_status: PaymentStatus
+    invoice_ready: bool
 
 
 class CustomerDecisionOut(BaseModel):

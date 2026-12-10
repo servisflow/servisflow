@@ -4,6 +4,7 @@ import { CustomerCardPage } from "./pages/staff/CustomerCardPage";
 import { DeliveryPage } from "./pages/staff/DeliveryPage";
 import { HomePage } from "./pages/staff/HomePage";
 import { IntakePage } from "./pages/staff/IntakePage";
+import { InvoiceDetailPage, InvoicesPage } from "./pages/staff/InvoicePages";
 import { JobPage } from "./pages/staff/JobPage";
 import {
   CustomersPage,
@@ -53,6 +54,16 @@ export const routes: RouteObject[] = [
         path: "/musteriler/:id",
         element: <CustomerCardPage />,
         handle: title("Müşteri kartı"),
+      },
+      {
+        path: "/faturalar",
+        element: <InvoicesPage />,
+        handle: title("Faturalar"),
+      },
+      {
+        path: "/faturalar/:id",
+        element: <InvoiceDetailPage />,
+        handle: title("Fatura detayı"),
       },
       {
         path: "/araclar/yeni",

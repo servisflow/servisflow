@@ -34,3 +34,18 @@
   color: var(--sf-color-text-secondary);
   font: var(--sf-font-body-sm);
 }
+
+/* Fatura PDF bağlantısı (S22c): dokunma hedefi en az 44 piksel. */
+.invoiceLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sf-color-text-link);
+  font: var(--sf-font-body-md-strong);
+  text-decoration: underline;
+}
+
+.invoiceLink:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}

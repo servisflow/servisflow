@@ -45,6 +45,7 @@ EXPECTED = {
     "record_payment": {M, A},
     # Tahsilatın ters kaydı
     "reverse_payment": {M},
+    "issue_invoice": {M, A},
 }
 
 
