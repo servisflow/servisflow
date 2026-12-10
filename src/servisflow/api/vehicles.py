@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from servisflow.api.deps import ClockDep, CurrentActor, DbSession, RecordId
-from servisflow.services import vehicles
+from servisflow.services import vehicles, workorders
 from servisflow.services.vehicles import (
     CustomerKind,
     LineKind,
@@ -239,3 +239,92 @@ def vehicle_card(
         next_service_km=card.next_service_km,
         next_service_date=card.next_service_date,
     )
+
+
+class PlateEntryOut(BaseModel):
+    plate: str
+    plate_foreign: bool
+    started_at: datetime
+    ended_at: datetime | None
+
+
+class OwnerEntryOut(BaseModel):
+    customer_id: int
+    full_name: str
+    started_at: datetime
+    ended_at: datetime | None
+
+
+class ReadingEntryOut(BaseModel):
+    km: int
+    read_at: datetime
+    source: str
+    work_order_number: str | None
+
+
+class VehicleHistoryOut(BaseModel):
+    plates: list[PlateEntryOut]
+    owners: list[OwnerEntryOut]
+    readings: list[ReadingEntryOut]
+
+
+class PlateIn(BaseModel):
+    plate: str = Field(max_length=TEXT_LIMIT)
+    plate_foreign: bool = False
+
+
+class OwnerChangeIn(BaseModel):
+    owner: ExistingOwnerIn | NewOwnerIn
+
+
+@router.get("/vehicles/{vehicle_id}/history")
+def vehicle_history(
+    vehicle_id: RecordId, session: DbSession, actor: CurrentActor
+) -> VehicleHistoryOut:
+    """Plaka, sahiplik ve km geçmişi (FR-26)."""
+    history = vehicles.vehicle_history(session, actor, vehicle_id)
+    return VehicleHistoryOut(
+        plates=[PlateEntryOut(**vars(row)) for row in history.plates],
+        owners=[OwnerEntryOut(**vars(row)) for row in history.owners],
+        readings=[ReadingEntryOut(**vars(row)) for row in history.readings],
+    )
+
+
+@router.put("/vehicles/{vehicle_id}/plate")
+def change_plate(
+    vehicle_id: RecordId,
+    body: PlateIn,
+    session: DbSession,
+    clock: ClockDep,
+    actor: CurrentActor,
+) -> VehicleHistoryOut:
+    vehicles.change_plate(
+        session, clock, actor, vehicle_id, body.plate, body.plate_foreign
+    )
+    return vehicle_history(vehicle_id, session, actor)
+
+
+@router.put("/vehicles/{vehicle_id}/owner")
+def change_owner(
+    vehicle_id: RecordId,
+    body: OwnerChangeIn,
+    session: DbSession,
+    clock: ClockDep,
+    actor: CurrentActor,
+) -> VehicleHistoryOut:
+    owner = (
+        body.owner.customer_id
+        if isinstance(body.owner, ExistingOwnerIn)
+        else NewCustomer(**body.owner.model_dump())
+    )
+    vehicles.change_owner(session, clock, actor, vehicle_id, owner)
+    return vehicle_history(vehicle_id, session, actor)
+
+
+@router.post("/lines/{line_id}/copy", status_code=201)
+def copy_deferred_line(
+    line_id: RecordId, session: DbSession, clock: ClockDep, actor: CurrentActor
+) -> CreatedOut:
+    """ "Yeni teklife ekle" (FR-26): açık iş emrinde önerildi kalem."""
+    item = workorders.copy_deferred_line(session, clock, actor, line_id)
+    return CreatedOut(id=item.work_order_id)

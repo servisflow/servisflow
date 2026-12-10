@@ -261,7 +261,7 @@ function ErrorBanner({ error }: { error: FormError }) {
 }
 
 /** Kayıtlı müşteriyi ad ya da telefonla arar ve sahip olarak seçtirir (FR-04). */
-function CustomerPicker({
+export function CustomerPicker({
   selected,
   onSelect,
   errorText,

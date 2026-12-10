@@ -26,6 +26,8 @@ from servisflow.repository.models import (
     Intake,
     LineItem,
     OdometerReading,
+    Ownership,
+    PlateRecord,
     ServiceSlip,
     Vehicle,
     WorkOrder,
@@ -591,3 +593,173 @@ def vehicle_card(session: Session, actor: Actor, vehicle_id: int) -> VehicleCard
         next_service_km=slip and slip.next_service_km,
         next_service_date=slip and slip.next_service_date,
     )
+
+
+# --- Plaka ve sahip değişikliği, geçmiş (FR-26, ADR-014) -----------------------
+
+
+@dataclass(frozen=True)
+class PlateEntry:
+    plate: str
+    plate_foreign: bool
+    started_at: datetime
+    ended_at: datetime | None  # None: güncel plaka
+
+
+@dataclass(frozen=True)
+class OwnerEntry:
+    customer_id: int
+    full_name: str
+    started_at: datetime
+    ended_at: datetime | None
+
+
+@dataclass(frozen=True)
+class ReadingEntry:
+    km: int
+    read_at: datetime
+    source: str
+    work_order_number: str | None
+
+
+@dataclass(frozen=True)
+class VehicleHistory:
+    plates: list[PlateEntry]
+    owners: list[OwnerEntry]
+    readings: list[ReadingEntry]
+
+
+def _current_start(session: Session, model, vehicle: Vehicle) -> datetime:
+    """Güncel değerin başlangıcı: son değişiklik ya da aracın kaydı."""
+    last = session.scalar(
+        select(func.max(model.ended_at)).where(model.vehicle_id == vehicle.id)
+    )
+    return last or vehicle.created_at
+
+
+def _vehicle(session: Session, vehicle_id: int) -> Vehicle:
+    vehicle = session.get(Vehicle, vehicle_id)
+    if vehicle is None:
+        raise NotFoundError(VEHICLE_NOT_FOUND)
+    return vehicle
+
+
+def vehicle_history(session: Session, actor: Actor, vehicle_id: int) -> VehicleHistory:
+    """Plaka, sahiplik ve km geçmişi; yeniden eskiye (FR-26)."""
+    require(actor, Action.MANAGE_VEHICLES)
+    vehicle = _vehicle(session, vehicle_id)
+    plates = [
+        PlateEntry(
+            format_plate(vehicle.plate_normalized, vehicle.plate_foreign),
+            vehicle.plate_foreign,
+            _current_start(session, PlateRecord, vehicle),
+            None,
+        )
+    ] + [
+        PlateEntry(
+            format_plate(row.plate_normalized, row.plate_foreign),
+            row.plate_foreign,
+            row.started_at,
+            row.ended_at,
+        )
+        for row in session.scalars(
+            select(PlateRecord)
+            .where(PlateRecord.vehicle_id == vehicle_id)
+            .order_by(PlateRecord.ended_at.desc(), PlateRecord.id.desc())
+        )
+    ]
+    owner = session.get(Customer, vehicle.customer_id)
+    owners = [
+        OwnerEntry(
+            owner.id, owner.full_name, _current_start(session, Ownership, vehicle), None
+        )
+    ] + [
+        OwnerEntry(customer.id, customer.full_name, row.started_at, row.ended_at)
+        for row, customer in session.execute(
+            select(Ownership, Customer)
+            .join(Customer, Customer.id == Ownership.customer_id)
+            .where(Ownership.vehicle_id == vehicle_id)
+            .order_by(Ownership.ended_at.desc(), Ownership.id.desc())
+        )
+    ]
+    readings = [
+        ReadingEntry(reading.km, reading.read_at, reading.source, number)
+        for reading, number in session.execute(
+            select(OdometerReading, WorkOrder.number)
+            .outerjoin(WorkOrder, WorkOrder.id == OdometerReading.work_order_id)
+            .where(OdometerReading.vehicle_id == vehicle_id)
+            .order_by(OdometerReading.read_at.desc(), OdometerReading.id.desc())
+        )
+    ]
+    return VehicleHistory(plates, owners, readings)
+
+
+def change_plate(
+    session: Session,
+    clock: Clock,
+    actor: Actor,
+    vehicle_id: int,
+    plate: str,
+    plate_foreign: bool,
+) -> Vehicle:
+    """Yeni plaka BR-04'e göre tekildir; eski plaka geçmişte kalır (FR-26)."""
+    require(actor, Action.MANAGE_VEHICLES)
+    vehicle = _vehicle(session, vehicle_id)
+    normalized = _for_field("plate", normalize_plate, plate, plate_foreign)
+    if (normalized, plate_foreign) == (vehicle.plate_normalized, vehicle.plate_foreign):
+        return vehicle
+    other = session.scalar(
+        select(Vehicle.id).where(
+            Vehicle.plate_normalized == normalized, Vehicle.id != vehicle_id
+        )
+    )
+    if other is not None:
+        raise DuplicateError(
+            f"{format_plate(normalized, plate_foreign)} plakası zaten kayıtlı.",
+            field="plate",
+            existing_id=other,
+        )
+    now = clock.now()
+    session.add(
+        PlateRecord(
+            vehicle_id=vehicle_id,
+            plate_normalized=vehicle.plate_normalized,
+            plate_foreign=vehicle.plate_foreign,
+            started_at=_current_start(session, PlateRecord, vehicle),
+            ended_at=now,
+            changed_by_id=actor.staff_id,
+        )
+    )
+    vehicle.plate_normalized, vehicle.plate_foreign = normalized, plate_foreign
+    session.flush()
+    return vehicle
+
+
+def change_owner(
+    session: Session,
+    clock: Clock,
+    actor: Actor,
+    vehicle_id: int,
+    owner: int | NewCustomer,
+) -> Vehicle:
+    """Araç başka müşteriye geçer; eski sahip geçmişte kalır (FR-26)."""
+    require(actor, Action.MANAGE_VEHICLES)
+    vehicle = _vehicle(session, vehicle_id)
+    customer = _owner(session, clock, owner)
+    session.add(customer)
+    session.flush()
+    if customer.id == vehicle.customer_id:
+        return vehicle
+    now = clock.now()
+    session.add(
+        Ownership(
+            vehicle_id=vehicle_id,
+            customer_id=vehicle.customer_id,
+            started_at=_current_start(session, Ownership, vehicle),
+            ended_at=now,
+            changed_by_id=actor.staff_id,
+        )
+    )
+    vehicle.customer_id = customer.id
+    session.flush()
+    return vehicle
