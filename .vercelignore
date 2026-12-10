@@ -1,0 +1,14 @@
+# Vercel'e yalnız uygulamanın çalışması için gerekenler yüklenir (izin listesi).
+/*
+!/api
+!/src
+!/frontend
+!/requirements.txt
+!/vercel.json
+/frontend/node_modules
+/frontend/dist
+/frontend/test-results
+/frontend/coverage
+**/__pycache__
+**/*.db
+**/*.key
