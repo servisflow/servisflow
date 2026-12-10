@@ -8,6 +8,8 @@ export type LineIn = Schemas["LineIn"];
 export type AmountsOut = Schemas["AmountsOut"];
 export type BoardOut = Schemas["BoardOut"];
 export type BoardCardOut = Schemas["BoardCardOut"];
+export type WorkshopBoardOut = Schemas["WorkshopBoardOut"];
+export type WorkshopCardOut = Schemas["WorkshopCardOut"];
 export type TechnicianOut = Schemas["TechnicianOut"];
 export type AssignIn = Schemas["AssignIn"];
 export type ScheduleIn = Schemas["ScheduleIn"];
@@ -18,6 +20,10 @@ const byLine = (id: number) => ({ params: { line_id: id } });
 
 /** Atölye panosu: kapanmamış iş emirleri durum kolonlarında (FR-08). */
 export const fetchBoard = () => request<BoardOut>("GET", "/api/board");
+
+/** Fiyatsız pano: TV modu ve teknisyen (FR-08, FR-24). */
+export const fetchWorkshopBoard = () =>
+  request<WorkshopBoardOut>("GET", "/api/workshop-board");
 
 export const fetchTechnicians = () =>
   request<TechnicianOut[]>("GET", "/api/technicians");

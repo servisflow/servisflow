@@ -38,10 +38,12 @@ def test_yonetici_ve_danisman_atamadan_bagimsiz_erisir(role):
 
 @pytest.mark.req("FR-01")
 def test_teknisyen_fiyatlandirma_yetkisi_almaz():
+    # Fiyatsız pano salt okunurdur; tutar, ödeme ve müşteri taşımaz (FR-08).
     assert permissions_for(Role.TECHNICIAN) == [
         Action.ADD_FINDING,
         Action.CHANGE_STATUS,
         Action.VIEW_WORK_ORDER,
+        Action.VIEW_WORKSHOP,
     ]
 
 

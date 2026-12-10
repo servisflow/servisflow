@@ -32,6 +32,7 @@ class Action(StrEnum):
     ISSUE_INVOICE = "issue_invoice"
     MANAGE_APPOINTMENTS = "manage_appointments"
     VIEW_REPORTS = "view_reports"
+    VIEW_WORKSHOP = "view_workshop"
 
 
 _ALL = frozenset(Role)
@@ -62,6 +63,9 @@ PERMISSIONS: dict[Action, frozenset[Role]] = {
     Action.MANAGE_APPOINTMENTS: _DESK,
     # Raporlar ve yönetici panosu yalnız servis sahibine açıktır (UC-10 1a).
     Action.VIEW_REPORTS: _MANAGER,
+    # Salt okunur, fiyatsız atölye panosu ve TV modu (FR-08, FR-24): teknisyen
+    # de görür; tutar, ödeme ve müşteri yoktur (kullanıcı kararı, 07.12.2026).
+    Action.VIEW_WORKSHOP: _ALL,
 }
 
 
