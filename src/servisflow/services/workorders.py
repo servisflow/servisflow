@@ -635,6 +635,45 @@ def add_line(
     return item
 
 
+NO_OPEN_ORDER = "Aracın kalem eklenebilen açık iş emri yok; önce kabul açın."
+NOT_DEFERRED = "Yalnız ertelenen kalem yeni teklife eklenir."
+
+
+def copy_deferred_line(
+    session: Session, clock: Clock, actor: Actor, line_id: int
+) -> LineItem:
+    """ "Yeni teklife ekle" (FR-26): ertelenen kalem aracın açık iş emrine
+    önerildi olarak kopyalanır; ertelenen kalem ertelendi kalır."""
+    require(actor, Action.MANAGE_WORK_ORDER)
+    source = _load_line(session, line_id)
+    if source.approval_status != ApprovalStatus.DEFERRED:
+        raise ConflictError(NOT_DEFERRED)
+    vehicle_id = session.get(WorkOrder, source.work_order_id).vehicle_id
+    target = session.scalar(
+        select(WorkOrder).where(
+            WorkOrder.vehicle_id == vehicle_id,
+            WorkOrder.status.in_(LINE_STATUSES),
+        )
+    )
+    if target is None:
+        raise ConflictError(NO_OPEN_ORDER)
+    item = LineItem(
+        work_order_id=target.id,
+        kind=source.kind,
+        description=source.description,
+        quantity_x100=source.quantity_x100,
+        unit=source.unit,
+        unit_price_kurus=source.unit_price_kurus,
+        vat_rate=source.vat_rate,
+        approval_status=ApprovalStatus.PROPOSED,
+        created_by_id=actor.staff_id,
+        created_at=clock.now(),
+    )
+    session.add(item)
+    session.flush()
+    return item
+
+
 def propose_line(
     session: Session,
     clock: Clock,
