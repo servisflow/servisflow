@@ -103,3 +103,16 @@
   align-items: flex-start;
   gap: var(--sf-space-3);
 }
+
+/* Kontrol maddesi ve hazır not çipleri (FR-23). */
+.checkItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-2);
+}

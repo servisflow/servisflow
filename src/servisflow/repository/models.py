@@ -411,6 +411,8 @@ class Finding(Base):
     note: Mapped[str | None] = mapped_column(String(500))
     dtc_code: Mapped[str | None] = mapped_column(String(10))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    # Teknisyenin seçtiği kontrol maddesi (FR-23); madde pasifleşse de bağ kalır.
+    check_item_id: Mapped[int | None] = mapped_column(ForeignKey("check_item.id"))
 
 
 class LineItem(Base):
@@ -821,6 +823,76 @@ for _trigger in _INVOICE_TRIGGERS:
     event.listen(Invoice.__table__, "after_create", _trigger)
 for _trigger in _immutable("invoice_line"):
     event.listen(InvoiceLine.__table__, "after_create", _trigger)
+
+
+class ServicePackage(Base):
+    """Hazır paket (BR-25): servisin tanımladığı adlı kalem listesi.
+
+    Pakete eklenen kalemler iş emrine kopyalanır; paketin sonradan değişmesi
+    ya da pasifleşmesi eklenmiş kalemleri değiştirmez.
+    """
+
+    __tablename__ = "service_package"
+    __table_args__ = (CheckConstraint(_length("name", 1, 100), name="ck_package_name"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    active: Mapped[bool] = mapped_column(default=True)
+    updated_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class PackageLine(Base):
+    """Paket kalemi: iş emri kalemiyle aynı sınırlar (BR-02, BR-03); fiyatı
+    her zaman vardır."""
+
+    __tablename__ = "package_line"
+    __table_args__ = (
+        CheckConstraint(_in("kind", LineKind), name="ck_package_line_kind"),
+        CheckConstraint(
+            "typeof(quantity_x100) = 'integer'"
+            f" AND quantity_x100 BETWEEN 1 AND {MAX_QUANTITY_X100}",
+            name="ck_package_line_quantity",
+        ),
+        CheckConstraint(
+            _length("description", 1, 200), name="ck_package_line_description"
+        ),
+        CheckConstraint(_length("unit", 1, 20), name="ck_package_line_unit"),
+        CheckConstraint(_whole_kurus("unit_price_kurus"), name="ck_package_line_price"),
+        CheckConstraint(
+            _in("vat_rate", sorted(VAT_RATES)), name="ck_package_line_vat_rate"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    package_id: Mapped[int] = mapped_column(ForeignKey("service_package.id"))
+    position: Mapped[int]
+    kind: Mapped[str] = mapped_column(String(10))
+    description: Mapped[str] = mapped_column(String(200))
+    quantity_x100: Mapped[int]
+    unit: Mapped[str] = mapped_column(String(20))
+    unit_price_kurus: Mapped[int]
+    vat_rate: Mapped[int]
+
+
+class CheckItem(Base):
+    """Kontrol maddesi ve hazır notları (FR-23). Notlar satır başına bir
+    nottur. Pasif madde yeni bulguda seçilemez; eski bulgular adını korur."""
+
+    __tablename__ = "check_item"
+    __table_args__ = (
+        CheckConstraint(_length("name", 1, 100), name="ck_check_item_name"),
+        CheckConstraint(
+            f"notes IS NULL OR ({_length('notes', 1, 1000)})",
+            name="ck_check_item_notes",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    notes: Mapped[str | None] = mapped_column(String(1000))
+    active: Mapped[bool] = mapped_column(default=True)
+    position: Mapped[int]
 
 
 class LoginAttempt(Base):

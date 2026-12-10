@@ -1,6 +1,6 @@
 # Özellik haritası
 
-> **Durum:** v0.23 taslak · 10.12.2026 · UC-10 PR'ı: `raporlar` v0.1
+> **Durum:** v0.24 taslak · 10.12.2026 · UC-12 PR'ı: `paketler-ve-kontrol-maddeleri` v0.1
 >
 > Bu klasör, ServisFlow'un kullanıcıya görünen davranışını doğrulamanın kaynağıdır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#36-özellik-haritası), Bölüm 3.6). Uygulamayı sürmeden önce bu dizini oku. Sonra ilgili özellik dosyasını tarif olarak kullan.
 
@@ -20,6 +20,7 @@
 | [fatura](fatura.md) | UC-09 | v0.1: fatura kartı, eksik servis bilgisi, geçersiz TCKN, taslak, test modunda gönderim, Hata ve alıcıyı düzeltme, Faturalar listesi ve detayı, PDF ve UBL-TR, müşteri linkinde fatura, teknisyen. Erişilemedi: arayüzde e-Fatura türü (demo verisinde şirket yok), XSD doğrulaması, 31. gün. |
 | [randevular](randevular.md) | UC-08 | v0.1: gün ve hafta görünümü, durumlar ve Gecikti, yeni randevu ve araç arama, aynı gün ikinci randevu, Değiştir ve Sil, Gelmedi, Geldi · Kabul başlat ve kabulün randevuya bağlanması, açık iş emri, hazır mesaj, dar ekran. Erişilemedi: :15 ve geçmiş saat arayüzden, Gecikti sınırının 1 saniyesi, bildirim olayı. |
 | [raporlar](raporlar.md) | UC-10 | v0.1: dönem (Bugün, Bu hafta, Bu ay), ciro ve önceki dönem, açık ve geciken iş emri, ortalama teslim süresi, onay oranı, tahsil edilecek, günlük ciro, teknisyen yükü, geciken işler, açık bakiyeler, 360 px, danışmanın erişimi. Erişilemedi: geciken işin satırı, boş dönem ve hata durumu (bileşen testleriyle). |
+| [paketler-ve-kontrol-maddeleri](paketler-ve-kontrol-maddeleri.md) | UC-12 | v0.1: Ayarlar sekmesi, paket penceresi (iki kalem), paket listesi ve ayrıntı, kontrol maddesi ve hazır notlar, maddeyi kapatma, Açık ve Teşhis iş emrine paket (onaylı ve önerildi), teknisyenin bulgu formunda madde ve hazır not, teknisyende fiyat olmaması ve 403. Erişilemedi: sınır dışı kalem fiyatının satır hatası arayüzde (bileşen testiyle). |
 | `ortak-akislar` | Tümü | Yazılmadı. Ana akışın bütün adımları kodlanınca yazılır. |
 
 ## Temel ön koşullar
@@ -113,3 +114,4 @@ Dosyanın sonunda `Değişiklik geçmişi` tablosu vardır. Haritaya kod ayrınt
 | v0.21 | 10.12.2026 | UC-09 fatura PR'ı: `fatura` v0.1 çalışan uygulamadan yazıldı; `teslim-ve-kapanis` v0.5 (fatura kartı), `musteri-durum-sayfasi` v0.2 (fatura bağlantısı) |
 | v0.22 | 10.12.2026 | UC-08 PR'ı: `randevular` v0.1 çalışan uygulamadan yazıldı |
 | v0.23 | 10.12.2026 | UC-10 PR'ı: `raporlar` v0.1 çalışan uygulamadan yazıldı |
+| v0.24 | 10.12.2026 | UC-12 PR'ı: `paketler-ve-kontrol-maddeleri` v0.1 çalışan uygulamadan yazıldı |
