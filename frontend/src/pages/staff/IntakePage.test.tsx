@@ -104,6 +104,26 @@ describe("IntakePage [FR-05]", () => {
     ).toEqual(["hasar-1.jpg", "hasar-2.jpg"]);
   });
 
+  it("randevudan açılan kabul randevu kimliğini gönderir [FR-05, FR-16]", async () => {
+    const fetchMock = mockApi({
+      ...ME,
+      ...CARD_5({ last_reading: LAST }),
+      [`POST ${POST}`]: () =>
+        json(201, { work_order_id: 7, number: "2026-0001" }),
+      "GET /api/work-orders/7": () =>
+        json(404, { message: "İş emri bulunamadı." }),
+      "GET /api/work-orders/7/intake": () =>
+        json(404, { message: "İş emri bulunamadı." }),
+    });
+    renderAt("/araclar/5/kabul?randevu=3");
+    await fillForm();
+
+    await submit();
+
+    await screen.findByText("İş emri bulunamadı.");
+    expect(sentForm(fetchMock)?.get("appointment_id")).toBe("3");
+  });
+
   it("km son okumadan düşükse gerekçe alanı açılır ve gerekçe gider [BR-08]", async () => {
     const fetchMock = mockApi({
       ...ME,

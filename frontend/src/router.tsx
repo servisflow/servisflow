@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from "react-router";
 import { ApprovalPage } from "./pages/customer/ApprovalPage";
+import { AppointmentsPage } from "./pages/staff/AppointmentsPage";
 import { CustomerCardPage } from "./pages/staff/CustomerCardPage";
 import { DeliveryPage } from "./pages/staff/DeliveryPage";
 import { HomePage } from "./pages/staff/HomePage";
@@ -54,6 +55,11 @@ export const routes: RouteObject[] = [
         path: "/musteriler/:id",
         element: <CustomerCardPage />,
         handle: title("Müşteri kartı"),
+      },
+      {
+        path: "/randevular",
+        element: <AppointmentsPage />,
+        handle: title("Randevular"),
       },
       {
         path: "/faturalar",

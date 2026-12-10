@@ -1,6 +1,12 @@
 import { ClipboardCheck, FileText } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useOutletContext, useParams } from "react-router";
+import {
+  Link,
+  useNavigate,
+  useOutletContext,
+  useParams,
+  useSearchParams,
+} from "react-router";
 import type { MeOut } from "../../api/auth";
 import { ApiError, errorMessage } from "../../api/client";
 import { createIntake } from "../../api/intake";
@@ -157,6 +163,8 @@ function VehicleSummary({ card }: { card: VehicleCard }) {
 
 function IntakeForm({ card }: { card: VehicleCard }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const appointmentId = params.get("randevu");
   const [km, setKm] = useState("");
   const [photos, setPhotos] = useState<Photos>(NO_PHOTOS);
   const [error, setError] = useState<FormError>();
@@ -185,6 +193,10 @@ function IntakeForm({ card }: { card: VehicleCard }) {
       return;
     }
     const data = intakeForm(new FormData(event.currentTarget), photos, lowKm);
+    // Randevudan başlayan kabul randevuya bağlanır (FR-05, FR-16).
+    if (appointmentId) {
+      data.append("appointment_id", appointmentId);
+    }
     setSubmitting(true);
     setError(undefined);
     try {
