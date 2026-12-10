@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.15 taslak · 10.12.2026 · UC-11: müşteri izinlerinin zamanı, kampanya izni ve `consent_change`; şema sürümü 10
+> **Durum:** v0.16 taslak · 10.12.2026 · UC-09: `billing_party`, `invoice` ve `invoice_line`; tahsilat ve fatura tabloları kodlananlar arasında; şema sürümü 11
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -219,6 +219,10 @@ Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'de
 | `captcha_challenge` | Anahtar özetinin uzunluğu ve tekilliği; yanıtın 0–99 tamsayı olması | FR-01, ADR-006 |
 | `shop_settings` | Tek satır; ad ve adres uzunluğu; telefonun 0 ile başlamayan 10 hane olması; saat ücretinin tam TL ve aralıkta olması; KDV oranı; il ve ilçe, unvan ve vergi dairesi uzunluğu (isteğe bağlı); VKN 10 rakam (denetim basamağı serviste); seri öneki 3 karakter (A–Z, 0–9); teslim sözü kod değeri | FR-02, BR-02, BR-03, BR-20, BR-28, BR-29 |
 | `service_slip` | İş emri başına tek fiş ve fiş başına tek imza; çıkış km'sinin aralığı; tutarların negatif olmayan tamsayı olması; toplamın matrah ile KDV'nin toplamı olması; beyan; teslim alanın adı 1–100 karakter; sonraki bakım km'si çıkış km'sinden büyük ve en çok 2.000.000 (tarihin teslim gününden sonra olduğunu servis denetler, İstanbul günü). Güncelleme ve silme tetikleyiciyle reddedilir | BR-08, BR-14, BR-22, BR-26 |
+| `payment` | Yöntem değeri; tutarın pozitif tamsayı kuruş olması; çek/senette vade zorunlu; gerekçe yalnız ters kayıtta; `reverses_id` tekil. Güncelleme ve silme tetikleyiciyle reddedilir; ters kaydın aynı iş emri, tutar ve yöntemde olmasını ve ters kaydın ters kaydı olmamasını bir `BEFORE INSERT` tetikleyicisi zorlar | BR-17, BR-18 |
+| `billing_party` | Müşteri başına tek satır; kimlik numarası 10 ya da 11 rakam (denetim basamağı serviste); unvan 1–200 karakter. TCKN ve VKN'nin müşteri tarafındaki tek yeri budur | BR-20, NFR-17 |
+| `invoice` | İş emri başına tek fatura; numara (16 karakter) ve ETTN tekil; tür (`e_fatura` / `e_arsiv`); gönderim durumu `send_status` (`draft` / `sent` / `error`); toplamın matrah ile KDV'nin toplamı olması. Satıcı ve alıcı bilgisi ile tutarlar üretim anının kopyasıdır. Silme, sabit sütunların güncellenmesi ve gönderilmiş faturanın her güncellenmesi tetikleyiciyle reddedilir; gönderilmeden önce yalnız durum, gönderim zamanı, hata metni, alıcı ve tür değişir | BR-16, BR-21, BR-29, ADR-020 |
+| `invoice_line` | Faturadaki onaylı kalemin kopyası: açıklama, miktar, birim, birim fiyat, KDV oranı, matrah ve KDV. Güncelleme ve silme tetikleyiciyle reddedilir | BR-21 |
 
 ## Kapsam genişlemesi: yeni tablolar (öneri)
 
@@ -227,10 +231,6 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 | Tablo | İçerik | Dayanak |
 |---|---|---|
 | `appointment` | Araç, müşteri, başlangıç (30 dakikalık dilim; :00 ya da :30), talep notu, durum (`expected` / `arrived` / `no_show`). "Gecikti" saklanmaz. `intake.appointment_id` tekil yabancı anahtardır. | BR-19, FR-16 |
-| `payment` | İş emri, yöntem (`cash` / `card` / `transfer` / `cheque_bond`), tutar (pozitif kuruş), vade tarihi (çek/senette zorunlu), kaydeden, zaman. Ters kayıt aynı tablodadır: `reverses_id` tekil yabancı anahtar, gerekçe zorunlu; ters kaydın ters kaydı yoktur. Güncelleme ve silme tetikleyiciyle reddedilir. | BR-17, BR-18, KT-4 |
-| `billing_party` | Müşterinin fatura bilgisi: TCKN ya da VKN, vergi dairesi, unvan. TCKN ve VKN'nin şemadaki tek yeri budur. | BR-20, NFR-17 |
-| `invoice` | İş emri (tekil), alıcı (`billing_party`), tür (`e_invoice` / `e_archive`), numara (tekil, 16 karakter), ETTN, durum (`draft` / `sent_test` / `error`), hata metni, UBL-TR belgesi, PDF, matrah, KDV ve toplam (anlık kopya), zamanlar. | BR-21, ADR-020 |
-| `invoice_counter` | Seri öneki ve yıl başına son sıra numarası. | ADR-020 |
 | `signature` | Tablo UC-06'da kodlandı (yukarıda); `service_slip.signature_id` UC-07'de kodlandı. `intake` tablosuna `signature_id` eklenir (UC-03 eki). | BR-22, ADR-021 |
 | `time_entry` | İş emri, teknisyen, başlangıç, bitiş (çalışıyorsa boş), telefondaki zaman. Teknisyen başına en çok 1 açık kayıt (kısmi tekil dizin). | BR-24 |
 | `sync_item` | Telefonun ürettiği anahtar (tekil), teknisyen, tür (bulgu, sayaç başlat, sayaç duraklat, yapıldı; durum geçişi yok), öğedeki atama kimliği, sonuç (`saved` / `rejected`), red nedeni, telefondaki zaman ve sıra numarası, alış zamanı. Reddedilmiş anahtar yeniden gelince satırın sonucu güncellenir; kaydedilmiş anahtarın sonucu değişmez. | BR-23, KT-5, ADR-019 |
@@ -241,7 +241,7 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 
 Var olan tablolara eklenecek sütunlar: `customer.marketing_consent` ve izin zamanları (BR-07); `intake.status` (taslak ya da kilitli), `intake.handed_over_by_kind` (BR-08); `photo.angle` değerlerine `odometer` ve `interior` (BR-08); `line_item.done_at` (FR-27); `approval_link.expires_at` (ADR-022; açılma zamanları UC-06'da kodlandı); `work_order.assignment_id` (teknisyen her değiştiğinde artar; KT-5 sütun 2). `service_slip.next_service_km` ve `next_service_date` (BR-26) UC-07'de kodlandı.
 
-Çatışma: kural tablosundaki "Müşteri kaydında TCKN ve VKN alanı yoktur" kuralının testi (`tests/architecture/test_schema.py`) kurulan şemanın her sütununu tarar. `billing_party` gelince test bu tabloyu dışarıda bırakacak biçimde değişir; değişiklik UC-09'un PR'ında ve kural tablosunda yapılır.
+Kural tablosundaki "Müşteri kaydında TCKN ve VKN alanı yoktur" kuralının testi (`tests/architecture/test_schema.py`) kurulan şemanın her sütununu tarar. UC-09'dan sonra izin listesi `shop_settings`'in VKN'si ve vergi dairesi, `billing_party`'nin kimlik numarası ve vergi dairesi ve `invoice`'taki satıcı ve alıcı kopyalarıdır. Fatura numarası ayrı bir sayaç tablosundan değil, yazma kilidi altında aynı önek ve yılın en büyük numarasından üretilir; fatura silinmediği için numara yeniden kullanılmaz (ADR-020'deki `invoice_counter` önerisi kodlanmadı).
 
 Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunun alt sınırı baştaki ve sondaki boşluk atılarak, üst sınırı saklanan metnin tamamıyla denetlenir. Kod değerleri `codes.py`'dedir; değerler tasarım sistemindekilerin alt çizgili hâlidir ([envanter-ve-kapsam.md](../06-tasarim-sistemi/envanter-ve-kapsam.md#durum-değerleri-token-ve-kodda)).
 
@@ -264,3 +264,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.13 | 07.12.2026 | UC-07: `service_slip.signature_id` (tekil), `delivered_by_id`, `next_service_km` ve `next_service_date`; teslim alanın adı ve sonraki bakım km'si kısıtları; fişin `UPDATE`/`DELETE` tetikleyicileri. Kapanış çıkış km'sini `odometer_reading`'e `delivery` kaynağıyla yazar. `approval_link.expires_at` UC-13'e kaldı (teslim zamanı fişte durur). Şema sürümü 8 |
 | v0.14 | 09.12.2026 | UC-09: `payment` tablosu kodlandı: yöntem, pozitif kuruş tutar, çek/senette vade, `reverses_id` (tekil) ve zorunlu gerekçe; `UPDATE`/`DELETE` tetikleyicileri; ters kaydın ilk kayıtla aynı iş emri, tutar ve yöntemde olmasını ve ters kaydın ters kaydı yapılmamasını bir `BEFORE INSERT` tetikleyicisi zorlar. Şema sürümü 9 |
 | v0.15 | 10.12.2026 | UC-11: `customer`'a izin zamanları ve kampanya izni; `consent_change` tablosu. Şema sürümü 10 |
+| v0.16 | 10.12.2026 | UC-09: `billing_party`, `invoice` ve `invoice_line` tabloları kodlandı; faturanın değişmezlik tetikleyicileri. `payment` de öneri bölümünden kodlananlar tablosuna taşındı. `invoice_counter` kodlanmadı: numara yazma kilidi altında en büyük numaradan üretilir. Şema sürümü 11 |
