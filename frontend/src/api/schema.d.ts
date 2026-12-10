@@ -532,6 +532,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sync-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Sync Item
+         * @description Telefon kuyruğunun öğesi (UC-14, KT-5). Yanıt her zaman 200'dür;
+         *     sonuç gövdededir: kaydedildi ya da nedeniyle reddedildi.
+         */
+        post: operations["apply_sync_item_api_sync_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/work-orders/{work_order_id}/approval-request": {
         parameters: {
             query?: never;
@@ -1359,6 +1380,33 @@ export interface components {
             /** Check Item Id */
             check_item_id?: number | null;
         };
+        /** Body_apply_sync_item_api_sync_items_post */
+        Body_apply_sync_item_api_sync_items_post: {
+            /** Key */
+            key: string;
+            kind: components["schemas"]["SyncKind"];
+            /** Work Order Id */
+            work_order_id: number;
+            /** Assignment Id */
+            assignment_id: number;
+            /** Sequence */
+            sequence: number;
+            /**
+             * Client Time
+             * Format: date-time
+             */
+            client_time: string;
+            /** Color */
+            color?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Check Item Id */
+            check_item_id?: number | null;
+            /** Line Id */
+            line_id?: number | null;
+            /** Photos */
+            photos?: string[] | null;
+        };
         /** Body_create_intake_api_vehicles__vehicle_id__intakes_post */
         Body_create_intake_api_vehicles__vehicle_id__intakes_post: {
             /** Km In */
@@ -2029,6 +2077,8 @@ export interface components {
             /** Unit */
             unit: string;
             approval_status: components["schemas"]["ApprovalStatus"];
+            /** Done */
+            done: boolean;
         };
         /** JobOut */
         JobOut: {
@@ -2063,6 +2113,12 @@ export interface components {
             transitions: components["schemas"]["Status"][];
             /** Findings Open */
             findings_open: boolean;
+            /** Assignment Id */
+            assignment_id: number;
+            /** Timer Running Since */
+            timer_running_since: string | null;
+            /** Timer Seconds */
+            timer_seconds: number;
         };
         /** LastReadingOut */
         LastReadingOut: {
@@ -2578,6 +2634,33 @@ export interface components {
          * @enum {string}
          */
         Status: "open" | "diagnosis" | "awaiting_approval" | "in_progress" | "awaiting_parts" | "ready" | "delivered" | "cancelled";
+        /**
+         * SyncKind
+         * @description Telefon kuyruğundaki öğe türleri (BR-23, ADR-019). Durum geçişi bu
+         *     türlerden biri değildir: geçiş çevrimdışı yapılamaz (Ç4).
+         * @enum {string}
+         */
+        SyncKind: "finding" | "timer_start" | "timer_pause" | "done";
+        /** SyncOutcomeOut */
+        SyncOutcomeOut: {
+            /** Key */
+            key: string;
+            result: components["schemas"]["SyncResult"];
+            reason: components["schemas"]["SyncReason"] | null;
+            /** Message */
+            message: string | null;
+        };
+        /**
+         * SyncReason
+         * @description Red nedeni (KT-5): atama değişti, durum izin vermiyor, iş kuralı.
+         * @enum {string}
+         */
+        SyncReason: "reassigned" | "status" | "rule";
+        /**
+         * SyncResult
+         * @enum {string}
+         */
+        SyncResult: "saved" | "rejected";
         /** TechnicianLoadOut */
         TechnicianLoadOut: {
             /** Name */
@@ -5558,6 +5641,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apply_sync_item_api_sync_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_apply_sync_item_api_sync_items_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncOutcomeOut"];
                 };
             };
             /** @description Bad Request */

@@ -50,12 +50,14 @@ from servisflow.services.findings import (
     finding_views,
 )
 from servisflow.services.text import clean_text
+from servisflow.services.sync import TimerView, timer_view
 from servisflow.services.workflow import (
     TRANSITIONS,
     Status,
     history,
     is_late,
     offer_round,
+    pause_timers,
     transition,
 )
 
@@ -191,6 +193,7 @@ class JobView:
     history: list[HistoryEntry]
     transitions: list[Status]
     findings_open: bool  # bulgu eklenebilir ve bulguya kalem önerilebilir
+    timer: "TimerView"
 
 
 @dataclass(frozen=True)
@@ -349,6 +352,7 @@ def job_view(
         history=_history(session, actor, work_order_id),
         transitions=manual_transitions(status, actor.role),
         findings_open=status in FINDING_STATUSES,
+        timer=timer_view(session, clock, work_order_id, actor.staff_id),
     )
 
 
@@ -476,10 +480,22 @@ def assign(
         ):
             return work_order
         raise ConflictError(ALREADY_ASSIGNED)
-    work_order.technician_id = technician_id
+    _set_technician(session, clock, work_order, technician_id)
     work_order.promised_at = promised_at
     session.flush()
     return transition(session, clock, actor, work_order_id, target)
+
+
+def _set_technician(
+    session: Session, clock: Clock, work_order: WorkOrder, technician_id: int
+) -> None:
+    """Teknisyen değişince atama kimliği artar ve çalışan sayaç sunucu
+    zamanıyla duraklar (BR-24, ADR-019 Ç5, Ç6)."""
+    if work_order.technician_id == technician_id:
+        return
+    pause_timers(session, work_order.id, clock.now())
+    work_order.technician_id = technician_id
+    work_order.assignment_id += 1
 
 
 def reschedule(
@@ -500,7 +516,7 @@ def reschedule(
         raise ConflictError(CLOSED)
     if work_order.status == Status.OPEN:
         raise ConflictError(NOT_ASSIGNED)
-    work_order.technician_id = _technician(session, technician_id)
+    _set_technician(session, clock, work_order, _technician(session, technician_id))
     work_order.promised_at = _promised(clock, promised_at)
     session.flush()
     return work_order

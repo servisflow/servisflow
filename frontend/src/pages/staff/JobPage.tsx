@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
-import { errorMessage } from "../../api/client";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useOutletContext, useParams } from "react-router";
+import { ApiError, errorMessage } from "../../api/client";
 import { fetchIntake, type IntakeOut } from "../../api/intake";
 import {
   changeJobStatus,
@@ -21,11 +21,42 @@ import { formatDateTime, formatQuantity } from "./workOrderFormat";
 import styles from "./WorkOrderPage.module.css";
 import { IntakeDocument, StatusHistory } from "./WorkOrderPage";
 import { StatusActions } from "./WorkOrderPlan";
+import {
+  cacheJob,
+  readCachedJob,
+  syncManager,
+  useOnSaved,
+  useSync,
+} from "../../sync/manager";
+import type { QueueItem } from "../../sync/queue";
+import {
+  DoneMark,
+  OfflineBanner,
+  PendingList,
+  RejectedList,
+  TimerCard,
+} from "./JobSync";
+import type { StaffContext } from "./StaffLayout";
+
+// Sayacın başlatılabildiği durumlar (KT-5a); sunucu yeniden denetler.
+const TIMER_STATUSES: string[] = [
+  "diagnosis",
+  "in_progress",
+  "awaiting_approval",
+];
 
 type Loaded =
   | { kind: "loading"; id: string }
-  | { kind: "loaded"; id: string; job: JobOut; record: IntakeOut }
+  | {
+      kind: "loaded";
+      id: string;
+      job: JobOut;
+      record: IntakeOut;
+      syncedAt: string;
+    }
   | { kind: "failed"; id: string; message: string };
+
+type Cached = { job: JobOut; record: IntakeOut; syncedAt: string };
 
 /**
  * İş ve kabul belgesi; değişiklikten sonra iş yanıtla yenilenir. Yanıt yalnız
@@ -34,19 +65,32 @@ type Loaded =
  */
 function useJob(id: string) {
   const [loaded, setLoaded] = useState<Loaded>({ kind: "loading", id });
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     let active = true;
+    const show = (value: Cached) =>
+      active && setLoaded({ kind: "loaded", id, ...value });
+    const fail = (error: unknown) =>
+      active && setLoaded({ kind: "failed", id, message: errorMessage(error) });
     Promise.all([fetchJob(id), fetchIntake(id)]).then(
-      ([job, record]) =>
-        active && setLoaded({ kind: "loaded", id, job, record }),
+      ([job, record]) => {
+        const value = { job, record, syncedAt: new Date().toISOString() };
+        void cacheJob(id, value);
+        show(value);
+      },
+      // Çevrimdışıyken son görülen iş açılır (S21, BR-23).
       (error: unknown) =>
-        active &&
-        setLoaded({ kind: "failed", id, message: errorMessage(error) }),
+        error instanceof ApiError && error.status === 0
+          ? readCachedJob<Cached>(id).then(
+              (cached) => (cached ? show(cached) : fail(error)),
+              () => fail(error),
+            )
+          : fail(error),
     );
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, version]);
   const apply = (job: JobOut) =>
     setLoaded((current) =>
       current.kind === "loaded" && current.job.id === job.id
@@ -54,7 +98,7 @@ function useJob(id: string) {
         : current,
     );
   const current: Loaded = loaded.id === id ? loaded : { kind: "loading", id };
-  return { loaded: current, apply };
+  return { loaded: current, apply, reload: () => setVersion((n) => n + 1) };
 }
 
 /**
@@ -65,7 +109,10 @@ function useJob(id: string) {
  */
 export function JobPage() {
   const { id = "" } = useParams();
-  const { loaded, apply } = useJob(id);
+  const { me } = useOutletContext<StaffContext>();
+  const { loaded, apply, reload } = useJob(id);
+  const sync = useSync(me.id);
+  useOnSaved(Number(id), reload);
   if (loaded.kind === "failed") {
     return (
       <p role="alert" className={pageStyles.alert}>
@@ -78,19 +125,41 @@ export function JobPage() {
   }
   const { job, record } = loaded;
   const titles = new Map(job.findings.map((f, i) => [f.id, `Bulgu ${i + 1}`]));
+  const items = sync.items.filter((item) => item.workOrderId === job.id);
+  const retry = async (item: QueueItem) => {
+    // "Yeniden dene": iş yenilenir, güncel atama yazılır, öğe sona alınır.
+    const fresh = await fetchJob(job.id).catch(() => job);
+    apply(fresh);
+    await syncManager.retry(item.key, fresh.assignment_id);
+  };
   return (
     <>
+      <OfflineBanner
+        online={sync.online}
+        syncedAt={sync.lastSync ?? loaded.syncedAt}
+      />
       <JobHeader job={job} />
+      <RejectedList items={items} onRetry={retry} />
       {job.transitions.length > 0 && (
         <StatusActions
           status={job.status}
           transitions={job.transitions}
+          offline={!sync.online}
           onMove={async (to, reason) =>
             apply(await changeJobStatus(job.id, { to_status: to, reason }))
           }
         />
       )}
-      <WorkLines lines={job.lines.filter((line) => line.finding_id === null)} />
+      <TimerCard
+        job={job}
+        items={items}
+        allowed={TIMER_STATUSES.includes(job.status)}
+      />
+      <PendingList items={items} />
+      <WorkLines
+        lines={job.lines.filter((line) => line.finding_id === null)}
+        action={(line) => <DoneMark job={job} line={line} items={items} />}
+      />
       <Findings
         findings={job.findings}
         lines={job.lines}
@@ -157,7 +226,13 @@ function JobHeader({ job }: { job: JobOut }) {
 }
 
 /** Danışmanın eklediği kalemler: yapılacak işler, fiyatsız (FR-10). */
-function WorkLines({ lines }: { lines: JobLineOut[] }) {
+function WorkLines({
+  lines,
+  action,
+}: {
+  lines: JobLineOut[];
+  action: (line: JobLineOut) => ReactNode;
+}) {
   if (lines.length === 0) {
     return null;
   }
@@ -178,6 +253,7 @@ function WorkLines({ lines }: { lines: JobLineOut[] }) {
               </span>
             </span>
             <ApprovalBadge status={line.approval_status} />
+            {action(line)}
           </li>
         ))}
       </ul>

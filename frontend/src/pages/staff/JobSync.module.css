@@ -1,0 +1,62 @@
+/* S21 – S21e (Figma): sayaç, bekleyen ve reddedilen öğeler. */
+.timer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sf-space-3);
+}
+
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  padding: var(--sf-space-2) var(--sf-space-4);
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-bg-muted);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.clock[data-running="true"] {
+  background-color: var(--sf-color-bg-brand-default);
+  color: var(--sf-color-text-on-color);
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+}
+
+.item > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}
+
+.rejected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  padding-bottom: var(--sf-space-3);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
