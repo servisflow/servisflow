@@ -29,6 +29,7 @@ class Action(StrEnum):
     VIEW_WORK_ORDER = "view_work_order"
     RECORD_PAYMENT = "record_payment"
     REVERSE_PAYMENT = "reverse_payment"
+    ISSUE_INVOICE = "issue_invoice"
 
 
 _ALL = frozenset(Role)
@@ -53,6 +54,8 @@ PERMISSIONS: dict[Action, frozenset[Role]] = {
     # sahibi yapar (BR-18, UC-09 3a).
     Action.RECORD_PAYMENT: _DESK,
     Action.REVERSE_PAYMENT: _MANAGER,
+    # Fatura oluşturma ve gönderme (rol matrisi, FR-18).
+    Action.ISSUE_INVOICE: _DESK,
 }
 
 

@@ -82,6 +82,7 @@ const VIEW: CustomerView = {
   paid_kurus: 0,
   balance_kurus: 54_000,
   payment_status: "unpaid",
+  invoice_ready: false,
 };
 
 /** Kararlardan sonraki görünüm: ön balata onaylı, arka ertelendi. */
@@ -380,6 +381,25 @@ describe("Müşteri onay sayfası [UC-06, FR-12]", () => {
     expect(screen.getByText(/Faturanız hazırlanıyor/)).toBeVisible();
     expect(
       screen.queryByRole("button", { name: /^Onayla/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("gönderilmiş fatura özetten PDF olarak açılır [UC-13, FR-30]", async () => {
+    mockApi({
+      [`GET ${VIEW_PATH}`]: () =>
+        json(200, {
+          ...DECIDED,
+          status: "delivered",
+          delivered_at: "2026-12-10T15:00:00Z",
+          invoice_ready: true,
+        }),
+    });
+    renderAt("/l/tok-1");
+    const link = await screen.findByRole("link", { name: "Faturayı aç (PDF)" });
+
+    expect(link).toHaveAttribute("href", "/api/public/links/tok-1/invoice");
+    expect(
+      screen.queryByText(/Faturanız hazırlanıyor/),
     ).not.toBeInTheDocument();
   });
 });

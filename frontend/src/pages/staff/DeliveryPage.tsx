@@ -27,6 +27,7 @@ import {
   type Receiver,
 } from "./closingChecklist";
 import styles from "./DeliveryPage.module.css";
+import { InvoiceCard } from "./InvoiceCard";
 import { PaymentCard } from "./PaymentCard";
 import { ReceiverDialog } from "./ReceiverDialog";
 import type { StaffContext } from "./StaffLayout";
@@ -143,7 +144,7 @@ function DeliveryHeader({ view }: { view: DeliveryOut }) {
   );
 }
 
-/** Ana sütun ve yan sütun (Figma S6); yan sütunda tahsilat (UC-09) ve fatura yeri. */
+/** Ana sütun ve yan sütun (Figma S6); yan sütunda tahsilat ve fatura (UC-09). */
 function Columns({
   view,
   children,
@@ -158,12 +159,10 @@ function Columns({
       <div className={styles.main}>{children}</div>
       <div className={styles.side}>
         <PaymentCard workOrderId={view.work_order_id} canReverse={canReverse} />
-        <Card padding="lg" title="Fatura">
-          <p className={styles.note}>
-            Fatura teslimden sonra servis fişinden oluşturulacak; sonraki
-            sürümde bu karta gelecek.
-          </p>
-        </Card>
+        <InvoiceCard
+          workOrderId={view.work_order_id}
+          delivered={view.slip !== null}
+        />
       </div>
     </div>
   );

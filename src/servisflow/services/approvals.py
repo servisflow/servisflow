@@ -39,6 +39,7 @@ from servisflow.repository.codes import (
     SignerRole,
 )
 from servisflow.repository.models import (
+    Invoice,
     CLOSED_STATUSES,
     Approval,
     ApprovalLink,
@@ -177,6 +178,7 @@ class CustomerView:
     paid_kurus: int
     balance_kurus: int
     payment_status: str
+    invoice_ready: bool  # gönderilmiş fatura var; PDF linkten açılır (FR-30)
 
 
 @dataclass(frozen=True)
@@ -692,6 +694,10 @@ def customer_view(
         paid_kurus=money.paid_kurus,
         balance_kurus=money.balance_kurus,
         payment_status=money.status.value,
+        invoice_ready=session.scalar(
+            select(Invoice.send_status).where(Invoice.work_order_id == work_order.id)
+        )
+        == "sent",
     )
 
 

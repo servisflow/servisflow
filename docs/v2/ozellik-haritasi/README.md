@@ -1,6 +1,6 @@
 # Özellik haritası
 
-> **Durum:** v0.20 taslak · 10.12.2026 · UC-13 PR'ı: `musteri-durum-sayfasi` v0.1; `ek-is-onayi` v0.4, `teslim-ve-kapanis` v0.4
+> **Durum:** v0.21 taslak · 10.12.2026 · UC-09 fatura PR'ı: `fatura` v0.1; `teslim-ve-kapanis` v0.5, `musteri-durum-sayfasi` v0.2
 >
 > Bu klasör, ServisFlow'un kullanıcıya görünen davranışını doğrulamanın kaynağıdır ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md#36-özellik-haritası), Bölüm 3.6). Uygulamayı sürmeden önce bu dizini oku. Sonra ilgili özellik dosyasını tarif olarak kullan.
 
@@ -14,9 +14,10 @@
 | [is-emri-ve-pano](is-emri-ve-pano.md) | UC-04 | v0.7: pano ve gecikme, atama, plan, işçilik ve parça kalemi, tutarlar (4.680,00 ₺), önerilen kalemi düzenleme ve silme, parça bekleme, gerekçeli iptal, durum geçmişi, bulgular ve teknisyenin iş ekranına yönlendirilmesi sürülür. Onay bekliyor durumu ve onay kayıtları [ek-is-onayi](ek-is-onayi.md)'nda sürülür. Onaylı kalemi değiştirme isteği ve iki sekmeden geçiş erişilemedi. |
 | [teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md) | UC-05 | v0.5: işlerim, iş detayı, KT-2 hataları, fotoğraf olmayan dosya, kırmızı ve yeşil bulgu, fiyatsız işçilik ve parça önerisi, danışmanın görünümü, önerili "Ek iş yok" ve "İşler bitti" reddi, parça bekleme, işler bitti ve başka teknisyenin işi sürülür. Gerçek telefon kamerası, Onay bekliyor'da bulgu ve fiyat gönderme denemesi erişilemedi. |
 | [ek-is-onayi](ek-is-onayi.md) | UC-06 | v0.4: geri çekme, eski tur, Linki göster, istek sınırı; fiyatsız öneride kapalı Onay iste, hazır mesaj ve Metni kopyala, müşteri sayfası, kalem kararları ve onaylanan toplam, imza alt sayfası, Kararınız alındı, onay kayıtları, telefonla karar, hepsi ertelenince Onay bekliyor, iptal edilmiş ve bilinmeyen link sürülür. Erişilemedi: WhatsApp bağlantısını açmak, arayüzden ikinci gönderim (API ile sürüldü). Teslim edilmiş iş emrinin linki [teslim-ve-kapanis](teslim-ve-kapanis.md)'te sürülür. |
-| [teslim-ve-kapanis](teslim-ve-kapanis.md) | UC-07 | v0.4: "Teslim et", tahsilat kartı ve ters kayıt (UC-09 tahsilat kısmı), kapanış kontrolü (KT-3) ve eksik maddeler, çıkış km sınırı, sonraki bakım reddi, teslim alan imzası penceresi, kapanış ve veritabanı okuması, servis fişi ve imzası, iş emri sayfasında "Servis fişi", araç kartında ertelenen işler ve sonraki bakım, teslimden sonra link, ikinci kapanış ve teknisyen sürülür. Erişilemedi: eş zamanlı iki kapanış ve yarıda kalan kapanış (API testleriyle), Teslime hazır olmayan iş emrinde ekran, kâğıda yazdırma. |
+| [teslim-ve-kapanis](teslim-ve-kapanis.md) | UC-07 | v0.5: "Teslim et", tahsilat kartı, fatura kartı ([fatura](fatura.md)) ve ters kayıt (UC-09 tahsilat kısmı), kapanış kontrolü (KT-3) ve eksik maddeler, çıkış km sınırı, sonraki bakım reddi, teslim alan imzası penceresi, kapanış ve veritabanı okuması, servis fişi ve imzası, iş emri sayfasında "Servis fişi", araç kartında ertelenen işler ve sonraki bakım, teslimden sonra link, ikinci kapanış ve teknisyen sürülür. Erişilemedi: eş zamanlı iki kapanış ve yarıda kalan kapanış (API testleriyle), Teslime hazır olmayan iş emrinde ekran, kâğıda yazdırma. |
 | [listeler-ve-musteri-karti](listeler-ve-musteri-karti.md) | UC-11 | v0.1: menü, iş emri, araç ve müşteri listeleri, süzgeçler, sayfalama, boş durum, müşteri kartı, izin değişimi ve geçmişi, teknisyenin erişimi. Erişilemedi: ikinci sayfa (demo verisi az), TCKN/VKN (fatura kısmı). |
-| [musteri-durum-sayfasi](musteri-durum-sayfasi.md) | UC-13 | v0.1: Durum linki, durum sayfası, karar sayfası, teslim özeti, linkin 30 günü. Erişilemedi: 30/31. gün (saat), fatura PDF'i. |
+| [musteri-durum-sayfasi](musteri-durum-sayfasi.md) | UC-13 | v0.2: Durum linki, durum sayfası, karar sayfası, teslim özeti ve fatura bağlantısı, linkin 30 günü. Erişilemedi: 30/31. gün (saat). |
+| [fatura](fatura.md) | UC-09 | v0.1: fatura kartı, eksik servis bilgisi, geçersiz TCKN, taslak, test modunda gönderim, Hata ve alıcıyı düzeltme, Faturalar listesi ve detayı, PDF ve UBL-TR, müşteri linkinde fatura, teknisyen. Erişilemedi: arayüzde e-Fatura türü (demo verisinde şirket yok), XSD doğrulaması, 31. gün. |
 | `ortak-akislar` | Tümü | Yazılmadı. Ana akışın bütün adımları kodlanınca yazılır. |
 
 ## Temel ön koşullar
@@ -107,3 +108,4 @@ Dosyanın sonunda `Değişiklik geçmişi` tablosu vardır. Haritaya kod ayrınt
 | v0.18 | 07.12.2026 | UC-07 PR'ı: `teslim-ve-kapanis` v0.1 çalışan uygulamadan yazıldı; `is-emri-ve-pano` v0.8 (Teslim et ve Servis fişi bağlantısı, şema sürümü 8), `arac-bulma-ve-kayit` v0.8 (kartta Sonraki bakım; ertelenen kalem satırı sürüldü), `ek-is-onayi` v0.3 (teslim edilmiş iş emrinin linki sürüldü) |
 | v0.19 | 10.12.2026 | UC-11 PR'ı: `listeler-ve-musteri-karti` v0.1 çalışan uygulamadan yazıldı |
 | v0.20 | 10.12.2026 | UC-13 PR'ı: `musteri-durum-sayfasi` v0.1 çalışan uygulamadan; `ek-is-onayi` v0.4 ve `teslim-ve-kapanis` v0.4 (teslimden sonra özet, Durum linki) |
+| v0.21 | 10.12.2026 | UC-09 fatura PR'ı: `fatura` v0.1 çalışan uygulamadan yazıldı; `teslim-ve-kapanis` v0.5 (fatura kartı), `musteri-durum-sayfasi` v0.2 (fatura bağlantısı) |

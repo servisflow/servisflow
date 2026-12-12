@@ -1,6 +1,6 @@
 # Faz 3 · Mimari seçenekler ve teknik kararlar
 
-> **Durum:** v0.10 taslak · 07.12.2026 · UC-07: ADR-021'de teslim imzası kodlandı, servis fişi de değişmez; ADR-022'ye `expires_at` notu · ekip incelemesi bekliyor
+> **Durum:** v0.11 taslak · 10.12.2026 · UC-09: ADR-020 kodlandı; koddaki ayrılıklar güncelleme notunda · ekip incelemesi bekliyor
 >
 > Karar kayıtları v1'deki gibi Nygard'ın ADR biçiminin sadeleştirilmiş hâlidir: bağlam, karar, reddedilen seçenek, sonuç. v1'in ADR-001 – ADR-008'i ([v1 Faz 3 Raporu](../../Faz3_Raporu.md), Bölüm 2.2) iş kuralları için geçerlidir; v2'de değişenler aşağıda "güncelleme" olarak yazıldı, yeni kararlar ADR-009'dan devam eder. Fonksiyon imzaları ve API yolları [servis-arayuzleri.md](servis-arayuzleri.md)'de, tablolar [veri-semasi.md](veri-semasi.md)'de.
 
@@ -98,7 +98,7 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 
 Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a ve BR-24'tedir. Depoda kuralları testler zorlar ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md), Bölüm 3.7): `test_apply_item_same_key_twice_one_effect` (Ç1), `test_apply_item_rejected_key_resent_is_not_success` (Ç3), `test_apply_item_uses_server_state_not_client_view` (Ç2), `test_apply_item_from_previous_assignment_rejected` (Ç5), `test_reassign_and_cancel_pause_running_timer` (Ç6), `test_sync_item_kind_has_no_status_change` (Ç4) ve ön yüzde `syncQueue.test.ts` (Ç3, Y1). Kalan risk: telefon tarayıcısı uzun süre açılmayan sitenin verisini silebilir; uygulama bunu engelleyemez.
 
-**ADR-020 · Fatura bağdaştırıcısı.** *Durum:* Öneri.
+**ADR-020 · Fatura bağdaştırıcısı.** *Durum:* UC-09'da kodlandı (aşağıdaki güncellemeyle).
 *Bağlam:* Fatura kapsamda (BR-21). Gerçek gönderim bir özel entegratör sözleşmesi ister; ekibin sözleşmesi yok (K3). *Karar:*
 - **Biçim:** `services/invoices.py` faturayı servis fişinin anlık kopyasından üretir: UBL-TR 2.1 tabanlı XML (GİB'in UBL-TR 1.2 özelleştirmesi) ve aynı veriden bir PDF. Tutarlar ADR-003'teki fonksiyonlarla hesaplanır; fatura toplamı fiş toplamına eşittir.
 - **Tür seçimi:** bağdaştırıcının `is_registered_user(tax_id)` sorgusu evet derse e-Fatura, değilse e-Arşiv.
@@ -109,6 +109,7 @@ Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a
 
 *Reddedilen seçenekler:* (1) Yalnız PDF üretmek: UBL-TR olmadan fatura e-Fatura ya da e-Arşiv sayılmaz. (2) Bir entegratörün test ortamına bağlanmak: hesap ve sözleşme ister, testler dış ağa bağımlı olur. (3) GİB portalına doğrudan bağlanmak: özel entegrasyon izni ister. (4) Numarayı gönderimde atamak: Hata'dan sonra numara değişir ve taslak ile PDF numarasız kalır.
 *Sonuç:* UBL-TR belgesini GİB şemasıyla doğrulayan test (NFR-16); `TestModeProvider`'ın ağa çıkmadığını denetleyen test; gerçek bir entegratör sonradan yalnız yeni bir `InvoiceProvider` uygulamasıdır. Varsayımlar gereksinimler Bölüm 8'dedir.
+*Güncelleme (UC-09, 10.12.2026):* kod kararın şu noktalarında ayrılır. (1) Seri öneki tektir: BR-29 ve FR-02 servis ayarında tek önek tanımlar; e-Fatura ve e-Arşiv aynı öneki kullanır. (2) Numara ayrı bir sayaç satırından değil, yazma kilidi altında aynı önek ve yılın en büyük numarasından üretilir; fatura silinmediği için numara yeniden kullanılmaz. (3) `INVOICE_MODE` ayarı yoktur; tek uygulama `TestModeProvider`'dır ve API'ye bir bağımlılıkla (`get_invoice_provider`) verilir. Kayıtlı kullanıcı listesi ve reddedilen alıcı listesi koddaki sentetik sabitlerdir. (4) Depoda GİB'in XSD dosyaları yoktur; test UBL-TR belgesinin zorunlu alanlarını ve toplamlarını yapısal olarak denetler, XSD doğrulaması yapılmaz (kalan risk). (5) PDF bağımlılıksız bir üreticiyle (`services/pdf.py`) Helvetica yazı tipi ve Türkçe harf kodlamasıyla üretilir; sağa hizalama yaklaşık genişlikle yapılır. (6) Hata'daki faturada alıcı düzeltilir (`correct_invoice`); numara, ETTN ve tutarlar değişmez, tür yeni alıcıya göre yeniden seçilir.
 
 **ADR-021 · İmzanın alınması ve saklanması.** *Durum:* Link onayında (UC-06) ve teslimde (UC-07) kodlandı; kabul imzası öneri.
 *Bağlam:* Kabulde, link onayında ve teslimde çizilen imza zorunlu (BR-22). İmza kanıttır; değişmemeli ve gizli bilgi taşımamalı. *Karar:*
@@ -158,3 +159,4 @@ Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a
 | v0.8 | 07.12.2026 | UC-06: ADR-011 güncellendi; link anahtarı düz metin saklanmaz, sunucunun gizli anahtarıyla tohumdan türetilir ve veritabanında özeti durur (görev tanımındaki güvenlik kuralı; eski metin FR-11 için düz metni seçmişti). ADR-021'in imza tablosu, tetikleyicileri ve PNG temizliği link onayında kodlandı |
 | v0.9 | 07.12.2026 | UC-06 incelemesinin bulgularıyla: ADR-010'da geçiş sayısı 17 oldu (Onay bekliyor → Teşhis). ADR-011: link sunucunun bugünkü gizli anahtarına bağlıdır, anahtar değişince eski linkler hemen kapanır; "Linki göster" eklendi; anahtar dosyası tek adımda ve 0600 izinle oluşur; geçersiz link kilitsiz reddedilir; müşteri yollarında istek sınırı vardır (eski metin anahtarı yalnız sonraki "Onay iste"de yeniliyordu). ADR-013: kararlar önerilen kalemlerle tam eşleşir; onay isteği geri çekilebilir; karar tura bağlıdır (D6) |
 | v0.10 | 07.12.2026 | UC-07: ADR-021 teslim imzasında kodlandı ve servis fişinin değişmezlik tetikleyicileri eklendi. ADR-022'ye not: kapanış `approval_link.expires_at` yazmaz; süre UC-13'te fişteki teslim zamanından hesaplanır (aynı bilgi iki yerde tutulmaz) |
+| v0.11 | 10.12.2026 | UC-09: ADR-020 kodlandı. Güncelleme notu tek seri önekini, sayaç tablosu olmadan numara üretimini, `INVOICE_MODE` ayarının olmamasını, XSD doğrulamasının yapılmamasını, bağımlılıksız PDF üreticisini ve Hata'daki faturada alıcının düzeltilmesini yazar |

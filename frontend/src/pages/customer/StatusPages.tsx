@@ -1,4 +1,5 @@
 import type { CustomerLine, CustomerView } from "../../api/approvals";
+import { customerInvoiceUrl } from "../../api/invoices";
 import { Banner } from "../../components/Banner/Banner";
 import { Card } from "../../components/Card/Card";
 import { CustomerPageShell } from "../../components/CustomerPageShell/CustomerPageShell";
@@ -168,7 +169,13 @@ export function StatusPage({ view }: { view: CustomerView }) {
 }
 
 /** S22: teslimden sonra 30 gün; yapılan işler, ödeme, sonraki bakım, fatura. */
-export function DeliverySummary({ view }: { view: CustomerView }) {
+export function DeliverySummary({
+  view,
+  token,
+}: {
+  view: CustomerView;
+  token: string;
+}) {
   const lines = allLines(view);
   const done = lines.filter((line) => line.approval_status === "approved");
   const deferred = lines.filter((line) => line.approval_status === "deferred");
@@ -203,9 +210,22 @@ export function DeliverySummary({ view }: { view: CustomerView }) {
       </Card>
       <WorkList title="Ertelediğiniz işler" lines={deferred} />
       <NextService view={view} />
-      <Banner tone="info">
-        Faturanız hazırlanıyor. Hazır olunca bu sayfadan açabilirsiniz.
-      </Banner>
+      {view.invoice_ready ? (
+        <Card padding="lg" title="Fatura">
+          <a
+            className={styles.invoiceLink}
+            href={customerInvoiceUrl(token)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Faturayı aç (PDF)
+          </a>
+        </Card>
+      ) : (
+        <Banner tone="info">
+          Faturanız hazırlanıyor. Hazır olunca bu sayfadan açabilirsiniz.
+        </Banner>
+      )}
     </Shell>
   );
 }

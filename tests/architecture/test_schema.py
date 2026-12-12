@@ -3,7 +3,8 @@
 Kurulan gerçek şema SQLAlchemy `inspect` ile okunur; her tablonun her
 sütun adı kimlik ve vergi numarası kalıplarıyla karşılaştırılır. İzin listesi
 yalnız fatura bilgisini taşıyan sütunlardır: servisin kendi VKN'si ve vergi
-dairesi (FR-02). Fatura alıcısı tablosu UC-09 ile bu listeye girer.
+dairesi (FR-02), fatura alıcısı tablosu ve faturanın satıcı ve alıcı kopyası
+(UC-09, BR-21: gönderilen fatura değişmez, kimliği üretim anının kopyasıdır).
 """
 
 import re
@@ -14,7 +15,16 @@ from sqlalchemy import inspect
 pytestmark = pytest.mark.req("BR-07")
 
 IDENTITY = re.compile(r"tckn|tc_?kimlik|kimlik_?no|vkn|vergi|tax|national_?id", re.I)
-INVOICE_COLUMNS = {"shop_settings.vkn", "shop_settings.tax_office"}
+INVOICE_COLUMNS = {
+    "shop_settings.vkn",
+    "shop_settings.tax_office",
+    "billing_party.tax_id",
+    "billing_party.tax_office",
+    "invoice.seller_vkn",
+    "invoice.seller_tax_office",
+    "invoice.buyer_tax_id",
+    "invoice.buyer_tax_office",
+}
 
 
 def _identity_columns(engine) -> set[str]:

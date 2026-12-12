@@ -1,6 +1,6 @@
 # Müşteri durum sayfası ve teslim özeti
 
-> **Durum:** v0.1 taslak · 10.12.2026 · UC-13 PR'ı: danışmanın "Durum linki", durum sayfası, onay bekleyen iş emrinde karar sayfası, teslim özeti ve linkin 30 günlük süresi sürülür
+> **Durum:** v0.2 taslak · 10.12.2026 · UC-09 fatura PR'ı: teslim özetinde gönderilmiş faturanın PDF bağlantısı; önceki: Durum linki, durum sayfası, karar sayfası, teslim özeti, linkin 30 günü
 >
 > İş emrinin tek müşteri linki (BR-11) iş emrinin durumuna göre üç sayfadan birini açar. Onay bekleyen kalem varsa karar sayfası (S9, [ek-is-onayi](ek-is-onayi.md)). Teslim edilmemiş iş emrinde durum sayfası (S10): durum adımları, tahmini teslim, onaylanan ve ertelenen işler, sonraki bakım. Teslimden sonra 30 gün teslim özeti (S22): yapılan işler, toplam, ödeme durumu, sonraki bakım ve fatura bilgisi. Sayfada müşterinin telefonu, iç not ve personel adı yoktur.
 
@@ -9,7 +9,7 @@
 - `durum-linki`: danışman iş emri sayfasının Özet kartında link yoksa `button "Durum linki"`, link varsa `button "Linki göster"` ile `dialog "Müşteri linki"`ni açar. Link yoksa üretilir; durum değişmez. Mesaj "Merhaba, <servis> olarak <plaka> plakalı aracınızın durumunu buradan izleyebilirsiniz: <link>" (FR-29, K2).
 - `durum-sayfasi`: teslim edilmemiş ve kararı beklenmeyen iş emrinde başlık durumu müşteri diliyle yazar ("Aracınız teslim alındı", "Ustamız aracınızı inceliyor", "Onayınız bekleniyor", "Aracınız işlemde", "Parça bekleniyor", "Aracınız teslime hazır"). "Tahmini teslim: <zaman>", `group "Aracınızın durumu"` (5 adım: Kabul edildi, Ustamız inceliyor, Onayınız bekleniyor, İşlemde, Teslime hazır; "Adım <n> / 5"), "Onayladığınız işler" (KDV dahil toplamla), "Ertelediğiniz işler" ve aracın son fişinden "Sonraki bakım".
 - `karar-sayfasi`: onay bekleyen kalem varsa aynı link karar sayfasını verir ([ek-is-onayi](ek-is-onayi.md)).
-- `teslim-ozeti`: teslimden sonra `heading "Aracınız teslim edildi"`, "Teslim: <zaman>", "Yapılan işler" (kalemler ve "Toplam (KDV dahil)"), "Ödeme" (Durum: KT-4 metni, Ödenen, Kalan), "Ertelediğiniz işler", "Sonraki bakım: <km> ya da <tarih>, hangisi önce gelirse." ve "Faturanız hazırlanıyor. Hazır olunca bu sayfadan açabilirsiniz." (fatura UC-09'un fatura kısmıyla). Onay düğmesi yoktur; linkten karar 404 alır (BR-11, 3a).
+- `teslim-ozeti`: teslimden sonra `heading "Aracınız teslim edildi"`, "Teslim: <zaman>", "Yapılan işler" (kalemler ve "Toplam (KDV dahil)"), "Ödeme" (Durum: KT-4 metni, Ödenen, Kalan), "Ertelediğiniz işler", "Sonraki bakım: <km> ya da <tarih>, hangisi önce gelirse." ve fatura gönderilmemişse "Faturanız hazırlanıyor. Hazır olunca bu sayfadan açabilirsiniz.", gönderilmişse `heading "Fatura"` ve `link "Faturayı aç (PDF)"` ([fatura](fatura.md)). Onay düğmesi yoktur; linkten karar 404 alır (BR-11, 3a).
 - `sure`: link teslimden sonra 30 gün açıktır; 31. günde ve iptal edilmiş iş emrinde yalnız genel mesaj ve servis telefonu ([ek-is-onayi](ek-is-onayi.md) `gecersiz-link`).
 
 ## Kullanıcı nasıl ulaşır
@@ -33,10 +33,10 @@
 ## Erişilemeyenler
 
 - Erişilemedi: teslimden 30 ve 31 gün sonrası. Neden: çalışan uygulamada saat ileri alınamaz. `tests/test_approvals.py::test_teslimden_sonra_30_gun_ozet_acik_karar_kapali` (29, 30, 31 gün) kapsar.
-- Erişilemedi: fatura PDF'i (S22b, S22c). Neden: fatura UC-09'un fatura kısmıyla gelir.
 
 ## Değişiklik geçmişi
 
 | Sürüm | Tarih | Değişiklik |
 |---|---|---|
 | v0.1 | 10.12.2026 | İlk sürüm: 5 alt özellik ve sürme adımları çalışan uygulamadan (Chromium) yazıldı; erişilemeyen 2 yol |
+| v0.2 | 10.12.2026 | UC-09 fatura PR'ı: teslim özetinde fatura bağlantısı; fatura PDF'i artık erişilebilir ve [fatura](fatura.md)'da sürülür |

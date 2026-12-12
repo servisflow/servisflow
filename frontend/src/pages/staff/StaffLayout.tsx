@@ -2,6 +2,7 @@ import {
   Car,
   ClipboardCheck,
   ClipboardList,
+  ReceiptText,
   SlidersVertical,
   SquareKanban,
   Users,
@@ -70,6 +71,12 @@ const DESKTOP_NAV: readonly (NavItem & { permission: string })[] = [
     label: "Müşteriler",
     icon: Users,
     permission: "manage_vehicles",
+  },
+  {
+    to: "/faturalar",
+    label: "Faturalar",
+    icon: ReceiptText,
+    permission: "issue_invoice",
   },
   {
     to: "/ayarlar",
