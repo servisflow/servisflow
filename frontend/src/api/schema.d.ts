@@ -560,7 +560,7 @@ export interface paths {
         put?: never;
         /**
          * Show Link
-         * @description "Linki göster": durum değişmez; anahtar değiştiyse link yenilenir.
+         * @description "Durum linki": link yoksa üretilir; durum değişmez (FR-29).
          */
         post: operations["show_link_api_work_orders__work_order_id__approval_link_post"];
         delete?: never;
@@ -1175,6 +1175,20 @@ export interface components {
             approved_total_kurus: number;
             /** Offer Round */
             offer_round: number | null;
+            status: components["schemas"]["Status"];
+            /** Promised At */
+            promised_at: string | null;
+            /** Delivered At */
+            delivered_at: string | null;
+            /** Next Service Km */
+            next_service_km: number | null;
+            /** Next Service Date */
+            next_service_date: string | null;
+            /** Paid Kurus */
+            paid_kurus: number;
+            /** Balance Kurus */
+            balance_kurus: number;
+            payment_status: components["schemas"]["PaymentStatus"];
         };
         /** DecisionIn */
         DecisionIn: {

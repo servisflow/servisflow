@@ -132,12 +132,27 @@ describe("Linki göster [BR-11, ADR-011]", () => {
     expect(dialog.getByText("http://servis.test/l/tok-2")).toBeVisible();
   });
 
-  it("linki olmayan iş emrinde düğme yoktur", async () => {
-    api({ ...DECIDED, has_approval_link: false });
+  it("linki olmayan açık iş emrinde Durum linki üretilir [FR-29]", async () => {
+    const fetchMock = api(
+      { ...DECIDED, has_approval_link: false },
+      {
+        [`POST ${LINK_PATH}`]: () =>
+          json(200, {
+            url: "http://servis.test/l/tok-3",
+            message: MESSAGE,
+            whatsapp_url: WHATSAPP,
+            work_order: DECIDED,
+          }),
+      },
+    );
     await openOrder();
+    await userEvent.click(
+      summary().getByRole("button", { name: "Durum linki" }),
+    );
     expect(
-      summary().queryByRole("button", { name: "Linki göster" }),
-    ).not.toBeInTheDocument();
+      await screen.findByRole("dialog", { name: "Müşteri linki" }),
+    ).toBeVisible();
+    expect(sentRequest(fetchMock, "POST", LINK_PATH)).toBeDefined();
   });
 });
 

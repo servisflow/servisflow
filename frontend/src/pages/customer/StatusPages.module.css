@@ -1,0 +1,36 @@
+/* Durum sayfası ve teslim özeti (Figma S10, S22): tek sütun, telefon önce. */
+.vehicle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-2);
+}
+
+.vehicleName {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.hero {
+  padding: var(--sf-space-4);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-subtle);
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+}
+
+.promise {
+  margin: var(--sf-space-2) 0 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.note {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}

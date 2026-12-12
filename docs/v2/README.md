@@ -30,7 +30,7 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
 | Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-022, kodlama planı | v0.10 taslak |
 | Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.15 taslak |
-| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.20 taslak |
+| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.21 taslak |
 | Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.4 · 6 kayıt |
 
 Henüz yazılmayanlar: Faz 4–5 belgeleri.
@@ -41,15 +41,16 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 
 | Belge | İçerik | Durum |
 |---|---|---|
-| [README.md](ozellik-haritasi/README.md) | 8 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.19 taslak |
+| [README.md](ozellik-haritasi/README.md) | 8 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.20 taslak |
 | [giris-ve-personel.md](ozellik-haritasi/giris-ve-personel.md) | UC-01: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları ve personel yönetimi; erişilemeyen yollar | v0.9 taslak |
 | [arac-bulma-ve-kayit.md](ozellik-haritasi/arac-bulma-ve-kayit.md) | UC-02: genel arama, boş sonuç, sınırda kesilen sonuç, hızlı kayıt ve ardından kabul formu, tireli plaka, alan hataları, aynı plaka, araç kartı ve sonraki bakım, danışman ve teknisyen hesabı; erişilemeyen yollar | v0.8 taslak |
 | [arac-kabulu.md](ozellik-haritasi/arac-kabulu.md) | UC-03: kayıttan ve karttan kabul, eksik açı, fotoğraf olmayan dosya, beyan, kabul ve iş emri sayfası, açık iş emri, teknisyen; erişilemeyen yollar | v0.5 taslak |
 | [is-emri-ve-pano.md](ozellik-haritasi/is-emri-ve-pano.md) | UC-04: atölye panosu ve gecikme, atama ve plan, kalemler ve tutarlar, önerilen kalemi düzenleme ve silme, durum değiştirme, iptal, geçmiş, bulgular, teknisyenin yönlendirilmesi, teslim bağlantısı; erişilemeyen yollar | v0.8 taslak |
 | [teknisyen-isler-ve-bulgu.md](ozellik-haritasi/teknisyen-isler-ve-bulgu.md) | UC-05: İşlerim, iş detayı, bulgu ve KT-2, fiyatsız kalem önerisi, teknisyenin geçişleri, başka teknisyenin işi; erişilemeyen yollar | v0.5 taslak |
-| [ek-is-onayi.md](ozellik-haritasi/ek-is-onayi.md) | UC-06: Onay iste ve hazır mesaj, müşteri onay sayfası, kalem kararları, imza, Kararınız alındı, telefonla karar, geçersiz, iptal ve teslim edilmiş link; erişilemeyen yollar | v0.3 taslak |
-| [teslim-ve-kapanis.md](ozellik-haritasi/teslim-ve-kapanis.md) | UC-07: Teslim et, kapanış kontrolü (KT-3), çıkış km ve sonraki bakım, teslim alan imzası, kapanış, servis fişi, araç kartında ertelenen işler, teslimden sonra link; erişilemeyen yollar | v0.3 taslak |
+| [ek-is-onayi.md](ozellik-haritasi/ek-is-onayi.md) | UC-06: Onay iste ve hazır mesaj, müşteri onay sayfası, kalem kararları, imza, Kararınız alındı, telefonla karar, geçersiz, iptal ve teslim edilmiş link; erişilemeyen yollar | v0.4 taslak |
+| [teslim-ve-kapanis.md](ozellik-haritasi/teslim-ve-kapanis.md) | UC-07: Teslim et, kapanış kontrolü (KT-3), çıkış km ve sonraki bakım, teslim alan imzası, kapanış, servis fişi, araç kartında ertelenen işler, teslimden sonra link; erişilemeyen yollar | v0.4 taslak |
 | [listeler-ve-musteri-karti.md](ozellik-haritasi/listeler-ve-musteri-karti.md) | UC-11: iş emri, araç ve müşteri listeleri, süzgeçler, sayfalama, müşteri kartı ve izinler; erişilemeyen yollar | v0.1 taslak |
+| [musteri-durum-sayfasi.md](ozellik-haritasi/musteri-durum-sayfasi.md) | UC-13: Durum linki, durum sayfası, teslim özeti, linkin 30 günü; erişilemeyen yollar | v0.1 taslak |
 
 ## UX süreci belgeleri
 

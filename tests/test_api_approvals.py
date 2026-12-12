@@ -9,7 +9,7 @@ import base64
 import sqlite3
 import time
 from contextlib import contextmanager
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -40,6 +40,8 @@ PART = {
     "quantity": "1",
     "unit": "takım",
 }
+
+LONG_AGO = datetime(2000, 1, 1, tzinfo=timezone.utc)
 
 
 @pytest.fixture
@@ -374,7 +376,7 @@ def test_eksik_kararla_ya_da_imzasiz_gonderilemez(
 
 
 @pytest.mark.req("NFR-05")
-@pytest.mark.parametrize("case", ["bilinmeyen", "iptal", "teslim"])
+@pytest.mark.parametrize("case", ["bilinmeyen", "iptal", "teslim-31-gun"])
 def test_gecersiz_ve_kapanmis_link_ayni_yaniti_alir_4a(
     advisor, customer, factory, token, priced, case  # noqa: F811
 ):
@@ -388,7 +390,7 @@ def test_gecersiz_ve_kapanmis_link_ayni_yaniti_alir_4a(
             session.execute(
                 update(WorkOrder)
                 .where(WorkOrder.id == priced["id"])
-                .values(status="delivered", closed_at=WorkOrder.opened_at)
+                .values(status="delivered", closed_at=LONG_AGO)
             )
     photo_id = priced["finding"]["photo_ids"][0]
     responses = [
@@ -402,6 +404,31 @@ def test_gecersiz_ve_kapanmis_link_ayni_yaniti_alir_4a(
     assert {r.status_code for r in responses} == {404}
     assert {r.text for r in responses} == {responses[0].text}
     assert set(responses[0].json()) == {"message"}
+
+
+@pytest.mark.req("FR-30")
+@pytest.mark.req("BR-11")
+def test_teslimden_sonra_ozet_acik_karar_kapali(
+    customer, factory, token, priced  # noqa: F811
+):
+    with factory.begin() as session:
+        session.execute(
+            update(WorkOrder)
+            .where(WorkOrder.id == priced["id"])
+            .values(status="delivered", closed_at=WorkOrder.opened_at)
+        )
+    view = customer.get(f"/api/public/links/{token}")
+    assert view.status_code == 200, view.text
+    body = view.json()
+    assert (body["status"], body["decision_open"]) == ("delivered", False)
+    assert body["payment_status"] in {"unpaid", "no_amount"}
+    decision = customer.post(
+        f"/api/public/links/{token}/decision",
+        json=decision_body(priced, "approved", "approved"),
+    )
+    assert decision.status_code == 404
+    photo_id = priced["finding"]["photo_ids"][0]
+    assert customer.get(f"/api/public/links/{token}/photos/{photo_id}").is_success
 
 
 @contextmanager
@@ -527,7 +554,22 @@ def test_sunucu_anahtari_degisince_eski_linkler_hemen_kapanir(
     assert rotated.get(f"/api/public/links/{new}").status_code == 200
 
 
-def test_linki_olmayan_ya_da_kapanmis_is_emrinde_link_gosterilmez(advisor, priced):
+@pytest.mark.req("FR-29")
+def test_durum_linki_yoksa_uretilir_kapanmis_is_emrinde_verilmez(
+    advisor, customer, priced
+):
+    response = advisor.post(f"{priced['path']}/approval-link")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert "durumunu buradan izleyebilirsiniz" in body["message"]
+    token = body["url"].rsplit("/", 1)[1]
+    view = customer.get(f"/api/public/links/{token}")
+    assert view.status_code == 200
+    assert view.json()["decision_open"] is False
+    again = advisor.post(f"{priced['path']}/approval-link").json()
+    assert again["url"] == body["url"]
+    cancel = {"to_status": "cancelled", "reason": "Müşteri vazgeçti."}
+    assert advisor.post(f"{priced['path']}/transitions", json=cancel).is_success
     assert advisor.post(f"{priced['path']}/approval-link").status_code == 409
 
 

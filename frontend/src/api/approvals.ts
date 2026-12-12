@@ -28,7 +28,7 @@ export const requestApproval = (id: number) =>
     byId(id),
   );
 
-/** "Linki göster": açık iş emrinin güncel linki ve hazır mesaj; durum değişmez. */
+/** "Durum linki" ya da "Linki göster": açık iş emrinin tek linki (yoksa üretilir) ve hazır mesaj; durum değişmez (FR-29). */
 export const showApprovalLink = (id: number) =>
   request<ApprovalRequestOut>(
     "POST",

@@ -24,7 +24,7 @@ import secrets
 from base64 import urlsafe_b64encode
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from enum import StrEnum
 from urllib.parse import quote
 
@@ -47,6 +47,7 @@ from servisflow.repository.models import (
     Intake,
     LineItem,
     Photo,
+    ServiceSlip,
     ShopSettings,
     Signature,
     Staff,
@@ -57,6 +58,7 @@ from servisflow.services.access import SYSTEM, Action, Actor, require
 from servisflow.services.clock import Clock
 from servisflow.services.errors import ConflictError, NotFoundError, ValidationError
 from servisflow.services.findings import finding_views
+from servisflow.services.payments import balance as payment_balance
 from servisflow.services.photos import sanitize_signature
 from servisflow.services.shop import public_contact
 from servisflow.services.text import clean_text
@@ -67,7 +69,7 @@ from servisflow.services.workflow import (
     priced_proposal,
     transition,
 )
-from servisflow.services.workorders import has_approval_link, line_amounts
+from servisflow.services.workorders import line_amounts
 
 NAME_MAX = 100
 # Onay istenebilen durumlar; Onay bekliyor'da istek aynı linki yeniden verir.
@@ -75,6 +77,8 @@ REQUEST_STATUSES = (Status.DIAGNOSIS, Status.IN_PROGRESS, Status.AWAITING_APPROV
 DECISIONS = (ApprovalStatus.APPROVED, ApprovalStatus.DEFERRED)
 IN_PERSON = ApprovalChannel.IN_PERSON
 LINK_PATH = "l/"
+# Teslimden sonra link yalnız özet ve fatura için bu süre açıktır (BR-11, ADR-022).
+SUMMARY_WINDOW = timedelta(days=30)
 SHOP_FALLBACK = "Servisimiz"
 
 NOT_FOUND = "İş emri bulunamadı."
@@ -164,6 +168,15 @@ class CustomerView:
     decision_open: bool  # karar verilecek kalem var ve iş emri onay bekliyor
     approved_total_kurus: int  # iş emrinin onaylı toplamı, KDV dahil
     offer_round: int | None  # sayfanın gösterdiği onay isteği turu (D6)
+    # Durum sayfası ve teslim özeti (UC-13, S10, S22)
+    status: Status
+    promised_at: datetime | None
+    delivered_at: datetime | None
+    next_service_km: int | None
+    next_service_date: date | None
+    paid_kurus: int
+    balance_kurus: int
+    payment_status: str
 
 
 @dataclass(frozen=True)
@@ -224,13 +237,29 @@ def _link_token(
     return token
 
 
-def open_link(session: Session, link_key: bytes, token: str) -> WorkOrder:
+def _readable(work_order: WorkOrder | None, now: datetime | None) -> bool:
+    """Link okunabilir mi: açık iş emri; okuma için teslimden sonra 30 gün."""
+    if work_order is None or work_order.status == Status.CANCELLED:
+        return False
+    if work_order.status != Status.DELIVERED:
+        return True
+    closed = work_order.closed_at
+    return now is not None and closed is not None and now - closed <= SUMMARY_WINDOW
+
+
+def open_link(
+    session: Session, link_key: bytes, token: str, now: datetime | None = None
+) -> WorkOrder:
     """Anahtarın iş emri. Bilinmeyen anahtar ve kapanmış iş emri aynı hatayı
     alır; hangisi olduğu sızmaz (NFR-05, BR-11).
 
     Anahtar, sunucunun bugünkü link anahtarıyla satırdaki tohumdan
     türetilen anahtar olmalıdır: sunucu anahtarı değişince eski anahtarla
     türetilen bütün linkler hemen kapanır (ADR-011).
+
+    `now` yalnız okuma yollarında verilir: teslim edilmiş iş emrinin linki
+    teslimden sonra 30 gün özet ve fatura için açıktır. Karar yolu `now`
+    vermez; teslim edilmiş iş emrinde karar kapalıdır (BR-11, UC-13 3a).
 
     Yalnız okur. Müşteri yolları bunu yazma kilidinden önce de çağırır:
     geçersiz link veritabanına yazmaz ve kilit istemez. Satırlar her çağrıda
@@ -244,7 +273,7 @@ def open_link(session: Session, link_key: bytes, token: str) -> WorkOrder:
     work_order = link and session.get(
         WorkOrder, link.work_order_id, populate_existing=True
     )
-    if work_order is None or work_order.status in CLOSED_STATUSES:
+    if not _readable(work_order, now):
         raise NotFoundError(LINK_INVALID)
     if not hmac.compare_digest(_derive_token(link_key, link.token_seed), token):
         raise NotFoundError(LINK_INVALID)
@@ -268,8 +297,8 @@ def _message(session: Session, work_order: WorkOrder, url: str) -> ApprovalReque
         )
     else:
         message = (
-            f"Merhaba, {shop} olarak {plate} plakalı aracınızın bulgularını"
-            f" ve kararlarınızı buradan görebilirsiniz: {url}"
+            f"Merhaba, {shop} olarak {plate} plakalı aracınızın durumunu"
+            f" buradan izleyebilirsiniz: {url}"
         )
     return ApprovalRequest(
         url=url,
@@ -314,18 +343,16 @@ def show_link(
     link_key: bytes,
     base_url: str,
 ) -> ApprovalRequest:
-    """ "Linki göster" (BR-11, ADR-011): açık iş emrinin linki ve hazır mesaj;
-    durum değişmez. Sunucu anahtarı değiştiyse link yeni tohumla yenilenir
-    (eski link `open_link`'te zaten kapanmıştır). Link yoksa ya da iş emri
-    kapandıysa gösterilmez."""
+    """ "Durum linki" (FR-29, BR-11, ADR-011): açık iş emrinin tek linki ve
+    hazır mesaj; link yoksa üretilir, durum değişmez. Onay bekliyor'da mesaj
+    karar çağrısıdır, başka durumda durum sayfasının çağrısı. Sunucu anahtarı
+    değiştiyse link yeni tohumla yenilenir. Kapanmış iş emrinde link verilmez."""
     require(actor, Action.REQUEST_APPROVAL)
     work_order = session.get(WorkOrder, work_order_id)
     if work_order is None:
         raise NotFoundError(NOT_FOUND)
     if work_order.status in CLOSED_STATUSES:
         raise ConflictError(LINK_CLOSED)
-    if not has_approval_link(session, work_order_id):
-        raise ConflictError(NO_LINK)
     token = _link_token(session, clock, work_order_id, link_key)
     return _message(session, work_order, f"{base_url.rstrip('/')}/{LINK_PATH}{token}")
 
@@ -563,7 +590,7 @@ def _customer_line(line: LineItem) -> CustomerLine:
 
 
 def _mark_opened(session: Session, clock: Clock, token: str) -> None:
-    """Açılma zamanlarını yazar (BR-11); yalnız açık iş emrinin linkinde.
+    """Açılma zamanlarını yazar (BR-11); iptal edilmemiş iş emrinin linkinde.
 
     İşlemi açan deyimdir: önceki okuma işlemin dışındadır, okuma kilidi
     tutulmadan yazma kilidi istenir ve eş zamanlı açılışlar birbirini
@@ -574,7 +601,7 @@ def _mark_opened(session: Session, clock: Clock, token: str) -> None:
         .where(
             ApprovalLink.token_hash == token_hash(token),
             ApprovalLink.work_order_id.in_(
-                select(WorkOrder.id).where(WorkOrder.status.not_in(CLOSED_STATUSES))
+                select(WorkOrder.id).where(WorkOrder.status != Status.CANCELLED)
             ),
         )
         .values(
@@ -618,10 +645,13 @@ def customer_view(
     veritabanına yazmaz: önce okunur, açılma zamanı yalnız geçerli linkte
     yazılır, sonra iş emri kilit altında yeniden okunur.
     """
-    open_link(session, link_key, token)
+    now = clock.now()
+    open_link(session, link_key, token, now)
     _mark_opened(session, clock, token)
-    work_order = open_link(session, link_key, token)
+    work_order = open_link(session, link_key, token, now)
     vehicle = session.get(Vehicle, work_order.vehicle_id)
+    slip = _latest_slip(session, vehicle.id)
+    money = payment_balance(session, work_order.id)
     contact = public_contact(session)
     settings = session.get(ShopSettings, 1)
     lines = _visible_lines(session, work_order)
@@ -654,11 +684,34 @@ def customer_view(
         ),
         approved_total_kurus=_approved_total(lines, {}),
         offer_round=offer_round(session, work_order.id),
+        status=Status(work_order.status),
+        promised_at=work_order.promised_at,
+        delivered_at=work_order.closed_at,
+        next_service_km=slip and slip.next_service_km,
+        next_service_date=slip and slip.next_service_date,
+        paid_kurus=money.paid_kurus,
+        balance_kurus=money.balance_kurus,
+        payment_status=money.status.value,
+    )
+
+
+def _latest_slip(session: Session, vehicle_id: int) -> ServiceSlip | None:
+    """Aracın son servis fişi: sonraki bakım bilgisi (BR-26, FR-29)."""
+    return session.scalar(
+        select(ServiceSlip)
+        .join(WorkOrder, ServiceSlip.work_order_id == WorkOrder.id)
+        .where(WorkOrder.vehicle_id == vehicle_id)
+        .order_by(ServiceSlip.delivered_at.desc(), ServiceSlip.id.desc())
+        .limit(1)
     )
 
 
 def photo_bytes_for_link(
-    session: Session, link_key: bytes, token: str, photo_id: int
+    session: Session,
+    link_key: bytes,
+    token: str,
+    photo_id: int,
+    now: datetime | None = None,
 ) -> bytes:
     """Müşteri linkinden bulgu fotoğrafı (ADR-011, ADR-012, NFR-12).
 
@@ -666,7 +719,7 @@ def photo_bytes_for_link(
     fotoğrafı, başka iş emrinin fotoğrafı, bilinmeyen anahtar ve kapanmış iş
     emri aynı mesajı alır (NFR-05).
     """
-    work_order = open_link(session, link_key, token)
+    work_order = open_link(session, link_key, token, now)
     owner = session.scalar(
         select(Finding.work_order_id)
         .join(Photo, Photo.finding_id == Finding.id)
