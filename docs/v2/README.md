@@ -25,12 +25,12 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 2 | [faz1-incelemesi.md](faz2/faz1-incelemesi.md) | Faz 1'in gözden geçirilmesi: yöntem, otomatik denetimler, açık noktalar, bulgu kaydı | v0.1 · inceleme yapılmadı |
 | Faz 2 | [kalite-kapilari.md](faz2/kalite-kapilari.md) | Beş kalite kapısı, CI kontrolleri (arka uç ve ön yüz), yargı maddelerinden oluşan kontrol listeleri, dal koruma | v0.5 taslak |
 | Faz 2 | [test-plani.md](faz2/test-plani.md) | Kapsam, seviyeler, teknikler, ortam, giriş ve çıkış kriterleri, hata yönetimi, sorumluluklar, metrikler | v0.5 taslak |
-| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.18 taslak |
+| Faz 2 | [dogrulama-cercevesi.md](faz2/dogrulama-cercevesi.md) | Lauren Tan'ın yaklaşımına dayanan doğrulama çerçevesi: katmanlar, kural tablosu, test yazma ve kanıt kuralları, özellik haritası, biçimsel doğrulama hedefi, kararlar | v0.19 taslak |
 | Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 32 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.6 taslak |
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
-| Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-022, kodlama planı | v0.11 taslak |
-| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.18 taslak |
-| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.25 taslak |
+| Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-022, kodlama planı | v0.12 taslak |
+| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.19 taslak |
+| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.26 taslak |
 | Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.4 · 6 kayıt |
 
 Henüz yazılmayanlar: Faz 4–5 belgeleri.
@@ -41,7 +41,7 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 
 | Belge | İçerik | Durum |
 |---|---|---|
-| [README.md](ozellik-haritasi/README.md) | 13 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.24 taslak |
+| [README.md](ozellik-haritasi/README.md) | 14 özellik dosyasının dizini, ön koşullar, sürme kuralları ve sürücü komutları, kanıt kuralları, özellik dosyası sözleşmesi | v0.25 taslak |
 | [giris-ve-personel.md](ozellik-haritasi/giris-ve-personel.md) | UC-01: giriş, CAPTCHA, çıkış, parola değişikliği, servis ayarları ve personel yönetimi; erişilemeyen yollar | v0.9 taslak |
 | [arac-bulma-ve-kayit.md](ozellik-haritasi/arac-bulma-ve-kayit.md) | UC-02: genel arama, boş sonuç, sınırda kesilen sonuç, hızlı kayıt ve ardından kabul formu, tireli plaka, alan hataları, aynı plaka, araç kartı ve sonraki bakım, danışman ve teknisyen hesabı; erişilemeyen yollar | v0.8 taslak |
 | [arac-kabulu.md](ozellik-haritasi/arac-kabulu.md) | UC-03: kayıttan ve karttan kabul, eksik açı, fotoğraf olmayan dosya, beyan, kabul ve iş emri sayfası, açık iş emri, teknisyen; erişilemeyen yollar | v0.5 taslak |
@@ -55,6 +55,7 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 | [randevular.md](ozellik-haritasi/randevular.md) | UC-08: gün ve hafta görünümü, yeni randevu, aynı gün ikinci randevu, Gelmedi, Geldi · Kabul başlat, açık iş emri, hazır mesaj; erişilemeyen yollar | v0.1 taslak |
 | [raporlar.md](ozellik-haritasi/raporlar.md) | UC-10: dönem seçimi, sayı kartları, günlük ciro, teknisyen yükü, geciken işler, açık bakiyeler, boş ve hata durumu, telefon genişliği, rol; erişilemeyen yollar | v0.1 taslak |
 | [paketler-ve-kontrol-maddeleri.md](ozellik-haritasi/paketler-ve-kontrol-maddeleri.md) | UC-12: Ayarlar sekmesi, paket ekleme ve düzenleme, pasifleştirme, kontrol maddeleri ve hazır notlar, iş emrine paket ekleme, bulguda madde ve hazır not; erişilemeyen yollar | v0.1 taslak |
+| [cevrimdisi-calisma.md](ozellik-haritasi/cevrimdisi-calisma.md) | UC-14: iş sayacı, yapıldı, çevrimdışı bandı ve kuyruk, bekleyen ve reddedilen öğeler, Telefondan sil, çevrimdışı yeniden açma; erişilemeyen yollar | v0.1 taslak |
 
 ## UX süreci belgeleri
 

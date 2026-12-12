@@ -36,6 +36,9 @@ export const JOB: JobOut = {
   ],
   transitions: ["in_progress"],
   findings_open: true,
+  assignment_id: 1,
+  timer_running_since: null,
+  timer_seconds: 0,
 };
 
 /** Kırmızı bulgu: not ve iki fotoğrafla (KT-2 kural 2). */
@@ -57,6 +60,7 @@ export const PROPOSED: JobLineOut = {
   quantity_x100: 150,
   unit: "saat",
   approval_status: "proposed",
+  done: false,
 };
 
 /** Sentetik kabul kaydı. */

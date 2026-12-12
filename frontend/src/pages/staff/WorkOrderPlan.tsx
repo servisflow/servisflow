@@ -239,19 +239,22 @@ export function StatusActions({
   transitions,
   onMove,
   plain = false,
+  offline = false,
 }: {
   status: Status;
   transitions: Status[];
   onMove: (to: Status, reason?: string) => Promise<void>;
   /** Pencere içinde: kart çerçevesi ve başlık yok (başlığı pencere yazar). */
   plain?: boolean;
+  /** Çevrimdışı: geçişi sunucu denetler; düğmeler kapalıdır (BR-23). */
+  offline?: boolean;
 }) {
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState<Status>();
   // Bir geçiş sürerken hiçbir geçiş düğmesi ikinci istek göndermez.
-  const moving = busy !== undefined;
+  const moving = busy !== undefined || offline;
   const moves = transitions.filter((to) => to !== "cancelled");
   const canCancel = transitions.includes("cancelled");
 
@@ -276,6 +279,11 @@ export function StatusActions({
   const Wrapper = plain ? PlainBox : PanelBox;
   return (
     <Wrapper>
+      {offline && (
+        <p className={pageStyles.muted}>
+          Bağlantı gerekiyor: durum değişikliğini sunucu denetler.
+        </p>
+      )}
       <div className={pageStyles.actions}>
         {moves.map((to) => (
           <Button

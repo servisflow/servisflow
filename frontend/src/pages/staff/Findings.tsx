@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import type { FindingOut, JobLineOut } from "../../api/jobs";
+
+/** Bulgu altındaki kalem: personel ve teknisyen görünümünün ortak alanları. */
+type FindingLine = Omit<JobLineOut, "done">;
 import { photoUrl } from "../../api/intake";
 import { ApprovalBadge } from "../../components/ApprovalBadge/ApprovalBadge";
 import { FindingIndicator } from "../../components/FindingIndicator/FindingIndicator";
@@ -19,7 +22,7 @@ export function Findings({
   action,
 }: {
   findings: FindingOut[];
-  lines: JobLineOut[];
+  lines: FindingLine[];
   action?: (finding: FindingOut) => ReactNode;
 }) {
   return (
@@ -54,7 +57,7 @@ function FindingItem({
 }: {
   finding: FindingOut;
   number: number;
-  lines: JobLineOut[];
+  lines: FindingLine[];
   action: ReactNode;
 }) {
   const title = `Bulgu ${number}`;

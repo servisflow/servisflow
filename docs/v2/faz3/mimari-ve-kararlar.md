@@ -1,6 +1,6 @@
 # Faz 3 · Mimari seçenekler ve teknik kararlar
 
-> **Durum:** v0.11 taslak · 10.12.2026 · UC-09: ADR-020 kodlandı; koddaki ayrılıklar güncelleme notunda · ekip incelemesi bekliyor
+> **Durum:** v0.12 taslak · 10.12.2026 · UC-14: ADR-019 kodlandı; ayrıntılar güncelleme notunda · ekip incelemesi bekliyor
 >
 > Karar kayıtları v1'deki gibi Nygard'ın ADR biçiminin sadeleştirilmiş hâlidir: bağlam, karar, reddedilen seçenek, sonuç. v1'in ADR-001 – ADR-008'i ([v1 Faz 3 Raporu](../../Faz3_Raporu.md), Bölüm 2.2) iş kuralları için geçerlidir; v2'de değişenler aşağıda "güncelleme" olarak yazıldı, yeni kararlar ADR-009'dan devam eder. Fonksiyon imzaları ve API yolları [servis-arayuzleri.md](servis-arayuzleri.md)'de, tablolar [veri-semasi.md](veri-semasi.md)'de.
 
@@ -73,7 +73,7 @@ v2, v1'den farklı ihtiyaçlar getirdi: üç rol, telefonda kullanılan teknisye
 
 Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksinimler](../faz1/gereksinimler.md), K9). Aşağıdaki kararlar öneridir; ekip incelemesinde ve ilgili use case'in PR'ında kesinleşir. Her biri reddedilen seçenekleri de yazar.
 
-**ADR-019 · Teknisyen telefonunda çevrimdışı çalışma.** *Durum:* Öneri.
+**ADR-019 · Teknisyen telefonunda çevrimdışı çalışma.** *Durum:* UC-14'te kodlandı (aşağıdaki güncellemeyle).
 *Bağlam:* Atölyede bağlantı kopuyor (S21 – S21e). Teknisyen bulgu ve fotoğraf eklemeyi, sayacı ve "yapıldı" işaretini bağlantı beklemeden yapmalı (BR-23). Aynı iş emrini danışman da değiştirir: teknisyeni değiştirir, durumu ilerletir, iptal eder. Kuyruktaki öğe sunucuya geldiğinde dünya değişmiş olabilir. *Karar:*
 - **İstemci kuyruğu:** öğeler tarayıcının IndexedDB deposunda, fotoğraflar `Blob` olarak durur. Uygulama açılışta `navigator.storage.persist()` ister. Her öğe teknisyenin kimliğini, iş emrini, telefonun son gördüğü atamanın kimliğini (`assignment_id`), türünü (bulgu, sayaç başlat, sayaç duraklat, yapıldı), telefondaki zamanını ve sıra numarasını taşır. Atama her değiştiğinde sunucuda yeni kimlik alır.
 - **Tekrar güvenliği (idempotency):** her öğenin telefonda üretilen bir UUID anahtarı vardır. Sunucu `sync_item` tablosunda anahtarı tekil tutar ve öğenin etkisini aynı veritabanı işleminde yazar. Kaydedilmiş bir anahtar yeniden gelirse sunucu ilk sonucu döner; yeni etki oluşmaz (KT-5, sütun 1). Reddedilmiş bir anahtar yeniden gelirse sunucu öğeyi yeniden değerlendirir ve `sync_item` satırının sonucunu günceller. Sunucu reddedilmiş öğe için "Başarılı" döndürmez; yoksa telefon öğeyi kuyruktan çıkarır ve öğe sessizce kaybolur.
@@ -97,6 +97,8 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 - Y1 (canlılık): bağlantı sürdükçe her bekleyen öğe sonunda kaydedilir ya da nedeniyle reddedilir.
 
 Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a ve BR-24'tedir. Depoda kuralları testler zorlar ([doğrulama çerçevesi](../faz2/dogrulama-cercevesi.md), Bölüm 3.7): `test_apply_item_same_key_twice_one_effect` (Ç1), `test_apply_item_rejected_key_resent_is_not_success` (Ç3), `test_apply_item_uses_server_state_not_client_view` (Ç2), `test_apply_item_from_previous_assignment_rejected` (Ç5), `test_reassign_and_cancel_pause_running_timer` (Ç6), `test_sync_item_kind_has_no_status_change` (Ç4) ve ön yüzde `syncQueue.test.ts` (Ç3, Y1). Kalan risk: telefon tarayıcısı uzun süre açılmayan sitenin verisini silebilir; uygulama bunu engelleyemez.
+
+*Güncelleme (UC-14, 10.12.2026):* kod kararın şu noktalarında ayrıntılanır ya da ayrılır. (1) Bağlantı varken bulgu bugünkü bulgu yolundan gider ve alan hataları formda görünür; ağ yoksa ya da istek ağda kaybolursa bulgu fotoğraflarıyla kuyruğa girer. Sayaç ve "yapıldı" her zaman kuyruktan gider. (2) Açık karar önerildiği gibi kodlandı: sayaç öğesi telefonun sıra numarasını taşır, sunucu teknisyenin son kaydedilen sayaç öğesinden eski sıra numaralısını `rule` ile reddeder; sıra numarası telefonun saatinden türetilir. (3) Tarayıcı deposu kuralı (`localStorage` yasak) korunur: kuyruk, işin son görülen kopyası ve son oturumun personel bilgisi IndexedDB'dedir; iş kopyası ve personel bilgisi çıkışta silinir, kuyruk öğeleri silinmez. (4) Sayfanın çevrimdışı yeniden açılması için bir service worker yalnız veri içermeyen kabuğu (HTML ve /assets) önbelleğe alır; API yanıtlarını almaz. (5) Sunucu yanıtı her zaman 200'dür; sonuç gövdededir.
 
 **ADR-020 · Fatura bağdaştırıcısı.** *Durum:* UC-09'da kodlandı (aşağıdaki güncellemeyle).
 *Bağlam:* Fatura kapsamda (BR-21). Gerçek gönderim bir özel entegratör sözleşmesi ister; ekibin sözleşmesi yok (K3). *Karar:*
@@ -160,3 +162,4 @@ Belgelerin önceki metni Ç3, Ç5 ve Ç6'yı bozuyordu; düzeltmeler KT-5, KT-5a
 | v0.9 | 07.12.2026 | UC-06 incelemesinin bulgularıyla: ADR-010'da geçiş sayısı 17 oldu (Onay bekliyor → Teşhis). ADR-011: link sunucunun bugünkü gizli anahtarına bağlıdır, anahtar değişince eski linkler hemen kapanır; "Linki göster" eklendi; anahtar dosyası tek adımda ve 0600 izinle oluşur; geçersiz link kilitsiz reddedilir; müşteri yollarında istek sınırı vardır (eski metin anahtarı yalnız sonraki "Onay iste"de yeniliyordu). ADR-013: kararlar önerilen kalemlerle tam eşleşir; onay isteği geri çekilebilir; karar tura bağlıdır (D6) |
 | v0.10 | 07.12.2026 | UC-07: ADR-021 teslim imzasında kodlandı ve servis fişinin değişmezlik tetikleyicileri eklendi. ADR-022'ye not: kapanış `approval_link.expires_at` yazmaz; süre UC-13'te fişteki teslim zamanından hesaplanır (aynı bilgi iki yerde tutulmaz) |
 | v0.11 | 10.12.2026 | UC-09: ADR-020 kodlandı. Güncelleme notu tek seri önekini, sayaç tablosu olmadan numara üretimini, `INVOICE_MODE` ayarının olmamasını, XSD doğrulamasının yapılmamasını, bağımlılıksız PDF üreticisini ve Hata'daki faturada alıcının düzeltilmesini yazar |
+| v0.12 | 10.12.2026 | UC-14: ADR-019 kodlandı. Güncelleme notu bağlantı varken bulgu yolunu, sayaç sıra numarası kuralını, IndexedDB'yi ve çıkışta silinenleri, kabuk service worker'ını ve yanıt biçimini yazar |

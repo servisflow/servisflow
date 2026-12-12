@@ -19,3 +19,8 @@ createRoot(root).render(
     <RouterProvider router={createBrowserRouter(routes)} />
   </StrictMode>,
 );
+
+// Uygulama kabuğu çevrimdışı açılsın diye (ADR-019); yalnız derlenmiş sürümde.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("/sw.js");
+}

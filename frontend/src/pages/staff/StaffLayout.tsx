@@ -28,6 +28,7 @@ import {
   useStaffSession,
   type StaffSession,
 } from "./useStaffSession";
+import { clearJobCache } from "../../sync/manager";
 
 /** Personel sayfalarının ortak bağlamı: oturumdaki personel ve aramayı açma. */
 export type StaffContext = { me: MeOut; openSearch: () => void };
@@ -144,6 +145,8 @@ function useLogout() {
     setError(undefined);
     try {
       await logout();
+      // İşlerin telefondaki kopyası çıkışta silinir (ADR-019).
+      await clearJobCache().catch(() => undefined);
       await navigate("/giris", { replace: true });
     } catch (caught) {
       if (isSignedOut(caught)) {

@@ -19,6 +19,7 @@ from servisflow.repository.models import (
     LineItem,
     StatusChange,
     WorkOrder,
+    TimeEntry,
 )
 from servisflow.services.access import (
     SYSTEM,
@@ -251,8 +252,26 @@ def transition(
             changed_at=now,
         )
     )
+    if to_status not in TIMER_STATUSES:
+        pause_timers(session, work_order_id, now)
     session.flush()
     return work_order
+
+
+# Sayacın çalışabildiği durumlar (BR-24, KT-5a). İş emri bunların dışına
+# çıkınca ya da başka teknisyene geçince sunucu çalışan sayacı duraklatır.
+TIMER_STATUSES = (Status.DIAGNOSIS, Status.IN_PROGRESS, Status.AWAITING_APPROVAL)
+
+
+def pause_timers(session: Session, work_order_id: int, at: datetime) -> None:
+    """İş emrindeki çalışan sayacı sunucu zamanıyla duraklatır (BR-24, Ç6).
+    Çağıran işlemle aynı veritabanı işlemindedir."""
+    for entry in session.scalars(
+        select(TimeEntry).where(
+            TimeEntry.work_order_id == work_order_id, TimeEntry.ended_at.is_(None)
+        )
+    ):
+        entry.ended_at = max(at, entry.started_at)
 
 
 def offer_round(session: Session, work_order_id: int) -> int | None:
