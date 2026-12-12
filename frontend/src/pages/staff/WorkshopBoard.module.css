@@ -1,0 +1,29 @@
+/* TV modu (FR-24): tam ekran, büyük başlık, kenar boşluklu; düğme yok. */
+.tv {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  min-height: 100dvh;
+  padding: var(--sf-space-8);
+  background-color: var(--sf-color-bg-canvas);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sf-space-4);
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-display-md);
+}
+
+.meta {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-lg);
+}

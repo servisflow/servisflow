@@ -209,6 +209,7 @@ class BoardCard:
     technician_name: str | None
     promised_at: datetime | None
     late: bool
+    technician_id: int | None = None
 
 
 # --- Tutarlar (BR-03) ---------------------------------------------------------
@@ -383,6 +384,18 @@ def board(
     return columns
 
 
+def workshop_board(
+    session: Session, clock: Clock, actor: Actor
+) -> dict[Status, list[BoardCard]]:
+    """Salt okunur, fiyatsız pano (FR-08, FR-24): TV modu ve teknisyen. Kartta
+    tutar, ödeme ve müşteri yoktur; API yanıtı da bu alanları taşımaz."""
+    require(actor, Action.VIEW_WORKSHOP)
+    columns: dict[Status, list[BoardCard]] = {status: [] for status in BOARD_COLUMNS}
+    for card in _open_cards(session, clock):
+        columns[card.status].append(card)
+    return columns
+
+
 def my_jobs(session: Session, clock: Clock, actor: Actor) -> list[BoardCard]:
     """İşlerim (S7): personele atanmış, kapanmamış iş emirleri söz verilen
     zamana göre sıralı; zamanı olmayan sonda (FR-09). Başka teknisyenin iş
@@ -420,6 +433,7 @@ def _open_cards(session: Session, clock: Clock, *where) -> list[BoardCard]:
             technician_name=technician_name,
             promised_at=work_order.promised_at,
             late=is_late(work_order, now),
+            technician_id=work_order.technician_id,
         )
         for work_order, vehicle, technician_name in rows
     ]

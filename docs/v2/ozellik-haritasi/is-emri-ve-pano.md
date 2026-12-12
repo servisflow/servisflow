@@ -1,6 +1,6 @@
 # İş emri ve atölye panosu
 
-> **Durum:** v0.8 taslak · 07.12.2026 · UC-07 PR'ı: Teslime hazır'da başlıkta "Teslim et", teslim edilmişte "Servis fişi" bağlantısı ([teslim-ve-kapanis](teslim-ve-kapanis.md)) · Onay bekliyor'da "Durumu değiştir" onay isteğini geri çeker; Özet kartında "Linki göster" · UC-06 PR'ı: Özet kartında "Onay iste (WhatsApp)" ve "Telefonla karar gir", Geçmiş sekmesinde onay kayıtları; Onay bekliyor erişilebilir ([ek-is-onayi](ek-is-onayi.md)) · ekran tasarımı: pano kartı, iş emri sayfası (adımlar, Özet, sekmeler, pencereler) Figma'ya yaklaştırıldı · tasarım kabukları: danışmanın çıkışı hesap menüsünde; teknisyenin düğme listesi alt menünün "Profil" düğmesiyle biter · UC-05 PR'ı: teknisyen iş ekranına gider, danışman bulguları görür; teknisyenin düğme listesi fotoğraf dosya alanını sayar. UC-04 PR'ı: pano, gecikme, atama, plan, kalemler, tutarlar, önerilen kalemi düzenleme ve silme, parça bekleme, iptal ve teknisyen görünümü sürülür; onaylı kalemi değiştirme denemesi ve eş zamanlı iki sekme erişilemedi
+> **Durum:** v0.9 taslak · 10.12.2026 · UC-04 eki: pano süzgeçleri, kart ekleri, TV modu ve teknisyenin salt okunur panosu
 >
 > Yönetici ve danışman girişten sonra atölye panosunu görür (FR-01, FR-08). Pano kapanmamış iş emirlerini altı durum kolonunda gösterir. Kartta plaka, araç, iş emri numarası, teknisyen ve söz verilen saat yazar. Söz verilen zaman geçince kart kırmızı kenarla ve "gecikti" metniyle yazılır (BR-15, NFR-10). Teslim edilen ve iptal edilen iş emri panoda yoktur. İş emri sayfasında danışman teknisyen atar ve söz verilen zamanı girer; iş emri Teşhis'e, "teşhis gerekmiyor" seçilirse İşlemde'ye geçer (BR-12). Danışman işçilik ve parça kalemi ekler. Açık iş emrine eklenen kalem onaylıdır (yüz yüze); sonra eklenen kalem önerildi başlar (BR-09). Yalnız önerilen kalem düzenlenir ve silinir (BR-10, BR-16). Sayfa başlık kartı, durum adımları, şikâyet, "Özet" kartı ve Bulgular, Kalemler, Fotoğraflar, Geçmiş sekmelerinden oluşur. Özet kartı kalem tutarlarının toplamını, onaylı matrahı, KDV'yi ve iş emri toplamını gösterir; önerilen tutar toplama girmez (BR-03). "Durumu değiştir" penceresi yalnız personelin yapabildiği geçişleri gösterir. Her geçiş zamanı ve yapanıyla "Durum geçmişi"nde görünür (FR-07).
 
@@ -10,6 +10,10 @@
 - `pano-kart`: kartta plaka, araç, `link "İş emri <numara>"`, teknisyen ya da "Teknisyen atanmadı", "Söz: <tarih saat>" ya da "Söz verilen zaman yok" vardır. Kartın her yeri iş emrini açar.
 - `pano-gecikti`: söz verilen zamanı geçen kartta "Söz: <zaman> · gecikti" yazar ve kenar kırmızıdır. İş emri başlığında "Gecikti" işareti, "Söz verilen teslim" alanında "· gecikti" yazar.
 - `pano-kapanan`: iptal edilen iş emri panodan çıkar.
+- `pano-suzgec`: araç çubuğunda "<n> açık iş · <m> gecikmede" ve `link "TV modu"`; altında `searchbox "Plaka ile filtrele"` (yazımdan bağımsız), `combobox "Usta"` (Tümü, ustalar, Atanmamış) ve `radiogroup "Söz verilen gün"` (Tümü, Bugün: bugün ya da gecikmiş, Bu hafta: pazara kadar). Özet ve kolon sayıları süzgece göre değişir.
+- `pano-kart-ekleri`: kartta müşteri adı; "Usta: <ad>", "Usta atanmadı" ya da "<n> kalem onay bekliyor"; ayrı satırda onaylı toplam (yoksa "—") ve durum: "Link açıldı HH:MM", "Link gönderildi", "Teklif yok" ya da ödeme durumu (Ödenmedi, Kısmi ödendi, Ödendi).
+- `tv-modu`: `/pano/tv` tam ekran, kabuksuz: "Atölye panosu", "<n> açık iş · <m> gecikmede · son yenileme HH:MM", altı kolon; düğme, bağlantı ve tutar yok; 30 saniyede bir yenilenir; Esc panoya döner.
+- `teknisyen-pano`: teknisyenin `/pano`'su salt okunur ve fiyatsızdır; kartında tutar, ödeme ve müşteri yok; yalnız kendi işinin "İş emri <numara>"sı `/islerim/<id>`'ye bağlantıdır.
 - `atama`: "Teknisyen ata" bölümünde "Teknisyen" seçimi, "Söz verilen teslim zamanı" (İstanbul saati) ve "Teşhis gerekmiyor (periyodik bakım): doğrudan İşlemde'ye al" kutusu vardır. Atama iş emrini Teşhis'e ya da İşlemde'ye geçirir.
 - `atama-eksik`: teknisyen ya da zaman seçilmeden istek gitmez; "Teknisyen seçin." ve "Söz verilen zamanı girin." yazar.
 - `plan`: atanmış iş emrinde başlıktaki "Planı değiştir" düğmesi "Planı değiştir" penceresini açar; form eski değerlerle dolu gelir. Teknisyen ya da söz verilen zaman değişir; durum değişmez.
@@ -26,7 +30,7 @@
 - `parca-bekliyor`: başlıktaki "Durumu değiştir" penceresinde İşlemde iş emrinde "Parça bekliyor"; Parça bekliyor'da "Parça geldi". Geçiş pencereyi kapatır.
 - `iptal`: "Durumu değiştir" penceresindeki "İptal et" gerekçe alanını açar. Gerekçesiz "İptali onayla" reddedilir: "İptal için 1–200 karakter arası bir gerekçe yazın." Gerekçeyle iptal edilen iş emrinde "İptal gerekçesi" görünür; plan, durum ve kalem formu kalkar.
 - `gecmis`: "Geçmiş" sekmesinde "Durum geçmişi" her geçişi zaman (İstanbul saati), "<kaynak> → <hedef>", yapan ve gerekçeyle yazar. İlk satır "Açık (iş emri açıldı)"dır.
-- `teknisyen`: teknisyenin ilk ekranı "İşlerim"dir; pano yoktur. Teknisyen `/is-emirleri/<kimlik>` adresini açınca ekran fiyatsız iş ekranı `/islerim/<kimlik>` olur; plan, kalem formu, fiyat ve tutar yoktur. Başkasının iş emri "Bu işlem için yetkiniz yok." yazar. Ayrıntı: [teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md).
+- `teknisyen`: teknisyenin ilk ekranı "İşlerim"dir; alt menüde "Pano" salt okunur, fiyatsız panoyu açar (`teknisyen-pano`). Teknisyen `/is-emirleri/<kimlik>` adresini açınca ekran fiyatsız iş ekranı `/islerim/<kimlik>` olur; plan, kalem formu, fiyat ve tutar yoktur. Başkasının iş emri "Bu işlem için yetkiniz yok." yazar. Ayrıntı: [teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md).
 - `onay`: önerilen kalem varken Özet kartında "Onay iste (WhatsApp)" ve Onay bekliyor'da "Telefonla karar gir" vardır; önerilen kalem yokken linki olan açık iş emrinde "Linki göster" vardır. Geçmiş sekmesinde "Onay kayıtları" bölümü görünür. Onay bekliyor'da kalem eklenmez, değişmez ve silinmez (fiyat müşterinin gördüğü fiyattır); "Durumu değiştir" penceresi "Onay isteğini geri çek (Teşhis'e dön)" ve "İptal et" gösterir. Geri çekince iş emri Teşhis'e döner ve kalemler yeniden düzenlenir. Ayrıntı ve sürme adımları: [ek-is-onayi](ek-is-onayi.md).
 - `bulgular`: iş emri sayfasında "Bulgular" bölümü teknisyenin bulgularını (renk, not, fotoğraf) ve bulguya bağlı önerileri gösterir. Bulgular sekmesindeki "Bulgu <n>" öğesi bulguyu ve önerileri gösterir. Öneri Kalemler sekmesindeki "Kalem listesi" tablosunda "fiyatsız" yazar; danışman onu düzenleyip fiyatlar ya da siler. Bulgu yoksa "Bu iş emrinde bulgu yok." yazar.
 
@@ -69,6 +73,15 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - **Teknisyen.** `click --role button --name "Hesap: Deneme Danışman, DD"`, `click --role button --name "Çıkış yap"`, `teknisyen` ile gir ve geçici parolayı değiştir. Komutlar: `wait-for --role heading --name "İşlerim"`, `open /is-emirleri/2`, `wait-for --role heading --name "Bulgu ekle"`, `text --role button`. Adres `/islerim/2` olur; düğmeler `["Parça bekliyor", "İşler bitti", "", "Bulguyu kaydet", "Profil"]` verir. "Profil" teknisyenin alt menüsündedir. Boş öğe fotoğraf dosya alanıdır: ARIA çıktısında `button "Bulgu fotoğrafı"` adını taşır. Teknisyenin ekranları ve başkasının iş emri [teknisyen-isler-ve-bulgu](teknisyen-isler-ve-bulgu.md) dosyasındadır.
 - **Temizlik.** Komut: `stop`.
 
+### Pano ekleri (UC-04 eki, 10.12.2026)
+
+Ön koşul: `demo_data`, danışman API ile dört araç kaydeder ve kabul açar; Toyota teslim edilmiş, Ford (2026-0002) onay bekliyor, Honda (2026-0003) Teşhis'te Hasan'da, Golf (2026-0004) Açık. Masaüstü 1440 × 1000.
+
+- `murat` ile `/`: "3 açık iş · 0 gecikmede"; Golf kartı "Mehmet Şahin", "Usta atanmadı", "1.800,00 ₺ · Ödenmedi"; Ford kartı "2 kalem onay bekliyor", "1.800,00 ₺ · Link gönderildi".
+- Plaka "16tns": "1 açık iş"; Usta "Atanmamış": "1 açık iş"; "Bugün": "2 açık iş" (sözsüz Golf gizlenir).
+- "TV modu": `/pano/tv`, "3 açık iş · 0 gecikmede · son yenileme …", düğme 0, "₺" yok; Esc: `/`.
+- `ayse` ile alt menü "Pano": "Atölye panosu"; sayfada "₺" ve ödeme metni yok (Ayşe'nin işi olmadığı için bağlantı yok; bileşen testi kendi işin bağlantısını sınar).
+
 ## Tuzaklar
 
 - "Söz verilen teslim zamanı" tarayıcının tarih ve saat alanıdır. `fill` değeri `YYYY-MM-DDTHH:MM` biçimindedir ve İstanbul saatidir. Sunucu şu andan önceki zamanı reddeder; örnekteki tarihleri sürdüğün güne göre değiştir.
@@ -95,3 +108,4 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 | v0.6 | 07.12.2026 | UC-06 PR'ı: `onay` alt özelliği eklendi (Onay iste, Telefonla karar gir, onay kayıtları); Onay bekliyor erişilemeyenlerden çıktı; ön koşulda şema sürümü 7. Çalışan uygulamada sürüldü ([ek-is-onayi](ek-is-onayi.md)) |
 | v0.7 | 07.12.2026 | `onay` alt özelliği: Onay bekliyor'da "Durumu değiştir" penceresinde "Onay isteğini geri çek (Teşhis'e dön)", Özet kartında "Linki göster" ve Onay bekliyor'da kalemin değişmemesi yazıldı; çalışan uygulamada sürüldü ([ek-is-onayi](ek-is-onayi.md)) |
 | v0.8 | 07.12.2026 | UC-07 PR'ı: `teslim-baglantisi` alt özelliği; ön koşulda şema sürümü 8. Çalışan uygulamada sürüldü ([teslim-ve-kapanis](teslim-ve-kapanis.md)) |
+| v0.9 | 10.12.2026 | UC-04 eki: `pano-suzgec`, `pano-kart-ekleri`, `tv-modu`, `teknisyen-pano` alt özellikleri ve sürme adımları çalışan uygulamadan (Chromium) yazıldı; `teknisyen` alt özelliğinde pano artık var |

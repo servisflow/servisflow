@@ -105,6 +105,7 @@
 .details {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   align-items: flex-start;
   gap: var(--sf-space-1);
   min-width: 0;
@@ -154,4 +155,37 @@
   padding-top: var(--sf-space-2);
   border-top: var(--sf-border-width-default) solid
     var(--sf-color-border-default);
+}
+
+/* Süzgeç çubuğu (Figma S1): plaka, usta, gün. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sf-space-3);
+}
+
+.filters > :first-child {
+  flex: 1 1 220px;
+}
+
+/* Kartın tutar satırı: onaylı toplam solda, durum sağda (Figma S1, FR-24). */
+.money {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sf-space-2);
+  width: 100%;
+  padding-top: var(--sf-space-2);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.money strong {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+  white-space: nowrap;
 }

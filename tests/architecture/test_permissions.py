@@ -48,6 +48,7 @@ EXPECTED = {
     "issue_invoice": {M, A},
     "manage_appointments": {M, A},
     "view_reports": {M},
+    "view_workshop": {M, A, T},
 }
 
 

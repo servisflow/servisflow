@@ -23,6 +23,7 @@ import {
   type StaffRouteHandle,
 } from "./pages/staff/StaffLayout";
 import { VehicleCardPage } from "./pages/staff/VehicleCardPage";
+import { TechnicianBoardPage, TvBoardPage } from "./pages/staff/WorkshopBoard";
 import { WorkOrderPage } from "./pages/staff/WorkOrderPage";
 
 /** Kabuğun üst çubuğunda ya da mobil başlığında yazan sayfa adı. */
@@ -33,6 +34,7 @@ const title = (value: StaffRouteHandle["title"]): StaffRouteHandle => ({
 export const routes: RouteObject[] = [
   { path: "/giris", element: <LoginPage /> },
   { path: "/parola", element: <PasswordPage /> },
+  { path: "/pano/tv", element: <TvBoardPage /> },
   {
     element: <StaffLayout />,
     children: [
@@ -56,6 +58,11 @@ export const routes: RouteObject[] = [
         path: "/musteriler/:id",
         element: <CustomerCardPage />,
         handle: title("Müşteri kartı"),
+      },
+      {
+        path: "/pano",
+        element: <TechnicianBoardPage />,
+        handle: title("Atölye panosu"),
       },
       {
         path: "/randevular",

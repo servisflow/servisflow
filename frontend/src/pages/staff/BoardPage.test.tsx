@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { BoardCardOut } from "../../api/workorders";
 import {
@@ -21,6 +22,12 @@ const CARD: BoardCardOut = {
   technician_name: "Hasan Usta",
   promised_at: "2026-10-22T14:30:00Z",
   late: false,
+  customer_name: "Elif Örnek",
+  approved_total_kurus: 288_000,
+  payment_status: "unpaid",
+  proposed_count: 0,
+  link_sent: false,
+  link_opened_at: null,
 };
 
 const STATUSES = [
@@ -83,7 +90,7 @@ describe("BoardPage [FR-08]", () => {
     const card = within(cardOf(link));
     expect(card.getByText("34 ABC 123")).toBeVisible();
     expect(card.getByText("Fiat Egea 2019")).toBeVisible();
-    expect(card.getByText("Hasan Usta")).toBeVisible();
+    expect(card.getByText("Usta: Hasan Usta")).toBeVisible();
     // 14:30 UTC, İstanbul saatiyle 17:30 (BR-15).
     expect(card.getByText(/Söz: 22\.10\.2026 17:30/)).toBeVisible();
     expect(card.queryByText(/gecikti/)).not.toBeInTheDocument();
@@ -108,7 +115,7 @@ describe("BoardPage [FR-08]", () => {
     renderAt("/");
 
     const link = await screen.findByRole("link", { name: "İş emri 2026-0001" });
-    expect(within(cardOf(link)).getByText("Teknisyen atanmadı")).toBeVisible();
+    expect(within(cardOf(link)).getByText("Usta atanmadı")).toBeVisible();
     expect(
       within(cardOf(link)).getByText("Söz verilen zaman yok"),
     ).toBeVisible();
@@ -145,5 +152,60 @@ describe("BoardPage [FR-08]", () => {
       ([input]) => String(input) === "/api/board",
     );
     expect(askedBoard).toBe(false);
+  });
+});
+
+describe("Pano ekleri [FR-24]", () => {
+  const OTHER: BoardCardOut = {
+    ...CARD,
+    work_order_id: 8,
+    number: "2026-0002",
+    plate: "06 DEF 456",
+    technician_name: null,
+    proposed_count: 2,
+    link_sent: true,
+    link_opened_at: "2026-10-22T11:02:00Z",
+  };
+
+  it("plaka süzgeci yalnız o aracın kartını bırakır; kartta tutar ve link durumu var", async () => {
+    const user = userEvent.setup();
+    mockApi(board({ diagnosis: [CARD], awaiting_approval: [OTHER] }));
+    renderAt("/");
+
+    const other = within(
+      cardOf(await screen.findByRole("link", { name: "İş emri 2026-0002" })),
+    );
+    expect(other.getByText("2 kalem onay bekliyor")).toBeVisible();
+    expect(other.getByText("Link açıldı 14:02")).toBeVisible();
+    const mine = within(
+      cardOf(screen.getByRole("link", { name: "İş emri 2026-0001" })),
+    );
+    expect(mine.getByText("2.880,00 ₺")).toBeVisible();
+    expect(mine.getByText("Ödenmedi")).toBeVisible();
+
+    await user.type(screen.getByLabelText(/^Plaka ile filtrele/), "06def");
+
+    expect(screen.getByText("1 açık iş · 0 gecikmede")).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "İş emri 2026-0001" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "TV modu" })).toHaveAttribute(
+      "href",
+      "/pano/tv",
+    );
+  });
+
+  it("usta süzgecinde atanmamış iş seçilir", async () => {
+    const user = userEvent.setup();
+    mockApi(board({ diagnosis: [CARD], awaiting_approval: [OTHER] }));
+    renderAt("/");
+    await screen.findByRole("link", { name: "İş emri 2026-0002" });
+
+    await user.selectOptions(screen.getByLabelText(/^Usta/), "-");
+
+    expect(screen.getByText("1 açık iş · 0 gecikmede")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "İş emri 2026-0002" }),
+    ).toBeVisible();
   });
 });

@@ -447,6 +447,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/workshop-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workshop Board */
+        get: operations["workshop_board_api_workshop_board_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/my-jobs": {
         parameters: {
             query?: never;
@@ -1354,6 +1371,17 @@ export interface components {
             promised_at: string | null;
             /** Late */
             late: boolean;
+            /** Customer Name */
+            customer_name: string;
+            /** Approved Total Kurus */
+            approved_total_kurus: number;
+            payment_status: components["schemas"]["PaymentStatus"];
+            /** Proposed Count */
+            proposed_count: number;
+            /** Link Sent */
+            link_sent: boolean;
+            /** Link Opened At */
+            link_opened_at: string | null;
         };
         /** BoardColumnOut */
         BoardColumnOut: {
@@ -2857,6 +2885,45 @@ export interface components {
             km_in: number;
             /** Complaint */
             complaint: string;
+        };
+        /** WorkshopBoardOut */
+        WorkshopBoardOut: {
+            /** Columns */
+            columns: components["schemas"]["WorkshopColumnOut"][];
+        };
+        /**
+         * WorkshopCardOut
+         * @description Fiyatsız pano kartı (TV modu, teknisyen): tutar, ödeme ve müşteri yok.
+         */
+        WorkshopCardOut: {
+            /** Work Order Id */
+            work_order_id: number;
+            /** Number */
+            number: string;
+            /** Plate */
+            plate: string;
+            /** Plate Foreign */
+            plate_foreign: boolean;
+            /** Brand */
+            brand: string;
+            /** Model */
+            model: string;
+            /** Model Year */
+            model_year: number | null;
+            /** Technician Name */
+            technician_name: string | null;
+            /** Promised At */
+            promised_at: string | null;
+            /** Late */
+            late: boolean;
+            /** Mine */
+            mine: boolean;
+        };
+        /** WorkshopColumnOut */
+        WorkshopColumnOut: {
+            status: components["schemas"]["Status"];
+            /** Cards */
+            cards: components["schemas"]["WorkshopCardOut"][];
         };
     };
     responses: never;
@@ -5206,6 +5273,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    workshop_board_api_workshop_board_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkshopBoardOut"];
                 };
             };
             /** @description Bad Request */
