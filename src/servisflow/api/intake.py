@@ -75,6 +75,7 @@ def create_intake(
     handed_over_by: Annotated[str, Form(max_length=TEXT_LIMIT)] = "",
     declaration_accepted: Annotated[bool, Form()] = False,
     km_reason: Annotated[str | None, Form(max_length=TEXT_LIMIT)] = None,
+    appointment_id: Annotated[int | None, Form(ge=1)] = None,
     photo_front: Photo = None,
     photo_rear: Photo = None,
     photo_left: Photo = None,
@@ -100,6 +101,7 @@ def create_intake(
         handed_over_by=handed_over_by,
         declaration_accepted=declaration_accepted,
         km_reason=km_reason,
+        appointment_id=appointment_id,
     )
     return IntakeCreatedOut(work_order_id=work_order.id, number=work_order.number)
 

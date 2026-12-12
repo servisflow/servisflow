@@ -105,3 +105,12 @@ class PaymentStatus(StrEnum):
     UNPAID = "unpaid"
     PARTIAL = "partial"
     PAID = "paid"
+
+
+class AppointmentStatus(StrEnum):
+    """Randevunun saklanan durumu (BR-19). "Gecikti" saklanmaz; başlangıcı
+    geçmiş Bekleniyor randevudan hesaplanır."""
+
+    EXPECTED = "expected"
+    ARRIVED = "arrived"
+    NO_SHOW = "no_show"

@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   Car,
   ClipboardCheck,
   ClipboardList,
@@ -71,6 +72,12 @@ const DESKTOP_NAV: readonly (NavItem & { permission: string })[] = [
     label: "Müşteriler",
     icon: Users,
     permission: "manage_vehicles",
+  },
+  {
+    to: "/randevular",
+    label: "Randevular",
+    icon: CalendarDays,
+    permission: "manage_appointments",
   },
   {
     to: "/faturalar",

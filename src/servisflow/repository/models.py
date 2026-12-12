@@ -28,6 +28,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .codes import (
+    AppointmentStatus,
     VAT_RATES,
     ApprovalChannel,
     ApprovalStatus,
@@ -232,6 +233,36 @@ class OdometerReading(Base):
     read_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
+class Appointment(Base):
+    """Randevu (BR-19, FR-16): kayıtlı araç, 30 dakikalık dilim.
+
+    Başlangıcın İstanbul saatiyle :00 ya da :30 olduğunu ve geçmişte
+    olmadığını servis denetler. Bir dilimde birden çok randevu olabilir.
+    Kabul randevuya `intake.appointment_id` ile bağlanır.
+    """
+
+    __tablename__ = "appointment"
+    __table_args__ = (
+        CheckConstraint(
+            _in("visit_status", AppointmentStatus), name="ck_appointment_status"
+        ),
+        CheckConstraint(
+            f"note IS NULL OR ({_length('note', 1, 500)})", name="ck_appointment_note"
+        ),
+        Index("ix_appointment_starts_at", "starts_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vehicle_id: Mapped[int] = mapped_column(ForeignKey("vehicle.id"))
+    starts_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    note: Mapped[str | None] = mapped_column(String(500))
+    visit_status: Mapped[str] = mapped_column(
+        String(10), default=AppointmentStatus.EXPECTED
+    )
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
 class Intake(Base):
     """Araç kabul belgesi; kaydedildikten sonra değişmez (BR-08)."""
 
@@ -264,6 +295,10 @@ class Intake(Base):
     handed_over_by: Mapped[str] = mapped_column(String(100))
     declaration_accepted: Mapped[bool]
     handed_over_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    # Randevudan başlayan kabul (FR-05, FR-16); bir randevu tek kabule bağlanır.
+    appointment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("appointment.id"), unique=True
+    )
 
 
 class Photo(Base):

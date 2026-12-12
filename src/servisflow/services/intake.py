@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from servisflow.repository.codes import (
+    AppointmentStatus,
     OdometerSource,
     PhotoAngle,
     PromiseDefault,
@@ -26,6 +27,7 @@ from servisflow.repository.codes import (
 from servisflow.repository.models import (
     CLOSED_STATUSES,
     MAX_KM,
+    Appointment,
     Customer,
     Intake,
     OdometerReading,
@@ -38,7 +40,12 @@ from servisflow.repository.models import (
 )
 from servisflow.services.access import Action, Actor, require, require_assigned
 from servisflow.services.clock import ISTANBUL, Clock
-from servisflow.services.errors import DuplicateError, NotFoundError, ValidationError
+from servisflow.services.errors import (
+    ConflictError,
+    DuplicateError,
+    NotFoundError,
+    ValidationError,
+)
 from servisflow.services.photos import sanitize_image
 from servisflow.services.text import clean_text
 
@@ -59,6 +66,8 @@ NAME_MAX = 100
 KM_REASON_MAX = 200
 
 VEHICLE_NOT_FOUND = "Araç bulunamadı."
+WRONG_APPOINTMENT = "Randevu bu araca ait değil ya da bulunamadı."
+ALREADY_LINKED = "Bu randevu zaten bir kabule bağlı ya da Gelmedi olarak işaretli."
 WORK_ORDER_NOT_FOUND = "İş emri bulunamadı."
 OPEN_WORK_ORDER = (
     "Bu aracın açık iş emri var ({number}). Açık iş emri teslim edilmeden ya da"
@@ -151,6 +160,28 @@ def _reject_open(session: Session, vehicle_id: int) -> None:
             field="vehicle_id",
             existing_id=current.id,
         )
+
+
+def appointment_linked(session: Session, appointment_id: int) -> bool:
+    """Randevu bir kabule bağlı mı (FR-16: bir randevu tek kabule bağlanır)."""
+    found = session.scalar(
+        select(Intake.id).where(Intake.appointment_id == appointment_id)
+    )
+    return found is not None
+
+
+def _appointment(session: Session, appointment_id: int, vehicle_id: int) -> int:
+    """Kabulün randevu bağı (FR-05): aracın, bağlanmamış ve Gelmedi olmayan
+    randevusu; randevu Geldi olur (BR-19)."""
+    appointment = session.get(Appointment, appointment_id)
+    if appointment is None or appointment.vehicle_id != vehicle_id:
+        raise ValidationError(WRONG_APPOINTMENT, field="appointment_id")
+    if appointment.visit_status == AppointmentStatus.NO_SHOW or appointment_linked(
+        session, appointment_id
+    ):
+        raise ConflictError(ALREADY_LINKED)
+    appointment.visit_status = AppointmentStatus.ARRIVED
+    return appointment.id
 
 
 def _km_reason(
@@ -302,8 +333,11 @@ def create_intake(
     handed_over_by: str,
     declaration_accepted: bool,
     km_reason: str | None = None,
+    appointment_id: int | None = None,
 ) -> WorkOrder:
     """Kabul belgesini kilitli kaydeder ve iş emrini Açık durumunda açar (FR-05).
+
+    Randevudan başlayan kabul randevuya bağlanır ve randevu Geldi olur.
 
     Alanlar formdaki sırayla denetlenir; ilk hatalı alan `field` ile döner.
     Açık iş emri varsa `DuplicateError` o iş emrinin kimliğini taşır.
@@ -329,7 +363,10 @@ def create_intake(
     )
     if declaration_accepted is not True:
         raise ValidationError(DECLARATION_REQUIRED, field="declaration_accepted")
+    if appointment_id is not None:
+        appointment_id = _appointment(session, appointment_id, vehicle_id)
     intake = Intake(
+        appointment_id=appointment_id,
         vehicle_id=vehicle_id,
         received_by_id=actor.staff_id,
         plate_snapshot=vehicle.plate_normalized,
