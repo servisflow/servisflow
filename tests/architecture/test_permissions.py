@@ -47,6 +47,7 @@ EXPECTED = {
     "reverse_payment": {M},
     "issue_invoice": {M, A},
     "manage_appointments": {M, A},
+    "view_reports": {M},
 }
 
 

@@ -900,6 +900,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard */
+        get: operations["dashboard_api_reports_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lists/work-orders": {
         parameters: {
             query?: never;
@@ -1499,6 +1516,57 @@ export interface components {
             /** Invoice Ready */
             invoice_ready: boolean;
         };
+        /** DashboardOut */
+        DashboardOut: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Revenue Kurus */
+            revenue_kurus: number;
+            /** Delivered Count */
+            delivered_count: number;
+            /** Previous Revenue Kurus */
+            previous_revenue_kurus: number;
+            /** Open Count */
+            open_count: number;
+            /** Late Count */
+            late_count: number;
+            /** Average Delivery Minutes */
+            average_delivery_minutes: number | null;
+            /** Approved Lines */
+            approved_lines: number;
+            /** Deferred Lines */
+            deferred_lines: number;
+            /** Approval Percent */
+            approval_percent: number | null;
+            /** Receivable Kurus */
+            receivable_kurus: number;
+            /** Daily */
+            daily: components["schemas"]["DayRevenueOut"][];
+            /** Technicians */
+            technicians: components["schemas"]["TechnicianLoadOut"][];
+            /** Late Jobs */
+            late_jobs: components["schemas"]["LateJobOut"][];
+            /** Open Balances */
+            open_balances: components["schemas"]["OpenBalanceOut"][];
+        };
+        /** DayRevenueOut */
+        DayRevenueOut: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Total Kurus */
+            total_kurus: number;
+        };
         /** DecisionIn */
         DecisionIn: {
             /** Line Id */
@@ -1865,6 +1933,25 @@ export interface components {
              */
             read_at: string;
         };
+        /** LateJobOut */
+        LateJobOut: {
+            /** Work Order Id */
+            work_order_id: number;
+            /** Number */
+            number: string;
+            /** Plate */
+            plate: string;
+            /** Plate Foreign */
+            plate_foreign: boolean;
+            status: components["schemas"]["Status"];
+            /**
+             * Promised At
+             * Format: date-time
+             */
+            promised_at: string;
+            /** Late Minutes */
+            late_minutes: number;
+        };
         /** LineIn */
         LineIn: {
             kind: components["schemas"]["LineKind"];
@@ -1958,6 +2045,21 @@ export interface components {
             kind: components["schemas"]["CustomerKind"];
             /** Contact Consent */
             contact_consent: boolean;
+        };
+        /** OpenBalanceOut */
+        OpenBalanceOut: {
+            /** Work Order Id */
+            work_order_id: number;
+            /** Number */
+            number: string;
+            /** Customer Id */
+            customer_id: number;
+            /** Customer Name */
+            customer_name: string;
+            /** Balance Kurus */
+            balance_kurus: number;
+            /** Days */
+            days: number;
         };
         /** OpenWorkOrderOut */
         OpenWorkOrderOut: {
@@ -2301,6 +2403,15 @@ export interface components {
          * @enum {string}
          */
         Status: "open" | "diagnosis" | "awaiting_approval" | "in_progress" | "awaiting_parts" | "ready" | "delivered" | "cancelled";
+        /** TechnicianLoadOut */
+        TechnicianLoadOut: {
+            /** Name */
+            name: string | null;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Labor X100 */
+            labor_x100: number;
+        };
         /** TechnicianOut */
         TechnicianOut: {
             /** Id */
@@ -7423,6 +7534,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    dashboard_api_reports_dashboard_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOut"];
                 };
             };
             /** @description Bad Request */

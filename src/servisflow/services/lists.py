@@ -101,7 +101,7 @@ def _page_number(page: int) -> int:
     return page
 
 
-def _money(session: Session, ids: list[int]) -> dict[int, Money]:
+def order_money(session: Session, ids: list[int]) -> dict[int, Money]:
     """İş emirlerinin onaylı toplamı, bakiyesi ve ödeme durumu (KT-4)."""
     lines: dict[int, list[LineItem]] = defaultdict(list)
     for line in session.scalars(
@@ -175,7 +175,7 @@ def work_order_list(
     rows = session.execute(
         query.order_by(WorkOrder.opened_at.desc(), WorkOrder.id.desc())
     ).all()
-    money = _money(session, [work_order.id for work_order, _, _ in rows])
+    money = order_money(session, [work_order.id for work_order, _, _ in rows])
     matched = [
         WorkOrderRow(work_order, vehicle, customer, money[work_order.id])
         for work_order, vehicle, customer in rows
@@ -253,7 +253,7 @@ def customer_list(
             session.scalars(select(Vehicle).where(Vehicle.customer_id == customer.id))
         )
         orders = _orders_of(session, [v.id for v in vehicles])
-        money = _money(session, [o.id for o in orders])
+        money = order_money(session, [o.id for o in orders])
         result.append(
             CustomerRow(
                 customer,
@@ -295,7 +295,7 @@ def customer_card(session: Session, actor: Actor, customer_id: int) -> CustomerC
     )
     by_id = {vehicle.id: vehicle for vehicle in vehicles}
     orders = _orders_of(session, list(by_id))
-    money = _money(session, [order.id for order in orders])
+    money = order_money(session, [order.id for order in orders])
     rows = [
         WorkOrderRow(order, by_id[order.vehicle_id], customer, money[order.id])
         for order in orders

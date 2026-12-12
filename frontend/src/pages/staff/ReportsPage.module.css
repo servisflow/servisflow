@@ -1,0 +1,265 @@
+/* S12 Raporlar ve S12m (Figma): dönem çubuğu, sayı kartları, grafikler, tablolar. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-3);
+}
+
+.range {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sf-space-3);
+}
+
+@media (width >= 1024px) {
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sf-space-4);
+  }
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 0;
+  padding: var(--sf-space-5);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  text-decoration: none;
+}
+
+a.metric:hover {
+  background-color: var(--sf-color-bg-surface-hover);
+}
+
+a.metric:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.metric[data-tone="danger"] {
+  border-color: var(--sf-color-feedback-danger-border);
+  background-color: var(--sf-color-feedback-danger-bg);
+}
+
+.metric[data-tone="warning"] {
+  border-color: var(--sf-color-feedback-warning-border);
+  background-color: var(--sf-color-feedback-warning-bg);
+}
+
+.metricLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sf-space-2);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+.metricNote {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.metricIcon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.metric[data-tone="danger"] .metricIcon,
+.metric[data-tone="danger"] .metricNote {
+  color: var(--sf-color-feedback-danger-fg);
+}
+
+.metric[data-tone="warning"] .metricIcon,
+.metric[data-tone="warning"] .metricNote {
+  color: var(--sf-color-feedback-warning-fg);
+}
+
+.metricValue {
+  font: var(--sf-font-heading-lg);
+  white-space: nowrap;
+}
+
+@media (width >= 1024px) {
+  .metricValue {
+    font: var(--sf-font-display-md);
+  }
+}
+
+.charts,
+.tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sf-space-4);
+}
+
+@media (width >= 1024px) {
+  .charts,
+  .tables {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  min-width: 0;
+  padding: var(--sf-space-6);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.panelTitle,
+.sectionTitle {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-sm);
+}
+
+.panelNote {
+  margin: 0 0 var(--sf-space-3);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+/* Günlük ciro: yükseklik çubuğun payıdır; değer ve gün metin olarak da var. */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sf-space-2);
+  height: 200px;
+  margin: 0;
+  padding: 0 0 var(--sf-space-1);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  list-style: none;
+}
+
+.bars[data-dense="true"] {
+  gap: var(--sf-space-1);
+}
+
+.bar {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: var(--sf-space-1);
+  min-width: 0;
+  height: 100%;
+}
+
+.barSvg {
+  width: 100%;
+  max-width: 32px;
+  height: 100%;
+}
+
+.barFill {
+  fill: var(--sf-color-bg-brand-default);
+}
+
+.barValue,
+.barLabel {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-label-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barValue[data-hidden="true"],
+.barLabel[data-hidden="true"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Teknisyen yükü. */
+.loads {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.load {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 2fr auto;
+  align-items: center;
+  gap: var(--sf-space-3);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}
+
+.track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--sf-radius-sm);
+}
+
+.trackBack {
+  fill: var(--sf-color-bg-muted);
+}
+
+.fill {
+  fill: var(--sf-color-bg-brand-default);
+}
+
+.fill[data-unassigned="true"] {
+  fill: var(--sf-color-feedback-warning-fg);
+}
+
+.loadText {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+  white-space: nowrap;
+}
+
+.loadText[data-warning="true"] {
+  color: var(--sf-color-feedback-warning-fg);
+}
+
+.tableBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  min-width: 0;
+}
+
+.footnote {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+@media print {
+  .toolbar button {
+    display: none;
+  }
+}

@@ -31,6 +31,7 @@ class Action(StrEnum):
     REVERSE_PAYMENT = "reverse_payment"
     ISSUE_INVOICE = "issue_invoice"
     MANAGE_APPOINTMENTS = "manage_appointments"
+    VIEW_REPORTS = "view_reports"
 
 
 _ALL = frozenset(Role)
@@ -59,6 +60,8 @@ PERMISSIONS: dict[Action, frozenset[Role]] = {
     Action.ISSUE_INVOICE: _DESK,
     # Randevu ekleme, değiştirme, "Gelmedi" işaretleme (rol matrisi, FR-16).
     Action.MANAGE_APPOINTMENTS: _DESK,
+    # Raporlar ve yönetici panosu yalnız servis sahibine açıktır (UC-10 1a).
+    Action.VIEW_REPORTS: _MANAGER,
 }
 
 
