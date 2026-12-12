@@ -87,3 +87,21 @@ class CustomerKind(StrEnum):
 
 
 VAT_RATES = frozenset({0, 1, 10, 20})
+
+
+class PaymentMethod(StrEnum):
+    """Tahsilat yöntemi (BR-17)."""
+
+    CASH = "cash"
+    CARD = "card"
+    TRANSFER = "transfer"
+    CHEQUE_BOND = "cheque_bond"
+
+
+class PaymentStatus(StrEnum):
+    """İş emrinin ödeme durumu (KT-4)."""
+
+    NO_AMOUNT = "no_amount"
+    UNPAID = "unpaid"
+    PARTIAL = "partial"
+    PAID = "paid"

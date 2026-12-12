@@ -29,8 +29,8 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 2 | [guvenlik-risk.md](faz2/guvenlik-risk.md) | Veri akışı ve güven sınırları, 32 tehdit ve doğrulama katmanları, risk matrisi, kalan riskler, proje riskleri | v0.6 taslak |
 | Faz 3 | [faz2-incelemesi.md](faz3/faz2-incelemesi.md) | Faz 2'nin gözden geçirilmesi: yöntem, otomatik denetim, açık noktalar, bulgu kaydı | v0.3 · inceleme yapılmadı |
 | Faz 3 | [mimari-ve-kararlar.md](faz3/mimari-ve-kararlar.md) | Mimari seçenekler (FastAPI + React seçildi), v1 kararlarının güncellemeleri, ADR-009 – ADR-022, kodlama planı | v0.10 taslak |
-| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.13 taslak |
-| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.18 taslak |
+| Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.14 taslak |
+| Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.19 taslak |
 | Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.4 · 6 kayıt |
 
 Henüz yazılmayanlar: Faz 4–5 belgeleri.
@@ -48,7 +48,7 @@ Harita, çalışan uygulamayı sürücüyle doğrulamanın kaynağıdır ([doğr
 | [is-emri-ve-pano.md](ozellik-haritasi/is-emri-ve-pano.md) | UC-04: atölye panosu ve gecikme, atama ve plan, kalemler ve tutarlar, önerilen kalemi düzenleme ve silme, durum değiştirme, iptal, geçmiş, bulgular, teknisyenin yönlendirilmesi, teslim bağlantısı; erişilemeyen yollar | v0.8 taslak |
 | [teknisyen-isler-ve-bulgu.md](ozellik-haritasi/teknisyen-isler-ve-bulgu.md) | UC-05: İşlerim, iş detayı, bulgu ve KT-2, fiyatsız kalem önerisi, teknisyenin geçişleri, başka teknisyenin işi; erişilemeyen yollar | v0.5 taslak |
 | [ek-is-onayi.md](ozellik-haritasi/ek-is-onayi.md) | UC-06: Onay iste ve hazır mesaj, müşteri onay sayfası, kalem kararları, imza, Kararınız alındı, telefonla karar, geçersiz, iptal ve teslim edilmiş link; erişilemeyen yollar | v0.3 taslak |
-| [teslim-ve-kapanis.md](ozellik-haritasi/teslim-ve-kapanis.md) | UC-07: Teslim et, kapanış kontrolü (KT-3), çıkış km ve sonraki bakım, teslim alan imzası, kapanış, servis fişi, araç kartında ertelenen işler, teslimden sonra link; erişilemeyen yollar | v0.2 taslak |
+| [teslim-ve-kapanis.md](ozellik-haritasi/teslim-ve-kapanis.md) | UC-07: Teslim et, kapanış kontrolü (KT-3), çıkış km ve sonraki bakım, teslim alan imzası, kapanış, servis fişi, araç kartında ertelenen işler, teslimden sonra link; erişilemeyen yollar | v0.3 taslak |
 
 ## UX süreci belgeleri
 

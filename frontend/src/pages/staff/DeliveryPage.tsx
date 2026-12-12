@@ -27,6 +27,7 @@ import {
   type Receiver,
 } from "./closingChecklist";
 import styles from "./DeliveryPage.module.css";
+import { PaymentCard } from "./PaymentCard";
 import { ReceiverDialog } from "./ReceiverDialog";
 import type { StaffContext } from "./StaffLayout";
 import pageStyles from "./StaffPage.module.css";
@@ -78,7 +79,7 @@ function useDelivery(id: string) {
  * kontrolünü (KT-3) tamamlar: çıkış km, sonraki bakım, teslim alanın adı,
  * beyanı ve imzası. "İşi kapat ve teslim et" iş emrini Teslim edildi'ye alır
  * ve servis fişini üretir. Teslimden sonra sayfa kayıtlı fişi gösterir ve fiş
- * tarayıcıdan yazdırılır. Tahsilat ve fatura kartları UC-09'un yeridir.
+ * tarayıcıdan yazdırılır. Yan sütunda tahsilat kartı (UC-09) ve fatura yeri.
  */
 export function DeliveryPage() {
   const { id = "" } = useParams();
@@ -142,7 +143,7 @@ function DeliveryHeader({ view }: { view: DeliveryOut }) {
   );
 }
 
-/** Ana sütun ve yan sütun (Figma S6); yan sütun UC-09'un kartlarıdır. */
+/** Ana sütun ve yan sütun (Figma S6); yan sütunda tahsilat (UC-09) ve fatura yeri. */
 function Columns({
   view,
   children,
@@ -150,24 +151,13 @@ function Columns({
   view: DeliveryOut;
   children: ReactNode;
 }) {
+  const { me } = useOutletContext<StaffContext>();
+  const canReverse = me.permissions.includes("reverse_payment");
   return (
     <div className={styles.columns}>
       <div className={styles.main}>{children}</div>
       <div className={styles.side}>
-        <Card padding="lg" title="Tahsilat">
-          <KeyValueList>
-            <KeyValueRow
-              emphasis="strong"
-              divider={false}
-              label="Toplam (KDV dahil)"
-              value={formatKurus(view.totals.total_kurus)}
-            />
-          </KeyValueList>
-          <p className={styles.note}>
-            Tahsilat kaydı sonraki sürümde bu karta gelecek. Açık bakiye teslimi
-            engellemez.
-          </p>
-        </Card>
+        <PaymentCard workOrderId={view.work_order_id} canReverse={canReverse} />
         <Card padding="lg" title="Fatura">
           <p className={styles.note}>
             Fatura teslimden sonra servis fişinden oluşturulacak; sonraki
