@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.19 taslak · 10.12.2026 · UC-14: `time_entry`, `sync_item`, `work_order.assignment_id`, `line_item.done_at`; şema sürümü 14
+> **Durum:** v0.20 taslak · 10.12.2026 · UC-02 eki: `plate_record` ve `ownership`; şema sürümü 15
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -215,6 +215,7 @@ Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'de
 | `time_entry` | İş sayacı aralığı: iş emri, teknisyen, başlangıç, bitiş (çalışıyorsa boş; başlangıçtan önce olamaz). Teknisyen başına en çok bir açık aralık (kısmi tekil dizin). İş emri başka teknisyene geçince ya da Teşhis, İşlemde, Onay bekliyor dışına çıkınca açık aralık sunucu zamanıyla kapanır | BR-24 |
 | `sync_item` | Telefon öğesinin kaydı: anahtar (tekil), teknisyen, iş emri, tür (`finding` / `timer_start` / `timer_pause` / `done`; durum geçişi yok), öğedeki atama kimliği, telefonun sıra numarası ve zamanı, sonuç (`saved` / `rejected`), red nedeni (`reassigned` / `status` / `rule`; yalnız redde) ve mesajı, alış zamanı. Reddedilmiş anahtar yeniden gelince satır güncellenir | BR-23, KT-5, ADR-019 |
 | `work_order.assignment_id`, `line_item.done_at`, `line_item.done_by_id` | Atama kimliği teknisyen her değiştiğinde artar (KT-5 sütun 2); "yapıldı" işaretinin zamanı ve işaretleyen (FR-27) | KT-5, FR-27 |
+| `plate_record`, `ownership` | Aracın eski plakası ya da eski sahibi, başlangıç ve bitişiyle, değiştiren personel. Yalnız kapanmış dönemler saklanır; güncel değer `vehicle`'dadır ve başlangıcı son değişikliğin bitişidir (yoksa aracın kayıt zamanı). Güncelleme ve silme tetikleyiciyle reddedilir | FR-26, BR-16, ADR-014 |
 | `photo` | Fotoğrafın kabule ya da bulguya bağlı olması (yalnız biri); boyut sınırı | ADR-012 |
 | `work_order` | Durum değeri; kapanış zamanı ve iptal gerekçesi; kabul başına tek iş emri; aracın kabulün aracı olması (bileşik yabancı anahtar); araç başına en fazla bir açık iş emri (teslim edilmemiş ve iptal edilmemiş durumlarda kısmi tekil dizin, servis katmanında da) | BR-08, BR-12 |
 | `finding` | Renk değeri; sarı ve kırmızıda not (fotoğraf şartı servis katmanında) | BR-13 |
@@ -238,7 +239,6 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 |---|---|---|
 | `signature` | Tablo UC-06'da kodlandı (yukarıda); `service_slip.signature_id` UC-07'de kodlandı. `intake` tablosuna `signature_id` eklenir (UC-03 eki). | BR-22, ADR-021 |
 | `notification` | Olay türü (`decision_received` / `link_opened` / `appointment_arrived`), iş emri ya da randevu, zaman; personel başına okundu kaydı. | FR-31 |
-| `plate_record`, `ownership` | Plaka ve sahiplik geçmişi: değer, başlangıç ve bitiş. Güncel değer `vehicle`'da da kalır. | FR-26, ADR-014 güncellemesi |
 
 Var olan tablolara eklenecek sütunlar: `customer.marketing_consent` ve izin zamanları (BR-07); `intake.status` (taslak ya da kilitli), `intake.handed_over_by_kind` (BR-08); `photo.angle` değerlerine `odometer` ve `interior` (BR-08); `approval_link.expires_at` (ADR-022; açılma zamanları UC-06'da kodlandı). `service_slip.next_service_km` ve `next_service_date` (BR-26) UC-07'de kodlandı.
 
@@ -269,3 +269,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.17 | 10.12.2026 | UC-08: `appointment` tablosu (durum sütunu `visit_status`) ve `intake.appointment_id` (tekil) kodlandı; öneri bölümünden kodlananlar tablosuna taşındı. Şema sürümü 12 |
 | v0.18 | 10.12.2026 | UC-12: `service_package`, `package_line`, `check_item` ve `finding.check_item_id` kodlandı; öneri bölümünden kodlananlar tablosuna taşındı. Hazır notlar ayrı tablo yerine `check_item.notes` sütununda satır başına birdir. Şema sürümü 13 |
 | v0.19 | 10.12.2026 | UC-14: `time_entry`, `sync_item`, `work_order.assignment_id` ve `line_item.done_at`/`done_by_id` kodlandı; öneri bölümünden kodlananlar tablosuna taşındı. `sync_item`'da sonuç sütununun adı `result`'tır. Şema sürümü 14 |
+| v0.20 | 10.12.2026 | UC-02 eki: `plate_record` ve `ownership` kodlandı (yalnız kapanmış dönemler; değişmezlik tetikleyicileri); öneri bölümünden kodlananlar tablosuna taşındı. Şema sürümü 15 |

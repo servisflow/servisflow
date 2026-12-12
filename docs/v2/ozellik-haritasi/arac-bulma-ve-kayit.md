@@ -1,6 +1,6 @@
 # Araç bulma ve kayıt
 
-> **Durum:** v0.8 taslak · 07.12.2026 · UC-07 PR'ı: kartta "Sonraki bakım" satırı; ertelenen kalemler ve teslimden sonraki son km [teslim-ve-kapanis](teslim-ve-kapanis.md)'te sürülür · teknisyene kapalı formun mesajı "servis sahibi" der · personel hesapları Ayarlar'ın "Personel" sekmesinde, pencereyle açılır · tasarım kabukları: üst çubukta "Yeni kabul" aramayı açar; çıkış hesap menüsünde, teknisyende "Profil" penceresinde · UC-03 PR'ı: kayıttan sonra kabul formu açılır; kartta "Kabul başlat" açık, son km ve iş emri satırı görünür; ertelenen kalem satırları UC-04'ü bekler
+> **Durum:** v0.9 taslak · 10.12.2026 · UC-02 eki: kart sekmeleri (plaka, sahiplik, km geçmişi), plaka ve sahip değişikliği, Yeni teklife ekle, Randevu ve Mesaj
 >
 > Danışman ve yönetici aracı plaka, şasi numarasının son 6 hanesi, telefon ya da müşteri adıyla arar (UC-02, FR-03). Her sonuç eşleşme nedenini yazar. Sonuç yoksa pencere yeni araç kaydını önerir; girdi plaka biçimindeyse plaka alanı dolu gelir. 50'den fazla araç eşleşirse pencere bunu yazar ve aramayı daraltmayı önerir. Hızlı kayıt aracı ve sahibini kaydeder (FR-04). Geçersiz alan kendi altında hata gösterir. Aynı plaka var olan araç kartına bağlantıyla reddedilir. Kayıttan sonra kabul formu bu araçla açılır (FR-04). Araç kartı aracı, sahibini, son km'yi ve servis geçmişini gösterir (FR-15). Teknisyen aramayı, kayıt formunu ve araç kartını açamaz (ADR-009).
 
@@ -70,6 +70,18 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 - **Teknisyen kartı açamaz.** Komutlar: `open /araclar/1`, `text --role alert`. Mesaj "Bu işlem için yetkiniz yok." olur. Sonra `click --role button --name Profil`, `click --role button --name "Çıkış yap"`.
 - **Temizlik.** Komut: `stop`. `files` alanı kanıt dosyalarını listeler.
 
+### Araç kartı ekleri (UC-02 eki, 10.12.2026)
+
+Alt özellikler:
+
+- `kart-dugmeleri`: başlıkta "Kabul başlat" (ya da "Açık iş emrini aç"), `link "Randevu"` (`/randevular`) ve `link "Mesaj"` (`https://wa.me/90<telefon>`).
+- `kart-sekmeleri`: `tablist "Araç geçmişi"`: Servis geçmişi (iş emirleri), Plaka geçmişi (`list "Plaka geçmişi"`: plaka ve "<başlangıç> → <bitiş>" ya da "→ bugün"), Sahiplik (`table "Sahiplik geçmişi"`), Km geçmişi (`table "Km geçmişi"`: tarih, km, Kabul ya da Teslim, iş emri).
+- `plaka-degistir`: Plaka geçmişi sekmesinde `form "Plakayı değiştir"`: "Yeni plaka", "Yabancı plaka", `button "Plakayı değiştir"`; eski plaka geçmişte kalır; kayıtlı plaka "<plaka> plakası zaten kayıtlı." alır (BR-04).
+- `sahip-degistir`: Sahiplik sekmesinde `form "Sahibi değiştir"`: `radiogroup "Yeni sahip"` (Kayıtlı müşteri: müşteri arama; Yeni müşteri: ad, telefon, tür, iletişim izni) ve `button "Sahibi değiştir"`.
+- `yeni-teklife-ekle`: "Ertelenen işler"de her kalemde `button "Yeni teklife ekle"`; açık iş emri yoksa kapalı ve "Yeni teklife eklemek için önce kabul açın."; basılınca kalem açık iş emrine önerildi kopyalanır ve iş emri açılır.
+
+Sürüş (`demo_data` ve danışmanın dört aracı; Toyota 06 KLM 913 teslim edilmiş; masaüstü 1440 × 1000): `murat` ile Toyota'nın kartı: "Randevu" ve "Mesaj". Km geçmişi: "84.300 km Teslim 2026-0001 | 84.260 km Kabul 2026-0001". Plaka geçmişi, "06 TRK 245", "Plakayı değiştir": "06 TRK 245 … → bugün | 06 KLM 913 … → …"; başlıkta yeni plaka. "16 TNS 554": "16 TNS 554 plakası zaten kayıtlı.". Sahiplik, "Yeni müşteri", "Deniz Yeni", "0532 111 22 33", "Sahibi değiştir": "Deniz Yeni … → bugün | Aylin Er … → …". Erişilemedi: "Yeni teklife ekle" (demo verisinde ertelenen kalemli ve açık iş emirli araç yok); `VehicleHistory.test.tsx` ve `tests/test_vehicle_history.py` kapsar.
+
 ## Tuzaklar
 
 - Arama 250 ms bekledikten sonra istek atar. `fill` sonrası sonucu `text` ile oku; `text` öğe görünene kadar bekler. Durum satırı arama sürerken "Aranıyor…" yazar.
@@ -95,3 +107,4 @@ Her komut `npm run driver -- ` önekiyle çalışır. Önek aşağıda yazılmad
 | v0.6 | 07.12.2026 | UC-01 Figma PR'ı: danışman ve teknisyen hesabı "Personel" sekmesindeki "Personel ekle" penceresiyle açılır; ilk girişte "Yeni parola belirleyin" ekranı, "Geçici parola" alanı ve "Parolayı kaydet ve devam et" düğmesi kullanılır |
 | v0.7 | 07.12.2026 | Rol etiketi "Servis sahibi": teknisyene kapalı kayıt formunun mesajı "Araç kaydını yalnız danışman ve servis sahibi açabilir." oldu |
 | v0.8 | 07.12.2026 | UC-07 PR'ı: kartta "Sonraki bakım" (son teslimin fişinden; yoksa "Girilmedi"). Ertelenen kalem satırları ve teslimden sonraki son km [teslim-ve-kapanis](teslim-ve-kapanis.md)'te sürüldü |
+| v0.9 | 10.12.2026 | UC-02 eki: araç kartı ekleri ve sürüşü çalışan uygulamadan (Chromium) yazıldı; erişilemeyen 1 yol |

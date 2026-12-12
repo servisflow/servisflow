@@ -236,6 +236,34 @@ class OdometerReading(Base):
     read_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
+class PlateRecord(Base):
+    """Aracın eski plakası, başlangıç ve bitişiyle (FR-26, ADR-014). Güncel
+    plaka araç kaydındadır; arama ve tekillik değişmez."""
+
+    __tablename__ = "plate_record"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vehicle_id: Mapped[int] = mapped_column(ForeignKey("vehicle.id"))
+    plate_normalized: Mapped[str] = mapped_column(String(12))
+    plate_foreign: Mapped[bool]
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    ended_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    changed_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+
+
+class Ownership(Base):
+    """Aracın eski sahibi, başlangıç ve bitişiyle (FR-26, ADR-014)."""
+
+    __tablename__ = "ownership"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vehicle_id: Mapped[int] = mapped_column(ForeignKey("vehicle.id"))
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customer.id"))
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    ended_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    changed_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
+
+
 class Appointment(Base):
     """Randevu (BR-19, FR-16): kayıtlı araç, 30 dakikalık dilim.
 
@@ -706,6 +734,11 @@ class Payment(Base):
     recorded_by_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
     recorded_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
+
+# Plaka ve sahiplik kayıtları silinmez ve değişmez (BR-16).
+for _model in (PlateRecord, Ownership):
+    for _trigger in _immutable(_model.__tablename__):
+        event.listen(_model.__table__, "after_create", _trigger)
 
 _PAYMENT_TRIGGERS = _immutable("payment")
 _PAYMENT_REVERSAL_TRIGGER = DDL(

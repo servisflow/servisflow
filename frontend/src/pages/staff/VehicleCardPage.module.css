@@ -94,3 +94,52 @@
   flex-direction: column;
   gap: var(--sf-space-1);
 }
+
+/* Başlık düğmeleri (Figma S3): Kabul, Randevu, Mesaj. */
+.headerButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sf-space-2);
+}
+
+.tabBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.plates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plateRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-3);
+}
+
+.changeForm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+  padding-top: var(--sf-space-4);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

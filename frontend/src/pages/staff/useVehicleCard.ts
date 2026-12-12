@@ -21,7 +21,13 @@ export const formatKm = (km: number) => `${NUMBER.format(km)} km`;
 
 /** Araç kartını yükler; başka bir araca geçilince eski kart gösterilmez. */
 export function useVehicleCard(id: string): LoadedCard {
+  return useVehicleCardState(id).loaded;
+}
+
+/** Kart ve yeniden yükleme (plaka, sahip ya da teklif değişince). */
+export function useVehicleCardState(id: string) {
   const [loaded, setLoaded] = useState<LoadedCard>({ kind: "loading", id });
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     let active = true;
     fetchVehicleCard(id).then(
@@ -33,6 +39,8 @@ export function useVehicleCard(id: string): LoadedCard {
     return () => {
       active = false;
     };
-  }, [id]);
-  return loaded.id === id ? loaded : { kind: "loading", id };
+  }, [id, version]);
+  const current: LoadedCard =
+    loaded.id === id ? loaded : { kind: "loading", id };
+  return { loaded: current, reload: () => setVersion((n) => n + 1) };
 }

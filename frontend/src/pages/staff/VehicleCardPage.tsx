@@ -1,12 +1,32 @@
-import { ClipboardPlus, FileText } from "lucide-react";
-import { Link, useParams } from "react-router";
-import type { VehicleCard } from "../../api/vehicles";
+import {
+  CalendarDays,
+  ClipboardPlus,
+  FileText,
+  MessageCircle,
+  Plus,
+} from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { errorMessage } from "../../api/client";
+import {
+  copyDeferredLine,
+  type VehicleCard,
+  type VehicleHistory,
+} from "../../api/vehicles";
+import { Button } from "../../components/Button/Button";
+import { Tabs } from "../../components/Tabs/Tabs";
 import { LicensePlate } from "../../components/LicensePlate/LicensePlate";
 import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
 import { Table, TableCell } from "../../components/Table/Table";
 import { CUSTOMER_KIND_LABELS, LINE_KIND_LABELS } from "../../labels";
 import pageStyles from "./StaffPage.module.css";
-import { formatDate, formatKm, useVehicleCard } from "./useVehicleCard";
+import { formatDate, formatKm, useVehicleCardState } from "./useVehicleCard";
+import {
+  KmHistory,
+  OwnerHistory,
+  PlateHistory,
+  useVehicleHistory,
+} from "./VehicleHistory";
 import styles from "./VehicleCardPage.module.css";
 
 /**
@@ -17,7 +37,7 @@ import styles from "./VehicleCardPage.module.css";
  */
 export function VehicleCardPage() {
   const { id = "" } = useParams();
-  const loaded = useVehicleCard(id);
+  const { loaded, reload } = useVehicleCardState(id);
   if (loaded.kind === "failed") {
     return (
       <p role="alert" className={pageStyles.alert}>
@@ -33,10 +53,70 @@ export function VehicleCardPage() {
     <>
       <CardHeader card={card} />
       <div className={styles.columns}>
-        <WorkOrderHistory card={card} />
+        <CardTabs card={card} onChanged={reload} />
         <DeferredLines card={card} />
       </div>
     </>
+  );
+}
+
+const TABS = [
+  { id: "service", label: "Servis geçmişi" },
+  { id: "plates", label: "Plaka geçmişi" },
+  { id: "owners", label: "Sahiplik" },
+  { id: "km", label: "Km geçmişi" },
+] as const;
+type CardTab = (typeof TABS)[number]["id"];
+
+/** Kartın sekmeleri (Figma S3, FR-26). */
+function CardTabs({
+  card,
+  onChanged,
+}: {
+  card: VehicleCard;
+  onChanged: () => void;
+}) {
+  const [tab, setTab] = useState<CardTab>("service");
+  const [version, setVersion] = useState(0);
+  const { history, error, setHistory } = useVehicleHistory(
+    String(card.id),
+    version,
+  );
+  const changed = (next: VehicleHistory) => {
+    setHistory(next);
+    setVersion((n) => n + 1);
+    onChanged();
+  };
+  const body = () => {
+    if (tab === "service") return <WorkOrderHistory card={card} />;
+    if (error) return <p role="alert">{error}</p>;
+    if (!history) return <p className={pageStyles.muted}>Yükleniyor…</p>;
+    if (tab === "plates") {
+      return (
+        <PlateHistory
+          vehicleId={card.id}
+          history={history}
+          onChanged={changed}
+        />
+      );
+    }
+    if (tab === "owners") {
+      return (
+        <OwnerHistory
+          vehicleId={card.id}
+          history={history}
+          onChanged={changed}
+        />
+      );
+    }
+    return <KmHistory history={history} />;
+  };
+  return (
+    <div className={styles.history}>
+      <Tabs label="Araç geçmişi" tabs={TABS} value={tab} onChange={setTab}>
+        {body()}
+      </Tabs>
+    </div>
   );
 }
 
@@ -81,7 +161,22 @@ function CardHeader({ card }: { card: VehicleCard }) {
             <Fact term="Sonraki bakım" value={nextService(card)} />
           </dl>
         </div>
-        <IntakeAction card={card} />
+        <div className={styles.headerButtons}>
+          <IntakeAction card={card} />
+          <Link to="/randevular" className={pageStyles.linkButton}>
+            <CalendarDays className={pageStyles.linkIcon} aria-hidden />
+            Randevu
+          </Link>
+          <a
+            className={pageStyles.linkButton}
+            href={`https://wa.me/90${owner.phone.replace(/\D/g, "").replace(/^0/, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle className={pageStyles.linkIcon} aria-hidden />
+            Mesaj
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -137,8 +232,8 @@ function Fact({ term, value }: { term: string; value: string }) {
 
 function WorkOrderHistory({ card }: { card: VehicleCard }) {
   return (
-    <section className={styles.history} aria-labelledby="history-title">
-      <h2 id="history-title" className={pageStyles.heading}>
+    <section aria-labelledby="history-title">
+      <h2 id="history-title" className={styles.visuallyHidden}>
         Servis geçmişi
       </h2>
       {card.work_orders.length === 0 ? (
@@ -183,6 +278,17 @@ function WorkOrderHistory({ card }: { card: VehicleCard }) {
 }
 
 function DeferredLines({ card }: { card: VehicleCard }) {
+  const navigate = useNavigate();
+  const [error, setError] = useState<string>();
+  const copy = async (lineId: number) => {
+    setError(undefined);
+    try {
+      const created = await copyDeferredLine(lineId);
+      await navigate(`/is-emirleri/${created.id}`);
+    } catch (failure) {
+      setError(errorMessage(failure));
+    }
+  };
   return (
     <section className={pageStyles.panel} aria-labelledby="deferred-title">
       <h2 id="deferred-title" className={pageStyles.heading}>
@@ -200,9 +306,26 @@ function DeferredLines({ card }: { card: VehicleCard }) {
                 {line.deferred_at &&
                   ` · Ertelendi: ${formatDate(line.deferred_at)}`}
               </span>
+              <Button
+                variant="ghost"
+                icon={Plus}
+                label="Yeni teklife ekle"
+                disabled={!card.open_work_order}
+                onClick={() => void copy(line.id)}
+              />
             </li>
           ))}
         </ul>
+      )}
+      {card.deferred_lines.length > 0 && !card.open_work_order && (
+        <p className={pageStyles.muted}>
+          Yeni teklife eklemek için önce kabul açın.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className={pageStyles.alert}>
+          {error}
+        </p>
       )}
     </section>
   );
