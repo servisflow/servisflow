@@ -181,6 +181,7 @@ def add_finding(
     color: Annotated[str, Form(max_length=COLOR_LIMIT)] = "",
     note: Annotated[str | None, Form(max_length=NOTE_LIMIT)] = None,
     photos: Annotated[list[UploadFile] | None, File()] = None,
+    check_item_id: Annotated[int | None, Form(ge=1)] = None,
 ) -> JobOut:
     findings.add_finding(
         session,
@@ -190,6 +191,7 @@ def add_finding(
         color,
         note,
         [upload.file for upload in photos or []],
+        check_item_id,
     )
     return _job(session, clock, actor, work_order_id)
 

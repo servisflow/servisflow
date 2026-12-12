@@ -1,6 +1,6 @@
 # Faz 3 · Veri şeması (MVP)
 
-> **Durum:** v0.17 taslak · 10.12.2026 · UC-08: `appointment` ve `intake.appointment_id`; şema sürümü 12
+> **Durum:** v0.18 taslak · 10.12.2026 · UC-12: `service_package`, `package_line`, `check_item` ve `finding.check_item_id`; şema sürümü 13
 >
 > [Kavramsal veri modelinin](../03-yapi/veri-modeli.md) MVP için fiziksel hâli. Kapsam [gereksinimler](../faz1/gereksinimler.md) Bölüm 7'de, kararlar [mimari-ve-kararlar.md](mimari-ve-kararlar.md)'de (özellikle ADR-012, ADR-014). Tablo ve sütun adları İngilizce, açıklamalar Türkçe. Bütün zamanlar UTC saklanır (v1 `UTCDateTime` türü). Kısıtlar iş kurallarının son savunma hattıdır; asıl denetim servis katmanındadır.
 >
@@ -210,6 +210,8 @@ Bunlara ek olarak şemayla ilişkisi olmayan dört tablo: `login_attempt` (v1'de
 | `odometer_reading`, `intake` | Km aralığı | BR-08 |
 | `intake` | Beyan; şikâyet, teslim edenin adı ve km gerekçesi uzunluğu | BR-08, FR-05 |
 | `appointment` | Durum değeri `visit_status` (`expected` / `arrived` / `no_show`; "Gecikti" saklanmaz); talep boş ya da 1–500 karakter; başlangıç zamanında dizin. Başlangıcın :00 ya da :30 olduğunu, geçmişte olmadığını ve aynı araç için aynı günde ikinci bekleyen randevu olmadığını servis denetler. Kabul randevuya `intake.appointment_id` (tekil, isteğe bağlı) ile bağlanır | BR-19, FR-05, FR-16 |
+| `service_package`, `package_line` | Paket adı 1–100 karakter, aktiflik, son düzenleyen ve zaman; paket kalemi `line_item` ile aynı tür, miktar, açıklama, birim, birim fiyat (her zaman var) ve KDV kısıtlarıyla, sırası `position`. Kaydetme kalemleri yeniden yazar; iş emrine eklenmiş kalemler kopya olduğu için değişmez | BR-02, BR-25 |
+| `check_item` | Ad 1–100 karakter; hazır notlar satır başına bir not, toplam 1–1000 karakter (boşsa NULL); aktiflik; sıra. `finding.check_item_id` isteğe bağlı yabancı anahtardır; pasif madde yeni bulguda seçilemez (servis), eski bulgu adını korur | FR-23 |
 | `photo` | Fotoğrafın kabule ya da bulguya bağlı olması (yalnız biri); boyut sınırı | ADR-012 |
 | `work_order` | Durum değeri; kapanış zamanı ve iptal gerekçesi; kabul başına tek iş emri; aracın kabulün aracı olması (bileşik yabancı anahtar); araç başına en fazla bir açık iş emri (teslim edilmemiş ve iptal edilmemiş durumlarda kısmi tekil dizin, servis katmanında da) | BR-08, BR-12 |
 | `finding` | Renk değeri; sarı ve kırmızıda not (fotoğraf şartı servis katmanında) | BR-13 |
@@ -234,8 +236,6 @@ Proje sorumlusu 06.12.2026'da kapsamı Figma tasarımına genişletti ([gereksin
 | `signature` | Tablo UC-06'da kodlandı (yukarıda); `service_slip.signature_id` UC-07'de kodlandı. `intake` tablosuna `signature_id` eklenir (UC-03 eki). | BR-22, ADR-021 |
 | `time_entry` | İş emri, teknisyen, başlangıç, bitiş (çalışıyorsa boş), telefondaki zaman. Teknisyen başına en çok 1 açık kayıt (kısmi tekil dizin). | BR-24 |
 | `sync_item` | Telefonun ürettiği anahtar (tekil), teknisyen, tür (bulgu, sayaç başlat, sayaç duraklat, yapıldı; durum geçişi yok), öğedeki atama kimliği, sonuç (`saved` / `rejected`), red nedeni, telefondaki zaman ve sıra numarası, alış zamanı. Reddedilmiş anahtar yeniden gelince satırın sonucu güncellenir; kaydedilmiş anahtarın sonucu değişmez. | BR-23, KT-5, ADR-019 |
-| `service_package`, `package_line` | Paket adı, aktiflik; paket kalemleri `line_item` ile aynı sınırlarla. | BR-25 |
-| `check_item` | Ad, hazır notlar, aktiflik. `finding.check_item_id` isteğe bağlı yabancı anahtardır. | FR-23 |
 | `notification` | Olay türü (`decision_received` / `link_opened` / `appointment_arrived`), iş emri ya da randevu, zaman; personel başına okundu kaydı. | FR-31 |
 | `plate_record`, `ownership` | Plaka ve sahiplik geçmişi: değer, başlangıç ve bitiş. Güncel değer `vehicle`'da da kalır. | FR-26, ADR-014 güncellemesi |
 
@@ -266,3 +266,4 @@ Sınır değerleri `models.py`'deki CHECK kısıtlarındadır. Metin uzunluğunu
 | v0.15 | 10.12.2026 | UC-11: `customer`'a izin zamanları ve kampanya izni; `consent_change` tablosu. Şema sürümü 10 |
 | v0.16 | 10.12.2026 | UC-09: `billing_party`, `invoice` ve `invoice_line` tabloları kodlandı; faturanın değişmezlik tetikleyicileri. `payment` de öneri bölümünden kodlananlar tablosuna taşındı. `invoice_counter` kodlanmadı: numara yazma kilidi altında en büyük numaradan üretilir. Şema sürümü 11 |
 | v0.17 | 10.12.2026 | UC-08: `appointment` tablosu (durum sütunu `visit_status`) ve `intake.appointment_id` (tekil) kodlandı; öneri bölümünden kodlananlar tablosuna taşındı. Şema sürümü 12 |
+| v0.18 | 10.12.2026 | UC-12: `service_package`, `package_line`, `check_item` ve `finding.check_item_id` kodlandı; öneri bölümünden kodlananlar tablosuna taşındı. Hazır notlar ayrı tablo yerine `check_item.notes` sütununda satır başına birdir. Şema sürümü 13 |

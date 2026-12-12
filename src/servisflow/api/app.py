@@ -29,6 +29,7 @@ from servisflow.api import (
     appointments,
     approvals,
     auth,
+    catalog,
     delivery,
     intake,
     invoices,
@@ -357,6 +358,8 @@ def build_app(
     app.include_router(invoices.public)
     app.include_router(appointments.router)
     app.include_router(reports.router)
+    app.include_router(catalog.packages)
+    app.include_router(catalog.check_items)
     app.include_router(lists.router)
     app.include_router(lists.customers)
     app.include_router(delivery.router)

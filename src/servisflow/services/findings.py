@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from servisflow.repository.codes import FindingColor, PhotoAngle
-from servisflow.repository.models import Finding, Photo, Staff, WorkOrder
+from servisflow.repository.models import CheckItem, Finding, Photo, Staff, WorkOrder
 from servisflow.services.access import Action, Actor, require, require_assigned
 from servisflow.services.clock import Clock
 from servisflow.services.errors import ConflictError, NotFoundError, ValidationError
@@ -51,6 +51,7 @@ class FindingView:
     staff_name: str
     created_at: datetime
     photo_ids: list[int]
+    check_item_name: str | None = None
 
 
 def _for_field(field: str, parse, *args):
@@ -93,8 +94,11 @@ def add_finding(
     color: str | None,
     note: str | None,
     photos: list[bytes | BinaryIO],
+    check_item_id: int | None = None,
 ) -> Finding:
     """Bulguyu ve fotoğraflarını tek işlemde kaydeder (FR-10, KT-2).
+
+    Seçilen kontrol maddesi aktif olmalıdır (FR-23, UC-12 3a).
 
     Alanlar formdaki sırayla denetlenir (renk, not, fotoğraflar); ilk hatalı
     alan `field` ile döner. Fotoğraf akışları en son okunur.
@@ -107,6 +111,7 @@ def add_finding(
     if work_order.status not in FINDING_STATUSES:
         raise ConflictError(FINDINGS_CLOSED)
     checked_color = _color(color)
+    checked_item = _check_item(session, check_item_id)
     checked_note = _note(checked_color, note)
     _check_photo_count(checked_color, photos)
     clean = [_for_field("photos", sanitize_image, photo) for photo in photos]
@@ -116,6 +121,7 @@ def add_finding(
         technician_id=actor.staff_id,
         color=checked_color,
         note=checked_note,
+        check_item_id=checked_item,
         created_at=now,
     )
     session.add(finding)
@@ -132,6 +138,18 @@ def add_finding(
     )
     session.flush()
     return finding
+
+
+CHECK_ITEM_INVALID = "Kontrol maddesi bulunamadı ya da pasif."
+
+
+def _check_item(session: Session, item_id: int | None) -> int | None:
+    if item_id is None:
+        return None
+    item = session.get(CheckItem, item_id)
+    if item is None or not item.active:
+        raise ValidationError(CHECK_ITEM_INVALID, field="check_item_id")
+    return item.id
 
 
 def finding_views(session: Session, work_order_id: int) -> list[FindingView]:
@@ -152,6 +170,11 @@ def finding_views(session: Session, work_order_id: int) -> list[FindingView]:
         .order_by(Photo.id)
     ):
         photo_ids[finding_id].append(photo_id)
+    used = {finding.check_item_id for finding, _ in rows} - {None}
+    names = {
+        item.id: item.name
+        for item in session.scalars(select(CheckItem).where(CheckItem.id.in_(used)))
+    }
     return [
         FindingView(
             id=finding.id,
@@ -160,6 +183,7 @@ def finding_views(session: Session, work_order_id: int) -> list[FindingView]:
             staff_name=name,
             created_at=finding.created_at,
             photo_ids=photo_ids[finding.id],
+            check_item_name=names.get(finding.check_item_id),
         )
         for finding, name in rows
     ]

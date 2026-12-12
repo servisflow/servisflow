@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
+import { fetchCheckItems, type CheckItemOut } from "../../api/catalog";
 import { ApiError, errorMessage } from "../../api/client";
 import {
   addFinding,
@@ -9,7 +10,9 @@ import {
   type ProposalIn,
 } from "../../api/jobs";
 import { Button } from "../../components/Button/Button";
+import { Chip } from "../../components/Chip/Chip";
 import { PhotoTile } from "../../components/PhotoTile/PhotoTile";
+import { Select } from "../../components/Select/Select";
 import { SegmentedControl } from "../../components/SegmentedControl/SegmentedControl";
 import { TextArea } from "../../components/TextArea/TextArea";
 import { TextField } from "../../components/TextField/TextField";
@@ -29,7 +32,7 @@ type Apply = (job: JobOut) => void;
 const COLORS = Object.keys(FINDING_COLOR_LABELS) as FindingColor[];
 // KT-2: bu renklerde not ve en az bir fotoğraf zorunludur (BR-13).
 const NEEDS_EVIDENCE = new Set<FindingColor>(["soon", "urgent"]);
-const FINDING_FIELDS = ["color", "note", "photos"] as const;
+const FINDING_FIELDS = ["color", "check_item_id", "note", "photos"] as const;
 type FindingField = (typeof FINDING_FIELDS)[number];
 
 /** Sunucunun alan hatası alanın altına, diğer hata formun altına yazılır. */
@@ -48,6 +51,7 @@ function splitError<F extends string>(failure: unknown, fields: readonly F[]) {
 export function FindingForm({ job, onSaved }: { job: JobOut; onSaved: Apply }) {
   const [color, setColor] = useState<FindingColor>();
   const [note, setNote] = useState("");
+  const [checkItem, setCheckItem] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [errors, setErrors] = useState<Partial<Record<FindingField, string>>>(
     {},
@@ -65,12 +69,14 @@ export function FindingForm({ job, onSaved }: { job: JobOut; onSaved: Apply }) {
     const data = new FormData();
     data.set("color", color ?? "");
     data.set("note", note);
+    if (checkItem) data.set("check_item_id", checkItem);
     photos.forEach((photo) => data.append("photos", photo));
     setSaving(true);
     try {
       const next = await addFinding(job.id, data);
       setColor(undefined);
       setNote("");
+      setCheckItem("");
       setPhotos([]);
       setSaved(true);
       onSaved(next);
@@ -98,6 +104,13 @@ export function FindingForm({ job, onSaved }: { job: JobOut; onSaved: Apply }) {
         noValidate
       >
         <ColorPicker value={color} error={errors.color} onChange={setColor} />
+        <CheckItemPicker
+          value={checkItem}
+          note={note}
+          error={errors.check_item_id}
+          onChange={setCheckItem}
+          onNote={setNote}
+        />
         <TextArea
           label="Not"
           helper={
@@ -361,5 +374,67 @@ function ProposalForm({
         <Button variant="secondary" label="Vazgeç" onClick={onCancel} />
       </div>
     </form>
+  );
+}
+
+/**
+ * Kontrol maddesi ve hazır not (FR-23): madde isteğe bağlıdır; seçilen
+ * maddenin hazır notları not alanını doldurur. Aktif madde yoksa görünmez.
+ */
+function CheckItemPicker({
+  value,
+  note,
+  error,
+  onChange,
+  onNote,
+}: {
+  value: string;
+  note: string;
+  error?: string;
+  onChange: (value: string) => void;
+  onNote: (note: string) => void;
+}) {
+  const [items, setItems] = useState<CheckItemOut[]>([]);
+  useEffect(() => {
+    let active = true;
+    fetchCheckItems().then(
+      (rows) => active && setItems(rows),
+      () => active && setItems([]),
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (items.length === 0) return null;
+  const chosen = items.find((item) => String(item.id) === value);
+  return (
+    <div className={styles.checkItem}>
+      <Select
+        label="Kontrol maddesi"
+        options={[
+          { value: "", label: "Seçilmedi" },
+          ...items.map((item) => ({
+            value: String(item.id),
+            label: item.name,
+          })),
+        ]}
+        value={value}
+        errorText={error}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {chosen && chosen.notes.length > 0 && (
+        <div className={styles.presets} role="group" aria-label="Hazır notlar">
+          {chosen.notes.map((preset) => (
+            <Chip
+              key={preset}
+              kind="filter"
+              label={preset}
+              selected={note === preset}
+              onSelectedChange={(selected) => onNote(selected ? preset : "")}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,0 +1,172 @@
+/* S17c (Figma): solda paketler ve paket ayrıntısı, sağda kontrol maddeleri. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sf-space-6);
+  align-items: start;
+}
+
+@media (width >= 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  min-width: 0;
+  padding: var(--sf-space-6);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+}
+
+.cardHead > button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-sm);
+}
+
+.note {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.packages,
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.package {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-2);
+  padding: var(--sf-space-3) var(--sf-space-4);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+}
+
+.package:has(.packageMain[aria-pressed="true"]) {
+  border-color: var(--sf-color-border-selected);
+  background-color: var(--sf-color-bg-selected);
+}
+
+.packageMain {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sf-color-text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.packageMain:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.packageName {
+  font: var(--sf-font-body-md-strong);
+}
+
+.packageTotal {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  white-space: nowrap;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sf-space-3);
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  padding-bottom: var(--sf-space-3);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
+
+.item > :first-child {
+  flex: 1 1 auto;
+}
+
+.itemState {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.itemState[data-off="true"] {
+  color: var(--sf-color-feedback-warning-fg);
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.lineRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lineRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-4);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+}
+
+.lineHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}

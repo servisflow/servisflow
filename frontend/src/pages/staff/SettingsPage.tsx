@@ -5,17 +5,16 @@ import { fetchSettings, type SettingsOut } from "../../api/settings";
 import { Banner } from "../../components/Banner/Banner";
 import { Tabs } from "../../components/Tabs/Tabs";
 import styles from "./SettingsPage.module.css";
+import { PackagesSection } from "./PackagesSection";
 import { ShopSettingsForm } from "./ShopSettingsForm";
 import type { StaffContext } from "./StaffLayout";
 import { StaffSection } from "./StaffSection";
 
-/**
- * Sekmeler: UC-01'in iki bölümü (Figma S17, S17b). "Paketler ve kontrol
- * maddeleri" sekmesi UC-12 ile, e-Arşiv kartı UC-09 ile eklenir.
- */
+/** Sekmeler: Figma S17, S17b ve S17c (UC-01, UC-12). */
 const TABS = [
   { id: "service", label: "Servis ve fatura" },
   { id: "staff", label: "Personel" },
+  { id: "packages", label: "Paketler ve kontrol maddeleri" },
 ] as const;
 type SettingsTab = (typeof TABS)[number]["id"];
 
@@ -37,7 +36,9 @@ export function SettingsPage() {
       )}
       {allowed && (
         <Tabs label="Ayarlar" tabs={TABS} value={tab} onChange={setTab}>
-          {tab === "service" ? <ShopSettingsSection /> : <StaffSection />}
+          {tab === "service" && <ShopSettingsSection />}
+          {tab === "staff" && <StaffSection />}
+          {tab === "packages" && <PackagesSection />}
         </Tabs>
       )}
     </div>

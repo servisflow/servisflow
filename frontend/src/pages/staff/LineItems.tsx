@@ -1,5 +1,6 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { addPackage, fetchPackages, type PackageOut } from "../../api/catalog";
 import { ApiError, errorMessage } from "../../api/client";
 import {
   addLine,
@@ -37,14 +38,14 @@ const VAT_OPTIONS = [0, 1, 10, 20].map((rate) => ({
   value: String(rate),
   label: `%${rate}`,
 }));
-const LINE_FIELDS = [
+export const LINE_FIELDS = [
   "description",
   "quantity",
   "unit",
   "unit_price_try",
 ] as const;
 type LineField = (typeof LINE_FIELDS)[number];
-type FieldErrors = Partial<Record<LineField, string>>;
+export type FieldErrors = Partial<Record<LineField, string>>;
 
 /**
  * Kalemler ve kalem formu (FR-06). Açık iş emrine eklenen kalem yüz yüze
@@ -135,7 +136,12 @@ export function LineItems({
           onCancel={() => setEditing(undefined)}
         />
       ) : (
-        detail.lines_open && <LineForm detail={detail} onSaved={onChange} />
+        detail.lines_open && (
+          <>
+            <AddPackage detail={detail} onAdded={onChange} />
+            <LineForm detail={detail} onSaved={onChange} />
+          </>
+        )
       )}
     </section>
   );
@@ -194,7 +200,7 @@ function LineRow({
   );
 }
 
-type FormState = {
+export type FormState = {
   kind: Kind;
   description: string;
   quantity: string;
@@ -243,7 +249,7 @@ type Parsed =
   | { body?: undefined; errors: FieldErrors };
 
 /** Formu istek gövdesine çevirir; belirsiz sayı yazımı alan hatası olur. */
-function toBody(state: FormState): Parsed {
+export function toBody(state: FormState): Parsed {
   const quantity = parseNumber(state.quantity);
   const price = parseNumber(state.price);
   if (!quantity.ok || !price.ok) {
@@ -353,7 +359,7 @@ function LineForm({
   );
 }
 
-function LineFields({
+export function LineFields({
   name,
   priceFor,
   state,
@@ -424,5 +430,70 @@ function LineFields({
         />
       </div>
     </>
+  );
+}
+
+/**
+ * Hazır paketi iş emrine ekler (FR-23, BR-25): her paket kalemi ayrı kalem
+ * olur; Açık'ta onaylı, sonra önerildi (BR-09). Aktif paket yoksa görünmez.
+ */
+function AddPackage({
+  detail,
+  onAdded,
+}: {
+  detail: WorkOrderOut;
+  onAdded: Apply;
+}) {
+  const [packages, setPackages] = useState<PackageOut[]>([]);
+  const [chosen, setChosen] = useState("");
+  const [error, setError] = useState<string>();
+  const [adding, setAdding] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetchPackages().then(
+      (rows) => active && setPackages(rows),
+      () => active && setPackages([]),
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (packages.length === 0) return null;
+  const add = async () => {
+    setError(undefined);
+    setAdding(true);
+    try {
+      onAdded(await addPackage(detail.id, Number(chosen)));
+      setChosen("");
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setAdding(false);
+    }
+  };
+  return (
+    <div className={styles.package}>
+      <Select
+        label="Hazır paket"
+        options={[
+          { value: "", label: "Paket seçin" },
+          ...packages.map((pkg) => ({
+            value: String(pkg.id),
+            label: `${pkg.name} · ${formatKurus(pkg.total_kurus)} KDV dahil`,
+          })),
+        ]}
+        value={chosen}
+        onChange={(event) => setChosen(event.target.value)}
+        errorText={error}
+      />
+      <Button
+        variant="secondary"
+        icon={Plus}
+        label="Paketi ekle"
+        disabled={chosen === ""}
+        loading={adding}
+        onClick={add}
+      />
+    </div>
   );
 }

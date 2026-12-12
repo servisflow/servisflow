@@ -564,7 +564,7 @@ def _work_values(
     }
 
 
-def _line_values(line: LineInput) -> dict:
+def line_values(line: LineInput) -> dict:
     """Danışmanın kalemi: fiyat dışı alanlar, birim fiyat ve KDV oranı."""
     values = _work_values(line.kind, line.description, line.quantity, line.unit)
     values["unit_price_kurus"] = _field(
@@ -588,7 +588,7 @@ def add_line(
     work_order = _load(session, work_order_id)
     if work_order.status not in LINE_STATUSES:
         raise ConflictError(LINES_CLOSED)
-    values = _line_values(line)
+    values = line_values(line)
     approved = work_order.status == Status.OPEN
     item = LineItem(
         work_order_id=work_order_id,
@@ -682,7 +682,7 @@ def update_line(
     item = _load_line(session, line_id)
     if item.approval_status != ApprovalStatus.PROPOSED:
         raise ConflictError(LINE_LOCKED)
-    values = _line_values(line)
+    values = line_values(line)
     result = session.execute(
         update(LineItem)
         .where(*_changeable(line_id))

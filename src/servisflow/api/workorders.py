@@ -75,6 +75,7 @@ class FindingOut(BaseModel):
     staff_name: str
     created_at: datetime
     photo_ids: list[int]
+    check_item_name: str | None = None
 
 
 class HistoryOut(BaseModel):
