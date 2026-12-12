@@ -1,4 +1,11 @@
-import { ClipboardCheck, SlidersVertical, SquareKanban } from "lucide-react";
+import {
+  Car,
+  ClipboardCheck,
+  ClipboardList,
+  SlidersVertical,
+  SquareKanban,
+  Users,
+} from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Navigate, Outlet, useMatches, useNavigate } from "react-router";
 import { logout, type MeOut } from "../../api/auth";
@@ -45,6 +52,24 @@ const DESKTOP_NAV: readonly (NavItem & { permission: string })[] = [
     label: "Atölye panosu",
     icon: SquareKanban,
     permission: "view_board",
+  },
+  {
+    to: "/is-emirleri",
+    label: "İş emirleri",
+    icon: ClipboardList,
+    permission: "manage_work_order",
+  },
+  {
+    to: "/araclar",
+    label: "Araçlar",
+    icon: Car,
+    permission: "manage_vehicles",
+  },
+  {
+    to: "/musteriler",
+    label: "Müşteriler",
+    icon: Users,
+    permission: "manage_vehicles",
   },
   {
     to: "/ayarlar",

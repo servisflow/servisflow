@@ -1,9 +1,15 @@
 import { Navigate, type RouteObject } from "react-router";
 import { ApprovalPage } from "./pages/customer/ApprovalPage";
+import { CustomerCardPage } from "./pages/staff/CustomerCardPage";
 import { DeliveryPage } from "./pages/staff/DeliveryPage";
 import { HomePage } from "./pages/staff/HomePage";
 import { IntakePage } from "./pages/staff/IntakePage";
 import { JobPage } from "./pages/staff/JobPage";
+import {
+  CustomersPage,
+  VehiclesPage,
+  WorkOrdersPage,
+} from "./pages/staff/ListPages";
 import { LoginPage } from "./pages/staff/LoginPage";
 import { NewVehiclePage } from "./pages/staff/NewVehiclePage";
 import { PasswordPage } from "./pages/staff/PasswordPage";
@@ -31,6 +37,22 @@ export const routes: RouteObject[] = [
         path: "/",
         element: <HomePage />,
         handle: title((me) => (canViewBoard(me) ? "Atölye panosu" : "İşlerim")),
+      },
+      {
+        path: "/is-emirleri",
+        element: <WorkOrdersPage />,
+        handle: title("İş emirleri"),
+      },
+      { path: "/araclar", element: <VehiclesPage />, handle: title("Araçlar") },
+      {
+        path: "/musteriler",
+        element: <CustomersPage />,
+        handle: title("Müşteriler"),
+      },
+      {
+        path: "/musteriler/:id",
+        element: <CustomerCardPage />,
+        handle: title("Müşteri kartı"),
       },
       {
         path: "/araclar/yeni",

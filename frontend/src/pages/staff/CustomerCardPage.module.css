@@ -1,0 +1,41 @@
+/* Müşteri kartı (Figma S16b): bilgi ve bakiye yan yana, dar ekranda alt alta. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--sf-space-5);
+}
+
+@media (width < 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.vehicles,
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}
+
+.history {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}

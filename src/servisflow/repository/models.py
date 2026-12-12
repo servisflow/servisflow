@@ -154,7 +154,27 @@ class Customer(Base):
     phone: Mapped[str] = mapped_column(String(10))
     kind: Mapped[str] = mapped_column(String(10))
     contact_consent: Mapped[bool]
+    # İzinlerin son değişme zamanı; eski değerler `consent_change`'tedir (UC-11 4a).
+    contact_consent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    campaign_consent: Mapped[bool] = mapped_column(default=False)
+    campaign_consent_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class ConsentChange(Base):
+    """Müşteri izninin değişim geçmişi (UC-11 4a): yeni değer ve zamanı."""
+
+    __tablename__ = "consent_change"
+    __table_args__ = (
+        CheckConstraint("kind IN ('contact', 'campaign')", name="ck_consent_kind"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customer.id"))
+    kind: Mapped[str] = mapped_column(String(10))
+    value: Mapped[bool]
+    changed_by_id: Mapped[int | None] = mapped_column(ForeignKey("staff.id"))
+    changed_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
 class Vehicle(Base):
