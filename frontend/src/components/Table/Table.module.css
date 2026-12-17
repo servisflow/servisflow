@@ -1,0 +1,74 @@
+.scroll {
+  overflow-x: auto;
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.scroll:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.caption {
+  padding: var(--sf-space-3);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+  text-align: start;
+}
+
+/* Figma başlık hücresi 40 px. */
+.headerCell {
+  height: 40px;
+  padding: 0 var(--sf-space-3);
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+  text-align: start;
+  white-space: nowrap;
+}
+
+/* Figma gövde hücresi 56 px, yalnız alt kenarlı. */
+.bodyCell {
+  height: 56px;
+  padding: 0 var(--sf-space-3);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  text-align: start;
+}
+
+/* Son satırın alt kenarı dış çerçeveyle çakışır. */
+.table tbody tr:last-child > .bodyCell {
+  border-bottom: none;
+}
+
+.headerCell[data-align="end"],
+.bodyCell[data-align="end"] {
+  text-align: end;
+}
+
+.primaryText,
+.secondaryText {
+  display: block;
+}
+
+.secondaryText {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

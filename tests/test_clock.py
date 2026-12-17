@@ -6,6 +6,8 @@ import pytest
 
 from servisflow.services.clock import ISTANBUL, FixedClock, SystemClock
 
+pytestmark = pytest.mark.req("BR-15")
+
 
 def test_sistem_saati_utc_ve_saat_dilimli():
     now = SystemClock().now()

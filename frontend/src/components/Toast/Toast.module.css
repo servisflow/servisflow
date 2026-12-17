@@ -1,0 +1,117 @@
+/*
+ * Alan tıklamayı engellemez; yalnız bildirimler tıklanır. Kabuğun alt menüsü
+ * varsa (--shell-bottom-nav-height) bildirimler onun üstünde durur, menüyü örtmez.
+ */
+.region {
+  position: fixed;
+  z-index: var(--sf-z-index-toast);
+  bottom: calc(var(--shell-bottom-nav-height, 0px) + var(--sf-space-4));
+  display: flex;
+  justify-content: center;
+  inset-inline: 0;
+  padding-inline: var(--sf-space-4);
+  pointer-events: none;
+}
+
+/* Masaüstünde sağ alt köşe (kırılma noktası --sf-breakpoint-desktop). */
+@media (width >= 1024px) {
+  .region {
+    justify-content: flex-end;
+    padding-inline: var(--sf-space-6);
+  }
+}
+
+/* Bildirim Figma'da 360 px; dar ekranda alanın kenar boşluğu içinde kalır. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  width: 100%;
+  max-width: 360px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-3) var(--sf-space-4);
+  border-radius: var(--sf-radius-md);
+  box-shadow: var(--sf-elevation-overlay);
+  color: var(--sf-color-text-on-color);
+  pointer-events: auto;
+}
+
+.toast[data-tone="neutral"] {
+  background-color: var(--sf-color-bg-inverse);
+}
+
+.toast[data-tone="success"] {
+  background-color: var(--sf-color-bg-success-default);
+}
+
+.toast[data-tone="danger"] {
+  background-color: var(--sf-color-bg-danger-default);
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  color: var(--sf-color-icon-on-color);
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--sf-font-body-md);
+  overflow-wrap: anywhere;
+}
+
+/* Görünmeyen ama ekran okuyucunun okuduğu ton sözü. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.action,
+.close {
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: var(--sf-radius-sm);
+  background: none;
+  color: var(--sf-color-text-on-color);
+  cursor: pointer;
+}
+
+.action {
+  min-height: var(--sf-size-icon-lg);
+  font: var(--sf-font-body-md-strong);
+}
+
+.action:hover {
+  text-decoration: underline;
+}
+
+/* İkon 20 px; dokunma alanı en az 24 px (WCAG 2.5.8). */
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-size-icon-lg);
+  height: var(--sf-size-icon-lg);
+}
+
+.action:focus-visible,
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}

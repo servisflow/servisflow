@@ -1,0 +1,154 @@
+.loading {
+  margin: 0;
+  padding: var(--sf-space-6) var(--sf-space-4);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+  text-align: center;
+}
+
+.text {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-lg);
+}
+
+.phoneLink {
+  color: var(--sf-color-text-link);
+  font: var(--sf-font-body-lg-strong);
+}
+
+/* Figma S9: selam heading/md, giriş metni body/lg ikincil. */
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+}
+
+.intro {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-lg);
+}
+
+.vehicle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-2);
+}
+
+.vehicleName {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+/* Şikâyet kutusu: soluk zemin, radius md, 12/16 iç boşluk. */
+.complaint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  padding: var(--sf-space-3) var(--sf-space-4);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-subtle);
+}
+
+.complaintLabel {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.complaintText {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-lg);
+  white-space: pre-line;
+}
+
+.accepted {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sf-space-2);
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}
+
+.acceptedIcon {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  color: var(--sf-color-icon-success);
+}
+
+.acceptedText {
+  flex: 1;
+}
+
+.acceptedPrice {
+  font: var(--sf-font-body-md-strong);
+  white-space: nowrap;
+}
+
+.footnote {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+/* Eylem çubuğu özeti: solda etiket ve sayılar, sağda tutar (Figma ActionBar). */
+.summary {
+  display: grid;
+  grid-template-areas:
+    "label amount"
+    "counts amount";
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--sf-space-3);
+}
+
+.summaryLabel {
+  grid-area: label;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}
+
+.summaryCounts {
+  grid-area: counts;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.summaryAmount {
+  grid-area: amount;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.sheetText {
+  margin: 0;
+}
+
+.error {
+  margin: 0;
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-body-md);
+}

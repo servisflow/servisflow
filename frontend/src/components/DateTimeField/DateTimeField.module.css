@@ -1,0 +1,12 @@
+/*
+ * Chromium girişin içinde kendi seçici ikonunu çizer; TextField'ın sondaki ikonu
+ * ile çift görünmesin diye gizlenir. Seçici yine açılır: ikona tıklayınca
+ * (showPicker) ve klavyede Alt+Aşağı ya da F4 ile.
+ */
+.dateTime input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.dateTime input:enabled + svg {
+  cursor: pointer;
+}

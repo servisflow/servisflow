@@ -1,0 +1,17 @@
+/* Süzgeç çubuğu (Figma S14–S16): arama geniş, diğerleri dar; dar ekranda alt alta. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sf-space-3);
+}
+
+.search {
+  flex: 1 1 280px;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+}

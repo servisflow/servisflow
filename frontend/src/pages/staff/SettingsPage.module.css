@@ -1,0 +1,114 @@
+/* Figma S17 ve S17b: sekmeler, altında kartlar. Sayfa personel kabuğunun
+   içeriğidir; dış boşluk kabuktan gelir. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  width: 100%;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+/* Sol sütun kartlar, sağ sütun 400 px; dar ekranda alt alta. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sf-space-6);
+}
+
+.column {
+  display: flex;
+  flex: 1 1 28rem;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  min-width: 0;
+}
+
+.aside {
+  display: flex;
+  flex: 0 1 400px;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  min-width: 0;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+/* Kartta yan yana iki alan (Figma "iki alan"); dar ekranda alt alta. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sf-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sf-space-3);
+}
+
+/* Personel sekmesi (Figma S17b): sayaç ve "Personel ekle", tablo, bilgi bandı. */
+.staff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-3);
+}
+
+.count {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+.muted {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-2);
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+/* Pencerede iki alan yan yana; 480 px pencereye sığsın diye sütun daha dar. */
+.dialogPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sf-space-4);
+}

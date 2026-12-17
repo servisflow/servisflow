@@ -16,8 +16,8 @@ htmlcov/
 *.db
 *.sqlite3
 .env
-# Streamlit sırları (bulutta sır ayarına girilir, depoya girmez)
-.streamlit/secrets.toml
+# Müşteri linki anahtarlarının gizli anahtarı (ADR-011)
+servisflow-link.key
 
 # Editör / işletim sistemi
 .vscode/
@@ -37,3 +37,6 @@ CLAUDE.local.md
 # pstack'in yerel çıktıları (karar günlükleri, inceleme kayıtları) — repoya girmez
 decisions.tsv
 .audit/
+
+# Sürücünün çalıştırma klasörleri ve kanıtları (frontend/driver) — repoya girmez
+.verify/

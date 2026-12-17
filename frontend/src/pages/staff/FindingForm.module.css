@@ -1,0 +1,118 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.colors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+/* Üç büyük kutu yan yana, nokta üstte, ad altta (Figma S8); dokunma alanı 48 px üstü. */
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sf-space-3);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sf-space-3);
+  min-height: 92px;
+  padding: var(--sf-space-3) var(--sf-space-2);
+  text-align: center;
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+  cursor: pointer;
+}
+
+/* Radyo düğmesi görünmez ama odaklanabilir ve ekran okuyucuda okunur kalır. */
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.dot {
+  flex: none;
+  width: var(--sf-size-icon-lg);
+  height: var(--sf-size-icon-lg);
+  border-radius: var(--sf-radius-full);
+}
+
+.option[data-color="ok"] .dot {
+  background-color: var(--sf-color-finding-ok-default);
+}
+
+.option[data-color="soon"] .dot {
+  background-color: var(--sf-color-finding-soon-default);
+}
+
+.option[data-color="urgent"] .dot {
+  background-color: var(--sf-color-finding-urgent-default);
+}
+
+.option[data-color="ok"]:has(.radio:checked) {
+  border-color: var(--sf-color-finding-ok-default);
+  background-color: var(--sf-color-finding-ok-subtle);
+}
+
+.option[data-color="soon"]:has(.radio:checked) {
+  border-color: var(--sf-color-finding-soon-default);
+  background-color: var(--sf-color-finding-soon-subtle);
+}
+
+.option[data-color="urgent"]:has(.radio:checked) {
+  border-color: var(--sf-color-finding-urgent-default);
+  background-color: var(--sf-color-finding-urgent-subtle);
+}
+
+.option:has(.radio:checked) {
+  border-width: var(--sf-border-width-strong);
+}
+
+.option:has(.radio:focus-visible) {
+  box-shadow: var(--sf-focus-ring);
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+}
+
+/* Kontrol maddesi ve hazır not çipleri (FR-23). */
+.checkItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-2);
+}

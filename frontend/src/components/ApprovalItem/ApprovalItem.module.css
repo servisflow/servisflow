@@ -1,0 +1,152 @@
+/* Figma Pattern/ApprovalItem: 16 px iç boşluk, 12 px aralık, radius lg. */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-4);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+/* Onaylanan kart 2 px yeşil kenar, ertelenen kart soluk zemin alır. */
+.item[data-state="approved"] {
+  border: var(--sf-border-width-strong) solid var(--sf-color-border-success);
+}
+
+.item[data-state="deferred"] {
+  background-color: var(--sf-color-bg-subtle);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-3);
+}
+
+.heading,
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-sm);
+}
+
+.price {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-sm);
+  white-space: nowrap;
+}
+
+.note {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+  white-space: pre-line;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  width: 112px;
+}
+
+/* Fotoğraf kutusu 112 px kare; görüntü gelene kadar soluk zemin görünür. */
+.image {
+  width: 112px;
+  height: 112px;
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-muted);
+  object-fit: cover;
+}
+
+.caption {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-label-sm);
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  padding-top: var(--sf-space-3);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
+
+.lineText {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sf-space-3);
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.linePrice {
+  white-space: nowrap;
+}
+
+.decisions {
+  display: flex;
+  gap: var(--sf-space-2);
+}
+
+/* Figma DecisionButton: 48 px yükseklik, radius md, ikon ve etiket arası 8 px. */
+.decision {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sf-space-2);
+  height: var(--sf-size-control-lg);
+  padding: 0 var(--sf-space-3);
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-lg-strong);
+  cursor: pointer;
+  transition:
+    background-color var(--sf-duration-fast) var(--sf-easing-standard),
+    border-color var(--sf-duration-fast) var(--sf-easing-standard);
+}
+
+.decision:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.decision[data-kind="approved"] {
+  border-color: var(--sf-color-border-success);
+  color: var(--sf-color-text-success);
+}
+
+.decision[data-kind="approved"][aria-pressed="true"] {
+  border-color: var(--sf-color-bg-success-default);
+  background-color: var(--sf-color-bg-success-default);
+  color: var(--sf-color-text-on-color);
+}
+
+.decision[data-kind="deferred"][aria-pressed="true"] {
+  border-color: var(--sf-color-bg-inverse);
+  background-color: var(--sf-color-bg-inverse);
+  color: var(--sf-color-text-on-color);
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+}

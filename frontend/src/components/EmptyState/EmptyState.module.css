@@ -1,0 +1,51 @@
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-8) var(--sf-space-6);
+  text-align: center;
+}
+
+.emptyState[data-size="compact"] {
+  gap: var(--sf-space-2);
+  padding: var(--sf-space-6) var(--sf-space-4);
+}
+
+/* Figma iconWrap: 64 px (default), 48 px (compact) daire. */
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-bg-muted);
+}
+
+.emptyState[data-size="compact"] .iconWrap {
+  width: 48px;
+  height: 48px;
+}
+
+.icon {
+  width: var(--sf-size-icon-lg);
+  height: var(--sf-size-icon-lg);
+  color: var(--sf-color-icon-subtle);
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+}
+
+.emptyState[data-size="compact"] .title {
+  font: var(--sf-font-heading-sm);
+}
+
+.description {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}

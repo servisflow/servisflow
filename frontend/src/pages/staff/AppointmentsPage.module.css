@@ -1,0 +1,408 @@
+/* S11 Randevular (Figma): araç çubuğu, gün ızgarası ve sağ panel, hafta tablosu. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-3);
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-sm);
+}
+
+.summary {
+  margin-left: auto;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sf-space-6);
+  align-items: start;
+}
+
+@media (width >= 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.main {
+  min-width: 0;
+}
+
+/* Gün ızgarası: her satır 30 dakika. */
+.grid {
+  overflow: hidden;
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.gridHead {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-3) var(--sf-space-4);
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--sf-space-3);
+  align-items: center;
+  min-height: 40px;
+  padding: var(--sf-space-1) var(--sf-space-4);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
+
+.rowTime {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.row[data-half="true"] .rowTime {
+  color: var(--sf-color-text-tertiary);
+}
+
+.rowItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-2);
+  min-width: 0;
+}
+
+.item,
+.cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  min-height: 36px;
+  padding: var(--sf-space-1) var(--sf-space-3);
+  border: 0;
+  border-left: 3px solid var(--tone-border);
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--tone-bg);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.item {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.cell {
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: var(--sf-space-1);
+}
+
+.item[aria-pressed="true"],
+.cell[aria-pressed="true"] {
+  outline: var(--sf-border-width-focus-ring) solid
+    var(--sf-color-border-selected);
+}
+
+.item:focus-visible,
+.cell:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.item[data-tone="info"],
+.cell[data-tone="info"] {
+  --tone-bg: var(--sf-color-feedback-info-bg);
+  --tone-border: var(--sf-color-feedback-info-fg);
+  --tone-fg: var(--sf-color-feedback-info-fg);
+}
+
+.item[data-tone="success"],
+.cell[data-tone="success"] {
+  --tone-bg: var(--sf-color-feedback-success-bg);
+  --tone-border: var(--sf-color-feedback-success-fg);
+  --tone-fg: var(--sf-color-feedback-success-fg);
+}
+
+.item[data-tone="warning"],
+.cell[data-tone="warning"] {
+  --tone-bg: var(--sf-color-feedback-warning-bg);
+  --tone-border: var(--sf-color-feedback-warning-border);
+  --tone-fg: var(--sf-color-feedback-warning-fg);
+}
+
+.item[data-tone="neutral"],
+.cell[data-tone="neutral"] {
+  --tone-bg: var(--sf-color-bg-muted);
+  --tone-border: var(--sf-color-border-strong);
+  --tone-fg: var(--sf-color-text-secondary);
+}
+
+.time {
+  color: var(--sf-color-text-secondary);
+}
+
+.plate {
+  font: var(--sf-font-body-md-strong);
+  white-space: nowrap;
+}
+
+.plate[data-struck="true"] {
+  color: var(--sf-color-text-secondary);
+  text-decoration: line-through;
+}
+
+.detail {
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--sf-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  margin-left: auto;
+  color: var(--tone-fg);
+  white-space: nowrap;
+}
+
+.stateIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.now {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--sf-space-2);
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--sf-color-bg-brand-default);
+  color: var(--sf-color-text-on-color);
+  font: var(--sf-font-label-sm);
+}
+
+/* Hafta tablosu: sütun başına gün, satır başına saat. */
+.week {
+  width: 100%;
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  border-spacing: 0;
+  background-color: var(--sf-color-bg-surface-default);
+  table-layout: fixed;
+}
+
+.week th,
+.week td {
+  padding: var(--sf-space-2);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  border-left: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  vertical-align: top;
+  text-align: start;
+}
+
+.week thead th {
+  border-top: 0;
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.week thead th small {
+  display: block;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.week th:first-child {
+  width: 64px;
+  border-left: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.week [data-today="true"] {
+  background-color: var(--sf-color-bg-brand-subtle);
+}
+
+.cell .state {
+  font: var(--sf-font-label-sm);
+}
+
+/* Sağ panel. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.panelVehicle {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  margin-bottom: var(--sf-space-3);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  margin-top: var(--sf-space-4);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sf-space-2);
+}
+
+.pair > * {
+  justify-content: center;
+  min-width: 0;
+  padding-inline: var(--sf-space-2);
+  white-space: nowrap;
+}
+
+.chipRow {
+  display: flex;
+  margin-bottom: var(--sf-space-2);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-2);
+}
+
+.message {
+  margin: 0;
+  padding: var(--sf-space-3);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-sm);
+}
+
+.hint {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+/* Yeni randevu penceresi. */
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.hits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hit {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sf-space-2) var(--sf-space-3);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  text-align: start;
+  cursor: pointer;
+}
+
+.hit:hover {
+  background-color: var(--sf-color-bg-surface-hover);
+}
+
+.hit:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.hit span,
+.pickedText span {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.picked {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-3) var(--sf-space-4);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-brand-subtle);
+}
+
+.pickedRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.pickedIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--sf-color-text-secondary);
+}
+
+.pickedText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--sf-color-text-primary);
+}
+
+.when {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sf-space-3);
+}
+
+.week thead th[data-today="true"] span {
+  color: var(--sf-color-text-brand);
+}

@@ -1,0 +1,191 @@
+/* Geniş ekranda 6 kolon yan yana; dar ekranda kolonlar alt alta gelir (Figma S1). */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--sf-space-4);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  min-width: 0;
+}
+
+/* Kolon başlığı: durum rozeti solda, kart sayısı sağda. */
+.columnTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-2);
+  margin: 0;
+  font: var(--sf-font-body-md);
+}
+
+.count {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sf-space-3);
+  border: var(--sf-border-width-default) dashed var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+  text-align: center;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sf-space-1);
+  padding: var(--sf-space-3);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+}
+
+.card:hover {
+  background-color: var(--sf-color-bg-surface-hover);
+}
+
+/* Bağlantının tıklama alanı bütün kartı kaplar. */
+.cardLink {
+  color: var(--sf-color-text-link);
+  font: var(--sf-font-body-sm);
+}
+
+.cardLink::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sf-radius-md);
+  content: "";
+}
+
+.cardLink:focus-visible {
+  outline: none;
+}
+
+.cardLink:focus-visible::after {
+  outline: var(--sf-border-width-focus-ring) solid
+    var(--sf-color-border-focus-ring);
+  outline-offset: var(--sf-space-1);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Gecikmiş kartın çerçevesi kalın ve kırmızıdır (Figma S1). */
+.card[data-late] {
+  border-color: var(--sf-color-border-danger);
+  border-width: var(--sf-border-width-strong);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  align-items: flex-start;
+  gap: var(--sf-space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.vehicle {
+  overflow-wrap: anywhere;
+  font: var(--sf-font-body-md-strong);
+}
+
+.meta,
+.time,
+.late {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  font: var(--sf-font-body-sm);
+}
+
+.meta {
+  color: var(--sf-color-text-secondary);
+}
+
+.time {
+  color: var(--sf-color-text-primary);
+}
+
+.late {
+  color: var(--sf-color-text-danger);
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+}
+
+/* Altbilgi: ince çizgi, solda iş emri numarası, sağda (varsa) durum. */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-2);
+  width: 100%;
+  margin-top: var(--sf-space-2);
+  padding-top: var(--sf-space-2);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
+
+/* Süzgeç çubuğu (Figma S1): plaka, usta, gün. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sf-space-3);
+}
+
+.filters > :first-child {
+  flex: 1 1 220px;
+}
+
+/* Kartın tutar satırı: onaylı toplam solda, durum sağda (Figma S1, FR-24). */
+.money {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sf-space-2);
+  width: 100%;
+  padding-top: var(--sf-space-2);
+  border-top: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.money strong {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+  white-space: nowrap;
+}

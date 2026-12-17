@@ -1,0 +1,2 @@
+# Prettier satır sonu olarak LF bekler; Windows'ta core.autocrlf açık olsa da çalışma kopyası LF kalır.
+* text=auto eol=lf

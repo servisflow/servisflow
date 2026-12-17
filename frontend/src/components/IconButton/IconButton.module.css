@@ -1,0 +1,104 @@
+/* button ve a aynı sınıfı taşır; durumlar :not(:disabled) ile ikisine de uyar. */
+.iconButton {
+  --sf-color-icon-current: var(--sf-color-icon-default);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-size-control-md);
+  height: var(--sf-size-control-md);
+  padding: 0;
+  border: none;
+  border-radius: var(--sf-radius-md);
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--sf-duration-fast)
+    var(--sf-easing-standard);
+}
+
+.iconButton[data-size="lg"] {
+  width: var(--sf-size-control-lg);
+  height: var(--sf-size-control-lg);
+}
+
+.iconButton:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  color: var(--sf-color-icon-current);
+}
+
+.iconButton[data-size="lg"] .icon {
+  width: var(--sf-size-icon-lg);
+  height: var(--sf-size-icon-lg);
+}
+
+.iconButton[data-variant="primary"] {
+  --sf-color-icon-current: var(--sf-color-icon-on-color);
+
+  background-color: var(--sf-color-bg-brand-default);
+}
+
+.iconButton[data-variant="primary"]:disabled {
+  background-color: var(--sf-color-bg-disabled);
+}
+
+.iconButton[data-variant="primary"]:hover:not(:disabled) {
+  background-color: var(--sf-color-bg-brand-hover);
+}
+
+.iconButton[data-variant="primary"]:active:not(:disabled) {
+  background-color: var(--sf-color-bg-brand-pressed);
+}
+
+.iconButton[data-variant="secondary"] {
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.iconButton[data-variant="secondary"]:disabled {
+  border-color: var(--sf-color-border-input-disabled);
+  background-color: var(--sf-color-bg-disabled);
+}
+
+.iconButton[data-variant="secondary"]:hover:not(:disabled) {
+  border-color: var(--sf-color-border-input-hover);
+  background-color: var(--sf-color-bg-surface-hover);
+}
+
+.iconButton[data-variant="secondary"]:active:not(:disabled) {
+  border-color: var(--sf-color-border-input-hover);
+  background-color: var(--sf-color-bg-surface-pressed);
+}
+
+/* Figma: ghost odakta yüzey dolgusu alır, halka bu zeminde görünür. */
+.iconButton[data-variant="ghost"]:focus-visible {
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.iconButton[data-variant="ghost"]:hover:not(:disabled) {
+  background-color: var(--sf-color-bg-subtle);
+}
+
+.iconButton[data-variant="ghost"]:active:not(:disabled) {
+  background-color: var(--sf-color-bg-muted);
+}
+
+.iconButton:disabled {
+  --sf-color-icon-current: var(--sf-color-icon-disabled);
+
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconButton {
+    transition: none;
+  }
+}

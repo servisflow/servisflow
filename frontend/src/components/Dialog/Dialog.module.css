@@ -1,0 +1,54 @@
+/* Pencere genişliği Figma'da 480 px; dar ekranda kenarlardan boşluk bırakır. */
+.dialog {
+  width: 480px;
+  max-width: calc(100vw - 2 * var(--sf-space-4));
+  max-height: calc(100dvh - 2 * var(--sf-space-4));
+  padding: var(--sf-space-6);
+  border: none;
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+  box-shadow: var(--sf-elevation-overlay);
+  color: var(--sf-color-text-primary);
+}
+
+/* Kapalı pencere tarayıcının display: none kuralıyla gizli kalır. */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.dialog::backdrop {
+  background-color: var(--sf-color-bg-overlay);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sf-space-3);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--sf-font-heading-md);
+  overflow-wrap: anywhere;
+}
+
+/* Uzun içerik pencereyi taşırmaz; yalnız gövde kayar. */
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  font: var(--sf-font-body-md);
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sf-space-3);
+}

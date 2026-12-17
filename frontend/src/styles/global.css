@@ -1,0 +1,12 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--sf-color-bg-canvas);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+}

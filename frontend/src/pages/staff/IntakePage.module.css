@@ -1,0 +1,57 @@
+.page,
+.form,
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+/* Geniş ekranda iki sütun (S4): solda km ve şikâyet (geniş), sağda fotoğraflar ve teslim. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sf-space-6);
+  align-items: start;
+}
+
+@media (width >= 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr);
+  }
+}
+
+.vehicle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-4);
+}
+
+.vehicleTitle {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-sm);
+}
+
+/* Tablette dokunmaya yetecek kutular; dar ekranda iki sütun. */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+  gap: var(--sf-space-4);
+}
+
+.footer {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.alertText {
+  margin: 0;
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-body-sm);
+}

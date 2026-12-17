@@ -1,0 +1,10 @@
+/* Oturum okunurken ya da okunamadığında kabuk yoktur; uyarı ortalı bir sütunda durur. */
+.bare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+  max-width: var(--sf-breakpoint-desktop);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--sf-space-6) var(--sf-space-4);
+}

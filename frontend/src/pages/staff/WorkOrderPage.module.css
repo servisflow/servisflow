@@ -1,0 +1,272 @@
+.header,
+.vehicle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-3) var(--sf-space-4);
+}
+
+/* Üst blok (Figma S5): plaka solda, başlık ve bilgiler ortada, bağlantılar sağda. */
+.headerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 240px;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sf-space-2) var(--sf-space-3);
+}
+
+.title {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-lg);
+}
+
+.vehicleText {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+.locked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  padding: var(--sf-space-1) var(--sf-space-2);
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-bg-muted);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-label-sm);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--sf-space-3) var(--sf-space-6);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 0;
+}
+
+.term {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+.value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--sf-font-body-md-strong);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.subTitle {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.complaintText {
+  margin: 0;
+  padding: var(--sf-space-3);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-subtle);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+  gap: var(--sf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+}
+
+.image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-muted);
+  object-fit: cover;
+}
+
+.caption {
+  font: var(--sf-font-body-sm);
+}
+
+/* Gecikme metinle yazılır; renk tek bilgi kaynağı değildir (BR-15, NFR-10). */
+.late {
+  padding: var(--sf-space-1) var(--sf-space-2);
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-feedback-danger-bg);
+  color: var(--sf-color-feedback-danger-fg);
+  font: var(--sf-font-label-sm);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sf-space-1) var(--sf-space-3);
+  padding-bottom: var(--sf-space-2);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
+
+.historyTime {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+  white-space: nowrap;
+}
+
+.planForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.planFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--sf-space-3) var(--sf-space-4);
+}
+
+.fieldWithError {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-body-sm);
+}
+
+/* Teknisyen iş ekranının başlığı (Figma S20): çerçevesiz, plaka üstte. */
+.jobHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sf-space-2);
+}
+
+.jobTitle {
+  margin: 0;
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-heading-md);
+}
+
+/* Başlıktaki bilgiler tek akan satırda: "Danışman Deniz Örnek · Teknisyen ...". */
+.factsInline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-1) var(--sf-space-4);
+  margin: 0;
+}
+
+.factsInline .fact {
+  flex-direction: row;
+  gap: var(--sf-space-1);
+}
+
+.factsInline .term {
+  font: var(--sf-font-body-md);
+}
+
+/* Başlık kartının sağı: durum ve plan düğmeleri (Figma S5). */
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-2);
+  margin-left: auto;
+}
+
+.headerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-4);
+  margin-top: var(--sf-space-1);
+}
+
+/* Durum adımları kartı. */
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  padding: var(--sf-space-4) var(--sf-space-6);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.stepNote {
+  margin: 0;
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+}
+
+.stepNote[data-tone="danger"] {
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-body-md-strong);
+}
+
+/* Şikâyet solda, özet 360 px sağ sütunda; dar ekranda alt alta. */
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sf-space-6);
+  align-items: start;
+}
+
+@media (width >= 1024px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+.overviewMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+}
+
+/* Durum penceresinin gövdesi: düğmeler ve iptal formu alt alta. */
+.statusBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}

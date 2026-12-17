@@ -1,0 +1,146 @@
+/*
+ * İkon rengi Figma'daki Icon context modunu izler: her varyant
+ * --sf-color-icon-current değerini kendi etiket rengine bağlar, ikon onu okur.
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sf-space-2);
+  height: var(--sf-size-control-md);
+  padding: 0 var(--sf-space-4);
+  border: none;
+  border-radius: var(--sf-radius-md);
+  background: none;
+  font: var(--sf-font-body-md-strong);
+  cursor: pointer;
+  transition:
+    background-color var(--sf-duration-fast) var(--sf-easing-standard),
+    border-color var(--sf-duration-fast) var(--sf-easing-standard);
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.button[data-size="lg"] {
+  height: var(--sf-size-control-lg);
+  padding: 0 var(--sf-space-5);
+  font: var(--sf-font-body-lg-strong);
+}
+
+.button[data-variant="primary"] {
+  --sf-color-icon-current: var(--sf-color-icon-on-color);
+
+  background-color: var(--sf-color-bg-brand-default);
+  color: var(--sf-color-text-on-color);
+}
+
+.button[data-variant="primary"]:hover:enabled {
+  background-color: var(--sf-color-bg-brand-hover);
+}
+
+.button[data-variant="primary"]:active:enabled {
+  background-color: var(--sf-color-bg-brand-pressed);
+}
+
+.button[data-variant="secondary"] {
+  --sf-color-icon-current: var(--sf-color-icon-default);
+
+  border: var(--sf-border-width-default) solid
+    var(--sf-color-border-input-default);
+  background-color: var(--sf-color-bg-surface-default);
+  color: var(--sf-color-text-primary);
+}
+
+.button[data-variant="secondary"]:hover:enabled {
+  border-color: var(--sf-color-border-input-hover);
+  background-color: var(--sf-color-bg-surface-hover);
+}
+
+.button[data-variant="secondary"]:active:enabled {
+  border-color: var(--sf-color-border-input-hover);
+  background-color: var(--sf-color-bg-surface-pressed);
+}
+
+.button[data-variant="ghost"] {
+  --sf-color-icon-current: var(--sf-color-icon-brand);
+
+  color: var(--sf-color-text-brand);
+}
+
+/* Odakta hayalet düğme yüzey dolgusu alır; halka zemin üstünde okunur. */
+.button[data-variant="ghost"]:focus-visible {
+  background-color: var(--sf-color-bg-surface-default);
+}
+
+.button[data-variant="ghost"]:hover:enabled {
+  background-color: var(--sf-color-bg-subtle);
+}
+
+.button[data-variant="ghost"]:active:enabled {
+  background-color: var(--sf-color-bg-muted);
+}
+
+.button[data-variant="danger"] {
+  --sf-color-icon-current: var(--sf-color-icon-on-color);
+
+  background-color: var(--sf-color-bg-danger-default);
+  color: var(--sf-color-text-on-color);
+}
+
+.button[data-variant="danger"]:hover:enabled {
+  background-color: var(--sf-color-bg-danger-hover);
+}
+
+.button[data-variant="danger"]:active:enabled {
+  background-color: var(--sf-color-bg-danger-pressed);
+}
+
+/* Yüklenirken düğme kilitlidir ama görünümü varsayılan dolgusunda kalır. */
+.button:disabled:not([aria-busy="true"]) {
+  --sf-color-icon-current: var(--sf-color-icon-disabled);
+
+  border-color: var(--sf-color-border-input-disabled);
+  background-color: var(--sf-color-bg-disabled);
+  color: var(--sf-color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* Devre dışı hayalet düğmenin dolgusu yoktur; yalnız etiket soluklaşır. */
+.button[data-variant="ghost"]:disabled:not([aria-busy="true"]) {
+  background: none;
+}
+
+.button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.icon {
+  flex: none;
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-current);
+}
+
+.button[data-size="lg"] .icon {
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+}
+
+.button[aria-busy="true"] .icon {
+  animation: spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[aria-busy="true"] .icon {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

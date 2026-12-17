@@ -1,0 +1,121 @@
+/* Menü üst çubuğun sonundadır; dar ekranda başlık gizli ve arama yoksa da (panel sağa hizalı, sola taşmaz). */
+.root {
+  position: relative;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* Figma TopBar "initials": 32 px daire, marka açık zemin, label/sm marka metni. 44 px dokunma alanı. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-size-touch-target-min);
+  height: var(--sf-size-touch-target-min);
+  padding: 0;
+  border: none;
+  border-radius: var(--sf-radius-full);
+  background: none;
+  color: var(--sf-color-text-brand);
+  font: var(--sf-font-label-sm);
+  cursor: pointer;
+}
+
+.trigger span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-size-control-sm);
+  height: var(--sf-size-control-sm);
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-bg-brand-subtle);
+}
+
+.trigger:focus-visible {
+  outline: none;
+}
+
+.trigger:focus-visible span {
+  box-shadow: var(--sf-focus-ring);
+}
+
+/* Figma Menu: 240 px, 4 px iç boşluk, kenar, overlay gölgesi. */
+.panel {
+  position: absolute;
+  top: calc(100% + var(--sf-space-1));
+  right: 0;
+  z-index: var(--sf-z-index-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  padding: var(--sf-space-1);
+  border: var(--sf-border-width-default) solid var(--sf-color-border-default);
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-color-bg-surface-default);
+  box-shadow: var(--sf-elevation-overlay);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel > button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 var(--sf-space-3);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--sf-space-2) var(--sf-space-3);
+  border-bottom: var(--sf-border-width-default) solid
+    var(--sf-color-border-default);
+}
+
+.name {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.role {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-sm);
+}
+
+/* Figma MenuItem: 40 px, radius sm, hover bg/subtle. */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  height: var(--sf-size-control-md);
+  padding: 0 var(--sf-space-3);
+  border-radius: var(--sf-radius-sm);
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md);
+  text-decoration: none;
+}
+
+.item:hover {
+  background-color: var(--sf-color-bg-subtle);
+}
+
+.item:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
+
+.error {
+  margin: 0;
+  padding: var(--sf-space-2) var(--sf-space-3);
+  color: var(--sf-color-text-danger);
+  font: var(--sf-font-body-sm);
+}
+
+.itemIcon {
+  flex: none;
+  width: var(--sf-size-icon-md);
+  height: var(--sf-size-icon-md);
+  color: var(--sf-color-icon-default);
+}

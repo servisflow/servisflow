@@ -1,0 +1,137 @@
+.full {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* İlk adım dışındaki her adım, önündeki bağlantı çizgisiyle birlikte genişler. */
+.step {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sf-space-3);
+}
+
+.step:first-child {
+  flex: none;
+}
+
+/* Bağlantı çizgisi (Figma _StepConnector): 2 px, tamamlanan yolda başarı rengi. */
+.step:not(:first-child)::before {
+  content: "";
+  flex: 1;
+  height: 2px;
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-border-default);
+}
+
+.step[data-state="done"]::before,
+.step[data-state="current"]::before {
+  background-color: var(--sf-color-bg-success-default);
+}
+
+.item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sf-space-2);
+}
+
+/* Figma işaret: 24 px daire. */
+.marker {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: var(--sf-border-width-default) solid var(--sf-color-border-strong);
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-bg-subtle);
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-label-sm);
+}
+
+.step[data-state="done"] .marker {
+  border-color: transparent;
+  background-color: var(--sf-color-bg-success-default);
+}
+
+.step[data-state="current"] .marker {
+  border-color: transparent;
+  background-color: var(--sf-color-bg-brand-default);
+  color: var(--sf-color-text-on-color);
+}
+
+.check {
+  width: var(--sf-size-icon-sm);
+  height: var(--sf-size-icon-sm);
+  color: var(--sf-color-icon-on-color);
+}
+
+.name {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-body-md);
+  white-space: nowrap;
+}
+
+.step[data-state="done"] .name {
+  color: var(--sf-color-text-primary);
+}
+
+.step[data-state="current"] .name {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.compact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.compactText {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sf-space-2);
+  margin: 0;
+}
+
+.counter {
+  color: var(--sf-color-text-secondary);
+  font: var(--sf-font-label-sm);
+}
+
+.currentName {
+  color: var(--sf-color-text-primary);
+  font: var(--sf-font-body-md-strong);
+}
+
+.bar {
+  display: flex;
+  gap: var(--sf-space-1);
+}
+
+/* Figma ilerleme dilimi: 4 px yükseklik. */
+.segment {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--sf-radius-full);
+  background-color: var(--sf-color-border-default);
+}
+
+.segment[data-done] {
+  background-color: var(--sf-color-bg-success-default);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -6,8 +6,11 @@ on:
   pull_request:
 
 jobs:
-  kalite:
+  arka-uc:
+    name: Arka uç
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
     steps:
       - uses: actions/checkout@v4
 
@@ -17,24 +20,75 @@ jobs:
           cache: pip
 
       - name: Bağımlılıkları kur
+        id: deps
         run: pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Biçim denetimi (black)
-        run: black --check src tests streamlit_app.py
+        run: black --check src tests tools
 
       - name: Stil denetimi (flake8)
-        run: flake8 src tests streamlit_app.py
+        run: flake8 src tests tools
+
+      - name: Katman sınırları (import-linter)
+        run: lint-imports
+
+      - name: Yasak API kuralları (saat, float, bölme)
+        run: python tools/check_forbidden_api.py src
 
       - name: Güvenlik taraması (bandit, yüksek önem = 0)
         run: bandit -r src --severity-level high
 
+      - name: Hedefli güvenlik kuralları (bandit B311 rastgelelik, B608 SQL; her önem)
+        run: bandit -r src -t B311,B608
+
       - name: Bağımlılık açık taraması (pip-audit)
         run: pip-audit -r requirements.txt -r requirements-dev.txt
 
-      - name: McCabe karmaşıklığı (fonksiyon başına ≤ 10)
-        run: |
-          radon cc src -s -a
-          xenon src --max-absolute B --max-modules B --max-average A
+      - name: McCabe raporu (radon)
+        run: radon cc src -s -a
 
-      - name: Testler ve kapsama (≥ %80, satır + dal)
+      - name: McCabe eşiği (xenon, fonksiyon başına ≤ 10)
+        run: xenon src --max-absolute B --max-modules B --max-average A
+
+      - name: Testler ve kapsama (api, services, repository ≥ %80, satır + dal)
         run: pytest --cov --cov-report=term-missing
+
+      - name: Belge tutarlılığı (docs/v2)
+        run: python tools/check_docs.py docs/v2
+
+  on-yuz:
+    name: Ön yüz
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Bağımlılıkları kur
+        id: deps
+        run: npm ci
+
+      - name: Stil, karmaşıklık ve güvenli kod kuralları (ESLint)
+        run: npm run lint
+
+      - name: Token kullanımı (stylelint)
+        run: npm run lint:css
+
+      - name: Tür denetimi (tsc, katı mod)
+        run: npm run typecheck
+
+      - name: Testler ve kapsama (Vitest, ≥ %70)
+        run: npm run test:coverage
+
+      - name: Bağımlılık açık taraması (npm audit, yüksek önem = 0)
+        run: npm audit --audit-level=high
+
+      - name: Derleme (Vite)
+        run: npm run build
