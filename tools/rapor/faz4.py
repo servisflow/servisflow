@@ -15,6 +15,7 @@ Gereksinimler `tools/rapor/gereksinimler.txt` dosyasındadır. Kapak bilgisi
 """
 
 import argparse
+import ast
 import csv
 import json
 import re
@@ -162,6 +163,43 @@ def check_statements(test: dict) -> None:
         sys.exit("Atlanan test sayısı değişti: 3.2'deki açıklamayı güncelle.")
 
 
+def test_sources() -> list[Path]:
+    return [
+        p for p in (ROOT / "tests").rglob("test_*.py") if "__pycache__" not in p.parts
+    ]
+
+
+def workflow_table() -> tuple[int, int]:
+    """`tests/test_workflow.py`: durum sayısı ve izinli geçiş (durum çifti) sayısı."""
+    tree = ast.parse((ROOT / "tests/test_workflow.py").read_text(encoding="utf-8"))
+    sizes = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            value = node.value
+            if isinstance(value, (ast.Dict, ast.List)):
+                items = value.keys if isinstance(value, ast.Dict) else value.elts
+                sizes[node.targets[0].id] = len(items)
+    if sizes.get("EXPECTED") != 14:
+        sys.exit("İzinli geçiş sayısı değişti: 3.3.3'teki belge farkı notunu güncelle.")
+    return sizes["STATUSES"], sizes["EXPECTED"]
+
+
+def static_counts(test: dict) -> dict[str, str]:
+    texts = [p.read_text(encoding="utf-8") for p in test_sources()]
+    statuses, allowed = workflow_table()
+    race = (ROOT / "tests/test_api_concurrency.py").read_text(encoding="utf-8")
+    return {
+        "durum_sayisi": num(statuses),
+        "gecis_izinli": num(allowed),
+        "gecis_hucre": num(statuses * (statuses - 1) * 4),
+        "n_given": num(sum(t.count("@given(") for t in texts)),
+        "n_parametrize": num(sum(t.count("@pytest.mark.parametrize") for t in texts)),
+        "n_yaris": num(race.count("\ndef test_")),
+        "n_mimari": num(test["arka uç"]["gruplar"]["mimari kurallar"]),
+        "be_dal": num(test["arka uç"]["kapsama"]["dal"]),
+    }
+
+
 def context(data: dict) -> dict[str, str]:
     test, mc, yayin = data["test"], data["mc"], data["yayin"]
     check_statements(test)
@@ -240,6 +278,7 @@ def context(data: dict) -> dict[str, str]:
     }
     for kind in ("BR", "FR", "NFR"):
         out[f"{kind.lower()}_testte"] = num(trace[kind]["testte"])
+    out.update(static_counts(test))
     return out
 
 
@@ -493,6 +532,110 @@ def t_kk5(d):
     return ["Koşul", "Durum"], [[k["kosul"], k["durum"]] for k in d["yayin"]["kk5"]]
 
 
+DECISION_TABLES = {
+    "KT-1": "Müşteri kararı",
+    "KT-2": "Bulgu kaydı",
+    "KT-3": "Kapanış kontrolü",
+    "KT-4": "Ödeme durumu",
+    "KT-5": "Çevrimdışı öğe",
+}
+
+
+def t_kararlar(d):
+    rows = []
+    for code, topic in DECISION_TABLES.items():
+        files = sorted(
+            p.name
+            for p in test_sources()
+            if re.search(rf"\b{code}\b", p.read_text(encoding="utf-8"))
+        )
+        if not files:
+            sys.exit(f"{code} için test bulunamadı: 3.3.4'ü güncelle.")
+        rows.append([code, topic, ", ".join(f"`{f}`" for f in files)])
+    return ["Tablo", "Konu", "Test dosyaları"], rows
+
+
+def t_teknikler(d):
+    c = static_counts(d["test"])
+    front = num(d["test"]["ön yüz"]["test"])
+    rows = [
+        [
+            "Sınır değer analizi",
+            "Kara kutu",
+            "Evet",
+            "Km, tutar, miktar, uzunluklar",
+            f"{c['n_parametrize']} parametreli test (denklik ile ortak)",
+            "{K:km}",
+        ],
+        [
+            "Denklik sınıfları",
+            "Kara kutu",
+            "Evet",
+            "Plaka, şasi, telefon, dosya türü",
+            "Parametreli testlerle",
+            "{K:plaka}",
+        ],
+        [
+            "Durum geçiş testi",
+            "Kara kutu",
+            "Evet",
+            "İş emri durumları",
+            f"{c['gecis_hucre']} test, {c['gecis_izinli']} izinli geçiş",
+            "{K:gecis}",
+        ],
+        [
+            "Karar tablosu",
+            "Kara kutu",
+            "Evet",
+            "KT-1 – KT-5",
+            "5 tablonun 5'i",
+            "{K:kt4}",
+        ],
+        [
+            "Özellik tabanlı test",
+            "Kara kutu",
+            "Evet",
+            "Plaka, telefon, tutar",
+            f"{c['n_given']} Hypothesis testi",
+            "{K:hypothesis}",
+        ],
+        [
+            "Hata tahmini",
+            "Kara kutu",
+            "Evet",
+            "Çift gönderim, yarış, başkasının kaydı",
+            f"{c['n_yaris']} yarış testi",
+            "{K:cift}",
+        ],
+        ["Keşif", "Kara kutu", "Evet", "Plansız kullanım", "Yapılmadı (3.4)", "—"],
+        [
+            "Dal kapsaması",
+            "Beyaz kutu",
+            "Evet",
+            "api, services, repository",
+            f"Dal kapsaması %{c['be_dal']}",
+            "{T:kapsama}",
+        ],
+        [
+            "Yapısal kural testi",
+            "Beyaz kutu",
+            "Hayır",
+            "Kaynak kod",
+            f"{c['n_mimari']} test",
+            "{K:yapisal}",
+        ],
+        [
+            "Ön yüz kullanıcı testi",
+            "Kara kutu",
+            "Hayır",
+            "Ekranlar",
+            f"{front} test",
+            "{K:onyuz}",
+        ],
+    ]
+    return ["Teknik", "Tür", "Planda", "Uygulandığı yer", "Ölçü", "Örnek"], rows
+
+
 TABLES = {name[2:]: fn for name, fn in globals().items() if name.startswith("t_")}
 LISTS = {
     "canlida": lambda d: d["yayin"]["canlida_kalan"],
@@ -561,16 +704,82 @@ def finish(fig, ax, path: Path) -> None:
 FIGURES = {"yuk": f_yuk, "dagilim": f_dagilim}
 
 
+CODE = {
+    "ornek": ("src/servisflow/services/payments.py", ["_due_date"]),
+    "km": (
+        "tests/test_intake.py",
+        [
+            "test_ilk_kabulde_km_araligi_kabul_edilir",
+            "test_aralik_disindaki_km_reddedilir",
+        ],
+    ),
+    "plaka": (
+        "tests/test_plate_phone.py",
+        ["test_turk_plakasi_il_kodu_harf_ve_rakam_sinirlari"],
+    ),
+    "gecis": ("tests/test_workflow.py", ["EXPECTED"]),
+    "kt4": ("tests/test_payments.py", ["test_kt4_sutunlari"]),
+    "hypothesis": (
+        "tests/test_plate_phone.py",
+        ["test_gecerli_her_turk_plakasi_yazimdan_bagimsiz_ayni_normalize_hali_verir"],
+    ),
+    "cift": (
+        "tests/test_approvals.py",
+        ["test_ikinci_gonderim_hicbir_seyi_degistirmez"],
+    ),
+    "yapisal": (
+        "tests/architecture/test_status_writes.py",
+        ["test_durumu_yalniz_workflow_yazar"],
+    ),
+    "onyuz": (
+        "frontend/src/pages/staff/IntakePage.test.tsx",
+        ["zorunlu açı eksikse istek gitmez"],
+    ),
+}
+
+
+def python_block(lines: list[str], tree: ast.Module, name: str) -> list[str]:
+    """Adı verilen fonksiyonun (süsleyicileriyle) ya da atamanın satırları."""
+    for node in tree.body:
+        names = (
+            [node.name]
+            if hasattr(node, "name")
+            else [t.id for t in getattr(node, "targets", []) if isinstance(t, ast.Name)]
+        )
+        if name in names:
+            first = min(
+                [node.lineno] + [d.lineno for d in getattr(node, "decorator_list", [])]
+            )
+            return lines[first - 1 : node.end_lineno]
+    sys.exit(f"Rapordaki kod örneği bulunamadı: {name}. Şablonu güncelle.")
+
+
+def test_block(lines: list[str], title: str) -> list[str]:
+    """Vitest'te başlığı verilen `it(...)` bloğu."""
+    for i, line in enumerate(lines):
+        if "it(" in line and title in line:
+            indent = line[: len(line) - len(line.lstrip())]
+            for j in range(i + 1, len(lines)):
+                if lines[j] == f"{indent}}});":
+                    return lines[i : j + 1]
+    sys.exit(f"Rapordaki test örneği bulunamadı: {title}. Şablonu güncelle.")
+
+
 def code_block(d, key: str) -> list[str]:
-    if key != "ornek":
-        sys.exit(f"Bilinmeyen kod bloğu: {key}")
-    row = example_function(d["fn"])
-    lines = (ROOT / row["dosya"]).read_text(encoding="utf-8").splitlines()
-    start = int(row["satir"]) - 1
-    end = start + 1
-    while end < len(lines) and (lines[end].startswith(" ") or not lines[end].strip()):
-        end += 1
-    return [line for line in lines[start:end] if line.strip()]
+    if key == "ornek":
+        example_function(d["fn"])
+    path, names = CODE[key]
+    text = (ROOT / path).read_text(encoding="utf-8")
+    lines = text.splitlines()
+    out: list[str] = []
+    for name in names:
+        if out:
+            out.append("")
+        if path.endswith(".py"):
+            out += python_block(lines, ast.parse(text), name)
+        else:
+            out += test_block(lines, name)
+    return out
 
 
 # --- Şablon -----------------------------------------------------------------
@@ -816,7 +1025,7 @@ def column_widths(header: list[str], rows: list[list[str]]) -> list:
         floors.append(longest_word + 2)
         weights.append(min(max(len(cell) for cell in cells), 60))
     unit = 16 / max(sum(weights), 1)
-    widths = [max(w * unit, f * 0.19) for w, f in zip(weights, floors)]
+    widths = [max(w * unit, f * 0.24, 1.4) for w, f in zip(weights, floors)]
     scale = 16 / sum(widths)
     return [Cm(width * scale) for width in widths]
 
