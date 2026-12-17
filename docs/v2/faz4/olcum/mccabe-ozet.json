@@ -2,7 +2,7 @@
   "tarih": "2026-12-17",
   "radon": "6.0.1",
   "eslint": "v10.16.0",
-  "commit": "ee7d5c9",
+  "commit": "854c709",
   "arka uç": {
     "fonksiyon": 530,
     "dosya": 50,
@@ -19,6 +19,7 @@
       "F": 0
     }
   },
+  "sinif_dahil_ortalama": 2.11,
   "ön yüz": {
     "fonksiyon": 1249,
     "dosya": 109,

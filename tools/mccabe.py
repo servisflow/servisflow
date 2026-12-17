@@ -43,6 +43,16 @@ def frontend_layer(rel: str) -> str:
     return f"ön yüz/{parts[1]}" if len(parts) > 2 else "ön yüz/diğer"
 
 
+def class_inclusive_average() -> float:
+    """CI raporundaki `radon cc -a` ortalaması: sınıflar da blok sayılır."""
+    values = []
+    for path in sorted(BACKEND.rglob("*.py")):
+        for block in cc_visit(path.read_text(encoding="utf-8")):
+            values.append(block.complexity)
+            values += [method.complexity for method in getattr(block, "methods", [])]
+    return round(statistics.mean(values), 2)
+
+
 def backend_rows() -> tuple[list[dict], dict[str, int]]:
     """Fonksiyon ve metotlar; sınıf derecesi bir toplam olduğu için alınmaz."""
     rows, sloc = [], {}
@@ -82,6 +92,12 @@ def eslint_results() -> list[dict]:
     return json.loads(result.stdout)
 
 
+def eslint_name(label: str) -> str:
+    """ "Async function 'request'" iletisinden fonksiyon adını alır."""
+    quoted = re.search(r"'([^']+)'", label)
+    return quoted.group(1) if quoted else "(adsız ok fonksiyonu)"
+
+
 def frontend_rows() -> tuple[list[dict], dict[str, int]]:
     rows, sloc = [], {}
     for result in eslint_results():
@@ -94,7 +110,7 @@ def frontend_rows() -> tuple[list[dict], dict[str, int]]:
             found = ESLINT_MESSAGE.match(message.get("message", ""))
             if message.get("ruleId") != "complexity" or not found:
                 continue
-            layer, name = frontend_layer(rel), found.group(1)
+            layer, name = frontend_layer(rel), eslint_name(found.group(1))
             line = message["line"]
             rows.append(row(layer, f"frontend/{rel}", name, line, int(found.group(2))))
     return rows, sloc
@@ -170,6 +186,7 @@ def main() -> int:
         "tarih": date.today().isoformat(),
         **tool_versions(),
         "arka uç": summary(back),
+        "sinif_dahil_ortalama": class_inclusive_average(),
         "ön yüz": summary(front),
         "katmanlar": {
             layer: summary([i for i in rows if i["katman"] == layer])
@@ -186,4 +203,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main())

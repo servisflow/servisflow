@@ -1,0 +1,68 @@
+{
+  "tarih": "2026-12-17",
+  "commit": "854c709",
+  "arka uç": {
+    "test": 1810,
+    "kaldi": 0,
+    "atlandi": 1,
+    "gruplar": {
+      "mimari kurallar": 108,
+      "servis ve birim": 1443,
+      "API": 259
+    },
+    "kapsama": {
+      "toplam": 98.44,
+      "satir": 98.85,
+      "dal": 95.36,
+      "katmanlar": {
+        "api": {
+          "satir": 98.85,
+          "dal": 94.29
+        },
+        "repository": {
+          "satir": 99.63,
+          "dal": 92.31
+        },
+        "services": {
+          "satir": 98.73,
+          "dal": 95.6
+        }
+      }
+    }
+  },
+  "ön yüz": {
+    "dosya": 62,
+    "test": 405,
+    "kaldi": 0,
+    "kapsama": {
+      "lines": 90.66,
+      "branches": 84.95,
+      "functions": 86.22
+    }
+  },
+  "izlenebilirlik": {
+    "BR": {
+      "tanimli": 29,
+      "testte": 29,
+      "testsiz": []
+    },
+    "FR": {
+      "tanimli": 32,
+      "testte": 30,
+      "testsiz": [
+        "FR-25",
+        "FR-31"
+      ]
+    },
+    "NFR": {
+      "tanimli": 17,
+      "testte": 13,
+      "testsiz": [
+        "NFR-01",
+        "NFR-02",
+        "NFR-03",
+        "NFR-09"
+      ]
+    }
+  }
+}
