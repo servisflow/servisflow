@@ -23,10 +23,12 @@ Bu rapor beş fazın son hâlini ders yönergesindeki sıraya göre özetler: ek
 | Ahmet Karavuş | Kimlik doğrulama ve güvenlik | UC-01 Giriş, servis ayarları ve personel | UC-01 Giriş | `[ekip]` |
 | Alperhan Karşı | İş analisti, gereksinim | UC-02 Araç bulma, hızlı kayıt ve araç kartı | UC-02 Müşteri | `[ekip]` |
 | Mehmet Kenan Dilberoğlu | Scrum master, arka uç | UC-05 Teknisyen: işlerim ve bulgu | UC-03 Araç | `[ekip]` |
-| Ilgın Çutok | UI/UX ve dokümantasyon | UC-03 Dijital araç kabulü | UC-04 Ziyaret | `[ekip]` |
-| Kerem Erden | Yazılım mimarı, DevSecOps | UC-04 İş emri, kalemler ve atölye panosu | UC-05 İş listesi | `[ekip]` |
+| Ilgın Çutok | UI/UX ve dokümantasyon | UC-03 Dijital araç kabulü | UC-04 Ziyaret | v2 belgeleri, kodu ve Faz 4 ölçümleri: PR #30 – #61, #63 – #66 (PR kayıtlarına göre) |
+| Kerem Erden | Yazılım mimarı, DevSecOps | UC-04 İş emri, kalemler ve atölye panosu | UC-05 İş listesi | #61 onayı; Render tanıtım yayını (#62); faz raporlarının v2 güncellemesi ve final rapor (#67); README (#68); final sunumu |
 | Mehmet Ünsalan | Arka uç, beyaz kutu test | UC-06 Ek iş onayı | UC-06 Tamamlama | `[ekip]` |
-| Ahmet Selim Dostabakan | Ekip lideri, kalite ve test | UC-07 Teslim ve kapanış | UC-07 Rapor | `[ekip]` |
+| Ahmet Selim Dostabakan | Ekip lideri, kalite ve test | UC-07 Teslim ve kapanış | UC-07 Rapor | #62'nin birleştirilmesi; `[ekip: diğer katkılar]` |
+
+Katkılar sütunu v2 PR kayıtlarından çıkarıldı; PR'larda görünmeyen katkıları (toplantı, test, tasarım, sunum) ekip ekler. v1 katkıları Faz 1 ve Faz 3 raporlarında kayıtlıdır.
 
 **Sahiplik.** Yönerge gereği her üye en az bir use case'in sahibidir. v2'de her üye, v1'deki use case'inin v2 karşılığını aldı ([ekip-ve-roller](v2/faz1/ekip-ve-roller.md)). Kapsam genişlemesiyle gelen UC-08 – UC-14 (randevu, tahsilat ve fatura, raporlar, listeler, paketler, müşteri durum sayfası, çevrimdışı çalışma) belgede sahipsiz duruyor. v1 katkılarının ayrıntılı kaydı Faz 1 Raporu Bölüm 1'de ve Faz 3 Raporu Bölüm 3.3'tedir.
 
