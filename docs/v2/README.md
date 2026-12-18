@@ -32,8 +32,9 @@ Board'daki aşamalar soldan sağa, yukarıdan aşağıya okunur: Keşif → Tan�
 | Faz 3 | [veri-semasi.md](faz3/veri-semasi.md) | MVP'nin fiziksel şeması: genel bakış diyagramı ve kısıtların dayanakları; şemanın kaynağı kod | v0.20 taslak |
 | Faz 3 | [servis-arayuzleri.md](faz3/servis-arayuzleri.md) | Servis fonksiyonları, API yolları ve ön yüz modülleri | v0.28 taslak |
 | Faz 3 | [kod-inceleme-kayitlari.md](faz3/kod-inceleme-kayitlari.md) | KR-NN kayıt kuralları ve tablosu | v0.4 · 6 kayıt |
+| Faz 4 | [yayin-test-raporu.md](faz4/yayin-test-raporu.md) | Oracle Cloud yayın ortamı, pre-production ve production testleri, bulgular, KK-5 durumu, bilinen kısıtlar | v0.1 taslak |
 
-Henüz yazılmayanlar: Faz 4–5 belgeleri.
+Henüz yazılmayanlar: Faz 4'ün diğer belgeleri ve Faz 5 belgeleri.
 
 ## Özellik haritası
 

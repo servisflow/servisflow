@@ -1,0 +1,148 @@
+{
+  "kaynak": "17.12.2026 tarihli yayın testlerinin komut çıktıları. Test betikleri henüz depoda değil; değerler çıktılardan bu kayda aktarıldı.",
+  "tarih": "2026-12-17",
+  "ortam": {
+    "adres": "https://130-162-224-223.sslip.io",
+    "saglayici": "Oracle Cloud Infrastructure, Always Free",
+    "bolge": "eu-frankfurt-1 (Frankfurt)",
+    "makine": "VM.Standard.E2.1.Micro",
+    "ocpu": 1,
+    "bellek_gb": 1,
+    "disk_gb": 45,
+    "takas_gb": 4,
+    "isletim_sistemi": "Ubuntu 24.04",
+    "docker": "29.1.3",
+    "caddy": "2.6.2",
+    "kod_commit": "60957c9",
+    "kod_pr": "#64",
+    "dockerfile": "render/Dockerfile",
+    "imaj_mb": 295,
+    "derleme_sn": 257,
+    "sertifika": "Let's Encrypt, 17.03.2027'ye kadar",
+    "veritabani": "SQLite, servisflow-veri Docker diski (/data/servisflow.db)",
+    "arm_denemesi": "VM.Standard.A1.Flex (2 OCPU / 12 GB ve 1 OCPU / 6 GB) 3 bölgede de \"Out of host capacity\" verdi."
+  },
+  "platformlar": [
+    {"platform": "Vercel (sunucusuz işlevler)", "tarih": "10.12.2026", "sonuc": "Reddedildi", "gerekce": "Aynı anda 30 istekten 1. denemede 20'si, 2. denemede 2'si 401 aldı. Her işlev kopyasının ayrı geçici veritabanı vardır; oturumlar kopyalar arasında paylaşılmaz."},
+    {"platform": "Geliştirme bilgisayarı ve Cloudflare hızlı tüneli", "tarih": "10.12.2026", "sonuc": "Geçici çözüm", "gerekce": "Aynı anda 30 istekten 30'u 200 aldı. Bilgisayar açık ve internete bağlı kalmalıdır; adres her açılışta değişir."},
+    {"platform": "Render (ücretsiz plan)", "tarih": "16.12.2026", "sonuc": "Seçilmedi", "gerekce": "Servis 15 dakika istek almayınca uyur ve disk geçicidir. Veri uyanışta demo verisine döner."},
+    {"platform": "Oracle Cloud (Always Free sanal makine)", "tarih": "17.12.2026", "sonuc": "Seçildi", "gerekce": "Sürekli açık tek makine ve kalıcı disk. Tek süreç oturum sorununu kaldırır."}
+  ],
+  "on_uretim": [
+    {"test": "Yayın kurulumunun provası", "ortam": "Geliştirme bilgisayarı, yayındaki klasör düzeni, Playwright", "sonuc": "Geçti", "ayrinti": "4 rolle arayüzden giriş, panonun 6 sütunu, müşteri linkinden imzalı karar, aynı anda 30 isteğin 30'u."},
+    {"test": "Docker imajının derlenmesi", "ortam": "Yayın makinesi", "sonuc": "Geçti", "ayrinti": "Derleme 257 saniye sürdü; imaj 295 MB."}
+  ],
+  "duman": [
+    {"denetim": "Ana sayfa ve /giris", "sonuc": "200"},
+    {"denetim": "HTTP isteği", "sonuc": "308 ile HTTPS'e yönlenir"},
+    {"denetim": "4 rolle arayüzden giriş (yonetici, murat, hasan, ayse)", "sonuc": "4'ü de geçti"},
+    {"denetim": "Atölye panosu", "sonuc": "6 sütunun her birinde 1 iş emri"},
+    {"denetim": "Müşteri linki", "sonuc": "HTTPS adresiyle oluştu; imzalı karar kaydedildi, 2026-0003 İşlemde durumuna geçti"},
+    {"denetim": "Aynı anda 30 istek", "sonuc": "30'u da 200"},
+    {"denetim": "Konteyneri yeniden başlatma", "sonuc": "Müşteri kararı ve eski oturum korundu; demo verisi ikinci kez yüklenmedi"}
+  ],
+  "guvenlik": [
+    {"denetim": "Girişsiz API isteği (5 yol)", "beklenen": "401", "sonuc": "5 yolda 401", "gecti": true},
+    {"denetim": "Oturum çerezi (sf_session)", "beklenen": "Secure, HttpOnly, SameSite=Strict", "sonuc": "Secure, HttpOnly, SameSite=Strict, 12 saat", "gecti": true},
+    {"denetim": "CSRF çerezi (sf_csrf)", "beklenen": "Secure, SameSite=Strict", "sonuc": "Secure, SameSite=Strict; ön yüz okuduğu için HttpOnly değil", "gecti": true},
+    {"denetim": "CSRF anahtarı olmayan ve yanlış olan POST", "beklenen": "403", "sonuc": "403 ve 403", "gecti": true},
+    {"denetim": "Teknisyenin iş emri, fatura ve personel yolları", "beklenen": "403", "sonuc": "3 yolda 403", "gecti": true},
+    {"denetim": "Teknisyenin rapor yolu (tarihli istek)", "beklenen": "403", "sonuc": "403", "gecti": true},
+    {"denetim": "Teknisyenin iş yanıtındaki fiyat alanı", "beklenen": "Yok", "sonuc": "Yok", "gecti": true},
+    {"denetim": "Var olmayan kullanıcı adıyla 4 hatalı giriş", "beklenen": "4. denemede CAPTCHA", "sonuc": "4. denemede \"Robot doğrulaması gerekli.\"", "gecti": true},
+    {"denetim": "TLS 1.0 ve TLS 1.1", "beklenen": "Reddedilir", "sonuc": "Reddedildi", "gecti": true},
+    {"denetim": "TLS 1.2 ve TLS 1.3", "beklenen": "Kabul edilir", "sonuc": "Kabul edildi", "gecti": true},
+    {"denetim": "Sertifika", "beklenen": "Geçerli", "sonuc": "Let's Encrypt, 17.03.2027'ye kadar", "gecti": true},
+    {"denetim": "Güvenlik başlıkları", "beklenen": "CSP, X-Content-Type-Options, Referrer-Policy", "sonuc": "Üçü de var; HSTS yok (B-01)", "gecti": true},
+    {"denetim": "Dışarıdan açık portlar (21 port denendi)", "beklenen": "22, 80, 443", "sonuc": "22, 80, 443", "gecti": true},
+    {"denetim": "SSH", "beklenen": "Yalnız anahtarla giriş", "sonuc": "Parola girişi kapalı", "gecti": true}
+  ],
+  "yuk": {
+    "kullanici": 15,
+    "sure_sn": 60,
+    "bekleme_sn": "0,2 – 0,8",
+    "istek": 1304,
+    "saniyede": 21.7,
+    "hata": 0,
+    "bellek_mb": "78 – 81",
+    "islemci_yuzde": "35 – 112",
+    "uclar": [
+      {"uc": "Genel arama", "istek": 678, "ortanca_ms": 78, "p95_ms": 203, "en_uzun_ms": 7265, "hata": 0},
+      {"uc": "Atölye panosu", "istek": 248, "ortanca_ms": 94, "p95_ms": 266, "en_uzun_ms": 7125, "hata": 0},
+      {"uc": "İş emri", "istek": 263, "ortanca_ms": 109, "p95_ms": 297, "en_uzun_ms": 1078, "hata": 0},
+      {"uc": "Araç kartı", "istek": 115, "ortanca_ms": 94, "p95_ms": 234, "en_uzun_ms": 1391, "hata": 0}
+    ]
+  },
+  "nfr11": {
+    "arac": 10000,
+    "yukleme_sn": 288,
+    "yukleme_hata": 0,
+    "arama": 100,
+    "ortanca_ms": 185,
+    "p95_ms": 200,
+    "en_uzun_ms": 233,
+    "esik_ms": 1000,
+    "sorgular": [
+      {"sorgu": "34", "ortanca_ms": 17, "en_uzun_ms": 72, "sonuc": 50},
+      {"sorgu": "06 AB", "ortanca_ms": 188, "en_uzun_ms": 208, "sonuc": 1},
+      {"sorgu": "35 BC 105", "ortanca_ms": 188, "en_uzun_ms": 200, "sonuc": 0},
+      {"sorgu": "0532000", "ortanca_ms": 85, "en_uzun_ms": 90, "sonuc": 50},
+      {"sorgu": "05320004321", "ortanca_ms": 24, "en_uzun_ms": 72, "sonuc": 1},
+      {"sorgu": "Sentetik Müşteri 7", "ortanca_ms": 199, "en_uzun_ms": 233, "sonuc": 50},
+      {"sorgu": "Toyota", "ortanca_ms": 187, "en_uzun_ms": 196, "sonuc": 0},
+      {"sorgu": "Fiat Egea", "ortanca_ms": 190, "en_uzun_ms": 197, "sonuc": 0},
+      {"sorgu": "Elif", "ortanca_ms": 190, "en_uzun_ms": 195, "sonuc": 1},
+      {"sorgu": "ZZZZ", "ortanca_ms": 186, "en_uzun_ms": 192, "sonuc": 0}
+    ]
+  },
+  "uctan_uca": [
+    {"adim": "Danışman 4 fotoğrafla kabul açar", "sonuc": "Geçti", "ayrinti": "İş emri 2026-0009, Açık"},
+    {"adim": "Kalem eklenir ve teknisyen atanır", "sonuc": "Geçti", "ayrinti": "Teşhis"},
+    {"adim": "Teknisyen fotoğraflı bulgu ve 2 kalem önerir", "sonuc": "Geçti", "ayrinti": "Teknisyen yanıtında fiyat alanı yok"},
+    {"adim": "Danışman önerileri fiyatlar ve onay ister", "sonuc": "Geçti", "ayrinti": "Onay bekliyor; müşteri linki oluştu"},
+    {"adim": "Müşteri telefondan 2 kalemi onaylar ve imzalar", "sonuc": "Geçti", "ayrinti": "İşlemde"},
+    {"adim": "Teknisyen işi teslime hazır yapar", "sonuc": "Geçti", "ayrinti": "Teslime hazır"},
+    {"adim": "Danışman kartla 1.000 TL tahsil eder", "sonuc": "Geçti", "ayrinti": "201"},
+    {"adim": "Danışman teslim alanın imzasıyla kapatır", "sonuc": "Geçti", "ayrinti": "Teslim edildi"},
+    {"adim": "Servis fişi verisi okunur", "sonuc": "Geçti", "ayrinti": "200"},
+    {"adim": "Fatura oluşturulur", "sonuc": "Geçti", "ayrinti": "İlk deneme 409 aldı, çünkü servisin fatura bilgisi eksikti (B-04); bilgi girildikten sonra fatura SRV2026000000001"},
+    {"adim": "Fatura test modunda gönderilir", "sonuc": "Geçti", "ayrinti": "200"},
+    {"adim": "Fatura PDF'i indirilir", "sonuc": "Geçti", "ayrinti": "application/pdf, 3.047 bayt"},
+    {"adim": "Fatura UBL-TR XML'i indirilir", "sonuc": "Geçti", "ayrinti": "EARSIVFATURA; ödenecek tutar 6.480 TL, onaylı 3 kalemin KDV dahil toplamı"}
+  ],
+  "operasyon": [
+    {"test": "Yedekleme", "yontem": "SQLite çevrimiçi yedek (backup)", "sonuc": "Geçti", "ayrinti": "Yedek 376 KB; integrity_check sonucu ok"},
+    {"test": "Geri yükleme", "yontem": "Yedek ayrı bir konteynerde açıldı ve tablolar sayıldı", "sonuc": "Geçti", "ayrinti": "Canlı ve geri yüklenen veritabanında 32 tablo ve 216 satır aynı; demo verisi yeniden yüklenmedi"},
+    {"test": "Süreç çökmesi (kaos)", "yontem": "Uygulama süreci kill -9 ile durduruldu", "sonuc": "Geçti", "ayrinti": "Docker süreci 14,5 saniyede yeniden başlattı; veri değişmedi"},
+    {"test": "Makinenin yeniden başlaması", "yontem": "systemctl reboot", "sonuc": "Geçti", "ayrinti": "Site 89 saniyede döndü; giriş, iş emri 2026-0009 ve fatura yerinde"}
+  ],
+  "bulgular": [
+    {"kod": "B-01", "bulgu": "Yanıtlarda HSTS başlığı yok. Tarayıcı siteyi yalnız HTTPS ile açmaya zorlanmaz.", "onem": "Düşük", "durum": "Açık", "oneri": "Caddy ayarına Strict-Transport-Security başlığını ekle."},
+    {"kod": "B-02", "bulgu": "Yanıtlarda 2 Server başlığı var (Caddy ve uvicorn). Başlıklar kullanılan yazılımı gösterir.", "onem": "Düşük", "durum": "Açık", "oneri": "Caddy'de Server başlığını kaldır; uvicorn'u --no-server-header ile başlat."},
+    {"kod": "B-03", "bulgu": "Rapor yolunda parametre denetimi yetki denetiminden önce çalışır. Teknisyen tarihsiz istekte 403 yerine 400 alır; tarihli istekte 403 alır.", "onem": "Düşük", "durum": "Açık", "oneri": "Bulguyu KR kaydına işle."},
+    {"kod": "B-04", "bulgu": "Demo verisinde servisin fatura bilgisi yok. Fatura oluşturma 409 ile reddedildi; iş kuralı doğru çalıştı. Canlıda sentetik bilgi yönetici hesabıyla girildi.", "onem": "Düşük", "durum": "Canlıda giderildi; render/seed.py'de açık", "oneri": "render/seed.py servisin fatura bilgisini de yüklesin."},
+    {"kod": "B-05", "bulgu": "Yük testinin ilk saniyelerinde 2 yanıt 7 saniyeye çıktı. 15 kullanıcı tek çekirdekli makineye aynı anda bağlandı.", "onem": "Düşük", "durum": "Açık", "oneri": "Sunumda ilk istekten önce siteyi aç. Gerçek kullanımda yeniden ölç."}
+  ],
+  "kk5": [
+    {"kosul": "KK-4 geçildi", "durum": "Hayır. KK-4 henüz yapılmadı."},
+    {"kosul": "v2'de CI yeşil", "durum": "Evet. PR #64, commit 60957c9."},
+    {"kosul": "Temiz bir makinede README'deki kurulum denendi", "durum": "Hayır. Yayın makinesi Dockerfile ile kuruldu; README'deki yerel kurulum ayrıca denenmedi."},
+    {"kosul": "Bulutta tam tarama ve keşif turu yapıldı", "durum": "Hayır. Uçtan uca akış tam taramanın yerine geçmez."},
+    {"kosul": "Depoda gizli bilgi yok", "durum": "Denetlenmedi."},
+    {"kosul": "Bilinen kısıtlar yazıldı", "durum": "Evet, bu raporda."},
+    {"kosul": "Demo verisi sentetik", "durum": "Evet."}
+  ],
+  "kisitlar": [
+    "Uygulama tek makinede ve tek süreçte çalışır. Makine kapanırsa site kapanır.",
+    "Yedek otomatik alınmaz. Yedekleme testi elle yapıldı.",
+    "Demo hesaplarının parolası herkese açıktır. Adresi bilen kişi girip veriyi değiştirebilir.",
+    "Adres makinenin IP adresinden türer. Makine silinirse IP ve adres değişir.",
+    "Ücretsiz katmanda ARM makine için yer yoktu; makine 1 GB bellekli AMD makinedir."
+  ],
+  "canlida_kalan": [
+    "İş emri 2026-0009: Teslim edildi, 1.000 TL kart tahsilatı, fatura SRV2026000000001.",
+    "İş emri 2026-0003: müşteri kararı kayıtlı; 2 kalem onaylı, 1 kalem ertelendi.",
+    "Servisin fatura ayarları: sentetik unvan, VKN, vergi dairesi ve SRV seri öneki.",
+    "guvenlik-deneme kullanıcı adında 4 hatalı giriş kaydı. Bu kullanıcı yoktur."
+  ]
+}

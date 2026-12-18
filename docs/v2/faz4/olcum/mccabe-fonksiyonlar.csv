@@ -1,0 +1,1780 @@
+katman,dosya,fonksiyon,satir,karmasiklik,derece
+arka uç/api,src/servisflow/api/app.py,_document_errors_as_sent,114,1,A
+arka uç/api,src/servisflow/api/app.py,_message,135,1,A
+arka uç/api,src/servisflow/api/app.py,_error_body,139,3,A
+arka uç/api,src/servisflow/api/app.py,_servisflow_handler,148,1,A
+arka uç/api,src/servisflow/api/app.py,_invalid_request,155,1,A
+arka uç/api,src/servisflow/api/app.py,_http_error,159,3,A
+arka uç/api,src/servisflow/api/app.py,_upload_max,258,1,A
+arka uç/api,src/servisflow/api/app.py,_serve_frontend,307,2,A
+arka uç/api,src/servisflow/api/app.py,build_app,325,5,A
+arka uç/api,src/servisflow/api/app.py,GuardMiddleware.__init__,177,1,A
+arka uç/api,src/servisflow/api/app.py,GuardMiddleware.__call__,180,4,A
+arka uç/api,src/servisflow/api/app.py,__init__,177,1,A
+arka uç/api,src/servisflow/api/app.py,__call__,180,4,A
+arka uç/api,src/servisflow/api/app.py,PublicRateLimitMiddleware.__init__,226,1,A
+arka uç/api,src/servisflow/api/app.py,PublicRateLimitMiddleware.__call__,230,5,A
+arka uç/api,src/servisflow/api/app.py,PublicRateLimitMiddleware._allow,240,5,A
+arka uç/api,src/servisflow/api/app.py,__init__,226,1,A
+arka uç/api,src/servisflow/api/app.py,__call__,230,5,A
+arka uç/api,src/servisflow/api/app.py,_allow,240,5,A
+arka uç/api,src/servisflow/api/app.py,BodyLimitMiddleware.__init__,282,1,A
+arka uç/api,src/servisflow/api/app.py,BodyLimitMiddleware.__call__,285,3,A
+arka uç/api,src/servisflow/api/app.py,__init__,282,1,A
+arka uç/api,src/servisflow/api/app.py,__call__,285,3,A
+arka uç/api,src/servisflow/api/appointments.py,_out,62,1,A
+arka uç/api,src/servisflow/api/appointments.py,_view,66,1,A
+arka uç/api,src/servisflow/api/appointments.py,calendar,71,2,A
+arka uç/api,src/servisflow/api/appointments.py,create_appointment,84,1,A
+arka uç/api,src/servisflow/api/appointments.py,update_appointment,94,1,A
+arka uç/api,src/servisflow/api/appointments.py,delete_appointment,108,1,A
+arka uç/api,src/servisflow/api/appointments.py,mark_no_show,116,1,A
+arka uç/api,src/servisflow/api/appointments.py,arrive,124,1,A
+arka uç/api,src/servisflow/api/approvals.py,get_link_key,52,1,A
+arka uç/api,src/servisflow/api/approvals.py,_decisions,142,3,A
+arka uç/api,src/servisflow/api/approvals.py,_signature,149,2,A
+arka uç/api,src/servisflow/api/approvals.py,_line,156,1,A
+arka uç/api,src/servisflow/api/approvals.py,_view,160,5,A
+arka uç/api,src/servisflow/api/approvals.py,request_approval,175,1,A
+arka uç/api,src/servisflow/api/approvals.py,show_link,195,1,A
+arka uç/api,src/servisflow/api/approvals.py,phone_decision,216,1,A
+arka uç/api,src/servisflow/api/approvals.py,shop_contact,236,1,A
+arka uç/api,src/servisflow/api/approvals.py,customer_view,242,1,A
+arka uç/api,src/servisflow/api/approvals.py,customer_decision,249,1,A
+arka uç/api,src/servisflow/api/approvals.py,customer_photo,286,1,A
+arka uç/api,src/servisflow/api/auth.py,_me,74,2,A
+arka uç/api,src/servisflow/api/auth.py,_cookie_args,87,1,A
+arka uç/api,src/servisflow/api/auth.py,_open_session,98,1,A
+arka uç/api,src/servisflow/api/auth.py,login,107,4,A
+arka uç/api,src/servisflow/api/auth.py,captcha,125,2,A
+arka uç/api,src/servisflow/api/auth.py,password,134,1,A
+arka uç/api,src/servisflow/api/auth.py,logout,155,2,A
+arka uç/api,src/servisflow/api/auth.py,me,164,1,A
+arka uç/api,src/servisflow/api/catalog.py,_package,76,2,A
+arka uç/api,src/servisflow/api/catalog.py,_find,96,3,A
+arka uç/api,src/servisflow/api/catalog.py,list_packages,102,2,A
+arka uç/api,src/servisflow/api/catalog.py,create_package,109,2,A
+arka uç/api,src/servisflow/api/catalog.py,update_package,118,2,A
+arka uç/api,src/servisflow/api/catalog.py,set_package_active,131,1,A
+arka uç/api,src/servisflow/api/catalog.py,add_package,143,1,A
+arka uç/api,src/servisflow/api/catalog.py,list_check_items,157,2,A
+arka uç/api,src/servisflow/api/catalog.py,_check_out,166,3,A
+arka uç/api,src/servisflow/api/catalog.py,create_check_item,172,1,A
+arka uç/api,src/servisflow/api/catalog.py,update_check_item,182,1,A
+arka uç/api,src/servisflow/api/delivery.py,_amounts,80,1,A
+arka uç/api,src/servisflow/api/delivery.py,_signature,88,3,A
+arka uç/api,src/servisflow/api/delivery.py,_slip,97,2,A
+arka uç/api,src/servisflow/api/delivery.py,_out,103,3,A
+arka uç/api,src/servisflow/api/delivery.py,delivery_view,125,1,A
+arka uç/api,src/servisflow/api/delivery.py,close,132,1,A
+arka uç/api,src/servisflow/api/delivery.py,slip_signature,162,1,A
+arka uç/api,src/servisflow/api/deps.py,begin_write,42,1,A
+arka uç/api,src/servisflow/api/deps.py,db_session,47,3,A
+arka uç/api,src/servisflow/api/deps.py,get_clock,72,1,A
+arka uç/api,src/servisflow/api/deps.py,current_staff,79,1,A
+arka uç/api,src/servisflow/api/deps.py,current_actor,83,1,A
+arka uç/api,src/servisflow/api/deps.py,require_desk,91,1,A
+arka uç/api,src/servisflow/api/deps.py,csrf_protect,106,3,A
+arka uç/api,src/servisflow/api/intake.py,create_intake,68,5,A
+arka uç/api,src/servisflow/api/intake.py,intake_record,110,2,A
+arka uç/api,src/servisflow/api/intake.py,photo,142,1,A
+arka uç/api,src/servisflow/api/invoices.py,get_invoice_provider,31,1,A
+arka uç/api,src/servisflow/api/invoices.py,_out,99,2,A
+arka uç/api,src/servisflow/api/invoices.py,_buyer,115,2,A
+arka uç/api,src/servisflow/api/invoices.py,_state,119,3,A
+arka uç/api,src/servisflow/api/invoices.py,invoice_state,128,1,A
+arka uç/api,src/servisflow/api/invoices.py,create_invoice,135,1,A
+arka uç/api,src/servisflow/api/invoices.py,invoice_list,150,2,A
+arka uç/api,src/servisflow/api/invoices.py,invoice_detail,155,1,A
+arka uç/api,src/servisflow/api/invoices.py,correct_invoice,162,1,A
+arka uç/api,src/servisflow/api/invoices.py,send_invoice,175,1,A
+arka uç/api,src/servisflow/api/invoices.py,invoice_pdf,194,1,A
+arka uç/api,src/servisflow/api/invoices.py,invoice_ubl,209,1,A
+arka uç/api,src/servisflow/api/invoices.py,customer_invoice,224,1,A
+arka uç/api,src/servisflow/api/jobs.py,_job,103,4,A
+arka uç/api,src/servisflow/api/jobs.py,my_jobs,143,2,A
+arka uç/api,src/servisflow/api/jobs.py,job,164,1,A
+arka uç/api,src/servisflow/api/jobs.py,change_status,171,1,A
+arka uç/api,src/servisflow/api/jobs.py,add_finding,185,3,A
+arka uç/api,src/servisflow/api/jobs.py,propose_line,209,1,A
+arka uç/api,src/servisflow/api/jobs.py,apply_sync_item,239,3,A
+arka uç/api,src/servisflow/api/lists.py,_vehicle_name,143,2,A
+arka uç/api,src/servisflow/api/lists.py,_order_row,148,1,A
+arka uç/api,src/servisflow/api/lists.py,work_orders,166,2,A
+arka uç/api,src/servisflow/api/lists.py,vehicles,195,5,A
+arka uç/api,src/servisflow/api/lists.py,customer_rows,230,2,A
+arka uç/api,src/servisflow/api/lists.py,_card,256,4,A
+arka uç/api,src/servisflow/api/lists.py,customer_card,288,1,A
+arka uç/api,src/servisflow/api/lists.py,update_customer,295,1,A
+arka uç/api,src/servisflow/api/payments.py,_out,64,2,A
+arka uç/api,src/servisflow/api/payments.py,list_payments,86,1,A
+arka uç/api,src/servisflow/api/payments.py,record_payment,93,1,A
+arka uç/api,src/servisflow/api/payments.py,reverse_payment,113,1,A
+arka uç/api,src/servisflow/api/reports.py,dashboard,66,5,A
+arka uç/api,src/servisflow/api/shop.py,_out,50,3,A
+arka uç/api,src/servisflow/api/shop.py,get_settings,73,1,A
+arka uç/api,src/servisflow/api/shop.py,update_settings,81,1,A
+arka uç/api,src/servisflow/api/staff.py,_out,41,1,A
+arka uç/api,src/servisflow/api/staff.py,list_staff,55,2,A
+arka uç/api,src/servisflow/api/staff.py,add_staff,60,1,A
+arka uç/api,src/servisflow/api/staff.py,change_role,74,1,A
+arka uç/api,src/servisflow/api/staff.py,deactivate,83,1,A
+arka uç/api,src/servisflow/api/staff.py,activate,90,1,A
+arka uç/api,src/servisflow/api/vehicles.py,_hit,139,1,A
+arka uç/api,src/servisflow/api/vehicles.py,search,155,2,A
+arka uç/api,src/servisflow/api/vehicles.py,customers,170,2,A
+arka uç/api,src/servisflow/api/vehicles.py,register,187,2,A
+arka uç/api,src/servisflow/api/vehicles.py,vehicle_card,212,5,A
+arka uç/api,src/servisflow/api/vehicles.py,vehicle_history,281,4,A
+arka uç/api,src/servisflow/api/vehicles.py,change_plate,294,1,A
+arka uç/api,src/servisflow/api/vehicles.py,change_owner,308,2,A
+arka uç/api,src/servisflow/api/vehicles.py,copy_deferred_line,325,1,A
+arka uç/api,src/servisflow/api/workorders.py,_amounts,210,2,A
+arka uç/api,src/servisflow/api/workorders.py,finding_out,220,1,A
+arka uç/api,src/servisflow/api/workorders.py,line_out,224,1,A
+arka uç/api,src/servisflow/api/workorders.py,_defaults,241,2,A
+arka uç/api,src/servisflow/api/workorders.py,_out,250,5,A
+arka uç/api,src/servisflow/api/workorders.py,work_order_detail,289,1,A
+arka uç/api,src/servisflow/api/workorders.py,board,297,5,A
+arka uç/api,src/servisflow/api/workorders.py,technicians,328,2,A
+arka uç/api,src/servisflow/api/workorders.py,work_order,336,1,A
+arka uç/api,src/servisflow/api/workorders.py,assign,343,1,A
+arka uç/api,src/servisflow/api/workorders.py,schedule,363,1,A
+arka uç/api,src/servisflow/api/workorders.py,change_status,377,1,A
+arka uç/api,src/servisflow/api/workorders.py,add_line,391,1,A
+arka uç/api,src/servisflow/api/workorders.py,update_line,403,1,A
+arka uç/api,src/servisflow/api/workorders.py,delete_line,415,1,A
+arka uç/api,src/servisflow/api/workorders.py,LineIn.to_input,194,1,A
+arka uç/api,src/servisflow/api/workorders.py,to_input,194,1,A
+arka uç/api,src/servisflow/api/workshop.py,workshop_board,44,3,A
+arka uç/diğer,src/servisflow/cli.py,utf8_output,14,1,A
+arka uç/diğer,src/servisflow/cli.py,run,19,1,A
+arka uç/diğer,src/servisflow/create_manager.py,_read_passwords,24,2,A
+arka uç/diğer,src/servisflow/create_manager.py,main,32,4,A
+arka uç/diğer,src/servisflow/demo_data.py,load,56,5,A
+arka uç/diğer,src/servisflow/demo_data.py,main,98,4,A
+arka uç/diğer,src/servisflow/main.py,load_link_key,56,2,A
+arka uç/diğer,src/servisflow/main.py,_read_link_key,76,3,A
+arka uç/diğer,src/servisflow/main.py,create_app,87,4,A
+arka uç/diğer,src/servisflow/main.py,_MaskLinkTokens.filter,45,4,A
+arka uç/diğer,src/servisflow/main.py,filter,45,4,A
+arka uç/diğer,src/servisflow/openapi.py,main,18,3,A
+arka uç/repository,src/servisflow/repository/db.py,search_fold,34,4,A
+arka uç/repository,src/servisflow/repository/db.py,default_url,53,2,A
+arka uç/repository,src/servisflow/repository/db.py,make_engine,61,2,A
+arka uç/repository,src/servisflow/repository/db.py,make_session_factory,77,1,A
+arka uç/repository,src/servisflow/repository/db.py,prepare_database,81,4,A
+arka uç/repository,src/servisflow/repository/models.py,_in,65,3,A
+arka uç/repository,src/servisflow/repository/models.py,_length,70,1,A
+arka uç/repository,src/servisflow/repository/models.py,_whole_kurus,75,1,A
+arka uç/repository,src/servisflow/repository/models.py,_immutable,572,2,A
+arka uç/repository,src/servisflow/repository/models.py,UTCDateTime.process_bind_param,89,3,A
+arka uç/repository,src/servisflow/repository/models.py,UTCDateTime.process_result_value,96,2,A
+arka uç/repository,src/servisflow/repository/models.py,process_bind_param,89,3,A
+arka uç/repository,src/servisflow/repository/models.py,process_result_value,96,2,A
+arka uç/services,src/servisflow/services/access.py,require,89,2,A
+arka uç/services,src/servisflow/services/access.py,require_assigned,94,3,A
+arka uç/services,src/servisflow/services/access.py,permissions_for,100,3,A
+arka uç/services,src/servisflow/services/appointments.py,_starts_at,94,7,B
+arka uç/services,src/servisflow/services/appointments.py,_day_bounds,109,1,A
+arka uç/services,src/servisflow/services/appointments.py,_when,116,1,A
+arka uç/services,src/servisflow/services/appointments.py,_note,120,5,A
+arka uç/services,src/servisflow/services/appointments.py,_load,132,2,A
+arka uç/services,src/servisflow/services/appointments.py,_message,139,3,A
+arka uç/services,src/servisflow/services/appointments.py,_view,159,6,B
+arka uç/services,src/servisflow/services/appointments.py,calendar,195,3,A
+arka uç/services,src/servisflow/services/appointments.py,appointment_view,212,1,A
+arka uç/services,src/servisflow/services/appointments.py,_reject_same_day,222,3,A
+arka uç/services,src/servisflow/services/appointments.py,create_appointment,248,2,A
+arka uç/services,src/servisflow/services/appointments.py,_expected,276,2,A
+arka uç/services,src/servisflow/services/appointments.py,update_appointment,283,1,A
+arka uç/services,src/servisflow/services/appointments.py,delete_appointment,302,1,A
+arka uç/services,src/servisflow/services/appointments.py,mark_no_show,309,2,A
+arka uç/services,src/servisflow/services/appointments.py,_reject_open,322,2,A
+arka uç/services,src/servisflow/services/appointments.py,arrive,332,3,A
+arka uç/services,src/servisflow/services/approvals.py,token_hash,200,1,A
+arka uç/services,src/servisflow/services/approvals.py,_derive_token,205,1,A
+arka uç/services,src/servisflow/services/approvals.py,_issue,211,1,A
+arka uç/services,src/servisflow/services/approvals.py,_link_token,219,3,A
+arka uç/services,src/servisflow/services/approvals.py,_readable,242,6,B
+arka uç/services,src/servisflow/services/approvals.py,open_link,252,4,A
+arka uç/services,src/servisflow/services/approvals.py,_message,288,3,A
+arka uç/services,src/servisflow/services/approvals.py,request_approval,313,3,A
+arka uç/services,src/servisflow/services/approvals.py,show_link,340,3,A
+arka uç/services,src/servisflow/services/approvals.py,_lines,365,1,A
+arka uç/services,src/servisflow/services/approvals.py,_check_decisions,375,4,A
+arka uç/services,src/servisflow/services/approvals.py,_open_decisions,380,10,B
+arka uç/services,src/servisflow/services/approvals.py,_replay,409,9,B
+arka uç/services,src/servisflow/services/approvals.py,_approved_total,427,3,A
+arka uç/services,src/servisflow/services/approvals.py,_write_decisions,439,3,A
+arka uç/services,src/servisflow/services/approvals.py,_decide,472,6,B
+arka uç/services,src/servisflow/services/approvals.py,sign,508,2,A
+arka uç/services,src/servisflow/services/approvals.py,submit_customer_decision,520,1,A
+arka uç/services,src/servisflow/services/approvals.py,record_phone_decision,553,2,A
+arka uç/services,src/servisflow/services/approvals.py,_customer_line,581,2,A
+arka uç/services,src/servisflow/services/approvals.py,_mark_opened,594,1,A
+arka uç/services,src/servisflow/services/approvals.py,_visible_lines,617,5,A
+arka uç/services,src/servisflow/services/approvals.py,_group,629,3,A
+arka uç/services,src/servisflow/services/approvals.py,customer_view,641,7,B
+arka uç/services,src/servisflow/services/approvals.py,_latest_slip,704,1,A
+arka uç/services,src/servisflow/services/approvals.py,photo_bytes_for_link,715,2,A
+arka uç/services,src/servisflow/services/approvals.py,approval_records,742,2,A
+arka uç/services,src/servisflow/services/auth.py,_dummy_hash,54,1,A
+arka uç/services,src/servisflow/services/auth.py,_clean_username,59,2,A
+arka uç/services,src/servisflow/services/auth.py,hash_password,64,3,A
+arka uç/services,src/servisflow/services/auth.py,clean_identity,72,1,A
+arka uç/services,src/servisflow/services/auth.py,create_first_manager,79,2,A
+arka uç/services,src/servisflow/services/auth.py,_last_success_id,98,2,A
+arka uç/services,src/servisflow/services/auth.py,_failures,107,1,A
+arka uç/services,src/servisflow/services/auth.py,captcha_required,118,1,A
+arka uç/services,src/servisflow/services/auth.py,_digest,139,1,A
+arka uç/services,src/servisflow/services/auth.py,new_captcha,143,1,A
+arka uç/services,src/servisflow/services/auth.py,captcha_for,160,2,A
+arka uç/services,src/servisflow/services/auth.py,_captcha_solved,172,6,B
+arka uç/services,src/servisflow/services/auth.py,_password_ok,193,5,A
+arka uç/services,src/servisflow/services/auth.py,authenticate,201,5,A
+arka uç/services,src/servisflow/services/auth.py,change_password,238,4,A
+arka uç/services,src/servisflow/services/catalog.py,_package,68,2,A
+arka uç/services,src/servisflow/services/catalog.py,_lines,75,1,A
+arka uç/services,src/servisflow/services/catalog.py,_package_view,85,2,A
+arka uç/services,src/servisflow/services/catalog.py,list_packages,96,3,A
+arka uç/services,src/servisflow/services/catalog.py,_name,107,2,A
+arka uç/services,src/servisflow/services/catalog.py,_package_lines,114,5,A
+arka uç/services,src/servisflow/services/catalog.py,save_package,132,3,A
+arka uç/services,src/servisflow/services/catalog.py,set_package_active,162,1,A
+arka uç/services,src/servisflow/services/catalog.py,add_package_to_work_order,173,7,B
+arka uç/services,src/servisflow/services/catalog.py,_notes_text,215,6,B
+arka uç/services,src/servisflow/services/catalog.py,_check_view,230,2,A
+arka uç/services,src/servisflow/services/catalog.py,list_check_items,235,3,A
+arka uç/services,src/servisflow/services/catalog.py,save_check_item,246,5,A
+arka uç/services,src/servisflow/services/catalog.py,active_check_item,273,4,A
+arka uç/services,src/servisflow/services/catalog.py,check_item_name,283,3,A
+arka uç/services,src/servisflow/services/clock.py,Clock.now,15,1,A
+arka uç/services,src/servisflow/services/clock.py,now,15,1,A
+arka uç/services,src/servisflow/services/clock.py,SystemClock.now,22,1,A
+arka uç/services,src/servisflow/services/clock.py,now,22,1,A
+arka uç/services,src/servisflow/services/clock.py,FixedClock.__init__,29,2,A
+arka uç/services,src/servisflow/services/clock.py,FixedClock.now,34,1,A
+arka uç/services,src/servisflow/services/clock.py,FixedClock.advance,37,1,A
+arka uç/services,src/servisflow/services/clock.py,__init__,29,2,A
+arka uç/services,src/servisflow/services/clock.py,now,34,1,A
+arka uç/services,src/servisflow/services/clock.py,advance,37,1,A
+arka uç/services,src/servisflow/services/delivery.py,missing_items,144,7,B
+arka uç/services,src/servisflow/services/delivery.py,_load,168,2,A
+arka uç/services,src/servisflow/services/delivery.py,_lines,175,1,A
+arka uç/services,src/servisflow/services/delivery.py,_km_in,185,1,A
+arka uç/services,src/servisflow/services/delivery.py,_slip_row,189,1,A
+arka uç/services,src/servisflow/services/delivery.py,_slip,195,1,A
+arka uç/services,src/servisflow/services/delivery.py,_with,208,3,A
+arka uç/services,src/servisflow/services/delivery.py,delivery_view,216,2,A
+arka uç/services,src/servisflow/services/delivery.py,slip_signature,238,2,A
+arka uç/services,src/servisflow/services/delivery.py,_check_km,250,3,A
+arka uç/services,src/servisflow/services/delivery.py,_check_next_service,255,5,A
+arka uç/services,src/servisflow/services/delivery.py,_proposed_count,266,1,A
+arka uç/services,src/servisflow/services/delivery.py,_signature,275,1,A
+arka uç/services,src/servisflow/services/delivery.py,close_work_order,286,3,A
+arka uç/services,src/servisflow/services/delivery.py,_received_by,320,2,A
+arka uç/services,src/servisflow/services/delivery.py,_write_slip,327,1,A
+arka uç/services,src/servisflow/services/delivery.py,ClosingIncomplete.__init__,86,2,A
+arka uç/services,src/servisflow/services/delivery.py,__init__,86,2,A
+arka uç/services,src/servisflow/services/errors.py,ServisFlowError.__init__,11,1,A
+arka uç/services,src/servisflow/services/errors.py,__init__,11,1,A
+arka uç/services,src/servisflow/services/errors.py,DuplicateError.__init__,34,1,A
+arka uç/services,src/servisflow/services/errors.py,__init__,34,1,A
+arka uç/services,src/servisflow/services/findings.py,_for_field,57,2,A
+arka uç/services,src/servisflow/services/findings.py,_color,65,2,A
+arka uç/services,src/servisflow/services/findings.py,_note,71,4,A
+arka uç/services,src/servisflow/services/findings.py,_check_photo_count,82,4,A
+arka uç/services,src/servisflow/services/findings.py,add_finding,89,5,A
+arka uç/services,src/servisflow/services/findings.py,_check_item,146,4,A
+arka uç/services,src/servisflow/services/findings.py,finding_views,155,6,B
+arka uç/services,src/servisflow/services/intake.py,last_reading,123,1,A
+arka uç/services,src/servisflow/services/intake.py,open_work_order,133,1,A
+arka uç/services,src/servisflow/services/intake.py,_for_field,146,2,A
+arka uç/services,src/servisflow/services/intake.py,_reject_open,154,2,A
+arka uç/services,src/servisflow/services/intake.py,appointment_linked,165,1,A
+arka uç/services,src/servisflow/services/intake.py,_appointment,173,5,A
+arka uç/services,src/servisflow/services/intake.py,_km_reason,187,5,A
+arka uç/services,src/servisflow/services/intake.py,_check_angles,205,10,B
+arka uç/services,src/servisflow/services/intake.py,_clean_photos,220,2,A
+arka uç/services,src/servisflow/services/intake.py,next_work_order_number,231,1,A
+arka uç/services,src/servisflow/services/intake.py,default_promise,250,4,A
+arka uç/services,src/servisflow/services/intake.py,_write,268,2,A
+arka uç/services,src/servisflow/services/intake.py,create_intake,325,5,A
+arka uç/services,src/servisflow/services/intake.py,_photo_refs,392,3,A
+arka uç/services,src/servisflow/services/intake.py,intake_record,401,2,A
+arka uç/services,src/servisflow/services/invoices.py,valid_tckn,64,6,B
+arka uç/services,src/servisflow/services/invoices.py,mask_tax_id,73,1,A
+arka uç/services,src/servisflow/services/invoices.py,_tax_id,78,8,B
+arka uç/services,src/servisflow/services/invoices.py,_customer_of,137,1,A
+arka uç/services,src/servisflow/services/invoices.py,save_billing,142,8,B
+arka uç/services,src/servisflow/services/invoices.py,billing_of,173,1,A
+arka uç/services,src/servisflow/services/invoices.py,_shop,182,4,A
+arka uç/services,src/servisflow/services/invoices.py,_next_number,195,2,A
+arka uç/services,src/servisflow/services/invoices.py,_kind,205,2,A
+arka uç/services,src/servisflow/services/invoices.py,_approved_lines,209,3,A
+arka uç/services,src/servisflow/services/invoices.py,create_invoice,218,7,B
+arka uç/services,src/servisflow/services/invoices.py,correct_invoice,287,2,A
+arka uç/services,src/servisflow/services/invoices.py,send_invoice,312,4,A
+arka uç/services,src/servisflow/services/invoices.py,_invoice,343,2,A
+arka uç/services,src/servisflow/services/invoices.py,invoice_lines,350,1,A
+arka uç/services,src/servisflow/services/invoices.py,invoice_for_order,360,1,A
+arka uç/services,src/servisflow/services/invoices.py,_billing_view,410,2,A
+arka uç/services,src/servisflow/services/invoices.py,_view,421,2,A
+arka uç/services,src/servisflow/services/invoices.py,invoice_view,448,1,A
+arka uç/services,src/servisflow/services/invoices.py,invoice_document,454,2,A
+arka uç/services,src/servisflow/services/invoices.py,invoice_state,467,7,B
+arka uç/services,src/servisflow/services/invoices.py,invoice_list,490,2,A
+arka uç/services,src/servisflow/services/invoices.py,_tl,510,1,A
+arka uç/services,src/servisflow/services/invoices.py,_el,514,2,A
+arka uç/services,src/servisflow/services/invoices.py,_party,522,3,A
+arka uç/services,src/servisflow/services/invoices.py,_tax_subtotals,532,3,A
+arka uç/services,src/servisflow/services/invoices.py,invoice_xml,548,5,A
+arka uç/services,src/servisflow/services/invoices.py,_money,616,1,A
+arka uç/services,src/servisflow/services/invoices.py,invoice_pdf,621,5,A
+arka uç/services,src/servisflow/services/invoices.py,invoice_pdf_for_link,685,3,A
+arka uç/services,src/servisflow/services/invoices.py,InvoiceProvider.is_registered_user,97,1,A
+arka uç/services,src/servisflow/services/invoices.py,InvoiceProvider.send,99,1,A
+arka uç/services,src/servisflow/services/invoices.py,is_registered_user,97,1,A
+arka uç/services,src/servisflow/services/invoices.py,send,99,1,A
+arka uç/services,src/servisflow/services/invoices.py,TestModeProvider.is_registered_user,114,1,A
+arka uç/services,src/servisflow/services/invoices.py,TestModeProvider.send,117,3,A
+arka uç/services,src/servisflow/services/invoices.py,is_registered_user,114,1,A
+arka uç/services,src/servisflow/services/invoices.py,send,117,3,A
+arka uç/services,src/servisflow/services/lists.py,_page_number,99,2,A
+arka uç/services,src/servisflow/services/lists.py,order_money,105,5,A
+arka uç/services,src/servisflow/services/lists.py,_text_filter,129,8,B
+arka uç/services,src/servisflow/services/lists.py,_day_start,144,1,A
+arka uç/services,src/servisflow/services/lists.py,work_order_list,148,8,B
+arka uç/services,src/servisflow/services/lists.py,_paged,189,2,A
+arka uç/services,src/servisflow/services/lists.py,vehicle_list,195,7,B
+arka uç/services,src/servisflow/services/lists.py,customer_list,234,10,B
+arka uç/services,src/servisflow/services/lists.py,_orders_of,269,1,A
+arka uç/services,src/servisflow/services/lists.py,_customer,279,2,A
+arka uç/services,src/servisflow/services/lists.py,customer_card,286,5,A
+arka uç/services,src/servisflow/services/lists.py,_consent,320,4,A
+arka uç/services,src/servisflow/services/lists.py,update_customer,350,3,A
+arka uç/services,src/servisflow/services/lists.py,board_extras,403,5,A
+arka uç/services,src/servisflow/services/money.py,_scaled,27,9,B
+arka uç/services,src/servisflow/services/money.py,to_kurus,50,1,A
+arka uç/services,src/servisflow/services/money.py,payment_kurus,61,1,A
+arka uç/services,src/servisflow/services/money.py,to_x100,66,1,A
+arka uç/services,src/servisflow/services/money.py,hours_to_x100,71,1,A
+arka uç/services,src/servisflow/services/money.py,line_net_kurus,76,1,A
+arka uç/services,src/servisflow/services/money.py,vat_kurus,81,2,A
+arka uç/services,src/servisflow/services/money.py,line_amounts,109,1,A
+arka uç/services,src/servisflow/services/money.py,Amounts.total_kurus,97,1,A
+arka uç/services,src/servisflow/services/money.py,Amounts.__add__,100,1,A
+arka uç/services,src/servisflow/services/money.py,total_kurus,97,1,A
+arka uç/services,src/servisflow/services/money.py,__add__,100,1,A
+arka uç/services,src/servisflow/services/payments.py,payment_status,63,4,A
+arka uç/services,src/servisflow/services/payments.py,_work_order,74,2,A
+arka uç/services,src/servisflow/services/payments.py,_payments,81,1,A
+arka uç/services,src/servisflow/services/payments.py,_balance,91,3,A
+arka uç/services,src/servisflow/services/payments.py,balance,103,1,A
+arka uç/services,src/servisflow/services/payments.py,payments_view,109,5,A
+arka uç/services,src/servisflow/services/payments.py,_method,121,2,A
+arka uç/services,src/servisflow/services/payments.py,_due_date,128,5,A
+arka uç/services,src/servisflow/services/payments.py,_format_try,136,1,A
+arka uç/services,src/servisflow/services/payments.py,record_payment,141,4,A
+arka uç/services,src/servisflow/services/payments.py,reverse_payment,176,5,A
+arka uç/services,src/servisflow/services/payments.py,to_kurus,207,2,A
+arka uç/services,src/servisflow/services/pdf.py,_encode,50,4,A
+arka uç/services,src/servisflow/services/pdf.py,_width,61,1,A
+arka uç/services,src/servisflow/services/pdf.py,_content,67,4,A
+arka uç/services,src/servisflow/services/pdf.py,_font,80,1,A
+arka uç/services,src/servisflow/services/pdf.py,render,85,3,A
+arka uç/services,src/servisflow/services/photos.py,sanitize_image,57,5,A
+arka uç/services,src/servisflow/services/photos.py,sanitize_signature,83,7,B
+arka uç/services,src/servisflow/services/photos.py,_ink_pixels,112,1,A
+arka uç/services,src/servisflow/services/photos.py,_work_order_id,119,2,A
+arka uç/services,src/servisflow/services/photos.py,photo_bytes,127,3,A
+arka uç/services,src/servisflow/services/reports.py,_bounds,104,1,A
+arka uç/services,src/servisflow/services/reports.py,_slips,111,1,A
+arka uç/services,src/servisflow/services/reports.py,_daily,122,3,A
+arka uç/services,src/servisflow/services/reports.py,_average_minutes,133,3,A
+arka uç/services,src/servisflow/services/reports.py,_decisions,145,1,A
+arka uç/services,src/servisflow/services/reports.py,_percent,157,2,A
+arka uç/services,src/servisflow/services/reports.py,_open_orders,162,1,A
+arka uç/services,src/servisflow/services/reports.py,_plate,172,1,A
+arka uç/services,src/servisflow/services/reports.py,_late_jobs,180,4,A
+arka uç/services,src/servisflow/services/reports.py,_technicians,202,8,B
+arka uç/services,src/servisflow/services/reports.py,_open_balances,229,4,A
+arka uç/services,src/servisflow/services/reports.py,dashboard,257,6,B
+arka uç/services,src/servisflow/services/sessions.py,_digest,29,1,A
+arka uç/services,src/servisflow/services/sessions.py,_find,33,2,A
+arka uç/services,src/servisflow/services/sessions.py,start_session,41,1,A
+arka uç/services,src/servisflow/services/sessions.py,resolve_staff,59,5,A
+arka uç/services,src/servisflow/services/sessions.py,resolve_actor,71,2,A
+arka uç/services,src/servisflow/services/sessions.py,verify_csrf,79,4,A
+arka uç/services,src/servisflow/services/sessions.py,end_session,94,3,A
+arka uç/services,src/servisflow/services/sessions.py,end_all_sessions,102,1,A
+arka uç/services,src/servisflow/services/shop.py,normalize_shop_phone,50,4,A
+arka uç/services,src/servisflow/services/shop.py,valid_vkn,60,5,A
+arka uç/services,src/servisflow/services/shop.py,mask_vkn,75,1,A
+arka uç/services,src/servisflow/services/shop.py,shop_name,80,2,A
+arka uç/services,src/servisflow/services/shop.py,public_contact,92,2,A
+arka uç/services,src/servisflow/services/shop.py,get_settings,110,1,A
+arka uç/services,src/servisflow/services/shop.py,settings_view,116,4,A
+arka uç/services,src/servisflow/services/shop.py,_optional,134,3,A
+arka uç/services,src/servisflow/services/shop.py,_vkn,141,4,A
+arka uç/services,src/servisflow/services/shop.py,_prefix,153,4,A
+arka uç/services,src/servisflow/services/shop.py,_promise,163,2,A
+arka uç/services,src/servisflow/services/shop.py,update_settings,170,5,A
+arka uç/services,src/servisflow/services/staff.py,_specialty,29,4,A
+arka uç/services,src/servisflow/services/staff.py,list_staff,38,1,A
+arka uç/services,src/servisflow/services/staff.py,add_staff,46,2,A
+arka uç/services,src/servisflow/services/staff.py,_get,75,2,A
+arka uç/services,src/servisflow/services/staff.py,_keeps_a_manager,82,1,A
+arka uç/services,src/servisflow/services/staff.py,_apply,96,2,A
+arka uç/services,src/servisflow/services/staff.py,change_role,107,4,A
+arka uç/services,src/servisflow/services/staff.py,deactivate,135,2,A
+arka uç/services,src/servisflow/services/staff.py,activate,155,1,A
+arka uç/services,src/servisflow/services/sync.py,_utc,114,2,A
+arka uç/services,src/servisflow/services/sync.py,_client_time,122,3,A
+arka uç/services,src/servisflow/services/sync.py,_reject_stale_timer,130,3,A
+arka uç/services,src/servisflow/services/sync.py,_start,144,4,A
+arka uç/services,src/servisflow/services/sync.py,_pause,163,2,A
+arka uç/services,src/servisflow/services/sync.py,_done,176,6,B
+arka uç/services,src/servisflow/services/sync.py,_effect,188,4,A
+arka uç/services,src/servisflow/services/sync.py,_check,213,6,B
+arka uç/services,src/servisflow/services/sync.py,_record,229,3,A
+arka uç/services,src/servisflow/services/sync.py,apply_item,241,8,B
+arka uç/services,src/servisflow/services/sync.py,timer_view,280,5,A
+arka uç/services,src/servisflow/services/sync.py,_Rejected.__init__,108,1,A
+arka uç/services,src/servisflow/services/sync.py,__init__,108,1,A
+arka uç/services,src/servisflow/services/text.py,clean_text,27,10,B
+arka uç/services,src/servisflow/services/vehicles.py,normalize_plate,161,10,B
+arka uç/services,src/servisflow/services/vehicles.py,format_plate,182,3,A
+arka uç/services,src/servisflow/services/vehicles.py,normalize_vin,188,5,A
+arka uç/services,src/servisflow/services/vehicles.py,normalize_phone,199,4,A
+arka uç/services,src/servisflow/services/vehicles.py,format_phone,209,1,A
+arka uç/services,src/servisflow/services/vehicles.py,mask_phone,214,1,A
+arka uç/services,src/servisflow/services/vehicles.py,_plate_condition,231,3,A
+arka uç/services,src/servisflow/services/vehicles.py,_vin_condition,242,3,A
+arka uç/services,src/servisflow/services/vehicles.py,_partial_phone,250,2,A
+arka uç/services,src/servisflow/services/vehicles.py,_phone_condition,259,4,A
+arka uç/services,src/servisflow/services/vehicles.py,_name_condition,272,4,A
+arka uç/services,src/servisflow/services/vehicles.py,_foreign_candidate,289,5,A
+arka uç/services,src/servisflow/services/vehicles.py,_plate_candidate,300,3,A
+arka uç/services,src/servisflow/services/vehicles.py,_vehicles_with_owner,314,1,A
+arka uç/services,src/servisflow/services/vehicles.py,_ranked_ids,318,6,B
+arka uç/services,src/servisflow/services/vehicles.py,_reasons,335,5,A
+arka uç/services,src/servisflow/services/vehicles.py,search,347,8,B
+arka uç/services,src/servisflow/services/vehicles.py,search_customers,377,6,B
+arka uç/services,src/servisflow/services/vehicles.py,_for_field,401,2,A
+arka uç/services,src/servisflow/services/vehicles.py,_text,409,1,A
+arka uç/services,src/servisflow/services/vehicles.py,_optional_text,420,2,A
+arka uç/services,src/servisflow/services/vehicles.py,_model_year,427,3,A
+arka uç/services,src/servisflow/services/vehicles.py,_new_customer,437,1,A
+arka uç/services,src/servisflow/services/vehicles.py,_owner,448,3,A
+arka uç/services,src/servisflow/services/vehicles.py,_reject_duplicates,457,4,A
+arka uç/services,src/servisflow/services/vehicles.py,register_vehicle,478,2,A
+arka uç/services,src/servisflow/services/vehicles.py,_work_orders,524,2,A
+arka uç/services,src/servisflow/services/vehicles.py,_deferred_lines,544,2,A
+arka uç/services,src/servisflow/services/vehicles.py,_last_slip,568,1,A
+arka uç/services,src/servisflow/services/vehicles.py,vehicle_card,579,4,A
+arka uç/services,src/servisflow/services/vehicles.py,_current_start,632,2,A
+arka uç/services,src/servisflow/services/vehicles.py,_vehicle,640,2,A
+arka uç/services,src/servisflow/services/vehicles.py,vehicle_history,647,4,A
+arka uç/services,src/servisflow/services/vehicles.py,change_plate,697,3,A
+arka uç/services,src/servisflow/services/vehicles.py,change_owner,738,2,A
+arka uç/services,src/servisflow/services/workflow.py,_has_line,77,1,A
+arka uç/services,src/servisflow/services/workflow.py,_clean_reason,88,3,A
+arka uç/services,src/servisflow/services/workflow.py,_reason_required,96,2,A
+arka uç/services,src/servisflow/services/workflow.py,_no_proposed_line,102,2,A
+arka uç/services,src/servisflow/services/workflow.py,_no_approved_line,113,2,A
+arka uç/services,src/servisflow/services/workflow.py,_has_approved_line,119,2,A
+arka uç/services,src/servisflow/services/workflow.py,priced_proposal,125,3,A
+arka uç/services,src/servisflow/services/workflow.py,_technician_assigned,147,2,A
+arka uç/services,src/servisflow/services/workflow.py,_load,172,2,A
+arka uç/services,src/servisflow/services/workflow.py,_check_roles,179,4,A
+arka uç/services,src/servisflow/services/workflow.py,_check_trigger,186,1,A
+arka uç/services,src/servisflow/services/workflow.py,_check_repeat,190,3,A
+arka uç/services,src/servisflow/services/workflow.py,_closing_values,201,3,A
+arka uç/services,src/servisflow/services/workflow.py,transition,208,8,B
+arka uç/services,src/servisflow/services/workflow.py,pause_timers,266,2,A
+arka uç/services,src/servisflow/services/workflow.py,offer_round,277,1,A
+arka uç/services,src/servisflow/services/workflow.py,history,290,1,A
+arka uç/services,src/servisflow/services/workflow.py,is_late,304,3,A
+arka uç/services,src/servisflow/services/workorders.py,line_amounts,218,2,A
+arka uç/services,src/servisflow/services/workorders.py,totals,225,4,A
+arka uç/services,src/servisflow/services/workorders.py,_load,246,2,A
+arka uç/services,src/servisflow/services/workorders.py,_name,253,2,A
+arka uç/services,src/servisflow/services/workorders.py,_lines,257,1,A
+arka uç/services,src/servisflow/services/workorders.py,_history,267,3,A
+arka uç/services,src/servisflow/services/workorders.py,manual_transitions,281,5,A
+arka uç/services,src/servisflow/services/workorders.py,work_order_view,296,2,A
+arka uç/services,src/servisflow/services/workorders.py,has_approval_link,329,1,A
+arka uç/services,src/servisflow/services/workorders.py,job_view,336,1,A
+arka uç/services,src/servisflow/services/workorders.py,technicians,360,1,A
+arka uç/services,src/servisflow/services/workorders.py,board,372,3,A
+arka uç/services,src/servisflow/services/workorders.py,workshop_board,387,3,A
+arka uç/services,src/servisflow/services/workorders.py,my_jobs,399,1,A
+arka uç/services,src/servisflow/services/workorders.py,_open_cards,407,2,A
+arka uç/services,src/servisflow/services/workorders.py,_technician,445,4,A
+arka uç/services,src/servisflow/services/workorders.py,_promised,452,4,A
+arka uç/services,src/servisflow/services/workorders.py,assign,469,4,A
+arka uç/services,src/servisflow/services/workorders.py,_set_technician,503,2,A
+arka uç/services,src/servisflow/services/workorders.py,reschedule,515,3,A
+arka uç/services,src/servisflow/services/workorders.py,change_status,542,1,A
+arka uç/services,src/servisflow/services/workorders.py,_field,560,2,A
+arka uç/services,src/servisflow/services/workorders.py,_work_values,568,4,A
+arka uç/services,src/servisflow/services/workorders.py,line_values,597,2,A
+arka uç/services,src/servisflow/services/workorders.py,add_line,609,4,A
+arka uç/services,src/servisflow/services/workorders.py,copy_deferred_line,642,3,A
+arka uç/services,src/servisflow/services/workorders.py,propose_line,677,4,A
+arka uç/services,src/servisflow/services/workorders.py,_changeable,717,1,A
+arka uç/services,src/servisflow/services/workorders.py,_load_line,731,2,A
+arka uç/services,src/servisflow/services/workorders.py,_refuse,738,2,A
+arka uç/services,src/servisflow/services/workorders.py,update_line,746,3,A
+arka uç/services,src/servisflow/services/workorders.py,delete_line,774,2,A
+ön yüz/api,frontend/src/api/appointments.ts,(adsız ok fonksiyonu),10,1,A
+ön yüz/api,frontend/src/api/appointments.ts,(adsız ok fonksiyonu),13,1,A
+ön yüz/api,frontend/src/api/appointments.ts,(adsız ok fonksiyonu),19,1,A
+ön yüz/api,frontend/src/api/appointments.ts,(adsız ok fonksiyonu),23,1,A
+ön yüz/api,frontend/src/api/appointments.ts,(adsız ok fonksiyonu),32,1,A
+ön yüz/api,frontend/src/api/appointments.ts,(adsız ok fonksiyonu),41,1,A
+ön yüz/api,frontend/src/api/appointments.ts,(adsız ok fonksiyonu),50,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),17,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),18,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),23,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),32,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),41,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),51,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),62,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),71,1,A
+ön yüz/api,frontend/src/api/approvals.ts,(adsız ok fonksiyonu),74,1,A
+ön yüz/api,frontend/src/api/auth.ts,(adsız ok fonksiyonu),9,1,A
+ön yüz/api,frontend/src/api/auth.ts,(adsız ok fonksiyonu),13,1,A
+ön yüz/api,frontend/src/api/auth.ts,(adsız ok fonksiyonu),16,1,A
+ön yüz/api,frontend/src/api/auth.ts,(adsız ok fonksiyonu),19,1,A
+ön yüz/api,frontend/src/api/auth.ts,(adsız ok fonksiyonu),21,1,A
+ön yüz/api,frontend/src/api/catalog.ts,(adsız ok fonksiyonu),12,3,A
+ön yüz/api,frontend/src/api/catalog.ts,(adsız ok fonksiyonu),17,1,A
+ön yüz/api,frontend/src/api/catalog.ts,(adsız ok fonksiyonu),20,1,A
+ön yüz/api,frontend/src/api/catalog.ts,(adsız ok fonksiyonu),25,1,A
+ön yüz/api,frontend/src/api/catalog.ts,(adsız ok fonksiyonu),34,1,A
+ön yüz/api,frontend/src/api/catalog.ts,(adsız ok fonksiyonu),43,3,A
+ön yüz/api,frontend/src/api/catalog.ts,(adsız ok fonksiyonu),48,1,A
+ön yüz/api,frontend/src/api/catalog.ts,(adsız ok fonksiyonu),51,1,A
+ön yüz/api,frontend/src/api/client.ts,(adsız ok fonksiyonu),15,2,A
+ön yüz/api,frontend/src/api/client.ts,errorMessage,41,2,A
+ön yüz/api,frontend/src/api/client.ts,buildUrl,45,3,A
+ön yüz/api,frontend/src/api/client.ts,(adsız ok fonksiyonu),46,2,A
+ön yüz/api,frontend/src/api/client.ts,request,59,10,B
+ön yüz/api,frontend/src/api/client.ts,readCookie,94,2,A
+ön yüz/api,frontend/src/api/client.ts,(adsız ok fonksiyonu),98,1,A
+ön yüz/api,frontend/src/api/client.ts,isErrorOut,102,4,A
+ön yüz/api,frontend/src/api/client.ts,readError,111,4,A
+ön yüz/api,frontend/src/api/client.ts,(adsız ok fonksiyonu),112,1,A
+ön yüz/api,frontend/src/api/delivery.ts,(adsız ok fonksiyonu),9,1,A
+ön yüz/api,frontend/src/api/delivery.ts,(adsız ok fonksiyonu),12,1,A
+ön yüz/api,frontend/src/api/delivery.ts,(adsız ok fonksiyonu),21,1,A
+ön yüz/api,frontend/src/api/delivery.ts,(adsız ok fonksiyonu),30,1,A
+ön yüz/api,frontend/src/api/intake.ts,(adsız ok fonksiyonu),10,1,A
+ön yüz/api,frontend/src/api/intake.ts,(adsız ok fonksiyonu),18,1,A
+ön yüz/api,frontend/src/api/intake.ts,(adsız ok fonksiyonu),27,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),11,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),12,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),15,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),24,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),32,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),35,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),44,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),53,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),61,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),64,1,A
+ön yüz/api,frontend/src/api/invoices.ts,(adsız ok fonksiyonu),68,1,A
+ön yüz/api,frontend/src/api/jobs.ts,(adsız ok fonksiyonu),14,1,A
+ön yüz/api,frontend/src/api/jobs.ts,(adsız ok fonksiyonu),17,1,A
+ön yüz/api,frontend/src/api/jobs.ts,(adsız ok fonksiyonu),19,1,A
+ön yüz/api,frontend/src/api/jobs.ts,(adsız ok fonksiyonu),24,1,A
+ön yüz/api,frontend/src/api/jobs.ts,(adsız ok fonksiyonu),33,1,A
+ön yüz/api,frontend/src/api/jobs.ts,(adsız ok fonksiyonu),42,1,A
+ön yüz/api,frontend/src/api/lists.ts,(adsız ok fonksiyonu),13,1,A
+ön yüz/api,frontend/src/api/lists.ts,(adsız ok fonksiyonu),16,2,A
+ön yüz/api,frontend/src/api/lists.ts,(adsız ok fonksiyonu),17,1,A
+ön yüz/api,frontend/src/api/lists.ts,(adsız ok fonksiyonu),30,1,A
+ön yüz/api,frontend/src/api/lists.ts,(adsız ok fonksiyonu),36,1,A
+ön yüz/api,frontend/src/api/lists.ts,(adsız ok fonksiyonu),42,1,A
+ön yüz/api,frontend/src/api/lists.ts,(adsız ok fonksiyonu),48,1,A
+ön yüz/api,frontend/src/api/lists.ts,(adsız ok fonksiyonu),54,1,A
+ön yüz/api,frontend/src/api/payments.ts,(adsız ok fonksiyonu),12,1,A
+ön yüz/api,frontend/src/api/payments.ts,(adsız ok fonksiyonu),21,1,A
+ön yüz/api,frontend/src/api/payments.ts,(adsız ok fonksiyonu),30,1,A
+ön yüz/api,frontend/src/api/reports.ts,(adsız ok fonksiyonu),7,1,A
+ön yüz/api,frontend/src/api/settings.ts,(adsız ok fonksiyonu),8,1,A
+ön yüz/api,frontend/src/api/settings.ts,(adsız ok fonksiyonu),11,1,A
+ön yüz/api,frontend/src/api/staff.ts,(adsız ok fonksiyonu),12,1,A
+ön yüz/api,frontend/src/api/staff.ts,(adsız ok fonksiyonu),15,1,A
+ön yüz/api,frontend/src/api/staff.ts,(adsız ok fonksiyonu),17,1,A
+ön yüz/api,frontend/src/api/staff.ts,(adsız ok fonksiyonu),25,1,A
+ön yüz/api,frontend/src/api/staff.ts,(adsız ok fonksiyonu),31,1,A
+ön yüz/api,frontend/src/api/staff.ts,(adsız ok fonksiyonu),35,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),15,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),18,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),21,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),24,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),31,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),34,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),43,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),52,1,A
+ön yüz/api,frontend/src/api/vehicles.ts,(adsız ok fonksiyonu),61,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),18,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),19,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),22,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),25,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),28,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),31,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),41,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),49,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),57,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),65,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),73,1,A
+ön yüz/api,frontend/src/api/workorders.ts,(adsız ok fonksiyonu),76,1,A
+ön yüz/components,frontend/src/components/ApprovalBadge/ApprovalBadge.tsx,ApprovalBadge,9,1,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,cardState,36,4,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,(adsız ok fonksiyonu),37,2,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,(adsız ok fonksiyonu),43,1,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,(adsız ok fonksiyonu),46,1,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,ApprovalItem,59,7,B
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,(adsız ok fonksiyonu),82,1,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,ItemHeader,96,3,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,Photos,113,1,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,(adsız ok fonksiyonu),116,1,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,LineDecision,127,2,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,(adsız ok fonksiyonu),137,2,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,(adsız ok fonksiyonu),150,1,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,(adsız ok fonksiyonu),158,1,A
+ön yüz/components,frontend/src/components/ApprovalItem/ApprovalItem.tsx,DecisionButton,165,1,A
+ön yüz/components,frontend/src/components/Banner/Banner.tsx,Banner,42,4,A
+ön yüz/components,frontend/src/components/BottomSheet/BottomSheet.tsx,BottomSheet,13,3,A
+ön yüz/components,frontend/src/components/Button/Button.tsx,Button,22,10,B
+ön yüz/components,frontend/src/components/Captcha/Captcha.tsx,Captcha,26,3,A
+ön yüz/components,frontend/src/components/Card/Card.tsx,Card,32,8,B
+ön yüz/components,frontend/src/components/Checkbox/Checkbox.tsx,Checkbox,21,3,A
+ön yüz/components,frontend/src/components/Checkbox/Checkbox.tsx,(adsız ok fonksiyonu),34,2,A
+ön yüz/components,frontend/src/components/Chip/Chip.tsx,Chip,38,5,A
+ön yüz/components,frontend/src/components/Chip/Chip.tsx,(adsız ok fonksiyonu),54,1,A
+ön yüz/components,frontend/src/components/CustomerPageShell/CustomerPageShell.tsx,(adsız ok fonksiyonu),18,1,A
+ön yüz/components,frontend/src/components/CustomerPageShell/CustomerPageShell.tsx,CustomerPageShell,27,4,A
+ön yüz/components,frontend/src/components/DateTimeField/DateTimeField.tsx,DateTimeField,25,2,A
+ön yüz/components,frontend/src/components/DateTimeField/DateTimeField.tsx,openPickerFromIcon,40,5,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,initials,19,2,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,(adsız ok fonksiyonu),22,3,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,AccountActions,33,2,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,AccountMenu,66,1,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,(adsız ok fonksiyonu),72,2,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,onPointerDown,76,3,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,onKeyDown,81,3,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,(adsız ok fonksiyonu),89,1,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,onBlur,97,3,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,(adsız ok fonksiyonu),116,1,A
+ön yüz/components,frontend/src/components/DesktopShell/AccountMenu.tsx,(adsız ok fonksiyonu),116,1,A
+ön yüz/components,frontend/src/components/DesktopShell/DesktopShell.tsx,DesktopShell,42,3,A
+ön yüz/components,frontend/src/components/DesktopShell/DesktopShell.tsx,(adsız ok fonksiyonu),60,1,A
+ön yüz/components,frontend/src/components/DesktopShell/DesktopShell.tsx,TopBarSearch,92,1,A
+ön yüz/components,frontend/src/components/Dialog/Dialog.tsx,DialogHeader,21,1,A
+ön yüz/components,frontend/src/components/Dialog/Dialog.tsx,Dialog,47,3,A
+ön yüz/components,frontend/src/components/Dialog/useModalDialog.ts,useModalDialog,10,1,A
+ön yüz/components,frontend/src/components/Dialog/useModalDialog.ts,(adsız ok fonksiyonu),14,8,B
+ön yüz/components,frontend/src/components/Dialog/useModalDialog.ts,(adsız ok fonksiyonu),25,1,A
+ön yüz/components,frontend/src/components/Dialog/useModalDialog.ts,(adsız ok fonksiyonu),27,3,A
+ön yüz/components,frontend/src/components/Dialog/useModalDialog.ts,onCancel,38,1,A
+ön yüz/components,frontend/src/components/Dialog/useModalDialog.ts,onDialogClose,47,4,A
+ön yüz/components,frontend/src/components/EmptyState/EmptyState.tsx,EmptyState,20,5,A
+ön yüz/components,frontend/src/components/FindingIndicator/FindingIndicator.tsx,FindingIndicator,15,2,A
+ön yüz/components,frontend/src/components/IconButton/IconButton.tsx,IconButton,30,4,A
+ön yüz/components,frontend/src/components/IconButton/IconButton.tsx,IconLink,58,3,A
+ön yüz/components,frontend/src/components/KeyValueRow/KeyValueRow.tsx,KeyValueList,16,1,A
+ön yüz/components,frontend/src/components/KeyValueRow/KeyValueRow.tsx,KeyValueRow,26,9,B
+ön yüz/components,frontend/src/components/LicensePlate/LicensePlate.tsx,LicensePlate,13,4,A
+ön yüz/components,frontend/src/components/Pagination/Pagination.tsx,Pagination,16,1,A
+ön yüz/components,frontend/src/components/Pagination/Pagination.tsx,(adsız ok fonksiyonu),30,1,A
+ön yüz/components,frontend/src/components/Pagination/Pagination.tsx,(adsız ok fonksiyonu),38,1,A
+ön yüz/components,frontend/src/components/PhotoTile/PhotoTile.tsx,tileState,30,5,A
+ön yüz/components,frontend/src/components/PhotoTile/PhotoTile.tsx,statusText,46,4,A
+ön yüz/components,frontend/src/components/PhotoTile/PhotoTile.tsx,Preview,57,1,A
+ön yüz/components,frontend/src/components/PhotoTile/PhotoTile.tsx,(adsız ok fonksiyonu),59,2,A
+ön yüz/components,frontend/src/components/PhotoTile/PhotoTile.tsx,(adsız ok fonksiyonu),65,1,A
+ön yüz/components,frontend/src/components/PhotoTile/PhotoTile.tsx,TileContent,73,8,B
+ön yüz/components,frontend/src/components/PhotoTile/PhotoTile.tsx,PhotoTile,126,8,B
+ön yüz/components,frontend/src/components/PhotoTile/PhotoTile.tsx,(adsız ok fonksiyonu),153,2,A
+ön yüz/components,frontend/src/components/SegmentedControl/SegmentedControl.tsx,SegmentedControl,23,4,A
+ön yüz/components,frontend/src/components/SegmentedControl/SegmentedControl.tsx,(adsız ok fonksiyonu),40,1,A
+ön yüz/components,frontend/src/components/SegmentedControl/SegmentedControl.tsx,(adsız ok fonksiyonu),47,1,A
+ön yüz/components,frontend/src/components/Select/Select.tsx,Select,30,9,B
+ön yüz/components,frontend/src/components/Select/Select.tsx,(adsız ok fonksiyonu),67,2,A
+ön yüz/components,frontend/src/components/Select/Select.tsx,(adsız ok fonksiyonu),72,1,A
+ön yüz/components,frontend/src/components/SignaturePad/SignaturePad.tsx,pad,19,4,A
+ön yüz/components,frontend/src/components/SignaturePad/SignaturePad.tsx,toCanvas,25,3,A
+ön yüz/components,frontend/src/components/SignaturePad/SignaturePad.tsx,SignaturePad,45,2,A
+ön yüz/components,frontend/src/components/SignaturePad/SignaturePad.tsx,start,51,3,A
+ön yüz/components,frontend/src/components/SignaturePad/SignaturePad.tsx,move,66,3,A
+ön yüz/components,frontend/src/components/SignaturePad/SignaturePad.tsx,end,77,4,A
+ön yüz/components,frontend/src/components/SignaturePad/SignaturePad.tsx,clear,88,2,A
+ön yüz/components,frontend/src/components/SignaturePad/SignaturePad.tsx,draw,125,1,A
+ön yüz/components,frontend/src/components/StaffMobileShell/StaffMobileShell.tsx,StaffMobileShell,27,1,A
+ön yüz/components,frontend/src/components/StaffMobileShell/StaffMobileShell.tsx,(adsız ok fonksiyonu),43,1,A
+ön yüz/components,frontend/src/components/StaffMobileShell/StaffMobileShell.tsx,(adsız ok fonksiyonu),58,1,A
+ön yüz/components,frontend/src/components/StaffMobileShell/StaffMobileShell.tsx,(adsız ok fonksiyonu),66,1,A
+ön yüz/components,frontend/src/components/StatusBadge/StatusBadge.tsx,StatusBadge,5,1,A
+ön yüz/components,frontend/src/components/Stepper/Stepper.tsx,Stepper,23,3,A
+ön yüz/components,frontend/src/components/Stepper/Stepper.tsx,(adsız ok fonksiyonu),40,2,A
+ön yüz/components,frontend/src/components/Stepper/Stepper.tsx,(adsız ok fonksiyonu),53,1,A
+ön yüz/components,frontend/src/components/Stepper/Stepper.tsx,stateOf,65,3,A
+ön yüz/components,frontend/src/components/Stepper/Stepper.tsx,Step,72,4,A
+ön yüz/components,frontend/src/components/Table/Table.tsx,Table,26,3,A
+ön yüz/components,frontend/src/components/Table/Table.tsx,TableCell,53,8,B
+ön yüz/components,frontend/src/components/Table/Table.tsx,isEmpty,91,4,A
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,ArrowRight,17,1,A
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,ArrowLeft,18,1,A
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,Home,19,1,A
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,End,20,1,A
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,Tabs,31,1,A
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,(adsız ok fonksiyonu),40,1,A
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,onKeyDown,42,8,B
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,(adsız ok fonksiyonu),70,4,A
+ön yüz/components,frontend/src/components/Tabs/Tabs.tsx,(adsız ok fonksiyonu),82,1,A
+ön yüz/components,frontend/src/components/TextArea/TextArea.tsx,TextArea,24,10,B
+ön yüz/components,frontend/src/components/TextArea/TextArea.tsx,(adsız ok fonksiyonu),56,2,A
+ön yüz/components,frontend/src/components/TextField/FieldMessage.tsx,FieldMessage,19,10,B
+ön yüz/components,frontend/src/components/TextField/PasswordField.tsx,PasswordField,16,3,A
+ön yüz/components,frontend/src/components/TextField/PasswordField.tsx,(adsız ok fonksiyonu),30,1,A
+ön yüz/components,frontend/src/components/TextField/TextField.tsx,TextField,34,10,B
+ön yüz/components,frontend/src/components/TextField/TextField.tsx,(adsız ok fonksiyonu),74,2,A
+ön yüz/components,frontend/src/components/TextField/useFieldError.ts,useFieldError,10,2,A
+ön yüz/components,frontend/src/components/TextField/useFieldError.ts,(adsız ok fonksiyonu),15,3,A
+ön yüz/components,frontend/src/components/TextField/useFieldError.ts,(adsız ok fonksiyonu),20,1,A
+ön yüz/components,frontend/src/components/TextField/useFieldError.ts,(adsız ok fonksiyonu),22,1,A
+ön yüz/components,frontend/src/components/TextField/useFieldError.ts,dismiss,27,1,A
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,ToastRegion,35,1,A
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,Toast,52,6,B
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,(adsız ok fonksiyonu),65,2,A
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,(adsız ok fonksiyonu),70,1,A
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,onBlur,74,2,A
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,(adsız ok fonksiyonu),84,1,A
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,(adsız ok fonksiyonu),85,1,A
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,(adsız ok fonksiyonu),86,1,A
+ön yüz/components,frontend/src/components/Toast/Toast.tsx,(adsız ok fonksiyonu),98,1,A
+ön yüz/diğer,frontend/src/labels.ts,(adsız ok fonksiyonu),50,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),43,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),44,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,openLines,47,2,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),51,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),52,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,tallyOf,57,4,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,useCustomerLink,77,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),79,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),82,2,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),83,2,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),89,2,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),91,2,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),94,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),98,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),103,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),106,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),108,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),109,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,ApprovalPage,120,8,B
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),145,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,InvalidLink,153,6,B
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,CustomerApproval,176,5,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),193,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),194,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),195,2,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),208,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),229,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),230,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),234,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,PageNotice,245,6,B
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,Intro,275,3,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),300,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,itemLine,312,3,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,Proposals,328,2,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),339,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),340,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),343,2,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,(adsız ok fonksiyonu),356,1,A
+ön yüz/pages,frontend/src/pages/customer/ApprovalPage.tsx,ActionBar,379,3,A
+ön yüz/pages,frontend/src/pages/customer/SignatureSheet.tsx,missingSteps,19,4,A
+ön yüz/pages,frontend/src/pages/customer/SignatureSheet.tsx,(adsız ok fonksiyonu),24,1,A
+ön yüz/pages,frontend/src/pages/customer/SignatureSheet.tsx,(adsız ok fonksiyonu),28,1,A
+ön yüz/pages,frontend/src/pages/customer/SignatureSheet.tsx,SignatureSheet,36,3,A
+ön yüz/pages,frontend/src/pages/customer/SignatureSheet.tsx,send,59,5,A
+ön yüz/pages,frontend/src/pages/customer/SignatureSheet.tsx,(adsız ok fonksiyonu),117,1,A
+ön yüz/pages,frontend/src/pages/customer/SignatureSheet.tsx,(adsız ok fonksiyonu),123,1,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,(adsız ok fonksiyonu),48,1,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,allLines,50,1,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,(adsız ok fonksiyonu),53,1,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,Shell,58,3,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,WorkList,85,3,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,(adsız ok fonksiyonu),100,1,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,NextService,119,5,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,StatusPage,136,4,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,(adsız ok fonksiyonu),138,1,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,(adsız ok fonksiyonu),139,1,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,DeliverySummary,172,3,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,(adsız ok fonksiyonu),180,1,A
+ön yüz/pages,frontend/src/pages/customer/StatusPages.tsx,(adsız ok fonksiyonu),181,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,errorsOf,33,7,B
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,VehiclePicker,51,4,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),62,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),66,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),68,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),71,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),77,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),80,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),94,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),107,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),113,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),118,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,slotHelper,138,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),145,3,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,initialValues,155,3,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),177,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,PickedVehicle,182,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,AppointmentDialog,198,9,B
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),214,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),222,3,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),277,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),282,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),284,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),292,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentDialog.tsx,(adsız ok fonksiyonu),304,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,useAction,39,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),41,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,StartIntake,55,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),73,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),74,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,MessageActions,85,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),87,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,DeleteDialog,124,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),147,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),148,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,ExpectedActions,170,3,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),190,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),191,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),207,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,(adsız ok fonksiyonu),213,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,LinkedIntake,220,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentPanel.tsx,AppointmentPanel,239,7,B
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,useCalendar,41,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),48,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),51,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),52,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),59,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,reload,64,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),64,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,AppointmentButton,68,5,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,DayView,113,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),126,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),138,4,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),140,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),150,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),157,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,WeekView,172,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),184,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),185,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),186,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),188,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),196,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),198,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),210,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),213,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),217,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),222,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),229,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,Toolbar,241,5,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),276,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),285,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),290,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,AppointmentsPage,301,9,B
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),303,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),310,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),312,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),327,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),335,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),336,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),339,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),343,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),350,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),351,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),356,2,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),358,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,CalendarBody,367,8,B
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),429,1,A
+ön yüz/pages,frontend/src/pages/staff/AppointmentsPage.tsx,(adsız ok fonksiyonu),430,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),36,2,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,ApprovalActions,48,7,B
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),60,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),70,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),74,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),80,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),89,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),90,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),100,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),101,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),116,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,approvalMode,125,4,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,RequestBlock,135,4,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,ask,149,2,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,ShowLinkButton,200,3,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,show,210,2,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,RequestDialog,245,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,copy,254,2,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),283,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,PhoneDecisionDialog,322,4,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),337,2,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,save,343,3,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),381,2,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),388,2,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),390,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),400,1,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,ApprovalRecords,419,2,A
+ön yüz/pages,frontend/src/pages/staff/Approvals.tsx,(adsız ok fonksiyonu),433,3,A
+ön yüz/pages,frontend/src/pages/staff/AuthLayout.tsx,AuthLayout,17,2,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,useBoard,28,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),30,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),33,2,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),34,2,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),37,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,BoardPage,50,6,B
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),60,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),62,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),63,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),64,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),65,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),95,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),96,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),109,2,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),125,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,cardState,141,5,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,BoardCard,150,4,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),174,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),175,2,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),176,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,BoardFilterBar,186,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),202,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),208,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),212,1,A
+ön yüz/pages,frontend/src/pages/staff/BoardPage.tsx,(adsız ok fonksiyonu),219,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),34,3,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,CustomerCardPage,38,5,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),41,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),44,2,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),45,2,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),49,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),67,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,CustomerDetails,72,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,CustomerForm,117,3,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),132,4,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),161,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),168,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),174,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),179,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,Vehicles,195,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),199,2,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,Orders,219,2,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),243,1,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,ConsentHistory,267,2,A
+ön yüz/pages,frontend/src/pages/staff/CustomerCardPage.tsx,(adsız ok fonksiyonu),274,2,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),46,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),49,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,useDelivery,51,2,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),54,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),57,2,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),58,2,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),62,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),68,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),69,3,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,reload,75,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),75,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,DeliveryPage,85,3,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,DeskDelivery,94,4,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,DeliveryHeader,124,2,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,Columns,148,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,toErrors,176,5,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,ClosingForm,188,8,B
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),214,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,submit,217,8,B
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),255,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),260,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),283,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),294,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),305,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),326,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),327,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,ActionMessage,337,3,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),359,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,ChecklistItem,365,8,B
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,SlipLines,409,2,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),419,3,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),437,1,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,SlipCard,445,3,A
+ön yüz/pages,frontend/src/pages/staff/DeliveryPage.tsx,(adsız ok fonksiyonu),457,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,splitError,40,4,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,FindingForm,52,7,B
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,submit,66,8,B
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),76,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),78,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),139,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),149,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),150,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),151,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),159,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),161,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,ColorPicker,195,4,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),213,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),220,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),237,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,ProposeLine,249,2,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),267,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),276,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),280,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,ProposalForm,285,6,B
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,submit,307,6,B
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),361,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),373,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),382,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,CheckItemPicker,403,4,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),417,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),420,2,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),421,2,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),423,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),428,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),435,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),442,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),446,1,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,(adsız ok fonksiyonu),452,2,A
+ön yüz/pages,frontend/src/pages/staff/FindingForm.tsx,queueFinding,462,6,B
+ön yüz/pages,frontend/src/pages/staff/Findings.tsx,Findings,19,2,A
+ön yüz/pages,frontend/src/pages/staff/Findings.tsx,(adsız ok fonksiyonu),37,2,A
+ön yüz/pages,frontend/src/pages/staff/Findings.tsx,(adsız ok fonksiyonu),42,1,A
+ön yüz/pages,frontend/src/pages/staff/Findings.tsx,FindingItem,52,5,A
+ön yüz/pages,frontend/src/pages/staff/Findings.tsx,(adsız ok fonksiyonu),81,1,A
+ön yüz/pages,frontend/src/pages/staff/Findings.tsx,(adsız ok fonksiyonu),94,1,A
+ön yüz/pages,frontend/src/pages/staff/HomePage.tsx,HomePage,11,2,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),44,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,toFormError,46,2,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,missingPhotos,57,2,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),58,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),62,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,intakeForm,69,7,B
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,IntakePage,93,3,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,IntakeLoader,109,4,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,VehicleSummary,143,2,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,IntakeForm,164,8,B
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),178,3,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),181,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),181,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),182,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),183,4,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,handleSubmit,188,4,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),207,2,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),230,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),268,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,PhotoSection,315,3,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),326,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,(adsız ok fonksiyonu),341,1,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,PhotoField,368,3,A
+ön yüz/pages,frontend/src/pages/staff/IntakePage.tsx,ErrorBanner,394,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,buyerErrors,47,5,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,BuyerForm,56,4,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),72,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),73,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),75,3,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),100,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),107,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),113,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,InvoiceSummary,141,8,B
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),154,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),197,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),198,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),218,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,CreateInvoice,248,6,B
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),260,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),268,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),273,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),312,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,InvoiceState,319,3,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),333,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,InvoiceCard,367,4,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),376,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),380,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),381,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoiceCard.tsx,(adsız ok fonksiyonu),383,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,useLoad,26,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,(adsız ok fonksiyonu),31,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,(adsız ok fonksiyonu),34,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,(adsız ok fonksiyonu),35,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,(adsız ok fonksiyonu),42,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,(adsız ok fonksiyonu),50,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,Status,54,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,InvoiceTable,59,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,(adsız ok fonksiyonu),76,2,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,InvoicesPage,107,4,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,InvoiceLines,137,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,(adsız ok fonksiyonu),158,1,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,InvoiceDetailPage,177,4,A
+ön yüz/pages,frontend/src/pages/staff/InvoicePages.tsx,(adsız ok fonksiyonu),179,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,useJob,66,2,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),69,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),71,2,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),73,2,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),76,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),82,3,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),85,2,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),86,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),90,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),94,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),95,3,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,reload,101,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),101,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,JobPage,110,8,B
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),127,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),128,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),129,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),131,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),148,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),160,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),161,1,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),168,2,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,JobHeader,185,5,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,WorkLines,229,2,A
+ön yüz/pages,frontend/src/pages/staff/JobPage.tsx,(adsız ok fonksiyonu),245,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,OfflineBanner,22,3,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),38,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),39,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,localRunning,43,3,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),46,3,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),51,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,TimerCard,61,5,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),71,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),72,2,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),74,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),75,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),83,2,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),111,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),119,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,DoneMark,128,5,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),138,3,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),158,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,PendingList,172,2,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),174,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),175,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),188,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,ConfirmDiscard,204,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),222,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,RejectedList,242,3,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),249,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),252,2,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),255,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),256,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),272,4,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),294,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),300,1,A
+ön yüz/pages,frontend/src/pages/staff/JobSync.tsx,(adsız ok fonksiyonu),312,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),33,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),37,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,LineItems,56,5,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),65,2,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),67,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,remove,69,2,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),110,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),115,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),116,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),132,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),136,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,LineRow,150,4,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,defaultPrice,216,7,B
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,initialState,226,4,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,toBody,252,6,B
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,LineForm,274,9,B
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),285,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),289,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),290,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,submit,292,9,B
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),337,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,LineFields,362,6,B
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),377,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),393,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),405,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),414,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),423,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),429,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,AddPackage,440,2,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),451,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),454,2,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),455,2,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),457,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),462,2,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),480,1,A
+ön yüz/pages,frontend/src/pages/staff/LineItems.tsx,(adsız ok fonksiyonu),486,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,usePaged,37,2,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),42,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),45,2,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),46,2,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),53,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,SearchField,62,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),78,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,ListBody,84,4,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,PaymentChip,123,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),130,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),134,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,WorkOrderTable,140,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),160,2,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,WorkOrdersPage,203,6,B
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),205,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),206,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),208,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),218,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),224,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),230,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),236,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),242,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),248,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),248,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),250,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,VehicleTable,256,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),272,6,B
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,VehiclesPage,323,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),327,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),337,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),344,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,CustomerTable,352,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),372,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,CustomersPage,392,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),396,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),406,1,A
+ön yüz/pages,frontend/src/pages/staff/ListPages.tsx,(adsız ok fonksiyonu),417,1,A
+ön yüz/pages,frontend/src/pages/staff/LoginPage.tsx,(adsız ok fonksiyonu),19,4,A
+ön yüz/pages,frontend/src/pages/staff/LoginPage.tsx,LoginPage,30,2,A
+ön yüz/pages,frontend/src/pages/staff/LoginPage.tsx,refreshCaptcha,37,2,A
+ön yüz/pages,frontend/src/pages/staff/LoginPage.tsx,handleSubmit,47,7,B
+ön yüz/pages,frontend/src/pages/staff/LoginPage.tsx,(adsız ok fonksiyonu),92,1,A
+ön yüz/pages,frontend/src/pages/staff/LoginPage.tsx,LoginError,114,3,A
+ön yüz/pages,frontend/src/pages/staff/MyJobsPage.tsx,useMyJobs,14,1,A
+ön yüz/pages,frontend/src/pages/staff/MyJobsPage.tsx,(adsız ok fonksiyonu),16,1,A
+ön yüz/pages,frontend/src/pages/staff/MyJobsPage.tsx,(adsız ok fonksiyonu),19,2,A
+ön yüz/pages,frontend/src/pages/staff/MyJobsPage.tsx,(adsız ok fonksiyonu),20,2,A
+ön yüz/pages,frontend/src/pages/staff/MyJobsPage.tsx,(adsız ok fonksiyonu),23,1,A
+ön yüz/pages,frontend/src/pages/staff/MyJobsPage.tsx,MyJobsPage,35,8,B
+ön yüz/pages,frontend/src/pages/staff/MyJobsPage.tsx,(adsız ok fonksiyonu),38,1,A
+ön yüz/pages,frontend/src/pages/staff/MyJobsPage.tsx,(adsız ok fonksiyonu),62,1,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,(adsız ok fonksiyonu),33,1,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,(adsız ok fonksiyonu),42,2,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,(adsız ok fonksiyonu),43,2,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,toFormError,46,2,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,NewVehiclePage,64,2,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,NewVehicleForm,79,4,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,(adsız ok fonksiyonu),90,3,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,ownerFrom,93,3,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,handleSubmit,105,4,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,ErrorBanner,250,2,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,CustomerPicker,264,6,B
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,(adsız ok fonksiyonu),283,1,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,(adsız ok fonksiyonu),297,1,A
+ön yüz/pages,frontend/src/pages/staff/NewVehiclePage.tsx,(adsız ok fonksiyonu),303,1,A
+ön yüz/pages,frontend/src/pages/staff/NoticeLine.tsx,NoticeLine,6,3,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,(adsız ok fonksiyonu),16,1,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,stepOf,26,2,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,(adsız ok fonksiyonu),28,1,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,stoppedAt,35,2,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,(adsız ok fonksiyonu),36,1,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,useNarrow,41,1,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,(adsız ok fonksiyonu),45,2,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,(adsız ok fonksiyonu),47,2,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,(adsız ok fonksiyonu),52,1,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,(adsız ok fonksiyonu),54,1,A
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,OrderStepper,65,6,B
+ön yüz/pages,frontend/src/pages/staff/OrderStepper.tsx,noteFor,87,3,A
+ön yüz/pages,frontend/src/pages/staff/OrderSummary.tsx,OrderSummary,14,4,A
+ön yüz/pages,frontend/src/pages/staff/OrderSummary.tsx,Row,63,3,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),26,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,rowsOf,39,2,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),41,2,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,placeError,56,5,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),62,2,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,parseRows,69,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),70,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),71,2,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),72,2,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,PackageDialog,87,6,B
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),98,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),103,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),104,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),105,2,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),110,7,B
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),160,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),163,2,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),173,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),174,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),175,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),183,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),186,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),197,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),198,1,A
+ön yüz/pages,frontend/src/pages/staff/PackageDialog.tsx,(adsız ok fonksiyonu),199,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,summaryOf,28,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),30,3,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,PackageDetail,40,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),66,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,PackageRow,94,3,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,usePackages,138,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),142,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),145,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),146,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),148,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),152,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),153,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),154,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),155,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),160,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),167,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,Packages,171,6,B
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),191,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),199,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),204,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),205,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),206,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),215,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),216,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,CheckItemDialog,226,7,B
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),240,7,B
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),290,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),298,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,CheckItems,305,7,B
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),309,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),312,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),313,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),315,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),319,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),320,3,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),321,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),322,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),325,2,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),353,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),359,3,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),364,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),376,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),387,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,(adsız ok fonksiyonu),388,1,A
+ön yüz/pages,frontend/src/pages/staff/PackagesSection.tsx,PackagesSection,399,1,A
+ön yüz/pages,frontend/src/pages/staff/PasswordPage.tsx,(adsız ok fonksiyonu),33,2,A
+ön yüz/pages,frontend/src/pages/staff/PasswordPage.tsx,PasswordPage,42,5,A
+ön yüz/pages,frontend/src/pages/staff/PasswordPage.tsx,PasswordForm,61,5,A
+ön yüz/pages,frontend/src/pages/staff/PasswordPage.tsx,handleSubmit,69,4,A
+ön yüz/pages,frontend/src/pages/staff/PasswordPage.tsx,(adsız ok fonksiyonu),117,1,A
+ön yüz/pages,frontend/src/pages/staff/PasswordPage.tsx,(adsız ok fonksiyonu),126,1,A
+ön yüz/pages,frontend/src/pages/staff/PasswordPage.tsx,PasswordRules,149,3,A
+ön yüz/pages,frontend/src/pages/staff/PasswordPage.tsx,(adsız ok fonksiyonu),159,4,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),45,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,errorsOf,50,5,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),61,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,PaymentCard,71,3,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),80,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),83,2,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),84,2,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),86,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,PaymentDetails,110,2,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,PaymentForm,151,4,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),166,6,B
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),195,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),202,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),213,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,PaymentList,233,2,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),248,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,paymentMeta,270,4,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,PaymentRow,287,6,B
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,ReversalForm,320,2,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),333,2,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),353,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),363,1,A
+ön yüz/pages,frontend/src/pages/staff/PaymentCard.tsx,(adsız ok fonksiyonu),378,1,A
+ön yüz/pages,frontend/src/pages/staff/ReceiverDialog.tsx,missingSteps,14,4,A
+ön yüz/pages,frontend/src/pages/staff/ReceiverDialog.tsx,(adsız ok fonksiyonu),19,1,A
+ön yüz/pages,frontend/src/pages/staff/ReceiverDialog.tsx,ReceiverDialog,27,2,A
+ön yüz/pages,frontend/src/pages/staff/ReceiverDialog.tsx,(adsız ok fonksiyonu),51,2,A
+ön yüz/pages,frontend/src/pages/staff/ReceiverDialog.tsx,(adsız ok fonksiyonu),66,1,A
+ön yüz/pages,frontend/src/pages/staff/ReceiverDialog.tsx,(adsız ok fonksiyonu),72,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,useDashboard,33,2,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),40,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),44,2,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),47,2,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),54,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,reload,59,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),59,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,Metric,63,4,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,Metrics,99,8,B
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),102,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,DailyRevenue,164,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),165,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),176,2,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,Workload,207,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),208,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),218,4,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,LateJobs,250,2,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),271,2,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,OpenBalances,299,2,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),322,1,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),353,3,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,ReportBody,358,4,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,ReportsPage,417,2,A
+ön yüz/pages,frontend/src/pages/staff/ReportsPage.tsx,(adsız ok fonksiyonu),439,1,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,newVehiclePath,20,4,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,moveFocus,33,4,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,SearchDialog,44,5,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,(adsız ok fonksiyonu),60,9,B
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,close,70,1,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,onInputKeyDown,75,4,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,onListKeyDown,87,4,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,(adsız ok fonksiyonu),111,1,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,(adsız ok fonksiyonu),126,1,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,StatusText,150,5,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,doneText,164,3,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,HitLink,173,2,A
+ön yüz/pages,frontend/src/pages/staff/SearchDialog.tsx,(adsız ok fonksiyonu),177,1,A
+ön yüz/pages,frontend/src/pages/staff/SettingsPage.tsx,SettingsPage,27,6,B
+ön yüz/pages,frontend/src/pages/staff/SettingsPage.tsx,ShopSettingsSection,53,3,A
+ön yüz/pages,frontend/src/pages/staff/SettingsPage.tsx,(adsız ok fonksiyonu),56,1,A
+ön yüz/pages,frontend/src/pages/staff/SettingsPage.tsx,(adsız ok fonksiyonu),59,2,A
+ön yüz/pages,frontend/src/pages/staff/SettingsPage.tsx,(adsız ok fonksiyonu),60,2,A
+ön yüz/pages,frontend/src/pages/staff/SettingsPage.tsx,(adsız ok fonksiyonu),63,1,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,(adsız ok fonksiyonu),20,1,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,(adsız ok fonksiyonu),34,2,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,(adsız ok fonksiyonu),37,1,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,toSettingsIn,44,4,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,(adsız ok fonksiyonu),45,2,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,ShopSettingsForm,68,1,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,handleSubmit,74,2,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,(adsız ok fonksiyonu),93,1,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,ServiceCard,114,8,B
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,DefaultsCard,173,7,B
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,InvoiceCard,224,2,A
+ön yüz/pages,frontend/src/pages/staff/ShopSettingsForm.tsx,AccessBanner,243,4,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,(adsız ok fonksiyonu),40,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,(adsız ok fonksiyonu),44,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,redirectFor,114,4,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,useSearchShortcut,125,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,(adsız ok fonksiyonu),126,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,onKeyDown,130,4,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,(adsız ok fonksiyonu),137,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,useLogout,142,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,run,147,3,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,(adsız ok fonksiyonu),153,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,StaffLayout,174,7,B
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,(adsız ok fonksiyonu),178,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,onLogout,203,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,(adsız ok fonksiyonu),217,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,usePageTitle,224,5,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,StaffShell,230,3,A
+ön yüz/pages,frontend/src/pages/staff/StaffLayout.tsx,(adsız ok fonksiyonu),252,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),26,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,statusOf,37,3,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),44,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),48,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),51,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,StaffSection,70,3,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),76,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),79,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),80,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),83,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,replace,88,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),89,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),90,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,run,94,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),104,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),106,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,onDeactivate,112,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),113,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,onActivate,114,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),115,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,handleAdded,118,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),119,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),132,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),137,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),149,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),154,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,StaffTable,161,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),181,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,StaffRow,194,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,ActivateButton,227,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),235,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,RowActions,245,3,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,deactivate,257,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),277,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),288,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),297,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,RoleDialog,305,9,B
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,close,320,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,save,326,3,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),363,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,AddStaffDialog,371,3,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,clear,386,2,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,handleSubmit,392,3,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),417,1,A
+ön yüz/pages,frontend/src/pages/staff/StaffSection.tsx,(adsız ok fonksiyonu),427,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,VehicleCardPage,38,4,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,CardTabs,72,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,(adsız ok fonksiyonu),85,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,(adsız ok fonksiyonu),87,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,(adsız ok fonksiyonu),90,6,B
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,CardHeader,123,6,B
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,nextService,186,4,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,(adsız ok fonksiyonu),191,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,IntakeAction,196,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,Fact,224,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,WorkOrderHistory,233,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,(adsız ok fonksiyonu),255,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,DeferredLines,280,5,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,(adsız ok fonksiyonu),283,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,(adsız ok fonksiyonu),301,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleCardPage.tsx,(adsız ok fonksiyonu),314,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),27,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,useVehicleHistory,30,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),33,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),36,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),37,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),39,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,Form,46,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),58,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,PlateHistory,81,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),96,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),114,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),127,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),134,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),141,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,OwnerHistory,147,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),165,6,B
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),194,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),228,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),236,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),245,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),255,1,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,KmHistory,267,2,A
+ön yüz/pages,frontend/src/pages/staff/VehicleHistory.tsx,(adsız ok fonksiyonu),284,3,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderCard.tsx,WorkOrderCard,28,6,B
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,photoLabels,47,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),48,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),50,3,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,useWorkOrder,65,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),67,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),70,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),72,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),76,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),80,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),81,3,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,WorkOrderPage,97,3,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,DeskWorkOrder,106,3,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,WorkOrderView,135,5,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),159,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),161,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),180,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,TabContent,186,5,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,ChangeDialog,216,3,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),234,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),248,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,WorkOrderHeader,260,9,B
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,DeliveryLink,350,6,B
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,ComplaintCard,368,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,StatusHistory,385,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),396,4,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,IntakePhotos,418,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,(adsız ok fonksiyonu),422,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,IntakePhotosCard,440,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,IntakeDocument,458,4,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPage.tsx,Fact,505,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,useTechnicians,24,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),27,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),30,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),31,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),33,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,AssignCard,46,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,missingPlanFields,63,3,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,sendPlan,75,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),88,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),90,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,TechnicianSelect,94,5,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),106,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),119,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,PlanForm,130,6,B
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),141,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),142,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,submit,148,6,B
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),185,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),192,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,transitionLabel,216,7,B
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,StatusActions,237,10,B
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),258,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,move,261,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,submitCancel,274,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),288,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),295,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),304,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),315,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,(adsız ok fonksiyonu),328,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,PanelBox,342,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkOrderPlan.tsx,PlainBox,353,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,useWorkshopBoard,24,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),26,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),28,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),30,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),32,3,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),42,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,WorkshopCard,51,8,B
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,Columns,92,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),101,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),115,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),128,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),129,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),130,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,TechnicianBoardPage,137,4,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,TvBoardPage,166,6,B
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),169,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),170,2,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),174,1,A
+ön yüz/pages,frontend/src/pages/staff/WorkshopBoard.tsx,(adsız ok fonksiyonu),176,3,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),36,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),40,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),44,3,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),50,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),53,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),55,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),62,2,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),67,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),70,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),73,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),77,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),80,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,slotRows,86,2,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,hourRows,98,2,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),99,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentDates.ts,(adsız ok fonksiyonu),110,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentLook.ts,(adsız ok fonksiyonu),20,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentLook.ts,lookOf,31,5,A
+ön yüz/pages,frontend/src/pages/staff/appointmentLook.ts,summaryOf,65,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentLook.ts,(adsız ok fonksiyonu),66,1,A
+ön yüz/pages,frontend/src/pages/staff/appointmentLook.ts,(adsız ok fonksiyonu),67,1,A
+ön yüz/pages,frontend/src/pages/staff/boardFilter.ts,(adsız ok fonksiyonu),19,1,A
+ön yüz/pages,frontend/src/pages/staff/boardFilter.ts,inDate,26,4,A
+ön yüz/pages,frontend/src/pages/staff/boardFilter.ts,matches,35,8,B
+ön yüz/pages,frontend/src/pages/staff/closingChecklist.ts,parseKm,39,5,A
+ön yüz/pages,frontend/src/pages/staff/closingChecklist.ts,closingChecklist,51,7,B
+ön yüz/pages,frontend/src/pages/staff/reportFormat.ts,(adsız ok fonksiyonu),18,1,A
+ön yüz/pages,frontend/src/pages/staff/reportFormat.ts,periodRange,21,3,A
+ön yüz/pages,frontend/src/pages/staff/reportFormat.ts,(adsız ok fonksiyonu),35,2,A
+ön yüz/pages,frontend/src/pages/staff/reportFormat.ts,durationText,39,5,A
+ön yüz/pages,frontend/src/pages/staff/reportFormat.ts,lateText,52,2,A
+ön yüz/pages,frontend/src/pages/staff/reportFormat.ts,(adsız ok fonksiyonu),60,1,A
+ön yüz/pages,frontend/src/pages/staff/useDebouncedSearch.ts,useDebouncedSearch,20,5,A
+ön yüz/pages,frontend/src/pages/staff/useDebouncedSearch.ts,(adsız ok fonksiyonu),26,2,A
+ön yüz/pages,frontend/src/pages/staff/useDebouncedSearch.ts,(adsız ok fonksiyonu),31,1,A
+ön yüz/pages,frontend/src/pages/staff/useDebouncedSearch.ts,(adsız ok fonksiyonu),33,2,A
+ön yüz/pages,frontend/src/pages/staff/useDebouncedSearch.ts,(adsız ok fonksiyonu),34,2,A
+ön yüz/pages,frontend/src/pages/staff/useDebouncedSearch.ts,(adsız ok fonksiyonu),38,1,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,(adsız ok fonksiyonu),15,2,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,useStaffSession,19,1,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,(adsız ok fonksiyonu),22,1,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,(adsız ok fonksiyonu),24,3,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,(adsız ok fonksiyonu),32,2,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,(adsız ok fonksiyonu),38,3,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,(adsız ok fonksiyonu),41,3,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,(adsız ok fonksiyonu),45,1,A
+ön yüz/pages,frontend/src/pages/staff/useStaffSession.ts,(adsız ok fonksiyonu),49,1,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,(adsız ok fonksiyonu),19,1,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,(adsız ok fonksiyonu),20,1,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,useVehicleCard,23,1,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,useVehicleCardState,28,2,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,(adsız ok fonksiyonu),31,1,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,(adsız ok fonksiyonu),34,2,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,(adsız ok fonksiyonu),35,2,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,(adsız ok fonksiyonu),39,1,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,reload,45,1,A
+ön yüz/pages,frontend/src/pages/staff/useVehicleCard.ts,(adsız ok fonksiyonu),45,1,A
+ön yüz/pages,frontend/src/pages/staff/workOrderFormat.ts,formatKurus,27,2,A
+ön yüz/pages,frontend/src/pages/staff/workOrderFormat.ts,formatQuantity,36,2,A
+ön yüz/pages,frontend/src/pages/staff/workOrderFormat.ts,(adsız ok fonksiyonu),46,1,A
+ön yüz/pages,frontend/src/pages/staff/workOrderFormat.ts,(adsız ok fonksiyonu),49,1,A
+ön yüz/pages,frontend/src/pages/staff/workOrderFormat.ts,parseNumber,69,3,A
+ön yüz/pages,frontend/src/pages/staff/workOrderFormat.ts,formatDecimal,81,3,A
+ön yüz/pages,frontend/src/pages/staff/workOrderFormat.ts,readBack,92,4,A
+ön yüz/diğer,frontend/src/router.tsx,(adsız ok fonksiyonu),30,1,A
+ön yüz/diğer,frontend/src/router.tsx,(adsız ok fonksiyonu),44,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,openDb,26,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),27,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),29,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),33,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),34,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,idbStore,38,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),43,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),45,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),46,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),48,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),49,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,all,53,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),53,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,put,54,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),54,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),54,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,remove,55,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),56,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),56,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,cacheJob,66,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,clearJobCache,76,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,readCachedJob,83,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),86,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),88,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),89,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,send,101,10,B
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),112,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,nextSequence,136,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),158,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),159,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),160,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),161,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),162,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),163,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),165,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),171,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),173,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),174,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,useStore,179,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,subscribe,184,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),184,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),186,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,onSaved,189,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),191,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,emit,194,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),196,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,reload,199,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,setOnline,203,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,start,211,4,A
+ön yüz/sync,frontend/src/sync/manager.ts,enqueue,218,5,A
+ön yüz/sync,frontend/src/sync/manager.ts,flush,238,5,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),246,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),252,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),253,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,retry,260,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,discard,266,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,useSync,275,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),278,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),280,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,useOnSaved,287,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),289,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),290,2,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),291,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),293,1,A
+ön yüz/sync,frontend/src/sync/manager.ts,(adsız ok fonksiyonu),297,2,A
+ön yüz/sync,frontend/src/sync/queue.ts,memoryStore,47,1,A
+ön yüz/sync,frontend/src/sync/queue.ts,all,50,1,A
+ön yüz/sync,frontend/src/sync/queue.ts,put,51,1,A
+ön yüz/sync,frontend/src/sync/queue.ts,remove,54,1,A
+ön yüz/sync,frontend/src/sync/queue.ts,(adsız ok fonksiyonu),60,1,A
+ön yüz/sync,frontend/src/sync/queue.ts,nextOrder,62,1,A
+ön yüz/sync,frontend/src/sync/queue.ts,(adsız ok fonksiyonu),64,1,A
+ön yüz/sync,frontend/src/sync/queue.ts,flush,77,7,B
+ön yüz/sync,frontend/src/sync/queue.ts,(adsız ok fonksiyonu),83,2,A
+ön yüz/sync,frontend/src/sync/queue.ts,retry,122,2,A
+ön yüz/sync,frontend/src/sync/queue.ts,(adsız ok fonksiyonu),127,1,A

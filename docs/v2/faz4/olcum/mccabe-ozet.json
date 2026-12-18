@@ -1,0 +1,185 @@
+{
+  "tarih": "2026-12-17",
+  "radon": "6.0.1",
+  "eslint": "v10.16.0",
+  "commit": "854c709",
+  "arka uç": {
+    "fonksiyon": 530,
+    "dosya": 50,
+    "ortalama": 2.57,
+    "ortanca": 2.0,
+    "en_yuksek": 10,
+    "esik_ustu": 0,
+    "dereceler": {
+      "A": 495,
+      "B": 35,
+      "C": 0,
+      "D": 0,
+      "E": 0,
+      "F": 0
+    }
+  },
+  "sinif_dahil_ortalama": 2.11,
+  "ön yüz": {
+    "fonksiyon": 1249,
+    "dosya": 109,
+    "ortalama": 2.03,
+    "ortanca": 1,
+    "en_yuksek": 10,
+    "esik_ustu": 0,
+    "dereceler": {
+      "A": 1169,
+      "B": 80,
+      "C": 0,
+      "D": 0,
+      "E": 0,
+      "F": 0
+    }
+  },
+  "katmanlar": {
+    "arka uç/api": {
+      "fonksiyon": 148,
+      "dosya": 18,
+      "ortalama": 1.86,
+      "ortanca": 1.0,
+      "en_yuksek": 5,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 148,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    },
+    "arka uç/diğer": {
+      "fonksiyon": 12,
+      "dosya": 5,
+      "ortalama": 3.08,
+      "ortanca": 3.5,
+      "en_yuksek": 5,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 12,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    },
+    "arka uç/repository": {
+      "fonksiyon": 13,
+      "dosya": 2,
+      "ortalama": 2.31,
+      "ortanca": 2,
+      "en_yuksek": 4,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 13,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    },
+    "arka uç/services": {
+      "fonksiyon": 357,
+      "dosya": 25,
+      "ortalama": 2.85,
+      "ortanca": 2,
+      "en_yuksek": 10,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 322,
+        "B": 35,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    },
+    "ön yüz/api": {
+      "fonksiyon": 104,
+      "dosya": 16,
+      "ortalama": 1.25,
+      "ortanca": 1.0,
+      "en_yuksek": 10,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 103,
+        "B": 1,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    },
+    "ön yüz/components": {
+      "fonksiyon": 125,
+      "dosya": 36,
+      "ortalama": 2.76,
+      "ortanca": 2,
+      "en_yuksek": 10,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 111,
+        "B": 14,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    },
+    "ön yüz/diğer": {
+      "fonksiyon": 3,
+      "dosya": 2,
+      "ortalama": 1.33,
+      "ortanca": 1,
+      "en_yuksek": 2,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 3,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    },
+    "ön yüz/pages": {
+      "fonksiyon": 941,
+      "dosya": 53,
+      "ortalama": 2.06,
+      "ortanca": 1,
+      "en_yuksek": 10,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 878,
+        "B": 63,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    },
+    "ön yüz/sync": {
+      "fonksiyon": 76,
+      "dosya": 2,
+      "ortalama": 1.49,
+      "ortanca": 1.0,
+      "en_yuksek": 10,
+      "esik_ustu": 0,
+      "dereceler": {
+        "A": 74,
+        "B": 2,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0
+      }
+    }
+  }
+}
