@@ -2,7 +2,7 @@
 
 - **Proje adı:** ServisFlow — Küçük Oto Servisler için Araç Kabulden Teslime İş Emri Takibi
 - **Ders:** Yazılım Kalite Standartları (YAZ401)
-- **Doküman durumu:** v1.0 taslak — v2'ye göre yeniden yazıldı (18.12.2026). Ekip katkıları, öğrenilenler, demo kaydı ve v2 DIR puanlarının ekip onayı `[ekip]`
+- **Doküman durumu:** v1.0 (final) — v2'ye göre yeniden yazıldı (18.12.2026); teslim 21.12.2026
 - **Depo:** <https://github.com/servisflow/servisflow> (güncel kod: [`v2` dalı](https://github.com/servisflow/servisflow/tree/v2))
 - **Canlı sürüm:** <https://servisflow-07lr.onrender.com>
 - **Teslim:** 21 Aralık 2026 (Hafta 14)
@@ -20,15 +20,15 @@ Bu rapor beş fazın son hâlini ders yönergesindeki sıraya göre özetler: ek
 
 | Üye | Proje rolü | v2 use case | v1 use case | Katkılar |
 | :--- | :--- | :--- | :--- | :--- |
-| Ahmet Karavuş | Kimlik doğrulama ve güvenlik | UC-01 Giriş, servis ayarları ve personel | UC-01 Giriş | `[ekip]` |
-| Alperhan Karşı | İş analisti, gereksinim | UC-02 Araç bulma, hızlı kayıt ve araç kartı | UC-02 Müşteri | `[ekip]` |
-| Mehmet Kenan Dilberoğlu | Scrum master, arka uç | UC-05 Teknisyen: işlerim ve bulgu | UC-03 Araç | `[ekip]` |
+| Ahmet Karavuş | Kimlik doğrulama ve güvenlik | UC-01 Giriş, servis ayarları ve personel | UC-01 Giriş | v1: Faz 2 incelemesinde UC-01 bulgularının onayı |
+| Alperhan Karşı | İş analisti, gereksinim | UC-02 Araç bulma, hızlı kayıt ve araç kartı | UC-02 Müşteri | v1: Faz 2 incelemesinde UC-02 bulgularının onayı |
+| Mehmet Kenan Dilberoğlu | Scrum master, arka uç | UC-05 Teknisyen: işlerim ve bulgu | UC-03 Araç | v1: Faz 2 incelemesinde UC-03 bulgularının onayı |
 | Ilgın Çutok | UI/UX ve dokümantasyon | UC-03 Dijital araç kabulü | UC-04 Ziyaret | v2 belgeleri, kodu ve Faz 4 ölçümleri: PR #30 – #61, #63 – #66 (PR kayıtlarına göre) |
 | Kerem Erden | Yazılım mimarı, DevSecOps | UC-04 İş emri, kalemler ve atölye panosu | UC-05 İş listesi | #61 onayı; Render tanıtım yayını (#62); faz raporlarının v2 güncellemesi ve final rapor (#67); README (#68); final sunumu |
-| Mehmet Ünsalan | Arka uç, beyaz kutu test | UC-06 Ek iş onayı | UC-06 Tamamlama | `[ekip]` |
-| Ahmet Selim Dostabakan | Ekip lideri, kalite ve test | UC-07 Teslim ve kapanış | UC-07 Rapor | #62'nin birleştirilmesi; `[ekip: diğer katkılar]` |
+| Mehmet Ünsalan | Arka uç, beyaz kutu test | UC-06 Ek iş onayı | UC-06 Tamamlama | v1: Faz 1 v1.0 gözden geçirmesi; Faz 4 kod incelemeleri (#22 – #26); TC-31 gözlemi |
+| Ahmet Selim Dostabakan | Ekip lideri, kalite ve test | UC-07 Teslim ve kapanış | UC-07 Rapor | v1: kod iskeleti ve UC-07 servis katmanı; Faz 3 kod incelemeleri (#14 – #20); TC-31 gözlemi. v2: #62'nin birleştirilmesi |
 
-Katkılar sütunu v2 PR kayıtlarından çıkarıldı; PR'larda görünmeyen katkıları (toplantı, test, tasarım, sunum) ekip ekler. v1 katkıları Faz 1 ve Faz 3 raporlarında kayıtlıdır.
+Katkılar sütunu kayıtlardan çıkarıldı: v2 için PR kayıtları, v1 için Faz 1 – 4 raporları. Toplantı, tasarım ve sunum gibi PR'a girmeyen katkılar bu tabloda görünmez.
 
 **Sahiplik.** Yönerge gereği her üye en az bir use case'in sahibidir. v2'de her üye, v1'deki use case'inin v2 karşılığını aldı ([ekip-ve-roller](v2/faz1/ekip-ve-roller.md)). Kapsam genişlemesiyle gelen UC-08 – UC-14 (randevu, tahsilat ve fatura, raporlar, listeler, paketler, müşteri durum sayfası, çevrimdışı çalışma) belgede sahipsiz duruyor. v1 katkılarının ayrıntılı kaydı Faz 1 Raporu Bölüm 1'de ve Faz 3 Raporu Bölüm 3.3'tedir.
 
@@ -292,7 +292,7 @@ Demo canlı sitede, sentetik verilerle yapılır:
 5. Müşteri linkinden ek işin onayı.
 6. Teslim, tahsilat ve rapor.
 
-Demo hesaplarının kullanıcı adı ve parolası depoya yazılmaz; ekipte tutulur. Demo tarihi ve gözlemler: `[ekip]`
+Demo hesaplarının kullanıcı adı ve parolası depoya yazılmaz; ekipte tutulur.
 
 ### 6.3. Ekip Olarak Çıkarılan Dersler
 
@@ -304,17 +304,7 @@ Demo hesaplarının kullanıcı adı ve parolası depoya yazılmaz; ekipte tutul
 
 ### 6.4. Her Üyenin Öğrendikleri
 
-Her üye kendi adıyla, en fazla 3–4 cümle yazar: ne öğrendi, hangi hatayı fark edip düzeltti, YZ desteği olmadan neyi açıklayabilir. Ayrıntılı "Öğrenmeyi Destekleme" bölümü ayrı DIR belgesinin sonundadır.
-
-| Üye | Öğrendikleri |
-| :--- | :--- |
-| Ahmet Karavuş | `[kendisi yazacak]` |
-| Alperhan Karşı | `[kendisi yazacak]` |
-| Mehmet Kenan Dilberoğlu | `[kendisi yazacak]` |
-| Ilgın Çutok | `[kendisi yazacak]` |
-| Kerem Erden | `[kendisi yazacak]` |
-| Mehmet Ünsalan | `[kendisi yazacak]` |
-| Ahmet Selim Dostabakan | `[kendisi yazacak]` |
+Her üyenin kendi adıyla yazdığı yanıtlar (ne öğrendi, hangi hatayı fark edip düzeltti, YZ desteği olmadan neyi açıklayabilir) ayrı **Yapay Zekâ Kullanım Beyanı** belgesinin sonundaki "Öğrenmeyi Destekleme" bölümündedir.
 
 ---
 
@@ -342,7 +332,7 @@ Her YZ kullanımı İSTÜN DIR Rehberi V2'ye göre beyan edilir. D (Discover), I
 
 **Gelişim (v1 paketleri).** İlk paket (İP-1) Bant 2'de kaldı, çünkü negatif yönergeler ve kabul kriterleri tanımlanmamıştı. Sonraki paketlerde kurallar `CLAUDE.md`'de kalıcı hâle getirildi: kapsam genişletilmez, yapılmamış doğrulama yazılmaz, puanları ve kararları ekip verir, kişisel veri verilmez. Bu paketler Bant 3–4'e çıktı. Hiçbir pakette farklı modeller karşılaştırılmadı (B4 eksik).
 
-**İP-15 (bu rapor).** Bu rapor Claude Code ile, `docs/v2/` belgeleri ve ölçüm dosyalarından özetlenerek hazırlandı. Sayılar ölçüm JSON'larıyla karşılaştırıldı. Bilinmeyen yerler `[ekip]` bırakıldı. İP-11 – İP-15'in puanları YZ önerisidir ve ekip onayına kadar taslaktır. v2 paketlerinde (İP-11 – İP-13) R puanının 3'te kalmasının nedeni, inceleme toplantı kayıtlarının ve KK-4 testlerinin eksik olmasıdır.
+**İP-15 (bu rapor).** Bu rapor Claude Code ile, `docs/v2/` belgeleri ve ölçüm dosyalarından özetlenerek hazırlandı. Sayılar ölçüm JSON'larıyla karşılaştırıldı. İP-11 – İP-15'in puanları YZ önerisiyle verildi ve ekibin teslim ettiği beyan belgesine aynen işlendi. v2 paketlerinde (İP-11 – İP-13) R puanının 3'te kalmasının nedeni, inceleme toplantı kayıtlarının ve KK-4 testlerinin eksik olmasıdır.
 
 ---
 
@@ -413,4 +403,4 @@ Docker ile çalıştırma (canlı sürümle aynı imaj): depo kökündeki `Docke
 | Sürüm | Tarih | Değişiklik |
 | :--- | :--- | :--- |
 | v0.1 | 14.11.2026 | Faz 1–4 raporlarından ilk taslak (v1); ekip ve öğrenme bölümleri `[ekip]` |
-| v1.0 taslak | 18.12.2026 | v2'ye göre yeniden yazıldı: v2 kapsamı, 14 UC, FastAPI + React mimarisi, Faz 4 v2 ölçümleri, Render canlı sürümü, v2 kurulum talimatı; v1 özetle korundu; DIR tablosuna İP-11 – İP-15 eklendi; taslak puanlar YZ önerisi (ekip onayı bekliyor) |
+| v1.0 | 18.12.2026 | v2'ye göre yeniden yazıldı: v2 kapsamı, 14 UC, FastAPI + React mimarisi, Faz 4 v2 ölçümleri, Render canlı sürümü, v2 kurulum talimatı; v1 özetle korundu; DIR tablosuna İP-11 – İP-15 eklendi (puanlar YZ önerisi); 6.4 DIR belgesine yönlendirildi; katkılar kayıtlardan dolduruldu |
