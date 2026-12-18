@@ -3,10 +3,37 @@
 - **Proje Adı:** ServisFlow — Araç Bazlı Servis İş Takibi ve Dönemsel Brüt İş Bedeli Raporlama
 - **Ders:** Yazılım Kalite Standartları
 - **Ekip Büyüklüğü:** 7 kişi
-- **Doküman Durumu:** v1.5 — Faz 3 itibarıyla gerçekleşen use case sorumlulukları eklendi
+- **Doküman Durumu:** v2.0 — Bölüm 0: v2 Faz 1 özeti eklendi (18.12.2026); v1 içeriği geçmiş olarak korundu (v1.5)
 - **Hazırlanma Tarihi:** 22.10.2026 · **Son güncelleme:** 13.11.2026
 
 > **Kapsam kararı (v0.4):** v0.3 taslağındaki stok yönetimi, parça bazlı fiyat satırları, üç rollü yetki matrisi, iş emri durum makinesi ve audit log, ders süresi içinde **her özelliği test edilmiş ve ölçülmüş biçimde teslim edebilmek** amacıyla kapsamdan çıkarılmıştır. Proje, araç bazlı **To-Do tarzı iş takibi** ve **tamamlanma tarihine dayalı dönemsel raporlama** çekirdeğine indirgenmiştir. Bu karar, kalite yönetiminde bilinen *“kapsamı sınırla, derinliği artır”* ilkesine dayanır: daha az özellik, daha yüksek test kapsamı ve daha düşük teknik risk.
+
+---
+
+> **Okuma notu (v2 güncellemesi, 18.12.2026):** Bu raporun Bölüm 0'ı ServisFlow v2'nin Faz 1 çıktılarını özetler ve ayrıntılı belgelere bağlantı verir. Bölüm 1 ve sonrası Faz 3 sonunda teslim edilen v1'in (Streamlit) kaydıdır; değiştirilmeden geçmiş olarak korunur. v2 kodu ve belgeleri `v2` dalındadır.
+
+## 0. v2 Güncellemesi — Faz 1 Çıktıları
+
+**Neden v2?** v1 (Streamlit, tek kullanıcı, 7 use case) Faz 3 sonunda teslim edildi ve Faz 4'te test edilip yayına alındı. Ardından ekip, ürünü Figma'da tasarlanan tam bir servis akışına genişletme kararı aldı (gereksinimler K9: "Kapsam Figma tasarımıdır", 06.12.2026). v2'de v1'in kalite altyapısı (katmanlı yapı, Argon2id, kuruş tamsayı, İstanbul günü, CI kapıları) korundu; arayüz FastAPI + React olarak yeniden yazıldı.
+
+**Kapsam değişiklikleri (v1 → v2).** v1'de kapsam dışı bırakılan bazı başlıklar v2'de kapsama alındı. Her biri gerekçesiyle kayıtlıdır ([gereksinimler.md](v2/faz1/gereksinimler.md), Bölüm 2.2):
+
+| Karar | v1 | v2 |
+| :--- | :--- | :--- |
+| Roller | Tek kullanıcı (işletme sorumlusu) | Servis sahibi, danışman, teknisyen; araç sahibi oturumsuz link ile |
+| Fatura (K3) | Kapsam dışı | e-Arşiv fatura, test modunda entegratör bağdaştırıcısı |
+| İmza (K5) | Yok | Kabulde, link onayında ve teslimde çizilen imza |
+| TCKN/VKN (K6) | Tutulmaz | Yalnız fatura için, maskeli |
+| Çevrimdışı (K7) | Yok | Teknisyen telefonu çevrimdışı çalışır |
+| Stok, katalog, çoklu şube | Kapsam dışı | Kapsam dışı (değişmedi) |
+
+**Use case'ler.** v2'de 14 use case vardır ([use-case-ler.md](v2/faz1/use-case-ler.md)): UC-01 Giriş, servis ayarları ve personel · UC-02 Araç bulma, hızlı kayıt ve araç kartı · UC-03 Dijital araç kabulü · UC-04 İş emri, kalemler ve atölye panosu · UC-05 Teknisyen: işlerim ve bulgu · UC-06 Ek iş onayı · UC-07 Teslim ve kapanış · UC-08 Randevu · UC-09 Tahsilat ve fatura · UC-10 Raporlar · UC-11 Listeler ve müşteri kartı · UC-12 Hazır paketler · UC-13 Müşteri durum sayfası · UC-14 Çevrimdışı çalışma. v2 numaraları v1'den bağımsızdır.
+
+**Ekip ve sahiplik.** Her üye v1'deki use case'inin v2 karşılığını aldı ([ekip-ve-roller.md](v2/faz1/ekip-ve-roller.md)): Ahmet Karavuş UC-01 · Alperhan Karşı UC-02 · Ilgın Çutok UC-03 · Kerem Erden UC-04 · Mehmet Kenan Dilberoğlu UC-05 · Mehmet Ünsalan UC-06 · Ahmet Selim Dostabakan UC-07. UC-08 – UC-14 kapsam genişlemesiyle geldi ve sahipleri belgede atanmamış olarak duruyor.
+
+**Gereksinimler ve izlenebilirlik.** 29 iş kuralı (BR), 32 fonksiyonel gereksinim (FR) ve ISO/IEC 25010'a göre 17 fonksiyonel olmayan gereksinim (NFR) tanımlandı ([gereksinimler.md](v2/faz1/gereksinimler.md)). Hikâye → UC → FR → BR → NFR → ekran → özellik dosyası zinciri [izlenebilirlik.md](v2/faz1/izlenebilirlik.md)'dedir. Teknoloji yığını, süreç ve beş kalite kapısının özeti [surec-ve-araclar.md](v2/faz1/surec-ve-araclar.md)'dedir.
+
+**UX süreci.** Persona, kullanıcı hikâyeleri, yolculuk haritası, ekran envanteri, iş emri durumları ve tasarım sistemi `docs/v2/02-tanimlama/` … `06-tasarim-sistemi/` klasörlerindedir.
 
 ---
 
@@ -452,6 +479,7 @@ Toplam bir “sayaç” olarak tutulmaz, **her seferinde sorgudan hesaplanır**.
 | v1.3 | 11.11.2026 | Faz 2 incelemesi (RV-01 – RV-14): BR-01, BR-04, BR-07, BR-08, FR-01, NFR-02 güncellendi; BR-09 ve NFR-08 eklendi; aktör “İşletme Sorumlusu” olarak netleştirildi (tek kullanıcı hesabı, ustalar sisteme girmez) |
 | v1.4 | 13.11.2026 | Faz 3 kod incelemesi (KR-08): BR-01 tam TL olarak değiştirildi; TC-06 ve UC-05 test satırı buna göre güncellendi |
 | v1.5 | 13.11.2026 | Use case sahipliği korunarak geliştiren ve inceleyen üyeler eklendi (Bölüm 1, use case başlıkları, izlenebilirlik matrisi) |
+| v2.0 | 18.12.2026 | Bölüm 0 eklendi: v2 çıktılarının özeti ve `docs/v2/` belgelerine bağlantılar. v1 içeriği değiştirilmeden geçmiş olarak korundu |
 
 ## 6. Kaynaklar (Faz 1)
 

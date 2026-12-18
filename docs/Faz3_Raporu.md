@@ -2,7 +2,7 @@
 
 - **Proje Adı:** ServisFlow — Araç Bazlı Servis İş Takibi ve Dönemsel Brüt İş Bedeli Raporlama
 - **Ders:** Yazılım Kalite Standartları (YAZ401)
-- **Doküman Durumu:** v0.4 — ortak geliştirme oturumlarının katılımcıları ve test sayıları düzeltildi (v0.3: yedi use case ve arayüz birleşti; DIR puanları ekipçe verildi · `main` dal koruması 12.11.2026'da açıldı)
+- **Doküman Durumu:** v2.0 — Bölüm 0: v2 Faz 3 özeti eklendi (18.12.2026); v1 içeriği geçmiş olarak korundu (v0.4)
 - **Başlangıç:** 12.11.2026 · **Teslim:** Hafta 9 (izlence)
 - **Koordinasyon:** Üye 5 (Kerem Erden, Yazılım Mimarı) · Üye 7 (Ahmet Selim Dostabakan, QA) · Üye 6 (Mehmet Ünsalan) · Üye 4 (Ilgın Çutok)
 
@@ -11,6 +11,22 @@
 | i. Faz 2 çıktılarının gözden geçirilmesi ve iyileştirilmesi | Bölüm 1 |
 | ii. Mimari ve tasarım seçeneklerinin oluşturulması, teknik kararların verilmesi, gözden geçirilmesi ve iyileştirilmesi | Bölüm 2 |
 | iii. Kodlama ve kod gözden geçirmelerinin yapılıp iyileştirilmesi | Bölüm 3 |
+
+---
+
+> **Okuma notu (v2 güncellemesi, 18.12.2026):** Bu raporun Bölüm 0'ı ServisFlow v2'nin Faz 3 çıktılarını özetler ve ayrıntılı belgelere bağlantı verir. Bölüm 1 ve sonrası Faz 3 sonunda teslim edilen v1'in (Streamlit) kaydıdır; değiştirilmeden geçmiş olarak korunur. v2 kodu ve belgeleri `v2` dalındadır.
+
+## 0. v2 Güncellemesi — Faz 3 Çıktıları
+
+**Mimari karar** ([mimari-ve-kararlar.md](v2/faz3/mimari-ve-kararlar.md)). Üç seçenek karşılaştırıldı: A. Streamlit, B. Python + HTML şablonları, C. FastAPI + React. Tasarım sisteminin koda birebir girmesi ve teknisyen ile müşteri ekranlarının telefonda iyi çalışması öncelik seçildiği için C seçildi (ekip kararı, 25.11.2026). Bedeli: daha yüksek öğrenme yükü ve oturum çerezi, CSRF, XSS ile paket tedarik zinciri gibi ek güvenlik işleri.
+
+**v1 kararlarının güncellemeleri.** ADR-001 (katmanlar: `api` → `services` → `repository`), ADR-003 (para kuruş, miktar yüzde birlik tamsayı, KDV kalem bazında), ADR-006 (giriş kuralları korunur, `staff` tablosu ve roller), ADR-007 (hata türleri → HTTP kodları), ADR-008 (dallar `v2`'den açılır).
+
+**Yeni kararlar (ADR-009 – ADR-022).** Rol ve sahiplik denetimi servis katmanında (009) · iş emri durum makinesi, 17 izinli geçiş (010) · oturumsuz müşteri linki; veritabanında yalnız anahtarın SHA-256 özeti (011) · fotoğraflar temizlenerek veritabanında (012) · müşteri kararı tek işlemde ve idempotent (013) · şema sürümü (014) · ön yüz ve tasarım sistemi (015) · oturum çerezi ve CSRF (016) · tek köken dağıtım (017) · OpenAPI sözleşmesi (018) · kapsam genişlemesi kararları: çevrimdışı çalışma (019), fatura bağdaştırıcısı (020), imza (021), teslimden sonra müşteri linki (022, öneri).
+
+**Veri şeması ve arayüzler.** [veri-semasi.md](v2/faz3/veri-semasi.md) kısıtların dayanaklarını, [servis-arayuzleri.md](v2/faz3/servis-arayuzleri.md) servis fonksiyonlarını, API yollarını ve ön yüz modüllerini listeler.
+
+**Kod incelemesi** ([kod-inceleme-kayitlari.md](v2/faz3/kod-inceleme-kayitlari.md)). UC-06 ve UC-07 PR'larında 6 bulgu kaydedildi (KR-01 – KR-06); hepsi düşük önemli hata, veri riski yok; düzeltmeleri ertelendi ve her biri için önerilen test yazıldı. Faz 2'nin gözden geçirme belgesi ([faz2-incelemesi.md](v2/faz3/faz2-incelemesi.md)) hazırlandı; toplantı kaydı henüz doldurulmadı.
 
 ---
 

@@ -2,7 +2,7 @@
 
 - **Proje Adı:** ServisFlow — Araç Bazlı Servis İş Takibi ve Dönemsel Brüt İş Bedeli Raporlama
 - **Ders:** Yazılım Kalite Standartları (YAZ401)
-- **Doküman Durumu:** v1.2 — ekip tarafından incelendi ve onaylandı (11.11.2026); PR şablonu ekip kararıyla kaldırıldı ve `showErrorDetails` değeri düzeltildi (v1.2, 12.11.2026)
+- **Doküman Durumu:** v2.0 — Bölüm 0: v2 Faz 2 özeti eklendi (18.12.2026); v1 içeriği geçmiş olarak korundu (v1.2)
 - **Hazırlanma Tarihi:** 11.11.2026 · **Teslim:** Hafta 7 (izlence)
 - **Koordinasyon:** Üye 7 (Ahmet Selim Dostabakan, QA/Test Lideri) · Üye 5 (Kerem Erden, DevSecOps)
 
@@ -11,6 +11,21 @@
 | i. Gereksinimler başta olmak üzere Faz 1 çıktılarının gözden geçirilmesi ve iyileştirilmesi | Bölüm 1 |
 | ii. Kalite kapılarının tanımlanması ve test planının oluşturulması | Bölüm 2 ve 3 |
 | iii. Tasarımdan itibaren güvenlik zayıflıklarının önlenmesi amacıyla risk değerlendirmesi | Bölüm 4 |
+
+---
+
+> **Okuma notu (v2 güncellemesi, 18.12.2026):** Bu raporun Bölüm 0'ı ServisFlow v2'nin Faz 2 çıktılarını özetler ve ayrıntılı belgelere bağlantı verir. Bölüm 1 ve sonrası Faz 3 sonunda teslim edilen v1'in (Streamlit) kaydıdır; değiştirilmeden geçmiş olarak korunur. v2 kodu ve belgeleri `v2` dalındadır.
+
+## 0. v2 Güncellemesi — Faz 2 Çıktıları
+
+| Yönerge maddesi | v2 belgesi | Özet |
+| :--- | :--- | :--- |
+| i. Faz 1'in gözden geçirilmesi | [faz1-incelemesi.md](v2/faz2/faz1-incelemesi.md) | Yöntem, otomatik denetimler ve bulgu kayıt tablosu hazırlandı; inceleme toplantısının kaydı belgede henüz doldurulmadı. |
+| ii. Kalite kapıları | [kalite-kapilari.md](v2/faz2/kalite-kapilari.md) | Beş kapı: belge (KK-1), tasarım (KK-2), kod (KK-3), test (KK-4), yayın (KK-5). CI'da arka uç (black, flake8, bandit, pip-audit, radon/xenon, pytest ve kapsama) ve ön yüz (ESLint, TypeScript, stylelint, Vitest, npm audit) için iki ayrı iş. |
+| ii. Test planı | [test-plani.md](v2/faz2/test-plani.md), [dogrulama-cercevesi.md](v2/faz2/dogrulama-cercevesi.md) | Seviyeler, teknikler, giriş/çıkış kriterleri. Doğrulama çerçevesi kuralları CI ve doğrulayıcıya bağlar; çalışan uygulama özellik haritasıyla (`docs/v2/ozellik-haritasi/`) sürücü üzerinden doğrulanır. |
+| iii. Güvenlik risk değerlendirmesi | [guvenlik-risk.md](v2/faz2/guvenlik-risk.md) | Veri akış diyagramı ve güven sınırları; STRIDE ile 32 tehdit, Risk = Olasılık × Etki. Yüksek riskli 9 tehdit (R-01, R-05, R-11, R-20, R-23, R-25, R-26, R-30, R-32) için tasarım önlemi belirlendi ve her biri koda, teste, CI kontrolüne ya da yayın kapısına bağlandı. |
+
+v1'e göre en büyük fark: v2'de üç rol, oturumsuz müşteri linki ve fotoğraf yükleme geldiği için tehdit sayısı ve yetki denetimi genişledi (rol denetimi servis katmanında, ADR-009).
 
 ---
 
