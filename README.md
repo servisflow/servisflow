@@ -1,101 +1,76 @@
 # ServisFlow — Araç Bazlı Servis İş Takibi ve Dönemsel Brüt İş Bedeli Raporlama
 
-> **Durum:** Faz 1 ve Faz 2 tamamlandı. Faz 3 sürüyor: yedi use case'in servis katmanı ve ekranları `main`'de, uygulama uçtan uca çalışıyor. `v2` dalında v2 iskeleti (FastAPI + React) var; teknoloji, depo düzeni ve kurulum bölümleri v2'yi anlatır.  
-> **Ders:** Yazılım Kalite Standartları · **Ekip:** 7 kişi · **Son güncelleme:** 04.12.2026
+> **Durum:** v2 (FastAPI + React) Faz 4'e kadar tamamlandı; final rapor ve demo (Faz 5) hazırlanıyor. Varsayılan dal `v2`'dir; `main` dalı v1'in (Streamlit) son hâlidir.  
+> **Ders:** Yazılım Kalite Standartları · **Ekip:** 7 kişi · **Son güncelleme:** 18.12.2026
 
-**ServisFlow**, küçük bir oto serviste her araç için **To-Do uygulaması mantığında yapılacak işler listesi** tutan, işler **✓** ile tamamlandığında tutarlarını tamamlanma gününe yazan ve **günlük / haftalık / aylık / yıllık brüt iş bedelini** raporlayan sade bir web uygulamasıdır.
+**ServisFlow v2**, bağımsız bir oto servis için web tabanlı servis yönetim uygulamasıdır. Aracı plakayla bulup fotoğraflı, imzalı ve kilitli bir kabul belgesiyle teslim alır. Teknisyenin bulgularını renk ve fotoğrafla kaydeder. Ek işleri müşteriye bir linkle kalem kalem onaylatır. Randevuyu, tahsilatı, faturayı ve servis sahibinin raporlarını da tutar.
 
-Proje bilinçli olarak **dar bir MVP** olarak tasarlanmıştır: amaç çok özellik eklemek değil, az sayıda özelliği **ölçülebilir kalite hedefleriyle, test edilmiş ve izlenebilir biçimde** geliştirmektir.
+Kapsam, Figma tasarımındaki ekranlardır (K9). Ayrıntı: [gereksinimler](docs/v2/faz1/gereksinimler.md), [use case'ler](docs/v2/faz1/use-case-ler.md), [v2 belge dizini](docs/v2/README.md).
+
+## 🔁 v1 ve v2
+
+| | v1 (`main` dalı) | v2 (`v2` dalı, varsayılan) |
+| :--- | :--- | :--- |
+| Teknoloji | Python, Streamlit | FastAPI + React (TypeScript) |
+| Kullanıcı | Tek kullanıcı (işletme sorumlusu) | 3 personel rolü (servis sahibi, danışman, teknisyen) ve giriş yapmadan linkle karar veren araç sahibi |
+| Use case | 7 | 14 |
+| Belgeler | [`docs/Faz1_Raporu.md`](docs/Faz1_Raporu.md) … [`docs/Faz5_Final_Raporu.md`](docs/Faz5_Final_Raporu.md) | [`docs/v2/`](docs/v2/README.md) |
+
+v1'de doğrulanan kararlar v2'de korunur: tamsayı kuruş, UTC saklama ve İstanbul günü, plaka normalizasyonu, tek koşullu güncellemeyle idempotent işlemler, CAPTCHA'lı giriş ve genel hata mesajları.
 
 ## 🎯 Somut işleyiş
 
-**Örnek (temsili kayıtlar):**
+Örnek senaryo (veriler sentetiktir; tam hâli [gereksinimler](docs/v2/faz1/gereksinimler.md) Bölüm 1'de):
 
-1. `Müşteri ekle` → **Can GPT** kaydı oluşturulur.
-2. `Araç ekle` → **34 BJK 321 — Isuzu 10 Long** bu müşteriye bağlanır.
-3. Araç servise geldiğinde `Yeni servis ziyareti` açılır; **tarih/saat sistem tarafından otomatik** kaydedilir.
-4. Ziyarete yapılacak işler eklenir:
+1. Danışman aracı plakayla bulur. Giriş km'sini, şikâyeti ve altı açı fotoğrafını kaydeder. Araç sahibi kabul beyanını imzalar; kabul belgesi kilitlenir ve iş emri **Açık** durumunda açılır.
+2. Danışman teknisyeni atar; iş emri **Teşhis**'e geçer.
+3. Teknisyen telefonundan renkli ve fotoğraflı bulgu girer, işçilik ve parça kalemi önerir. Telefon çevrimdışıyken de çalışır.
+4. Danışman kalemleri fiyatlandırır (KDV dahil) ve "Onay iste" der. Sistem linki ve hazır mesajı üretir; iş emri **Onay bekliyor**'a geçer.
+5. Araç sahibi linkten her kaleme ayrı karar verir ve imzalar. Onaylanan toplam kaydedilir; iş emri **İşlemde**'ye geçer.
+6. İş bitince teslim kontrolü yapılır, araç sahibi teslimi imzalar ve servis fişi üretilir. Tahsilat girilir; fatura UBL-TR ve PDF olarak üretilip **test modunda** gönderilir.
 
-   | ✓ | İş başlığı | Not | Tutar |
-   | :---: | :--- | :--- | ---: |
-   | ☐ | Ön sol teker | Bilya, keçe, bijon + işçilik | 1.600 TL |
-   | ☐ | Yağ değişimi | Motor yağı + filtre | 1.200 TL |
-
-5. İş bitince yanındaki **✓** işaretlenir. Sistem **tamamlanma zamanını** atar, işin tutarını kilitler ve iş **tamamlandığı günün** raporunda **yalnızca bir kez** görünür.
-6. Araç başka gün tekrar gelirse **yeni bir servis ziyareti** açılır; önceki ziyaretlerin geçmişi korunur.
-
-## 📅 Dönemsel brüt iş bedeli
-
-Raporlar, **tüm araçlardaki ✓ yapılmış işleri** `completed_at` tarihine göre toplar. Gün sınırları `Europe/Istanbul` takvimine göredir.
-
-| Tamamlanma günü | İş | O günün brüt iş bedeli |
-| :--- | :--- | ---: |
-| 22 Ekim | Ön sol teker ✓ | 1.600 TL |
-| 23 Ekim | Yağ değişimi ✓ | 1.200 TL |
-| **İki günü kapsayan hafta** | | **2.800 TL** |
-
-- Açık (✓ yapılmamış) işler rapora girmez.
-- ✓ iki kez tıklansa da tutar **ikiye katlanmaz** (idempotent tamamlama).
-- Dün açılıp bugün ✓ yapılan iş **bugüne** yazılır.
-
-> **Finansal tanım:** Bu metrik *tamamlanan işlerin brüt bedelidir*; tahsil edilmiş para, net kâr veya muhasebe geliri değildir.
-
-## 📋 Yedi kullanım durumu
+## 📋 Use case'ler
 
 | UC | Kullanım durumu | Odak kalite özelliği (ISO/IEC 25010) |
 | :--- | :--- | :--- |
-| **UC-01** | Kimlik Doğrulama ve Güvenli Oturum Yönetimi | Güvenlik |
-| **UC-02** | Müşteri Kaydı, Girdi Doğrulama ve Arama | Fonksiyonel uygunluk |
-| **UC-03** | Araç Kaydı, Plaka Normalizasyonu ve Tekillik Denetimi | Veri bütünlüğü |
-| **UC-04** | Servis Ziyareti (İş Emri) Açılışı ve Otomatik Zaman Damgalama | İşlemsel doğruluk |
-| **UC-05** | Görev Tabanlı İş Listesi Yönetimi (ekle / düzenle / sil) | Kullanılabilirlik, doğruluk |
-| **UC-06** | İdempotent Görev Tamamlama (✓) ve Tutar Kilitleme | Güvenilirlik, tutarlılık |
-| **UC-07** | Araç Servis Geçmişi ve Zaman Dilimi Duyarlı Dönemsel Raporlama | Doğruluk, kullanılabilirlik |
+| **UC-01** | Giriş, servis ayarları ve personel | Güvenlik |
+| **UC-02** | Araç bulma, hızlı kayıt ve araç kartı | Fonksiyonel doğruluk, performans |
+| **UC-03** | Dijital araç kabulü | Bütünlük, kullanılabilirlik |
+| **UC-04** | İş emri, kalemler ve atölye panosu | Fonksiyonel doğruluk, güvenilirlik |
+| **UC-05** | Teknisyen: işlerim ve bulgu kaydı | Kullanılabilirlik, güvenlik |
+| **UC-06** | Ek iş onayı | Güvenlik, güvenilirlik, kullanılabilirlik |
+| **UC-07** | Teslim ve kapanış | Bütünlük, fonksiyonel doğruluk |
+| **UC-08** | Randevu takvimi | Fonksiyonel doğruluk, kullanılabilirlik |
+| **UC-09** | Tahsilat ve fatura | Fonksiyonel doğruluk, bütünlük, gizlilik |
+| **UC-10** | Raporlar ve yönetici panosu | Fonksiyonel doğruluk |
+| **UC-11** | Listeler ve müşteri kartı | Kullanılabilirlik, gizlilik |
+| **UC-12** | Hazır paketler ve kontrol maddeleri | Fonksiyonel doğruluk |
+| **UC-13** | Müşteri durum sayfası ve teslim özeti | Güvenlik, kullanılabilirlik |
+| **UC-14** | Teknisyen: çevrimdışı çalışma | Güvenilirlik |
+
+Her use case'in uygulamada nasıl doğrulandığı [özellik haritasındadır](docs/v2/ozellik-haritasi/README.md).
 
 ## 👥 Ekip
 
-| Üye | İsim | Proje rolü | Sahibi olduğu use case |
-| :--- | :--- | :--- | :--- |
-| 1 | Ahmet Karavuş | Kimlik Doğrulama ve Güvenlik Geliştiricisi | UC-01 |
-| 2 | Alperhan Karşı | İş Analisti / Gereksinim Mühendisi | UC-02 |
-| 3 | Mehmet Kenan Dilberoğlu | Scrum Master / Backend | UC-03 |
-| 4 | Ilgın Çutok | UI/UX / Dokümantasyon | UC-04 |
-| 5 | Kerem Erden | Yazılım Mimarı / DevSecOps | UC-05 |
-| 6 | Mehmet Ünsalan | Backend / Beyaz Kutu Testleri | UC-06 |
-| 7 | Ahmet Selim Dostabakan | Ekip Lideri / QA ve Test Lideri | UC-07 |
+| Üye | İsim | Proje rolü |
+| :--- | :--- | :--- |
+| 1 | Ahmet Karavuş | Kimlik Doğrulama ve Güvenlik Geliştiricisi |
+| 2 | Alperhan Karşı | İş Analisti / Gereksinim Mühendisi |
+| 3 | Mehmet Kenan Dilberoğlu | Scrum Master / Backend |
+| 4 | Ilgın Çutok | UI/UX / Dokümantasyon |
+| 5 | Kerem Erden | Yazılım Mimarı / DevSecOps |
+| 6 | Mehmet Ünsalan | Backend / Beyaz Kutu Testleri |
+| 7 | Ahmet Selim Dostabakan | Ekip Lideri / QA ve Test Lideri |
 
-### Use case sorumluları (Faz 3 itibarıyla)
+v2 use case sahipliği ve katkı ilkeleri: [ekip ve roller](docs/v2/faz1/ekip-ve-roller.md). v1'de kimin neyi geliştirip incelediği: [Faz 3 Raporu](docs/Faz3_Raporu.md) 3.3 ve 3.4.
 
-| Use case | Sahibi (yönerge: kişi başı en az 1 UC) | Geliştiren | İnceleyen (PR onayı) |
-| :--- | :--- | :--- | :--- |
-| UC-01 | Ahmet Karavuş | Kerem Erden (servis #15, giriş ekranı #18) | Ahmet Selim Dostabakan (#15, #18) |
-| UC-02 | Alperhan Karşı | Kerem Erden (servis #15, ekran #19) | Ahmet Selim Dostabakan (#15, #19) |
-| UC-03 | Mehmet Kenan Dilberoğlu | Kerem Erden (servis #15, ekran #19, plaka önerisi #20) | Ahmet Selim Dostabakan (#15, #19, #20) |
-| UC-04 | Ilgın Çutok | Kerem Erden (servis #15, ekran #19) | Ahmet Selim Dostabakan (#15, #19) |
-| UC-05 | Kerem Erden | Kerem Erden (servis #15, ekran #19, tam TL #20) | Ahmet Selim Dostabakan (#15, #19, #20) |
-| UC-06 | Mehmet Ünsalan | Kerem Erden (servis #16, ekran #19) | Ahmet Selim Dostabakan (#16, #19) |
-| UC-07 | Ahmet Selim Dostabakan | Ahmet Selim Dostabakan (servis #11, #17); Kerem Erden (rapor ekranı #19) | Kerem Erden (#11, #17); Ahmet Selim Dostabakan (#19) |
+## 🔄 Veri modeli
 
-Her use case'in bir sahibi vardır ve sahiplik değişmedi. Kodu fiilen yazan ve inceleyen üyeler ayrıca gösterilir; ayrıntılı kayıt Faz 3 Raporu 3.3 ve 3.4'tedir. UC-01 – UC-04 sahipleri Faz 3 sırasında GitHub organizasyonuna eklenmediği, UC-06 sahibi de bu dönemde ulaşılamadığı için bu use case'leri Kerem Erden geliştirdi (YZ destekli).
-
-## 🔄 Veri ilişkileri
-
-```mermaid
-flowchart LR
-    A[Müşteri] -->|1..N| B[Araç]
-    B -->|1..N| C[Servis ziyareti]
-    C -->|1..N| D[İş: Ön sol teker ☐/✓]
-    C -->|1..N| E[İş: Yağ değişimi ☐/✓]
-    D --> F[completed_at + kilitli tutar]
-    E --> F
-    F --> G[Günlük / haftalık / aylık / yıllık toplam]
-```
-
-**Tablolar:** `User`, `Customer`, `Vehicle`, `ServiceVisit`, `ServiceTask`. Tutarlar **kuruş cinsinden tamsayı** saklanır; zaman damgaları UTC tutulur, raporlar İstanbul saatine çevrilerek hesaplanır.
+Başlıca kayıtlar: müşteri, araç, randevu, araç kabulü ve fotoğraflar, iş emri ve kalemleri, bulgu, onay ve onay linki, imza, servis fişi, tahsilat, fatura, personel. Tutarlar **kuruş cinsinden tamsayı** saklanır; zaman damgaları UTC tutulur, gün sınırları İstanbul saatine göredir. Fiziksel şema: [veri şeması](docs/v2/faz3/veri-semasi.md).
 
 ## 🚫 Kapsam dışı (bilinçli olarak)
 
-Stok/envanter, parça bazlı fiyat satırları, çoklu rol ve yetki matrisi, ödeme/tahsilat, fatura/KDV, çoklu şube, SMS/WhatsApp bildirimleri, mobil uygulama.
+Mesaj gönderimi (WhatsApp ya da SMS API'si; sistem yalnız hazır metni üretir), gerçek e-Fatura/e-Arşiv gönderimi (yalnız test modu), fatura iptali ve iade, stok ve parça/araç katalogları, çok kiracılı kayıt, çoklu şube, mağazadan kurulan mobil uygulama (uygulama mobil web olarak çalışır). Tam liste: [gereksinimler](docs/v2/faz1/gereksinimler.md) Bölüm 2.3.
 
 ## 🛠️ Teknoloji ve kalite araç seti
 
@@ -151,14 +126,13 @@ servisflow/
 
 ## 🚀 Kurulum
 
-Gerekenler: Python 3.11 ya da üstü, Node.js 24 ve Git. CI, Python 3.11 ve Node.js 24 kullanır. v2'nin kodu `v2` dalındadır; `main` dalı v1'in son hâlidir.
+Gerekenler: Python 3.11 ya da üstü, Node.js 24 ve Git. CI, Python 3.11 ve Node.js 24 kullanır. Varsayılan dal `v2` olduğu için klonlayınca v2 gelir; `main` dalı v1'in son hâlidir.
 
-1. Depoyu klonla ve `v2` dalına geç:
+1. Depoyu klonla:
 
    ```bash
    git clone https://github.com/servisflow/servisflow.git
    cd servisflow
-   git switch v2
    ```
 
 2. Arka ucun bağımlılıklarını kur:
@@ -201,11 +175,19 @@ Gerekenler: Python 3.11 ya da üstü, Node.js 24 ve Git. CI, Python 3.11 ve Node
 
 6. Tarayıcıda http://127.0.0.1:8000 adresini aç. Oturum yoksa giriş ekranı açılır.
 
-   > **Uyarı:** Aynı kullanıcı adıyla 3 kez üst üste hatalı parola girme. 3. hatadan sonra giriş CAPTCHA ister. CAPTCHA ekranı UC-01 ile gelir; iskelette o kullanıcı adıyla giriş artık açılmaz. Bu olursa yeni bir veritabanı dosyasıyla başla.
+   > **Not:** Aynı kullanıcı adıyla 3 kez üst üste hatalı parola girilirse giriş ekranı CAPTCHA sorar (FR-01, ADR-006).
 
 `frontend/dist/index.html` yoksa uygulama yalnız API'yi sunar. O durumda diğer adresler 404 döner.
 
-Bu adımlar uygulamayı yerel makinede çalıştırır. Yayın ortamı Faz 4 kararıdır ([mimari ve kararlar](docs/v2/faz3/mimari-ve-kararlar.md#3-yeni-kararlar), ADR-017).
+Bu adımlar uygulamayı yerel makinede çalıştırır. Bulut yayını aşağıdadır.
+
+### Canlı demo
+
+v2, Oracle Cloud'da yayında: <https://130-162-224-223.sslip.io>. Ayrıntılar ve yapılan testler: [yayın ve test raporu](docs/v2/faz4/yayin-test-raporu.md).
+
+- Veriler sentetiktir. Demo hesaplarının parolası herkese açıktır; bu yüzden gerçek veri girme.
+- Yayın tek makinede çalışır ve otomatik yedek alınmaz. Adres makinenin IP adresinden türer; makine değişirse adres de değişir.
+- Yayın raporu taslaktır (v0.1) ve KK-5 yayın kapısının geçildiğini göstermez.
 
 ### Ortam değişkenleri
 
@@ -283,7 +265,8 @@ cd frontend
 npm run driver -- <komut>
 ```
 
-📄 Faz 1 raporu: [`docs/Faz1_Raporu.md`](docs/Faz1_Raporu.md) · Faz 2 raporu: [`docs/Faz2_Raporu.md`](docs/Faz2_Raporu.md) · Faz 3 raporu: [`docs/Faz3_Raporu.md`](docs/Faz3_Raporu.md) · Faz 4 raporu: [`docs/Faz4_Raporu.md`](docs/Faz4_Raporu.md) · Final rapor (taslak): [`docs/Faz5_Final_Raporu.md`](docs/Faz5_Final_Raporu.md)
+📄 v2 belgeleri: [`docs/v2/README.md`](docs/v2/README.md) (Faz 1–4 belgeleri ve durumları).  
+📄 v1 raporları: [Faz 1](docs/Faz1_Raporu.md) · [Faz 2](docs/Faz2_Raporu.md) · [Faz 3](docs/Faz3_Raporu.md) · [Faz 4](docs/Faz4_Raporu.md) · [Final (taslak, v1)](docs/Faz5_Final_Raporu.md)
 
 ## 🗓️ Ders fazları
 
@@ -299,6 +282,8 @@ npm run driver -- <komut>
 
 - v0.3 (22.10.2026): README ve Faz 1 raporu **ChatGPT** yardımıyla taslak olarak hazırlandı.
 - v0.4 (24.10.2026): Ekip kararıyla kapsam daraltıldı (stok, parça satırları, çoklu rol ve audit log çıkarıldı); belgeler **Claude (Anthropic)** yardımıyla yeniden düzenlendi.
+
+- v2: Geliştirme ve belgelerde YZ desteği kullanıldı. v2 için iş paketi bazında DIR beyanları henüz yazılmadı (eksik); final raporda ekip tarafından yazılacak.
 
 İnsan değerlendirmesi ve DIR skorlaması ekipçe yapılacaktır; gerçekleşmemiş testler veya incelemeler yapılmış gibi gösterilmez.
 
