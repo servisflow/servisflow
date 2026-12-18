@@ -2,7 +2,7 @@
 
 - **Proje Adı:** ServisFlow — Araç Bazlı Servis İş Takibi ve Dönemsel Brüt İş Bedeli Raporlama
 - **Ders:** Yazılım Kalite Standartları (YAZ401)
-- **Doküman Durumu:** Taslak v0.6 — RV4-01 kapandı; DIR İP-9 ve İP-10 ekip puanları işlendi; McCabe (#22) ve TC-30 (#23) tamam; TC-31 yürütüldü, bulunan H4-02 düzeltildi (#24); uygulama Streamlit Community Cloud'da yayında (14.11.2026)
+- **Doküman Durumu:** v2.0 — Bölüm 0: v2 Faz 4 testleri, McCabe ve yayını eklendi (18.12.2026); v1 içeriği geçmiş olarak korundu (v0.6)
 - **Başlangıç:** 13.11.2026 · **Teslim:** Hafta 12 (izlence)
 
 | Yönerge maddesi | Bu belgedeki karşılığı |
@@ -11,6 +11,34 @@
 | ii. Beyaz kutu, kara kutu, kullanıcı vb. testlerin yeterli seviyede yapılması ve hataların düzeltilmesi | Bölüm 2 |
 | iii. Modül bazında McCabe karmaşıklığının hesaplanması ve yorumlanması | Bölüm 3 |
 | iv. Devreye alım süreçlerinin gerçeklenmesi | Bölüm 4 |
+
+---
+
+> **Okuma notu (v2 güncellemesi, 18.12.2026):** Bu raporun Bölüm 0'ı ServisFlow v2'nin Faz 4 çıktılarını özetler ve ayrıntılı belgelere bağlantı verir. Bölüm 1 ve sonrası Faz 3 sonunda teslim edilen v1'in (Streamlit) kaydıdır; değiştirilmeden geçmiş olarak korunur. v2 kodu ve belgeleri `v2` dalındadır.
+
+## 0. v2 Güncellemesi — Faz 4 Çıktıları
+
+**Testler** (ölçüm: 17.12.2026, commit `854c709`, kaynak [`testler.json`](v2/faz4/olcum/testler.json)):
+
+| Katman | Test | Kalan | Kapsama |
+| :--- | :--- | :--- | :--- |
+| Arka uç (pytest) | 1.810 (108 mimari kural, 1.443 servis ve birim, 259 API); 1 atlandı | 0 | Satır %98,85 · dal %95,36 |
+| Ön yüz (Vitest) | 405 test, 62 dosya | 0 | Satır %90,66 · dal %84,95 |
+
+Gereksinimden teste izlenebilirlik: 29 BR'nin 29'u, 32 FR'nin 30'u (FR-25 ve FR-31 testsiz), 17 NFR'nin 13'ü (NFR-01, 02, 03, 09 testsiz) en az bir testte geçiyor.
+
+**McCabe karmaşıklığı** ([`mccabe-ozet.json`](v2/faz4/olcum/mccabe-ozet.json), fonksiyon ve modül listeleri aynı klasörde):
+
+| Katman | Fonksiyon | Ortalama | En yüksek | Eşik (> 10) üstü | Derece |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Arka uç (radon) | 530 | 2,57 | 10 | 0 | A: 495 · B: 35 |
+| Ön yüz (ESLint `complexity`) | 1.249 | 2,03 | 10 | 0 | A: 1.169 · B: 80 |
+
+Yorum: hiçbir fonksiyon eşiği aşmıyor; en karmaşık fonksiyonlar eşiğe tam oturuyor (10) ve bunlar bölünmeye ilk aday. Ortalamanın 2–2,6 arasında kalması, kuralların küçük ve test edilebilir fonksiyonlara bölündüğünü gösteriyor.
+
+**Devreye alma.** Uygulama Docker imajıyla (`Dockerfile`, `render/Dockerfile`) tek süreç olarak yayına alındı: FastAPI hem API'yi hem derlenmiş ön yüzü sunar (ADR-017). Tanıtım yayını: **<https://servisflow-07lr.onrender.com>** (Render, ücretsiz plan; veriler sentetiktir, yeniden başlatmada demo verisine döner). Pre-production ve production testleri ayrıca bir Oracle Cloud makinesinde yürütüldü ve [yayin-test-raporu.md](v2/faz4/yayin-test-raporu.md)'de kayıtlıdır: HTTPS ve çerez bayrakları, yetki, müşteri linki, yedek ve geri yükleme, yük denemesi. 5 düşük önemli bulgu (B-01 – B-05) kaydedildi.
+
+**Yapılmayanlar** (yayın-test raporu, Bölüm 6): test kapısı KK-4 (tam tarama ve keşif turu), kullanılabilirlik testi, araçla sızma testi (ör. OWASP ZAP) ve temiz makinede README kurulumu bu fazda yapılmadı.
 
 ---
 

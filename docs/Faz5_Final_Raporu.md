@@ -1,68 +1,67 @@
 # PROJE RAPORU: FİNAL — ServisFlow
 
-- **Proje adı:** ServisFlow — Araç Bazlı Servis İş Takibi ve Dönemsel Brüt İş Bedeli Raporlama
+- **Proje adı:** ServisFlow — Küçük Oto Servisler için Araç Kabulden Teslime İş Emri Takibi
 - **Ders:** Yazılım Kalite Standartları (YAZ401)
-- **Doküman durumu:** Taslak v0.1 — Faz 1–4 çıktılarının özeti; Faz 5 bölümünde üyelerin öğrendikleri ve demo kaydı `[ekip]`
-- **Depo:** <https://github.com/servisflow/servisflow> · **Canlı sürüm:** <https://servisflow.streamlit.app/>
-- **Teslim:** Hafta 14 (izlence)
+- **Doküman durumu:** v1.0 taslak — v2'ye göre yeniden yazıldı (18.12.2026). Ekip katkıları, öğrenilenler, demo kaydı ve v2 DIR puanları `[ekip]`
+- **Depo:** <https://github.com/servisflow/servisflow> (güncel kod: [`v2` dalı](https://github.com/servisflow/servisflow/tree/v2))
+- **Canlı sürüm:** <https://servisflow-07lr.onrender.com>
+- **Teslim:** 21 Aralık 2026 (Hafta 14)
 
-Bu rapor, beş fazın çıktılarını ders yönergesindeki şablona göre özetler: ekip ve katkılar → Faz 1–5 çıktıları → iş paketi bazında DIR beyanları → referanslar → ekler. Ayrıntılar her fazın kendi raporundadır ([Faz 1](Faz1_Raporu.md), [Faz 2](Faz2_Raporu.md), [Faz 3](Faz3_Raporu.md), [Faz 4](Faz4_Raporu.md)). Kurulum, çalıştırma ve test talimatı Ek B'dedir.
+Bu rapor beş fazın son hâlini ders yönergesindeki sıraya göre özetler: ekip ve katkılar → Faz 1–5 çıktıları → iş paketi bazında DIR beyanları → referanslar → ekler. Önceki fazlarda yapılan düzeltmeler bu metne işlenmiştir. Ayrıntılar faz raporlarında ([Faz 1](Faz1_Raporu.md), [Faz 2](Faz2_Raporu.md), [Faz 3](Faz3_Raporu.md), [Faz 4](Faz4_Raporu.md)) ve bu raporların bağlantı verdiği `docs/v2/` belgelerindedir. Kurulum, çalıştırma ve test talimatı Ek B'dedir.
 
-**Özet.** ServisFlow, küçük bir oto servisin işletme sorumlusunun her araç ziyareti için yapılan işleri kaydettiği, işleri ✓ ile tamamladığı ve tamamlandıkları güne göre günlük, haftalık, aylık ve yıllık brüt iş bedelini gördüğü tek kullanıcılı bir web uygulamasıdır. Yedi kullanım durumunun tamamı uygulandı. Son hâlde 258 otomatik test geçiyor; `ui` hariç satır ve dal kapsaması %100; fonksiyon başına en yüksek McCabe karmaşıklığı 6. Uygulama Streamlit Community Cloud'da yayında; ekip dışı bir katılımcıyla yapılan kullanıcı kabul testi 2 dk 20 sn'de yardımsız tamamlandı ve bir hata buldu, hata düzeltildi.
+**Özet.** ServisFlow iki sürümde geliştirildi.
+
+- **v1** (Faz 3 teslimi): tek kullanıcılı Streamlit uygulaması. Araç ziyaretindeki işler ✓ ile tamamlanır ve tamamlandığı güne göre dönemsel brüt iş bedeli raporlanır. 7 use case, 258 test, `ui` hariç %100 kapsama, en yüksek McCabe 6.
+- **v2** (final): ekip, Figma'da tasarlanan tam servis akışına geçme kararı aldı. Araç kabulü, iş emri ve atölye panosu, teknisyen telefonu, müşteriye link ile ek iş onayı, teslim, tahsilat ve fatura, raporlar. Üç rol, 14 use case, FastAPI + React. Son ölçümde 1.810 arka uç ve 405 ön yüz testi geçiyor. Arka uçta satır kapsaması %98,85, dal kapsaması %95,36. Hiçbir fonksiyonun McCabe değeri 10'u aşmıyor. Uygulama Docker imajıyla yayında.
 
 ---
 
 ## 1. Ekip ve Katkılar
 
-| Üye | Proje rolü | Sahip olduğu use case | Kayıtlı katkılar |
-| :--- | :--- | :--- | :--- |
-| Ahmet Karavuş | Kimlik doğrulama ve güvenlik geliştiricisi | UC-01 Giriş ve güvenli oturum | Faz 2 incelemesinde UC-01 bulgularını onayladı. `[ekip: diğer katkılar]` |
-| Alperhan Karşı | İş analisti ve gereksinim mühendisi | UC-02 Müşteri kaydı ve arama | Faz 2 incelemesinde UC-02 bulgularını onayladı. `[ekip: diğer katkılar]` |
-| Mehmet Kenan Dilberoğlu | Scrum master ve backend geliştirici | UC-03 Araç kaydı ve plaka tekilliği | Faz 2 incelemesinde UC-03 bulgularını onayladı. `[ekip: diğer katkılar]` |
-| Ilgın Çutok | UI/UX ve dokümantasyon sorumlusu | UC-04 Servis ziyareti | Faz 2 incelemesinde UC-04 bulgularını onayladı. `[ekip: diğer katkılar]` |
-| Kerem Erden | Yazılım mimarı ve DevSecOps | UC-05 İş listesi | Faz 1 ilk taslağı; Faz 2 risk puanları ve iş kurallarının gerçek bir oto serviste değerlendirilmesi; UC-01 – UC-06 servis ve arayüzlerinin YZ destekli geliştirilmesi; Faz 4 McCabe, devreye alma ve TC-31'in yönetimi; #10 – #13 kod incelemeleri |
-| Mehmet Ünsalan | Backend ve beyaz kutu test uzmanı | UC-06 İdempotent tamamlama | Faz 1 v1.0 gözden geçirmesi; Faz 4 kod incelemeleri ve onayları (#22 – #26); TC-31 gözlemi ve onayı |
-| Ahmet Selim Dostabakan | Ekip lideri, kalite güvence ve test lideri | UC-07 Araç geçmişi ve raporlama | Faz 1 v1.0 ve Faz 2'nin yönlendirilmesi; kod iskeleti ve UC-07 servis katmanı; Faz 3 kod incelemeleri (#14 – #20); ekran paylaşımlı ortak inceleme; TC-31 gözlemi |
+| Üye | Proje rolü | v2 use case | v1 use case | Katkılar |
+| :--- | :--- | :--- | :--- | :--- |
+| Ahmet Karavuş | Kimlik doğrulama ve güvenlik | UC-01 Giriş, servis ayarları ve personel | UC-01 Giriş | `[ekip]` |
+| Alperhan Karşı | İş analisti, gereksinim | UC-02 Araç bulma, hızlı kayıt ve araç kartı | UC-02 Müşteri | `[ekip]` |
+| Mehmet Kenan Dilberoğlu | Scrum master, arka uç | UC-05 Teknisyen: işlerim ve bulgu | UC-03 Araç | `[ekip]` |
+| Ilgın Çutok | UI/UX ve dokümantasyon | UC-03 Dijital araç kabulü | UC-04 Ziyaret | `[ekip]` |
+| Kerem Erden | Yazılım mimarı, DevSecOps | UC-04 İş emri, kalemler ve atölye panosu | UC-05 İş listesi | `[ekip]` |
+| Mehmet Ünsalan | Arka uç, beyaz kutu test | UC-06 Ek iş onayı | UC-06 Tamamlama | `[ekip]` |
+| Ahmet Selim Dostabakan | Ekip lideri, kalite ve test | UC-07 Teslim ve kapanış | UC-07 Rapor | `[ekip]` |
 
-**Sahiplik ve geliştirme.** Yönerge gereği her üye en az bir use case'in sahibidir. Kodun önemli bölümü, UC-01 – UC-04 sahipleri GitHub organizasyonunda olmadığı ve UC-06 sahibine Faz 3'te ulaşılamadığı için Kerem Erden yönlendirmesiyle yazıldı; sahip, geliştiren ve inceleyen ayrımı Faz 1 Raporu Bölüm 1'de ve Faz 3 Raporu 3.3'te kayıtlıdır. Bu dengesizlik ekipçe bilinen bir eksikliktir.
+**Sahiplik.** Yönerge gereği her üye en az bir use case'in sahibidir. v2'de her üye, v1'deki use case'inin v2 karşılığını aldı ([ekip-ve-roller](v2/faz1/ekip-ve-roller.md)). Kapsam genişlemesiyle gelen UC-08 – UC-14 (randevu, tahsilat ve fatura, raporlar, listeler, paketler, müşteri durum sayfası, çevrimdışı çalışma) belgede sahipsiz duruyor. v1 katkılarının ayrıntılı kaydı Faz 1 Raporu Bölüm 1'de ve Faz 3 Raporu Bölüm 3.3'tedir.
 
 ---
 
 ## 2. Faz 1 — Proje Konusu, Kapsam ve Gereksinimler
 
-**Problem.** Küçük oto servislerinde işler deftere yazılır: aracın geçmişi kaybolur, hangi işin bittiği belirsizdir, dönemsel iş hacmi elle ve hatalı hesaplanır (aynı iş iki kez sayılabilir veya yanlış güne yazılabilir).
+**Problem.** Küçük oto servislerinde araç kabulü, yapılacak işler ve müşterinin onayı kâğıtta ve telefonda yürür. Aracın geçmişi kaybolur. Ek işin onayı sözlü kalır. Hangi teknisyenin hangi işte olduğu görünmez. Dönemsel ciro elle ve hatalı hesaplanır.
 
-**Çözüm.** Her araç ziyareti için To-Do listesi benzeri iş başlıkları (başlık, not, tutar). İş ✓ ile tamamlanınca tutar kilitlenir ve **tamamlandığı güne** yazılır. Önceki fikir olan Q-Task (kurumsal görev ve SLA takibi), kapsamı ders süresine göre geniş bulunduğu için bırakıldı.
+**Çözüm (v2).** Araç gelir, danışman tablette kabul formunu doldurur (kilometre, yakıt, hasar fotoğrafı, müşteri imzası). İş emri açılır ve atölye panosunda izlenir. Teknisyen telefonunda işini başlatır ve bulgu kaydeder. Ek iş gerekirse müşteriye link gider, müşteri tek tek onaylar ya da reddeder. İş bitince teslim imzası alınır, tahsilat yapılır, fatura kesilir. Raporlar tamamlanan işlerden hesaplanır.
 
-**Kapsam.** Güvenli giriş, müşteri ve araç kaydı, servis ziyareti, ziyarette birden çok iş, ✓ ile idempotent tamamlama ve aynı gün geri alma, araç geçmişi, dönemsel brüt iş bedeli raporu. **Kapsam dışı:** stok, parça satırları, çoklu rol, audit log, ödeme ve fatura, çoklu şube, bildirimler.
+**Kapsamın evrimi.**
 
-**Kullanım durumları (aktör: işletme sorumlusu; ustalar sisteme girmez).** UC-01 giriş ve güvenli oturum · UC-02 müşteri kaydı ve arama · UC-03 araç kaydı ve plaka tekilliği · UC-04 servis ziyareti açılışı · UC-05 iş listesi yönetimi · UC-06 idempotent tamamlama · UC-07 araç geçmişi ve dönemsel rapor.
+1. İlk fikir **Q-Task** (kurumsal görev ve SLA takibi) idi. Kapsamı ders süresine göre geniş bulunduğu için bırakıldı.
+2. **v1:** dar MVP, tek kullanıcı. Stok, rol, ödeme ve fatura kapsam dışıydı.
+3. **v2:** proje sorumlusunun 06.12.2026 kararıyla kapsam Figma tasarımıdır (K9). Fatura (K3), imza (K5), yalnız fatura için maskeli TCKN/VKN (K6) ve teknisyen telefonunda çevrimdışı çalışma (K7) kapsama alındı. Stok ve katalog (K4), mesaj gönderimi (K2), çok kiracılı kayıt (K1) ve çoklu şube kapsam dışı kaldı. Kararların gerekçeleri [gereksinimler](v2/faz1/gereksinimler.md) Bölüm 2.2'dedir.
 
-**Temel iş kuralları.**
+**Aktörler.** Servis sahibi (yönetici), servis danışmanı, teknisyen. Araç sahibi sisteme giriş yapmaz; oturumsuz müşteri linkini kullanır.
 
-| Kod | Kural (son sürüm) |
+**Use case'ler (v2).** UC-01 Giriş, servis ayarları ve personel · UC-02 Araç bulma, hızlı kayıt ve araç kartı · UC-03 Dijital araç kabulü · UC-04 İş emri, kalemler ve atölye panosu · UC-05 Teknisyen: işlerim ve bulgu · UC-06 Ek iş onayı · UC-07 Teslim ve kapanış · UC-08 Randevu · UC-09 Tahsilat ve fatura · UC-10 Raporlar · UC-11 Listeler ve müşteri kartı · UC-12 Hazır paketler · UC-13 Müşteri durum sayfası · UC-14 Çevrimdışı çalışma ([use-case-ler](v2/faz1/use-case-ler.md)).
+
+**Gereksinimler.** 29 iş kuralı (BR), 32 fonksiyonel gereksinim (FR) ve ISO/IEC 25010'a göre 17 fonksiyonel olmayan gereksinim (NFR). Öne çıkan kurallar:
+
+| Kod | Kural (özet) |
 | :--- | :--- |
-| BR-01 | Tutar tam TL girilir (1 – 1.000.000 TL); kuruş cinsinden tamsayı saklanır (v1.4, KR-08) |
-| BR-02, BR-03 | ✓ ile iş `DONE` olur, tutar kilitlenir; ikinci ✓ hiçbir şeyi değiştirmez (idempotent) |
-| BR-04 | ✓ yalnızca aynı İstanbul günü içinde geri alınabilir |
-| BR-05, BR-06 | Rapor yalnızca `DONE` işleri `completed_at` gününe göre toplar; gün sınırları `Europe/Istanbul` |
-| BR-07 | Plaka boşluksuz, Latin büyük harfle normalize edilir ve tekildir |
-| BR-08, BR-09 | Müşteri, araç ve ziyaret silinmez; telefon isteğe bağlıdır ve biçimi tanımlıdır |
+| Para | Tutarlar tamsayı kuruş, miktar yüzde birlik tamsayı; `float` yok. KDV kalem bazında, yuvarlama `(a + 50) // 100` |
+| Durum | İş emri yalnız izinli geçişlerle ilerler (17 geçiş). Geçersiz geçiş servis katmanında reddedilir |
+| BR-11 | Her iş emrinin en fazla bir müşteri linki vardır. Anahtar en az 128 bit rastgeledir. Teslimden sonra onay eylemleri kapanır |
+| Onay | Müşteri kararı tek işlemde kaydedilir ve idempotenttir. Aynı karar ikinci kez gelirse hiçbir şey değişmez |
+| BR-07, BR-20 | TCKN/VKN yalnız fatura için saklanır ve ekranda maskelenir |
+| BR-23 | Teknisyen telefonu çevrimdışıyken bulgu ve süre kaydı kuyruğa alınır; bağlantı gelince gönderilir, kurala aykırı öğe gerekçesiyle reddedilir |
 
-**Fonksiyonel olmayan gereksinimler (ISO/IEC 25010).**
+İzlenebilirlik zinciri (hikâye → UC → FR → BR → NFR → ekran → özellik dosyası) [izlenebilirlik](v2/faz1/izlenebilirlik.md)'tedir. Persona, kullanıcı hikâyeleri, yolculuk haritası, ekran envanteri ve tasarım sistemi `docs/v2/02-tanimlama/` – `06-tasarim-sistemi/` klasörlerindedir.
 
-| Kod | Özellik | Hedef | Son durum |
-| :--- | :--- | :--- | :--- |
-| NFR-01 | Bakım yapılabilirlik | McCabe ≤ 10, hedef ≤ 7 | En yüksek 6 (Bölüm 5.3) |
-| NFR-02 | Test edilebilirlik | `ui` hariç kapsama ≥ %80 | %100 satır + dal |
-| NFR-03 | Güvenlik | Argon2id; bandit yüksek bulgu 0 | Karşılandı (CI) |
-| NFR-04 | Güvenilirlik | Çift ✓ tek tamamlama | TC-18, TC-23 ile doğrulandı |
-| NFR-05 | Doğruluk | Para hesabında yuvarlama hatası 0 | Tamsayı kuruş, `float` yasak |
-| NFR-06 | Kullanılabilirlik | Ana akış yardımsız ≤ 3 dk | 2 dk 20 sn (TC-31) |
-| NFR-07 | Gizlilik | Yalnızca sentetik veri | Tüm test ve demolarda uydurma veri |
-| NFR-08 | Güvenlik | Hatada yalnızca genel mesaj | TC-30 ile doğrulandı |
-
-**Teknoloji.** Python 3.11+, Streamlit, SQLAlchemy 2 ve SQLite, argon2-cffi; kalite araçları pytest ve pytest-cov, black, flake8, bandit, pip-audit, radon ve xenon; GitHub Actions. Çalışma biçimi Scrumban; her değişiklik PR ile.
+**Teknoloji ve süreç.** Arka uç: Python 3.11+, FastAPI, SQLAlchemy 2, SQLite, argon2-cffi, Pillow. Ön yüz: React, TypeScript, Vite. Kalite araçları: pytest ve pytest-cov, Hypothesis, black, flake8, import-linter, bandit, pip-audit, radon ve xenon. Ön yüzde ESLint, stylelint, `tsc` ve Vitest. GitHub Actions'ta iki iş çalışır: `arka-uc` ve `on-yuz`. Çalışma biçimi Scrumban, her değişiklik PR ile ([surec-ve-araclar](v2/faz1/surec-ve-araclar.md)).
 
 ---
 
@@ -70,38 +69,55 @@ Bu rapor, beş fazın çıktılarını ders yönergesindeki şablona göre özet
 
 ### 3.1. Faz 1'in Gözden Geçirilmesi
 
-Faz 1 gereksinimleri ISO/IEC/IEEE 29148'in iyi gereksinim özelliklerine (tek anlamlı, doğrulanabilir, tutarlı, eksiksiz, izlenebilir) göre incelendi. **14 bulgunun 14'ü kabul edildi** ve Faz 1 Raporu v1.3'e işlendi. Önemli örnekler:
+**v1.** Gereksinimler ISO/IEC/IEEE 29148'in iyi gereksinim özelliklerine göre incelendi. 14 bulgunun 14'ü kabul edildi. Örnekler:
 
-- **RV-01 (Yüksek):** “✓ geri al → düzenle → ✓” yoluyla geçmiş günün raporu sessizce değişebiliyordu → geri alma aynı günle sınırlandı (BR-04).
-- **RV-02:** Plaka Türkçe kurallarla büyük harfe çevriliyordu (`34 abi 12` → `34ABİ12`) → Latin büyük harf (BR-07).
-- **RV-07 (Yüksek):** Hesap oluşturma ve kaba kuvvet savunması tanımsızdı → kurulum betiği ve 3 hatadan sonra CAPTCHA.
-- **RV-08:** Aktör belirsizdi → tek kullanıcı “işletme sorumlusu”.
-- **RV-14:** Streamlit hata ayrıntılarını tarayıcıda gösteriyordu → yeni NFR-08.
+- RV-01: geri alma yoluyla geçmiş günün raporu değişebiliyordu. Geri alma aynı günle sınırlandı.
+- RV-02: plaka Türkçe kurallarla büyük harfe çevriliyordu. Latin büyük harfe geçildi.
+- RV-07: kaba kuvvet savunması tanımsızdı. 3 hatadan sonra CAPTCHA kuralı eklendi.
+
+**v2.** İnceleme yöntemi, otomatik belge denetimleri ve bulgu kayıt tablosu [faz1-incelemesi](v2/faz2/faz1-incelemesi.md)'nde hazırlandı. İnceleme toplantısının kaydı belgede henüz doldurulmadı.
 
 ### 3.2. Kalite Kapıları
 
-| Kapı | Ne zaman | Geçiş koşulu |
+| Kapı | Ne zaman | Geçiş koşulu (özet) |
 | :--- | :--- | :--- |
-| KK-1 Gereksinim | Faz kapanışında | Yüksek bulgular kapalı; her FR bir UC'ye ve teste bağlı |
-| KK-2 Birleştirme | Her PR | CI'daki 7 kontrol (biçim, stil, bandit, pip-audit, McCabe, test, kapsama) + PR'ı açan dışında 1 onay |
-| KK-3 Test tamamlama | Faz 4 sonu | Planlanan testler çalışmış; kritik açık hata 0; McCabe yorumlanmış |
-| KK-4 Devreye alma | Yayından önce | KK-3 geçilmiş; `main` yeşil; depoda gizli bilgi yok |
+| KK-1 Belge | Her faz kapanmadan önce | Önceki fazın inceleme kaydı yazılmış; yüksek bulgular kapalı; her Must hikâyesi UC, FR ve özellik dosyasına bağlı |
+| KK-2 Tasarım | Ekran koda geçmeden önce | Tasarım kontrol listesi; kodlanınca kontrast ve 360 px denetimleri (axe-core) |
+| KK-3 Birleştirme | Her PR | CI kontrollerinin tamamı geçer; doğrulayıcı raporu; PR'ı açan dışında 1 onay |
+| KK-4 Test tamamlama | Faz 4 sonu | Tam tarama ve keşif turu; Kritik ve Yüksek açık hata 0; TLA+ modeli; kullanılabilirlik testi |
+| KK-5 Yayın | Sürüm PR'ından ve bulut yayınından önce | KK-4 geçilmiş; temiz makinede README kurulumu; bulutta tam tarama; depoda gizli bilgi yok |
 
-### 3.3. Test Planı
+KK-3'teki CI adımları:
 
-ISO/IEC/IEEE 29119-3 yapısında; **32 test senaryosu** (TC-01 – TC-32). Teknikler: sınır değer (tutar 0 / 1 / 1.000.000 / 1.000.001 TL), denklik sınıfları, karar tablosu (✓ geri alma, K1 – K4), durum geçişi (`TODO` ↔ `DONE`), hata tahmini (iki sekmeden aynı anda ✓, veritabanına erişilemezken işlem). Seviyeler: birim, entegrasyon, sistem (arayüz) ve kullanıcı kabul (TC-31). Her test bellekte temiz veritabanı ve sabit saatle çalışır.
+- **Arka uç:** black, flake8, import-linter (katman kuralları), yasaklı API denetimi, bandit, pip-audit, radon ve xenon (McCabe), pytest ve kapsama, belge denetimi.
+- **Ön yüz:** ESLint (`complexity` kuralı dahil), stylelint, TypeScript, Vitest ve kapsama, `npm audit`, derleme.
+
+Ayrıntılar: [kalite-kapilari](v2/faz2/kalite-kapilari.md).
+
+### 3.3. Test Planı ve Doğrulama Çerçevesi
+
+[Test planı](v2/faz2/test-plani.md) beş seviye tanımlar: birim (servis fonksiyonları, ön yüz bileşenleri), entegrasyon (servis + veritabanı, API yolları), sistem (özellik haritasındaki akışlar, 360 px, erişilebilirlik), model denetimi (iş emri durumları ve çevrimdışı kuyruk için TLA+) ve kabul (5 katılımcılı kullanılabilirlik testi planı). Teknikler:
+
+- sınır değer ve denklik sınıfları
+- karar tablosu
+- durum geçişi (iş emri durum makinesi)
+- özellik tabanlı test (Hypothesis, para hesapları)
+- hata tahmini (aynı linkten iki eşzamanlı karar, çevrimdışı kuyrukta çakışma)
+
+[Doğrulama çerçevesi](v2/faz2/dogrulama-cercevesi.md) her sert kuralı bir CI kontrolüne bağlar. `tools/prove_rules.py`, her kuralın bilerek bozulmuş bir örnekte gerçekten kaldığını gösterir. Çalışan uygulama, özellik haritasındaki (`docs/v2/ozellik-haritasi/`) senaryolarla bir tarayıcı sürücüsü üzerinden doğrulanır.
 
 ### 3.4. Güvenlik Risk Değerlendirmesi
 
-STRIDE ile 14 tehdit; olasılık × etki puanları Kerem Erden tarafından verildi ve ekipçe onaylandı. Beş yüksek risk ve önlemleri:
+Veri akış diyagramı ve güven sınırları çizildi. STRIDE ile **32 tehdit** belirlendi ve her biri Risk = Olasılık × Etki ile puanlandı ([guvenlik-risk](v2/faz2/guvenlik-risk.md)). Yüksek riskli 9 tehdit: R-01, R-05, R-11, R-20, R-23, R-25, R-26, R-30, R-32. Bunların her biri koda, teste, CI kontrolüne ya da yayın kapısına bağlandı. Başlıca tehdit türleri ve önlemleri:
 
-| Risk | Tehdit | Önlem | Doğrulama |
-| :--- | :--- | :--- | :--- |
-| R-01 | Parola tahmini | Argon2id; 3 hatadan sonra CAPTCHA; hatalı denemelerin gösterilmesi | TC-01, TC-04 |
-| R-04 | SQL enjeksiyonu | Yalnızca ORM / parametreli sorgu | bandit, test |
-| R-07 | Çift ✓ ile çift sayım | Koşullu tek `UPDATE`; toplam sorgudan hesaplanır | TC-18, TC-23 |
-| R-08 | Hata ekranında yığın izi | `showErrorDetails = "none"`; genel mesaj | TC-30 |
-| R-12 | Açığı olan bağımlılık | Sabit sürümler; CI'da pip-audit | CI (ilk taramada Pillow'da 67 açık bulundu, sürüm yükseltildi) |
+| Tehdit türü | Önlem |
+| :--- | :--- |
+| Parola tahmini | Argon2id; 3 hatadan sonra kendi sunucumuzda üretilen CAPTCHA; deneme sayımı kullanıcı adına göre |
+| Rol aşımı (teknisyenin başkasının işini görmesi) | Rol ve sahiplik denetimi servis katmanında (ADR-009) ve API testleri |
+| Müşteri linkinin tahmini ya da sızması | 256 bit HMAC-SHA256 anahtar; veritabanında yalnız SHA-256 özeti; `compare_digest`; günlüklerde maskeleme |
+| CSRF ve oturum çalma | HttpOnly, Secure, SameSite=Strict çerez ve CSRF anahtarı (ADR-016) |
+| Zararlı fotoğraf dosyası | Pillow ile yeniden kodlama ve meta verinin silinmesi (ADR-012) |
+| Açığı olan bağımlılık | Sabit sürümler; CI'da pip-audit ve `npm audit` |
 
 ---
 
@@ -109,98 +125,144 @@ STRIDE ile 14 tehdit; olasılık × etki puanları Kerem Erden tarafından veril
 
 ### 4.1. Faz 2'nin Gözden Geçirilmesi
 
-En önemli bulgu **RV3-01:** Faz 2'de öngörülen `client.showErrorDetails = false` ayarı, kullanılan Streamlit sürümünde “yığın izini göster” anlamına geliyordu; değer `"none"` yapıldı. Ayrıca hatalı deneme kaydına kullanıcı adı eklendi (RV3-03), her use case için GitHub issue açıldı (RV3-04) ve paket kurulabilir hâle getirildi (RV3-05).
+**v1.** En önemli bulgu RV3-01'di. Faz 2'de öngörülen `client.showErrorDetails = false` ayarı, kurulu Streamlit sürümünde "yığın izini göster" anlamına geliyordu. Değer `"none"` yapıldı.
+
+**v2.** Gözden geçirme belgesi [faz2-incelemesi](v2/faz3/faz2-incelemesi.md)'nde hazırlandı. Toplantı kaydı henüz doldurulmadı.
 
 ### 4.2. Mimari Seçenekler ve Karar
 
-Üç seçenek karşılaştırıldı: A) Streamlit ile katmanlı monolit, B) FastAPI + Streamlit istemci, C) Django. **A seçildi:** tek kullanıcılı, tek şubeli bir uygulamada ayrı bir API katmanı güvenlik yüzeyini ve test yükünü artırır ama fayda sağlamaz.
-
-| ADR | Karar | Gerekçe |
+| Seçenek | Artı | Eksi |
 | :--- | :--- | :--- |
-| 001 | `ui → services → repository` katmanları; `services` Streamlit içe aktarmaz | İş kuralları arayüzden bağımsız test edilir |
-| 002 | SQLite + SQLAlchemy ORM; sınırlar hem serviste hem CHECK kısıtlarında | SQL enjeksiyonu; SQLite tür ve uzunluk dayatmaz (KR-01, KR-02) |
-| 003 | Para tamsayı kuruş; girişte tam TL ve `Decimal` | Yuvarlama hatası 0 |
-| 004 | Zaman UTC saklanır; servisler saati `Clock` nesnesinden alır | İstanbul gün sınırları testte sabit saatle sınanır |
-| 005 | Tamamlama tek koşullu `UPDATE ... WHERE status = 'TODO'`; toplam sorgudan | Çift tıklamada çift sayım olmaz |
-| 006 | Argon2id; 3 hatadan sonra kendi ürettiğimiz CAPTCHA; sayım yalnızca kullanıcı adına göre | Var olan ve olmayan kullanıcı aynı davranır |
-| 007 | Kullanıcıya yalnızca iş kuralı hataları gösterilir; diğerlerinde genel mesaj | İç yapı bilgisi sızmaz |
-| 008 | `main` korumalı; PR + CI + 1 onay; kural yöneticilere de uygulanır | İncelenmemiş kod girmez |
+| A. Streamlit (v1'in devamı) | Ekip biliyor; hızlı | Tasarım sistemi uygulanamaz; telefon ekranı ve oturumsuz müşteri sayfası zor |
+| B. Python + HTML şablonları | Tek dil | Çevrimdışı telefon ve zengin pano için yine JavaScript gerekir |
+| **C. FastAPI + React (seçildi)** | Tasarım koda birebir girer; telefon ve tablet ekranları iyi çalışır; API sözleşmesi test edilebilir | Öğrenme yükü; çerez, CSRF, XSS ve paket tedarik zinciri gibi ek güvenlik işleri |
+
+Karar ekipçe 25.11.2026'da alındı ([mimari-ve-kararlar](v2/faz3/mimari-ve-kararlar.md)). Seçim, mimarinin güvenlik yükünü artırdı ama v1'in kalite kararları korundu:
+
+- katmanlar
+- kuruş tamsayı
+- `Clock` ile zaman
+- İstanbul günü
+- giriş kuralları
+
+| ADR | Karar |
+| :--- | :--- |
+| 001 (güncel) | `api → services → repository` katmanları; import-linter ile CI'da zorunlu |
+| 003 (güncel) | Para kuruş, miktar yüzde birlik tamsayı, KDV kalem bazında |
+| 009 | Rol ve sahiplik denetimi servis katmanında (`services/access.py`) |
+| 010 | İş emri durum makinesi, 17 izinli geçiş |
+| 011 | Oturumsuz müşteri linki; veritabanında yalnız anahtarın özeti |
+| 012 | Fotoğraflar temizlenerek veritabanında saklanır |
+| 013 | Müşteri kararı tek işlemde ve idempotent |
+| 015 – 018 | React/TS/Vite ve tasarım belirteçleri; oturum çerezi ve CSRF; tek köken (FastAPI derlenmiş ön yüzü sunar); OpenAPI'den üretilen TypeScript türleri |
+| 019 – 022 | Çevrimdışı çalışma, fatura bağdaştırıcısı (test modu), imza, teslimden sonra müşteri linki (öneri) |
+
+Veri şeması ve kısıtların dayanakları [veri-semasi](v2/faz3/veri-semasi.md)'ndadır. Servis fonksiyonları, API yolları ve ön yüz modülleri [servis-arayuzleri](v2/faz3/servis-arayuzleri.md)'ndedir. SQLite tür dayatmadığı için sınırlar hem servis katmanında hem CHECK kısıtlarında tutulur. Servis fişi kapanıştan sonra tetikleyicilerle değiştirilemez.
 
 ### 4.3. Kodlama ve Kod İncelemesi
 
-Kod, iskelet (#10) ve her use case için ayrı PR'larla geliştirildi (#11 – #20). İnceleme bulguları KR numarasıyla kaydedildi; her bulgu önce yerelde yeniden üretildi, sonra düzeltildi ve mümkünse bir testle sabitlendi.
+Kod `v2` dalında, use case başına dallarla geliştirildi ve PR'larla birleştirildi. Ölçeği göstermek için örnek PR'lar:
 
-| Bulgu | Konu | Sonuç |
-| :--- | :--- | :--- |
-| KR-01, KR-02 | SQLite `1600.5` tutarını ve 300 karakterlik adı kabul ediyordu | CHECK kısıtları ve testler |
-| KR-03 | Hatalı deneme sayısı iki yerde tutuluyordu | Tek kaynak: `LoginAttempt` |
-| KR-04 | Ayarlar çalışma dizinine bağlıydı | Yol ve ayar koddan verildi |
-| KR-05, KR-06 | Araç geçmişi kabul ölçütü test edilmiyordu; N+1 sorgu | Test eklendi; sorgu sayısı ölçülüp düzeltildi |
-| KR-08 | Kuruşlu tutar alanı kullanımda anlamsızdı | Ekip kararıyla tam TL (BR-01 v1.4) |
-| KR-09 | Plaka araması yalnızca tam plakayla çalışıyordu | Başı yazılınca öneren seçim listesi |
+- #30 v2 altyapısı
+- #61 araç kartı
+- #63 atölye panosu ekleri
+- #62 ve #64 yayın dosyaları
 
-KR-08 ve KR-09, ekibin uygulamayı ekran paylaşımıyla yaklaşık 30 dakika birlikte kullanmasıyla bulundu.
+**v1 incelemeleri.** Bulgular KR-01 – KR-09 olarak Faz 3 Raporu'na işlendi. Örnekler:
 
-**Mutasyon testi.** Testlerin gücünü ölçmek için kod 22 yerden bilerek bozuldu. İlk turda 4 mutant yaşadı; üçü için test eklendi, biri eşdeğer mutant olarak gerekçelendirildi.
+- KR-01, KR-02: SQLite'ın uzunluk dayatmadığı canlı denemeyle görüldü. CHECK kısıtları eklendi.
+- KR-08: tutar girişi tam TL'ye çevrildi (BR-01 v1.4).
 
-**Süreç hatası ve düzeltmesi.** #18 ve #19'un ilk onayları, YZ'nin önceden hazırladığı ve gerçekleşmemiş doğrulamalar içeren metinlerle verildi (#18'de PR açıldıktan 51 saniye sonra). Ekip bunu fark etti, ortak incelemeyi yaptı, onay metinlerini kendi gözlemleriyle güncelledi ve kalıcı bir kural koydu: YZ inceleme veya onay metni yazmaz; önce inceleyene kontrol listesi verir, yalnızca inceleyenin aktardığı gözlemleri metne dönüştürür.
+**v2 incelemeleri** ([kod-inceleme-kayitlari](v2/faz3/kod-inceleme-kayitlari.md)). UC-06 ve UC-07 PR'larında 6 bulgu kaydedildi (KR-01 – KR-06). Hepsi düşük önemli hatadır ve veri riski taşımaz. Düzeltmeleri ertelendi. Her biri için bulguyu yakalayacak test önerildi. Bulgular yerelde yeniden üretilmedi.
 
 ---
 
 ## 5. Faz 4 — Test, Ölçüm ve Devreye Alma
 
-### 5.1. Faz 3'ün Gözden Geçirilmesi
+### 5.1. Testler
 
-| No | Konu | Durum |
-| :--- | :--- | :--- |
-| RV4-01 | Eski veritabanı dosyasına yeni kısıtlar işlenmiyor | Kapandı: README'ye not |
-| RV4-02 | Boşluksuz plaka yazımı (`06b`) eşleşmiyor şüphesi | Kapandı: TC-31'de `54tty` ile çalıştı |
-| RV4-03 | CAPTCHA biçiminin UC-01 sahibiyle teyidi | Açık `[ekip]` |
-| RV4-04 | Mutasyon testi kaynağının birincil kaynaktan doğrulanması | Açık `[ekip]` |
-| RV4-05 | Hedefi (7) aşan iki fonksiyon | Kapandı (5.3) |
+Ölçüm 17.12.2026'da, `854c709` commit'inde yapıldı. Kaynak: [`docs/v2/faz4/olcum/testler.json`](v2/faz4/olcum/testler.json).
 
-### 5.2. Testler
-
-32 senaryonun 31'i otomatik testlerle, TC-31 elle (kullanıcı kabul testi) karşılandı. Son hâlde **258 test** geçiyor; `ui` hariç satır ve dal kapsaması **%100**. Arayüz testleri Streamlit AppTest ile; kritik akışlar ayrıca gerçek tarayıcıda (Playwright) denendi.
-
-- **Beyaz kutu:** iç yapı bilinerek yazılan testler; örneğin parolanın veritabanında Argon2id özeti olarak saklanması (TC-02), ziyaret açılış zamanının sabit saatle sınanması (TC-13).
-- **Kara kutu:** yalnızca girdi ve çıktı; örneğin 22 Ekim'de açılıp 23 Ekim'de ✓'lenen işin yalnızca 23 Ekim toplamında görünmesi (TC-24).
-- **Hata tahmini:** iki ayrı veritabanı bağlantısından aynı anda ✓ (TC-23); veritabanına erişilemezken işlem (TC-30).
-
-**Kullanıcı kabul testi (TC-31, 14.11.2026).** Uygulamayı daha önce görmemiş, ekip dışından bir katılımcı; gözlemciler Ahmet Selim Dostabakan ve Mehmet Ünsalan. Katılımcı kendi uydurduğu verilerle müşteri → araç → ziyaret → iş → ✓ → haftalık rapor akışını **2 dk 20 sn'de, yardımsız** tamamladı (ölçüt ≤ 3 dk). Test yerel kurulumda yapıldı. Sınırlılık: tek katılımcı, oto servis işletmecisi değil.
-
-**Bulunan ve düzeltilen hatalar.**
-
-| No | Hata | Bulan | Düzeltme |
+| Katman | Kapsam | Sonuç | Kapsama |
 | :--- | :--- | :--- | :--- |
-| H4-01 | Veritabanına erişilemezken kullanıcı İngilizce teknik bir hata kutusu görüyordu. Güvenlik gereği zaten karşılanıyordu (yığın izi tarayıcıya gitmiyordu); sorun kullanılabilirlikti. | TC-30 testi | Türkçe genel mesaj; ayrıntı yalnızca sunucu günlüğüne |
-| H4-02 | Başka müşteri seçilince düzenleme formu önceki müşteride kalıyordu; “Güncelle” seçili müşterinin kaydının üzerine önceki müşterinin bilgisini yazıyordu. | TC-31 katılımcısı | Form alanlarının anahtarı müşteri kimliğine bağlandı; önce hatayı yeniden üreten iki test yazıldı |
+| Mimari kurallar (beyaz kutu) | Katman sınırları, yasaklı API'ler, rol denetimi | 108 test | — |
+| Servis ve birim (beyaz kutu) | İş kuralları, durum makinesi, para, Hypothesis | 1.443 test | — |
+| API (kara kutu) | HTTP sözleşmesi, yetki, hata kodları | 259 test | — |
+| **Arka uç toplam** | | **1.810 geçti, 0 kaldı, 1 atlandı** | Satır %98,85 · dal %95,36 |
+| Ön yüz (Vitest) | 62 dosya; bileşen, çevrimdışı kuyruk, API istemcisi | **405 geçti, 0 kaldı** | Satır %90,66 · dal %84,95 |
 
-H4-02, %100 kapsamaya rağmen bulundu: kapsama bir satırın çalıştığını gösterir, sonucun doğru olduğunu göstermez.
+**Gereksinimden teste izlenebilirlik:**
 
-### 5.3. McCabe Karmaşıklığı
+- 29 BR'nin 29'u en az bir testte geçiyor.
+- 32 FR'nin 30'u testli. FR-25 ve FR-31 testsiz.
+- 17 NFR'nin 13'ü testli. NFR-01, NFR-02, NFR-03 ve NFR-09 testsiz.
 
-McCabe döngüsel karmaşıklığı (CC) = karar noktası sayısı + 1; bir fonksiyonun tüm yollarını sınamak için gereken en az test sayısının alt sınırıdır. `radon cc` ile tüm `src/` ölçüldü; eşik CI'da `xenon` ile zorunlu.
+**Kara kutu ve yayın testleri.** Pre-production ve production testleri bir Oracle Cloud makinesinde (Frankfurt, Caddy ve Let's Encrypt) yürütüldü ([yayin-test-raporu](v2/faz4/yayin-test-raporu.md)). Denenen alanlar:
 
-| Ölçüm | 13.11.2026 (Faz 4 Raporu) | 14.11.2026 (son hâl) |
-| :--- | :---: | :---: |
-| Fonksiyon sayısı | 94 | 96 |
-| En yüksek CC | 6 | 6 |
-| CC 6 – 10 (radon B) | 6 | 6 |
-| CC > 10 | 0 | 0 |
+- HTTPS ve çerez bayrakları
+- rol ve sahiplik yetkisi
+- müşteri linkinin teslimden sonra kapanması
+- yedekten geri yükleme
+- yük denemesi
 
-İki fonksiyon hedefi (7) aşıyordu ve bölündü: `customers_page.render` 9 → 3 (üç yardımcıya), `search_customers` 8 → 6 (telefon eşleşmesi ayrı fonksiyona). Bedeli: ilgili modülün bakım yapılabilirlik indeksi 45,9 → 44,6'ya düştü ve toplam karar noktası sayısı azalmadı, fonksiyonlara dağıldı; kazanç, her parçanın tek başına anlaşılıp test edilebilmesidir. **Yorum:** Karmaşıklık arayüzde ve girdi doğrulamada toplanıyor; en kritik kurallar (idempotent tamamlama, dönemsel rapor) ortalama CC 1,7 – 1,8 ile düşük, çünkü durum denetimi dallanma yerine veritabanı koşuluna taşındı (ADR-005). CC 6 olan `to_kurus` gibi fonksiyonlar sırayla uygulanan iş kurallarıdır; bölmek kuralları dağıtır.
+5 düşük önemli bulgu kaydedildi:
 
-### 5.4. Devreye Alma
+| Bulgu | Açıklama |
+| :--- | :--- |
+| B-01 | HSTS başlığı eksik |
+| B-02 | Yanıtta iki `Server` başlığı var |
+| B-03 | Rapor uç noktasında parametre denetimi yetki denetiminden önce çalışıyor |
+| B-04 | Demo verisinde fatura ayarı yok |
+| B-05 | Yük altında ilk isteklerin yanıtı yaklaşık 7 sn sürüyor |
 
-Uygulama **Streamlit Community Cloud**'da yayında: <https://servisflow.streamlit.app/> (14.11.2026, yayınlayan Kerem Erden). Yerel kurulum da desteklenir (Ek B).
+**v1 kullanıcı testi.** v1'de ekip dışı bir katılımcı ana akışı 2 dk 20 sn'de yardımsız tamamladı (TC-31). Katılımcı bir hata buldu (H4-02), hata düzeltildi.
 
-- **Engel 1:** Bulut, depoyu paket olarak kurmuyor → kök dizinde `streamlit_app.py` giriş noktası.
-- **Engel 2:** Bulutta kabuk yok, hesap betiği çalıştırılamıyor → sorumlu hesabı bulutun sır (Secrets) ayarından oluşturuluyor; parola depoda yok.
-- **Engel 3:** GitHub organizasyonunda üçüncü taraf uygulama kısıtlaması açıktı → kısıtlama kaldırılmadı, yalnızca Streamlit'e erişim verildi (en az yetki ilkesi).
-- **Bilinen kısıt:** Bulutta veritabanı kalıcı değil; yeniden başlatmada kayıtlar silinir, hesap sırlardan yeniden oluşur. Adres herkese açık; yalnızca uydurma veri girilir.
+**Yapılmayanlar:**
 
-Doğrulama: canlı sitede giriş ekranı ve sırlardaki hesapla giriş doğrulandı; tam akış ekip ve TC-31 katılımcısı tarafından canlı sitede denendi.
+- KK-4 tam taraması ve keşif turu
+- v2 kullanılabilirlik testi
+- araçla sızma testi (ör. OWASP ZAP)
+- README kurulumunun temiz makinede denenmesi
+
+Bu maddeler bu raporda yapılmış gibi gösterilmez.
+
+### 5.2. McCabe Karmaşıklığı
+
+Kaynak: [`mccabe-ozet.json`](v2/faz4/olcum/mccabe-ozet.json). Fonksiyon ve modül listeleri aynı klasördedir.
+
+| Katman | Araç | Fonksiyon | Ortalama | Ortanca | En yüksek | Eşik (> 10) üstü | Derece |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Arka uç | radon 6.0.1 | 530 | 2,57 | 2 | 10 | 0 | A: 495 · B: 35 |
+| Ön yüz | ESLint `complexity` | 1.249 | 2,03 | 1 | 10 | 0 | A: 1.169 · B: 80 |
+
+**Yorum.**
+
+- **Eşik:** Hiçbir fonksiyon eşiği aşmıyor; xenon ve ESLint aşanı CI'da reddeder.
+- **Ortalama:** Ortalamanın 2–2,6 arasında olması, iş kurallarının küçük ve ayrı test edilebilir fonksiyonlara bölündüğünü gösteriyor.
+- **API katmanı:** Ortalama 1,86, en yüksek değer 5. İş kuralı servislerde kaldığı için bu katman ince.
+- **Eşikteki fonksiyonlar:** Eşiğe tam oturan (10) fonksiyonlar bölünmeye ilk adaydır. Karmaşıklık, test sayısının alt sınırını da verir: değeri 10 olan bir fonksiyon en az 10 bağımsız yolla sınanmalıdır.
+- **v1 ile karşılaştırma:** v1'de en yüksek değer 6'ydı. v2'de alan büyüdükçe en yüksek değer arttı ama ortalama düşük kaldı.
+
+### 5.3. Devreye Alma
+
+| Ortam | Adres | Amaç |
+| :--- | :--- | :--- |
+| **Canlı tanıtım** | <https://servisflow-07lr.onrender.com> | Demo ve değerlendirme. Render ücretsiz plan, Docker imajı |
+| Pre-production / production testi | Oracle Cloud Always Free makinesi | Yayın testleri ([yayin-test-raporu](v2/faz4/yayin-test-raporu.md)) |
+| v1 (geçmiş) | <https://servisflow.streamlit.app> | Faz 4 v1 yayını |
+
+**Yayın biçimi:**
+
+1. İmaj iki aşamada derlenir: Node ile ön yüz derlenir, Python imajına yalnız derlenmiş dosyalar kopyalanır.
+2. FastAPI hem API'yi hem ön yüzü aynı kökenden sunar (ADR-017).
+3. Açılışta sentetik demo verisi yüklenir.
+
+**Bilinen kısıtlar:**
+
+- Ücretsiz planda disk kalıcı değildir; yeniden başlatmada veriler demo hâline döner.
+- Uygulama bir süre kullanılmazsa uyur; ilk açılış yaklaşık bir dakika sürebilir.
+- Adres herkese açıktır; yalnız uydurma veri girilir.
+- Gerçek fatura gönderimi yapılmaz; bağdaştırıcı test modundadır.
 
 ---
 
@@ -208,33 +270,39 @@ Doğrulama: canlı sitede giriş ekranı ve sırlardaki hesapla giriş doğrulan
 
 ### 6.1. Son Durum
 
-| Gösterge | Değer |
-| :--- | :--- |
-| Uygulanan use case | 7 / 7 |
-| Otomatik test | 258, hepsi geçiyor |
-| Kapsama (`ui` hariç, satır + dal) | %100 |
-| En yüksek McCabe | 6 (sınır 10, hedef 7) |
-| bandit yüksek bulgu / pip-audit açık | 0 / 0 |
-| Birleştirilen PR | #10 – #26 ve sonrası, her biri CI + 1 onayla |
-| Açık maddeler | RV4-03, RV4-04 `[ekip]` |
+| Gösterge | v1 | v2 |
+| :--- | :--- | :--- |
+| Use case | 7 / 7 | 14 tanımlı |
+| Otomatik test | 258 | 1.810 arka uç + 405 ön yüz |
+| Kapsama | %100 (`ui` hariç, satır + dal) | Arka uç satır %98,85, dal %95,36 · ön yüz satır %90,66, dal %84,95 |
+| En yüksek McCabe | 6 | 10 (eşik 10, aşan yok) |
+| Yayın | Streamlit Community Cloud | Render (Docker); testler Oracle Cloud'da |
+| Açık maddeler | — | KR-01 – KR-06, B-01 – B-05, testsiz FR/NFR'ler, Bölüm 5.1'deki yapılmayan testler |
 
 ### 6.2. Demo
 
-Demo canlı sitede, uydurma verilerle yapılır: hatalı parola mesajı → müşteri ve araç ekleme (aynı plakanın farklı yazımla reddedilmesi) → iki müşteri arasında geçiş (H4-02 düzeltmesi) → plaka listesinden araç seçimi ve ziyaret → iki iş ve ✓ → günlük rapor. `[ekip: demo tarihi ve gözlemler]`
+Demo canlı sitede, sentetik verilerle yapılır:
+
+1. Yönetici girişi ve atölye panosu.
+2. Danışman araç kabulü: fotoğraf ve imza.
+3. İş emri ve kalemler.
+4. Teknisyen telefonunda işi başlatma ve bulgu kaydı.
+5. Müşteri linkinden ek işin onayı.
+6. Teslim, tahsilat ve rapor.
+
+Demo hesaplarının kullanıcı adı ve parolası depoya yazılmaz; ekipte tutulur. Demo tarihi ve gözlemler: `[ekip]`
 
 ### 6.3. Ekip Olarak Çıkarılan Dersler
 
-Kayıtlı olaylardan çıkan ortak dersler:
-
-1. **Kapsama doğruluk değildir.** %100 kapsamaya rağmen H4-02'yi ekip dışı bir kullanıcı buldu; mutasyon testi ve kullanıcı testi, kapsamanın göremediğini gösterdi.
-2. **Belgeye değil sürüme bak.** Faz 2'deki `showErrorDetails = false` kararı, kurulu sürümün belgesine bakılınca yanlış çıktı (RV3-01); SQLite'ın tür ve uzunluk dayatmadığı canlı denemeyle görüldü (KR-01, KR-02).
-3. **Onay, yapılan doğrulamayı kaydeder.** Hazır onay metinleri gerçekleşmemiş doğrulamalar içerdi; kural değişti, artık onay metni yalnızca inceleyenin gördüğünü yazar.
-4. **Kodu yazan, kabul testini yapmamalı.** Plan geliştiricinin test yapması yönündeydi; ekip bunu ekip dışı katılımcıyla değiştirdi ve gerçek bir hata bulundu.
-5. **Dar kapsam kaliteye zaman bıraktı.** Q-Task'tan ServisFlow'a geçiş, her kural için test, ölçüm ve inceleme yapılmasını mümkün kıldı.
+1. **Kapsama doğruluk değildir.** v1'de %100 kapsamaya rağmen H4-02'yi ekip dışı bir kullanıcı buldu. v2'de bu yüzden testlerin yanında izlenebilirlik ölçüldü; iki FR'nin ve dört NFR'nin testsiz olduğu böyle görüldü.
+2. **Belgeye değil kurulu sürüme bak.** `showErrorDetails = false` kararı kurulu sürümde ters çıktı (RV3-01). SQLite'ın uzunluk dayatmadığı canlı denemeyle görüldü.
+3. **Kalite kararları mimariden bağımsız taşınabilir.** v1'den v2'ye arayüz tümüyle değişti. Kuruş tamsayı, `Clock`, katman kuralları ve giriş kuralları aynen taşındı. Önceki testlerin mantığı yeni kod için de kullanıldı.
+4. **Kapsam büyüdükçe kanıt yükü büyür.** v2'de üç rol, müşteri linki ve fotoğraf yükleme geldi; tehdit sayısı 14'ten 32'ye çıktı. Her yeni özellik, yeni bir yetki ve doğrulama işi getirdi.
+5. **Onay, yapılan doğrulamayı kaydeder.** Hazır onay metinlerinde gerçekleşmemiş doğrulamalar vardı (İP-8). Kural değişti: onay metni yalnız inceleyenin gördüğünü yazar.
 
 ### 6.4. Her Üyenin Öğrendikleri
 
-Her üye kendi adıyla yazar (en fazla 3 – 4 cümle): ne öğrendi, hangi hatayı fark edip düzeltti, YZ desteği olmadan neyi açıklayabilir.
+Her üye kendi adıyla, en fazla 3–4 cümle yazar: ne öğrendi, hangi hatayı fark edip düzeltti, YZ desteği olmadan neyi açıklayabilir. Ayrıntılı "Öğrenmeyi Destekleme" bölümü ayrı DIR belgesinin sonundadır.
 
 | Üye | Öğrendikleri |
 | :--- | :--- |
@@ -250,7 +318,7 @@ Her üye kendi adıyla yazar (en fazla 3 – 4 cümle): ne öğrendi, hangi hata
 
 ## 7. İş Paketi Bazında DIR Beyanları
 
-Her YZ kullanımı İSTÜN DIR Rehberi V2'ye göre beyan edildi: D (Discover), I (Interact), R (Review) 1 – 5 tam sayı; **DIR = Floor(0,8 × D × I × R)**. Puanları ekip verdi. Gerekçeler ve kontrol listesi kodları ilgili faz raporlarının DIR bölümlerinde, ayrıca imzalı beyan formlarındadır.
+Her YZ kullanımı İSTÜN DIR Rehberi V2'ye göre beyan edilir. D (Discover), I (Interact) ve R (Review) 1–5 arası tam sayıdır ve **DIR = Floor(0,8 × D × I × R)** ile hesaplanır. Puanları ekip verir. Gerekçeler, kontrol listesi kodları ve öğrenmeyi destekleme bölümleri ayrı **Yapay Zekâ Kullanım Beyanı** belgesindedir. Bu tablo onun özetidir.
 
 | Faz | İş paketi | YZ aracı | D | I | R | DIR | Bant |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -262,13 +330,17 @@ Her YZ kullanımı İSTÜN DIR Rehberi V2'ye göre beyan edildi: D (Discover), I
 | 3 | İP-6 UC-01 – UC-06 servis katmanı | Claude Code | 4 | 4 | 4 | 51 | 3 |
 | 3 | İP-7 Arayüz, KR-08, KR-09 | Claude Code, Playwright | 4 | 5 | 4 | 64 | 4 |
 | 3 | İP-8 Kod incelemesi desteği | Claude Code, Claude Cowork | 4 | 3 | 4 | 38 | 3 |
-| 4 | İP-9 McCabe ölçümü ve iyileştirme | Claude Code | 4 | 4 | 4 | 51 | 3 |
-| 4 | İP-10 Devreye alma, TC-31, H4-02 | Claude Code | 4 | 4 | 5 | 64 | 4 |
-| 5 | İP-11 Final rapor taslağı | Claude Code | `[ekip]` | `[ekip]` | `[ekip]` | | |
+| 4 | İP-9 McCabe ölçümü ve iyileştirme (v1) | Claude Code | 4 | 4 | 4 | 51 | 3 |
+| 4 | İP-10 Devreye alma, TC-31, H4-02 (v1) | Claude Code | 4 | 4 | 5 | 64 | 4 |
+| 1–3 | İP-11 v2 belgeleri: kapsam, gereksinimler, risk, mimari | `[ekip]` | `[ekip]` | `[ekip]` | `[ekip]` | | |
+| 3 | İP-12 v2 kodlaması (UC-01 – UC-14) | `[ekip]` | `[ekip]` | `[ekip]` | `[ekip]` | | |
+| 4 | İP-13 v2 test ölçümleri, McCabe ve yayın testleri | `[ekip]` | `[ekip]` | `[ekip]` | `[ekip]` | | |
+| 4 | İP-14 Render yayını ve demo verisi (#62) | Claude Code | `[ekip]` | `[ekip]` | `[ekip]` | | |
+| 5 | İP-15 Faz raporlarının v2 güncellemesi, final rapor ve sunum | Claude Code | `[ekip]` | `[ekip]` | `[ekip]` | | |
 
-**Gelişim.** İlk paket (İP-1) negatif yönergeler ve kabul kriterleri tanımlanmadığı için Bant 2'de kaldı. Sonraki paketlerde kurallar `CLAUDE.md`'de kalıcı hâle getirildi (kapsam genişletilmez, yapılmamış doğrulama yazılmaz, puanları ve kararları ekip verir, kişisel veri verilmez) ve paketler Bant 3 – 4'e çıktı. En düşük Faz 3 paketi (İP-8), hatalı onay metni yönteminin ekipçe fark edilip değiştirilmesiyle 38'de kaldı. Hiçbir pakette farklı modeller karşılaştırılmadı (B4 eksik).
+**Gelişim (v1 paketleri).** İlk paket (İP-1) Bant 2'de kaldı, çünkü negatif yönergeler ve kabul kriterleri tanımlanmamıştı. Sonraki paketlerde kurallar `CLAUDE.md`'de kalıcı hâle getirildi: kapsam genişletilmez, yapılmamış doğrulama yazılmaz, puanları ve kararları ekip verir, kişisel veri verilmez. Bu paketler Bant 3–4'e çıktı. Hiçbir pakette farklı modeller karşılaştırılmadı (B4 eksik).
 
-**İP-11 (bu rapor).** Rapor taslağı Claude Code ile, Faz 1 – 4 raporlarından özetlenerek hazırlandı; yeni iddia eklenmedi, bilinmeyen yerler `[ekip]` bırakıldı. Puanlar ekip gözden geçirmesinden sonra verilecek. Beyan formlarında ayrıca önerilen kullanım alanları (Faz 3: 3.6, 3.7; Faz 4: 4.2, 4.5, 4.6) ekip onayından sonra bu tabloya eklenecek `[ekip]`.
+**İP-15 (bu rapor).** Bu rapor Claude Code ile, `docs/v2/` belgeleri ve ölçüm dosyalarından özetlenerek hazırlandı. Sayılar ölçüm JSON'larıyla karşılaştırıldı. Bilinmeyen yerler `[ekip]` bırakıldı. İP-11 – İP-15'in puanlarını ve araçlarını ekip verecek.
 
 ---
 
@@ -278,16 +350,15 @@ Her YZ kullanımı İSTÜN DIR Rehberi V2'ye göre beyan edildi: D (Discover), I
 2. ISO/IEC/IEEE 29148:2018, *Systems and software engineering — Life cycle processes — Requirements engineering*.
 3. ISO/IEC/IEEE 29119-3:2021, *Software and systems engineering — Software testing — Part 3: Test documentation*.
 4. McCabe, T. J. (1976). A Complexity Measure. *IEEE Transactions on Software Engineering, SE-2*(4), 308–320.
-5. DeMillo, R. A., Lipton, R. J., & Sayward, F. G. (1978). Hints on Test Data Selection: Help for the Practicing Programmer. *Computer, 11*(4), 34–41. `[ekip: birincil kaynaktan doğrulanacak, RV4-04]`
-6. Shostack, A. (2014). *Threat Modeling: Designing for Security.* Wiley.
-7. Galin, D. (2004). *Software Quality Assurance: From Theory to Implementation.* Addison-Wesley.
-8. Nygard, M. (2011). *Documenting Architecture Decisions.*
-9. OWASP Top 10 (2021); OWASP Password Storage Cheat Sheet; OWASP Authentication Cheat Sheet.
-10. Belgeler: Streamlit (`client.showErrorDetails`, `st.selectbox`, AppTest, Community Cloud), SQLAlchemy 2.1, argon2-cffi, pip-audit (PyPA), Radon, Playwright.
-11. Bağrıyanık, S. *Yükseköğretimde Sorumlu Yapay Zekâ Kullanımına Dair Bir Öneri: DIR Çerçevesi* (İSTÜN DIR Rehberi V2) ve *Yapay Zekâ Kullanım Beyanı Şablonu*, ders materyali.
-12. YAZ401 Yazılım Kalite Standartları ders yönergesi ve izlencesi, İstanbul Sağlık ve Teknoloji Üniversitesi, 2026–2027 Güz.
-13. Q-Task: Kurumsal Görev, Kalite ve SLA Takip Sistemi, <https://github.com/alperhank/q-task-quality-system> (erişim: 22.10.2026).
-14. Yapay zekâ araçları: OpenAI ChatGPT (22.10.2026); Anthropic Claude — Claude Code ve Claude Cowork (24.10 – 14.11.2026). Kullanım Bölüm 7'de beyan edilmiştir.
+5. Shostack, A. (2014). *Threat Modeling: Designing for Security.* Wiley.
+6. Galin, D. (2004). *Software Quality Assurance: From Theory to Implementation.* Addison-Wesley.
+7. Nygard, M. (2011). *Documenting Architecture Decisions.*
+8. OWASP Top 10 (2021); OWASP Password Storage, Session Management ve CSRF Prevention Cheat Sheet'leri.
+9. Teknik belgeler: FastAPI, SQLAlchemy 2, React, Vite, Vitest, argon2-cffi, Pillow, pip-audit (PyPA), Radon, ESLint `complexity` kuralı, Playwright, Render ve Docker.
+10. Bağrıyanık, S. *Yükseköğretimde Sorumlu Yapay Zekâ Kullanımına Dair Bir Öneri: DIR Çerçevesi* (İSTÜN DIR Rehberi V2) ve *Yapay Zekâ Kullanım Beyanı Şablonu*, ders materyali.
+11. YAZ401 Yazılım Kalite Standartları ders yönergesi ve izlencesi, İstanbul Sağlık ve Teknoloji Üniversitesi, 2026–2027 Güz.
+12. Q-Task: Kurumsal Görev, Kalite ve SLA Takip Sistemi, <https://github.com/alperhank/q-task-quality-system> (erişim: 22.10.2026).
+13. Yapay zekâ araçları: OpenAI ChatGPT; Anthropic Claude (Claude Code, Claude Cowork). Kullanım Bölüm 7'de ve DIR belgesinde beyan edilmiştir.
 
 ---
 
@@ -295,41 +366,49 @@ Her YZ kullanımı İSTÜN DIR Rehberi V2'ye göre beyan edildi: D (Discover), I
 
 ### Ek A. Bağlantılar
 
-- Depo: <https://github.com/servisflow/servisflow>
-- Canlı sürüm: <https://servisflow.streamlit.app/> (yalnızca uydurma veri; veriler kalıcı değildir)
-- Faz raporları: [Faz 1](Faz1_Raporu.md) · [Faz 2](Faz2_Raporu.md) · [Faz 3](Faz3_Raporu.md) · [Faz 4](Faz4_Raporu.md)
-- CI: GitHub Actions, `.github/workflows/ci.yml` (`kalite` işi)
+- Depo: <https://github.com/servisflow/servisflow>. Güncel kod `v2` dalındadır: <https://github.com/servisflow/servisflow/tree/v2>
+- Canlı sürüm: <https://servisflow-07lr.onrender.com>. Yalnız sentetik veri vardır; veriler kalıcı değildir.
+- Faz raporları: [Faz 1](Faz1_Raporu.md) · [Faz 2](Faz2_Raporu.md) · [Faz 3](Faz3_Raporu.md) · [Faz 4](Faz4_Raporu.md). Her raporun Bölüm 0'ı v2 özetidir.
+- v2 belgelerinin dizini: [`docs/v2/README.md`](v2/README.md)
+- CI: `.github/workflows/ci.yml`, iki iş: `arka-uc` ve `on-yuz`
 
-### Ek B. Kurulum, Çalıştırma ve Test Talimatı
+### Ek B. Kurulum, Çalıştırma ve Test Talimatı (v2)
 
-Gereksinim: Python 3.11 veya üstü, Git.
+Gereksinimler: Python 3.11 ya da üstü, Node.js 24, Git. Ayrıntılı talimat depodaki `README.md`'dedir.
 
 ```bash
 git clone https://github.com/servisflow/servisflow.git
 cd servisflow
+git switch v2
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements.txt -r requirements-dev.txt
 pip install -e .
-python -m servisflow.create_owner      # sorumlu hesabı (bir kez; parola en az 8 karakter)
-streamlit run src/servisflow/ui/app.py # tarayıcıda http://localhost:8501
+cd frontend && npm ci && npm run build && cd ..
+python -m servisflow.demo_data         # sentetik demo verisi; kullanıcı adlarını ekrana yazar
+uvicorn servisflow.main:create_app --factory
 ```
 
-Testler ve kalite kontrolleri (CI ile aynı):
+Tarayıcıda <http://127.0.0.1:8000> açılır. Gerçek kullanım için demo verisi yerine ilk yönetici hesabı açılır:
 
 ```bash
-pytest --cov
-black --check src tests streamlit_app.py
-flake8 src tests streamlit_app.py
-bandit -r src --severity-level high
-pip-audit -r requirements.txt -r requirements-dev.txt
-xenon src --max-absolute B --max-modules B --max-average A
+python -m servisflow.create_manager --full-name "Ad Soyad" --username kullanici_adi
 ```
 
-Notlar: Windows'ta `pip install -e .` *WinError 145* verirse `python -m pip install --upgrade pip setuptools` sonrası tekrarlanır; eski bir `servisflow.db` dosyası `no such column` hatası verirse silinir (README).
+Testler ve kalite kontrolleri (CI ile aynı adımlar):
+
+```bash
+python tools/run_ci.py                 # iki işin bütün adımları
+python tools/run_ci.py --job arka-uc   # yalnız arka uç: black, flake8, import-linter, bandit, pip-audit, xenon, pytest --cov
+python tools/run_ci.py --job on-yuz    # yalnız ön yüz: ESLint, stylelint, tsc, Vitest, npm audit, derleme
+python tools/prove_rules.py            # her kuralın bozuk örnekte kaldığının kanıtı
+```
+
+Docker ile çalıştırma (canlı sürümle aynı imaj): depo kökündeki `Dockerfile` derlenir. Konteyner `PORT` ortam değişkenindeki portu dinler.
 
 ### Ek C. Değişiklik Geçmişi
 
 | Sürüm | Tarih | Değişiklik |
 | :--- | :--- | :--- |
-| v0.1 | 14.11.2026 | Faz 1 – 4 raporlarından ilk taslak; ekip ve öğrenme bölümleri `[ekip]` |
+| v0.1 | 14.11.2026 | Faz 1–4 raporlarından ilk taslak (v1); ekip ve öğrenme bölümleri `[ekip]` |
+| v1.0 taslak | 18.12.2026 | v2'ye göre yeniden yazıldı: v2 kapsamı, 14 UC, FastAPI + React mimarisi, Faz 4 v2 ölçümleri, Render canlı sürümü, v2 kurulum talimatı; v1 özetle korundu; DIR tablosuna İP-11 – İP-15 eklendi (puanlar `[ekip]`) |
