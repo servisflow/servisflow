@@ -2,7 +2,7 @@
 
 - **Proje adı:** ServisFlow — Küçük Oto Servisler için Araç Kabulden Teslime İş Emri Takibi
 - **Ders:** Yazılım Kalite Standartları (YAZ401)
-- **Doküman durumu:** v1.0 taslak — v2'ye göre yeniden yazıldı (18.12.2026). Ekip katkıları, öğrenilenler, demo kaydı ve v2 DIR puanları `[ekip]`
+- **Doküman durumu:** v1.0 taslak — v2'ye göre yeniden yazıldı (18.12.2026). Ekip katkıları, öğrenilenler, demo kaydı ve v2 DIR puanlarının ekip onayı `[ekip]`
 - **Depo:** <https://github.com/servisflow/servisflow> (güncel kod: [`v2` dalı](https://github.com/servisflow/servisflow/tree/v2))
 - **Canlı sürüm:** <https://servisflow-07lr.onrender.com>
 - **Teslim:** 21 Aralık 2026 (Hafta 14)
@@ -332,15 +332,15 @@ Her YZ kullanımı İSTÜN DIR Rehberi V2'ye göre beyan edilir. D (Discover), I
 | 3 | İP-8 Kod incelemesi desteği | Claude Code, Claude Cowork | 4 | 3 | 4 | 38 | 3 |
 | 4 | İP-9 McCabe ölçümü ve iyileştirme (v1) | Claude Code | 4 | 4 | 4 | 51 | 3 |
 | 4 | İP-10 Devreye alma, TC-31, H4-02 (v1) | Claude Code | 4 | 4 | 5 | 64 | 4 |
-| 1–3 | İP-11 v2 belgeleri: kapsam, gereksinimler, risk, mimari | `[ekip]` | `[ekip]` | `[ekip]` | `[ekip]` | | |
-| 3 | İP-12 v2 kodlaması (UC-01 – UC-14) | `[ekip]` | `[ekip]` | `[ekip]` | `[ekip]` | | |
-| 4 | İP-13 v2 test ölçümleri, McCabe ve yayın testleri | `[ekip]` | `[ekip]` | `[ekip]` | `[ekip]` | | |
-| 4 | İP-14 Render yayını ve demo verisi (#62) | Claude Code | `[ekip]` | `[ekip]` | `[ekip]` | | |
-| 5 | İP-15 Faz raporlarının v2 güncellemesi, final rapor ve sunum | Claude Code | `[ekip]` | `[ekip]` | `[ekip]` | | |
+| 1–3 | İP-11 v2 belgeleri: kapsam, gereksinimler, risk, mimari | Claude tabanlı ajan | 4 | 4 | 3 | 38 | 3 |
+| 3 | İP-12 v2 kodlaması (UC-01 – UC-14) | Claude tabanlı ajan | 4 | 4 | 4 | 51 | 3 |
+| 4 | İP-13 v2 test ölçümleri, McCabe ve yayın testleri | Claude tabanlı ajan | 4 | 4 | 3 | 38 | 3 |
+| 4 | İP-14 Render yayını ve demo verisi (#62) | Claude Code | 4 | 4 | 3 | 38 | 3 |
+| 5 | İP-15 Faz raporlarının v2 güncellemesi, final rapor ve sunum | Claude Code | 4 | 4 | 3 | 38 | 3 |
 
 **Gelişim (v1 paketleri).** İlk paket (İP-1) Bant 2'de kaldı, çünkü negatif yönergeler ve kabul kriterleri tanımlanmamıştı. Sonraki paketlerde kurallar `CLAUDE.md`'de kalıcı hâle getirildi: kapsam genişletilmez, yapılmamış doğrulama yazılmaz, puanları ve kararları ekip verir, kişisel veri verilmez. Bu paketler Bant 3–4'e çıktı. Hiçbir pakette farklı modeller karşılaştırılmadı (B4 eksik).
 
-**İP-15 (bu rapor).** Bu rapor Claude Code ile, `docs/v2/` belgeleri ve ölçüm dosyalarından özetlenerek hazırlandı. Sayılar ölçüm JSON'larıyla karşılaştırıldı. Bilinmeyen yerler `[ekip]` bırakıldı. İP-11 – İP-15'in puanlarını ve araçlarını ekip verecek.
+**İP-15 (bu rapor).** Bu rapor Claude Code ile, `docs/v2/` belgeleri ve ölçüm dosyalarından özetlenerek hazırlandı. Sayılar ölçüm JSON'larıyla karşılaştırıldı. Bilinmeyen yerler `[ekip]` bırakıldı. İP-11 – İP-15'in puanları YZ önerisidir ve ekip onayına kadar taslaktır. v2 paketlerinde (İP-11 – İP-13) R puanının 3'te kalmasının nedeni, inceleme toplantı kayıtlarının ve KK-4 testlerinin eksik olmasıdır.
 
 ---
 
@@ -411,4 +411,4 @@ Docker ile çalıştırma (canlı sürümle aynı imaj): depo kökündeki `Docke
 | Sürüm | Tarih | Değişiklik |
 | :--- | :--- | :--- |
 | v0.1 | 14.11.2026 | Faz 1–4 raporlarından ilk taslak (v1); ekip ve öğrenme bölümleri `[ekip]` |
-| v1.0 taslak | 18.12.2026 | v2'ye göre yeniden yazıldı: v2 kapsamı, 14 UC, FastAPI + React mimarisi, Faz 4 v2 ölçümleri, Render canlı sürümü, v2 kurulum talimatı; v1 özetle korundu; DIR tablosuna İP-11 – İP-15 eklendi (puanlar `[ekip]`) |
+| v1.0 taslak | 18.12.2026 | v2'ye göre yeniden yazıldı: v2 kapsamı, 14 UC, FastAPI + React mimarisi, Faz 4 v2 ölçümleri, Render canlı sürümü, v2 kurulum talimatı; v1 özetle korundu; DIR tablosuna İP-11 – İP-15 eklendi; taslak puanlar YZ önerisi (ekip onayı bekliyor) |
